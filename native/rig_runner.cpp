@@ -18,6 +18,10 @@ void emit(const br::RigSnapshot& s){
         <<",\"rear_spin_rad_s\":"<<s.rear_spin_rad_s<<",\"translational_kinetic_j\":"<<s.translational_kinetic_j
         <<",\"gravitational_potential_j\":"<<s.gravitational_potential_j<<",\"front_spring\":";
     spring(s.front);std::cout<<",\"rear_spring\":";spring(s.rear);
+    const auto& a=s.actuation;
+    std::cout<<",\"actuation\":{\"steer_torque_nm\":"<<a.steer_torque_nm<<",\"drive_torque_nm\":"<<a.drive_torque_nm
+        <<",\"front_brake_limit_nm\":"<<a.front_brake_limit_nm<<",\"rear_brake_limit_nm\":"<<a.rear_brake_limit_nm
+        <<",\"front_brake_impulse_nms\":"<<a.front_brake_impulse_nms<<",\"rear_brake_impulse_nms\":"<<a.rear_brake_impulse_nms<<'}';
     std::cout<<",\"bodies\":[";
     for(std::size_t i=0;i<s.bodies.size();++i){
         if(i)std::cout<<',';
@@ -33,12 +37,17 @@ void emit(const br::RigSnapshot& s){
 }
 int main(int argc,char** argv){
     try{
-        if(argc!=4)throw std::invalid_argument("usage: br_rig_runner ENGINEERING_MESH TICKS INITIAL_SPEED_M_S");
+        if(argc!=4&&argc!=8)throw std::invalid_argument("usage: br_rig_runner ENGINEERING_MESH TICKS INITIAL_SPEED_M_S [STEER DRIVE FRONT_BRAKE REAR_BRAKE]");
         std::size_t end=0;
         const auto ticks=std::stoul(argv[2],&end);
         if(end!=std::string(argv[2]).size()||ticks>2400)throw std::invalid_argument("tick count exceeds budget");
         const auto speed=std::stod(argv[3],&end);
         if(end!=std::string(argv[3]).size())throw std::invalid_argument("invalid speed");
+        br::RigControl control;
+        if(argc==8){
+            const auto parse=[&](int i){const auto x=std::stod(argv[i],&end);if(end!=std::string(argv[i]).size())throw std::invalid_argument("invalid control");return x;};
+            control.steer=parse(4);control.drive=parse(5);control.front_brake=parse(6);control.rear_brake=parse(7);control.validate();
+        }
         std::ifstream in(argv[1],std::ios::binary|std::ios::ate);
         if(!in)throw std::runtime_error("cannot open mesh");
         const auto n=in.tellg();
@@ -52,7 +61,7 @@ int main(int argc,char** argv){
         br::SyntheticBikeRig rig(br::decode_diagnostic_mesh(bytes),{.initial_speed_m_s=speed});
         std::cout.imbue(std::locale::classic());std::cout<<std::setprecision(17);
         emit(rig.snapshot());
-        for(unsigned long i=0;i<ticks;++i){rig.step();if((i+1)%24==0||i+1==ticks)emit(rig.snapshot());}
+        for(unsigned long i=0;i<ticks;++i){control.tick=i;rig.step(control);if((i+1)%24==0||i+1==ticks)emit(rig.snapshot());}
         return 0;
     }catch(const std::exception& e){std::cerr<<"rig rejected: "<<e.what()<<'\n';return 1;}
 }

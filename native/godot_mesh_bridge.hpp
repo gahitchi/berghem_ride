@@ -6,6 +6,8 @@
 #include <godot_cpp/variant/dictionary.hpp>
 #include "mesh_world.hpp"
 namespace br {
+WorldMesh decode_checked_payload(const godot::PackedByteArray& data,const godot::String& expected_sha256);
+godot::Ref<godot::ArrayMesh> build_render_mesh(const WorldMesh& mesh);
 class BRDiagnosticMesh : public godot::RefCounted {
     GDCLASS(BRDiagnosticMesh,godot::RefCounted)
     std::unique_ptr<DiagnosticMeshWorld> world_;

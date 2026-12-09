@@ -21,7 +21,7 @@ namespace {
 using namespace JPH;
 constexpr ObjectLayer ground_layer=0,rig_layer=1;
 constexpr std::array<float,br::rig_body_count> masses{120,8,7,9,10,12};
-constexpr float wheel_radius=.30f,wheel_half_width=.055f;
+constexpr float wheel_radius=static_cast<float>(br::rig_wheel_radius),wheel_half_width=static_cast<float>(br::rig_wheel_half_width);
 constexpr float rake=25.f*std::numbers::pi_v<float>/180.f;
 constexpr float steer_limit=35.f*std::numbers::pi_v<float>/180.f;
 constexpr float swing_limit=.22f;
@@ -66,6 +66,9 @@ struct SyntheticBikeRig::Impl{
     JPH::HingeConstraint* steering{};
     JPH::SliderConstraint* fork{};
     JPH::HingeConstraint* swing{};
+    JPH::HingeConstraint* front_hinge{};
+    JPH::HingeConstraint* rear_hinge{};
+    RigActuation actuation{};
     Spring front{},rear{};
     bool faulted{};
     explicit Impl(WorldMesh m,RigInit init):ground(std::move(m)){
@@ -114,10 +117,14 @@ struct SyntheticBikeRig::Impl{
             const auto fork_q=Quat::sRotation(JPH::Vec3::sAxisZ(),rake);
             const auto arm_q=Quat::sRotation(JPH::Vec3::sAxisZ(),std::atan2(.18f,.44f));
             const auto wheel_q=Quat::sRotation(JPH::Vec3::sAxisX(),std::numbers::pi_v<float>/2);
-            add(RigPart::chassis,new BoxShape(JPH::Vec3(.38f,.19f,.15f)),wp(.70,.80),Quat::sIdentity());
-            add(RigPart::steering_head,new BoxShape(JPH::Vec3(.065f,.21f,.09f)),upper_center,fork_q);
-            add(RigPart::fork_lower,new BoxShape(JPH::Vec3(.06f,.19f,.08f)),lower_center,fork_q);
-            add(RigPart::swingarm,new BoxShape(JPH::Vec3(.23f,.045f,.09f)),arm_center,arm_q);
+            const auto box_shape=[](RigPart part){
+                const auto p=rig_box_half_extents[id(part)];
+                return new BoxShape(JPH::Vec3(static_cast<float>(p.x),static_cast<float>(p.y),static_cast<float>(p.z)));
+            };
+            add(RigPart::chassis,box_shape(RigPart::chassis),wp(.70,.80),Quat::sIdentity());
+            add(RigPart::steering_head,box_shape(RigPart::steering_head),upper_center,fork_q);
+            add(RigPart::fork_lower,box_shape(RigPart::fork_lower),lower_center,fork_q);
+            add(RigPart::swingarm,box_shape(RigPart::swingarm),arm_center,arm_q);
             add(RigPart::front_wheel,new CylinderShape(wheel_half_width,wheel_radius,.015f),front_axle,wheel_q);
             add(RigPart::rear_wheel,new CylinderShape(wheel_half_width,wheel_radius,.015f),rear_axle,wheel_q);
             steering=hinge(RigPart::chassis,RigPart::steering_head,head,axis,normal,-steer_limit,steer_limit);
@@ -129,8 +136,8 @@ struct SyntheticBikeRig::Impl{
             fork=static_cast<SliderConstraint*>(fs.Create(*bodies[id(RigPart::steering_head)],*bodies[id(RigPart::fork_lower)]));
             attach(fork);
             swing=hinge(RigPart::chassis,RigPart::swingarm,arm_pivot,JPH::Vec3::sAxisZ(),JPH::Vec3::sAxisY(),-swing_limit,swing_limit);
-            hinge(RigPart::fork_lower,RigPart::front_wheel,front_axle,JPH::Vec3::sAxisZ(),JPH::Vec3::sAxisY(),-JPH_PI,JPH_PI);
-            hinge(RigPart::swingarm,RigPart::rear_wheel,rear_axle,JPH::Vec3::sAxisZ(),JPH::Vec3::sAxisY(),-JPH_PI,JPH_PI);
+            front_hinge=hinge(RigPart::fork_lower,RigPart::front_wheel,front_axle,JPH::Vec3::sAxisZ(),JPH::Vec3::sAxisY(),-JPH_PI,JPH_PI);
+            rear_hinge=hinge(RigPart::swingarm,RigPart::rear_wheel,rear_axle,JPH::Vec3::sAxisZ(),JPH::Vec3::sAxisY(),-JPH_PI,JPH_PI);
             // Equal and opposite spring/damper forces at body-local anchors.
             // Rest lengths include explicit synthetic preload.
             front=make_spring(RigPart::steering_head,RigPart::fork_lower,
@@ -207,13 +214,48 @@ struct SyntheticBikeRig::Impl{
         auto& bi=system.GetBodyInterface();
         bi.AddForce(s.a,-e.force_b,e.a);bi.AddForce(s.b,e.force_b,e.b);
     }
-    void step(){
+    void actuate(const RigControl& input){
+        using namespace JPH;
+        auto& bi=system.GetBodyInterface();
+        const auto chassis=bodies[id(RigPart::chassis)]->GetID();
+        const auto head=bodies[id(RigPart::steering_head)]->GetID();
+        const auto rear_id=bodies[id(RigPart::rear_wheel)]->GetID();
+        const auto arm=bodies[id(RigPart::swingarm)]->GetID();
+        const auto steer_axis=bi.GetRotation(chassis)*JPH::Vec3(-std::sin(rake),std::cos(rake),0);
+        const auto axle=bi.GetRotation(rear_id)*JPH::Vec3::sAxisY();
+        actuation={};
+        actuation.steer_torque_nm=input.steer*rig_max_steer_torque_nm;
+        actuation.drive_torque_nm=input.rear_brake>0?0:input.drive*rig_max_drive_torque_nm;
+        actuation.front_brake_limit_nm=input.front_brake*rig_max_front_brake_nm;
+        actuation.rear_brake_limit_nm=input.rear_brake*rig_max_rear_brake_nm;
+        const auto steer_torque=steer_axis*static_cast<float>(actuation.steer_torque_nm);
+        // Equal/opposite reaction on chassis; positive steer rotates +X toward -Z.
+        bi.AddTorque(head,steer_torque);bi.AddTorque(chassis,-steer_torque);
+        // Direct synthetic rear axle torque, no engine/gearbox model.
+        const auto drive_torque=axle*(-static_cast<float>(actuation.drive_torque_nm));
+        bi.AddTorque(rear_id,drive_torque);bi.AddTorque(arm,-drive_torque);
+        const auto brake=[](HingeConstraint* h,double limit){
+            h->GetMotorSettings().SetTorqueLimit(static_cast<float>(limit));
+            h->SetTargetAngularVelocity(0);
+            h->SetMotorState(limit>0?EMotorState::Velocity:EMotorState::Off);
+        };
+        brake(front_hinge,actuation.front_brake_limit_nm);
+        brake(rear_hinge,actuation.rear_brake_limit_nm);
+    }
+    void step(const RigControl& input){
         if(faulted)throw std::runtime_error("rig faulted; recreate world");
+        input.validate();
+        if(input.tick!=clock.tick())throw std::invalid_argument("out-of-order rig control");
         try{
             const auto f=evaluate(front),r=evaluate(rear);
+            actuate(input);
             apply(front,f);apply(rear,r);
             const auto error=system.Update(static_cast<float>(clock.dt()),1,&temp,&jobs);
             if(error!=JPH::EPhysicsUpdateError::None)throw std::runtime_error("rig update failed");
+            actuation.front_brake_impulse_nms=input.front_brake>0?front_hinge->GetTotalLambdaMotor():0;
+            actuation.rear_brake_impulse_nms=input.rear_brake>0?rear_hinge->GetTotalLambdaMotor():0;
+            if(!std::isfinite(actuation.front_brake_impulse_nms)||!std::isfinite(actuation.rear_brake_impulse_nms))
+                throw std::runtime_error("nonfinite brake impulse");
             clock.advance();
             // Read every body after step, so nonfinite states cannot advance silently.
             (void)snapshot();
@@ -221,7 +263,7 @@ struct SyntheticBikeRig::Impl{
     }
     RigSnapshot snapshot() const{
         const auto& bi=system.GetBodyInterface();
-        RigSnapshot s;s.tick=clock.tick();
+        RigSnapshot s;s.tick=clock.tick();s.actuation=actuation;
         for(std::size_t i=0;i<bodies.size();++i){
             const auto body=bodies[i]->GetID();
             auto& out=s.bodies[i];
@@ -263,7 +305,8 @@ SyntheticBikeRig::SyntheticBikeRig(WorldMesh ground,RigInit init){
     p_=std::make_unique<Impl>(std::move(ground),init);
 }
 SyntheticBikeRig::~SyntheticBikeRig()=default;
-void SyntheticBikeRig::step(){p_->step();}
+void SyntheticBikeRig::step(){p_->step({.tick=p_->clock.tick()});}
+void SyntheticBikeRig::step(const RigControl& control){p_->step(control);}
 RigSnapshot SyntheticBikeRig::snapshot() const{return p_->snapshot();}
 const WorldMesh& SyntheticBikeRig::ground() const{return p_->ground;}
 }

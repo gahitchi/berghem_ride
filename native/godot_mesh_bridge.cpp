@@ -15,21 +15,25 @@ void BRDiagnosticMesh::_bind_methods(){
     ClassDB::bind_method(D_METHOD("describe"),&BRDiagnosticMesh::describe);
     ClassDB::bind_method(D_METHOD("raycast","origin","displacement"),&BRDiagnosticMesh::raycast);
 }
-bool BRDiagnosticMesh::load_payload(const PackedByteArray& data,const String& expected_sha256){
-    // A failed new load must not silently leave old geometry active.
-    world_.reset();
-    if(data.size()<static_cast<int64_t>(mesh_header_bytes)||data.size()>static_cast<int64_t>(mesh_max_bytes)||expected_sha256.length()!=64)return false;
+WorldMesh decode_checked_payload(const PackedByteArray& data,const String& expected_sha256){
+    if(data.size()<static_cast<int64_t>(mesh_header_bytes)||data.size()>static_cast<int64_t>(mesh_max_bytes)||expected_sha256.length()!=64)
+        throw std::invalid_argument("payload length or checksum declaration rejected");
     Ref<HashingContext> hash;hash.instantiate();
-    if(hash->start(HashingContext::HASH_SHA256)!=OK||hash->update(data)!=OK||hash->finish().hex_encode()!=expected_sha256)return false;
+    if(hash->start(HashingContext::HASH_SHA256)!=OK||hash->update(data)!=OK||hash->finish().hex_encode()!=expected_sha256)
+        throw std::invalid_argument("payload checksum rejected");
+    return decode_diagnostic_mesh(std::span<const std::uint8_t>(data.ptr(),static_cast<std::size_t>(data.size())));
+}
+bool BRDiagnosticMesh::load_payload(const PackedByteArray& data,const String& expected_sha256){
+    world_.reset();
     try{
-        auto mesh=decode_diagnostic_mesh(std::span<const std::uint8_t>(data.ptr(),static_cast<std::size_t>(data.size())));
-        world_=std::make_unique<DiagnosticMeshWorld>(std::move(mesh));
+        world_=std::make_unique<DiagnosticMeshWorld>(decode_checked_payload(data,expected_sha256));
         return true;
     }catch(const std::exception& e){UtilityFunctions::push_error(String("Diagnostic mesh rejected: ")+String(e.what()));return false;}
 }
 Ref<ArrayMesh> BRDiagnosticMesh::render_mesh() const{
-    if(!world_)return {};
-    const auto& mesh=world_->mesh();
+    return world_?build_render_mesh(world_->mesh()):Ref<ArrayMesh>();
+}
+Ref<ArrayMesh> build_render_mesh(const WorldMesh& mesh){
     PackedVector3Array positions,normals;PackedInt32Array indices;
     positions.resize(mesh.vertices.size());normals.resize(mesh.vertices.size());
     indices.resize(mesh.triangles.size()*3);

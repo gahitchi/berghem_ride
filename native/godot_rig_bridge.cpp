@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#include "godot_rig_bridge.hpp"
+#include <godot_cpp/core/class_db.hpp>
+#include <godot_cpp/variant/array.hpp>
+#include <godot_cpp/variant/quaternion.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
+using namespace godot;
+namespace {
+Vector3 v3(br::Vec3 v){return Vector3(v.x,v.y,v.z);}
+Dictionary spring(const br::RigSpringState& s){
+    Dictionary d;d["length_m"]=s.length_m;d["rate_m_s"]=s.rate_m_s;
+    d["force_n"]=s.force_n;d["elastic_energy_j"]=s.elastic_energy_j;return d;
+}
+}
+namespace br {
+void BRSyntheticRig::_bind_methods(){
+    ClassDB::bind_method(D_METHOD("load_ground","data","sha","speed"),&BRSyntheticRig::load_ground);
+    ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","drive","front_brake","rear_brake"),&BRSyntheticRig::step_ticks);
+    ClassDB::bind_method(D_METHOD("snapshot"),&BRSyntheticRig::snapshot);
+    ClassDB::bind_method(D_METHOD("geometry"),&BRSyntheticRig::geometry);
+    ClassDB::bind_method(D_METHOD("render_ground"),&BRSyntheticRig::render_ground);
+}
+bool BRSyntheticRig::load_ground(const PackedByteArray& data,const String& sha,double speed){
+    rig_.reset();faulted_=false;
+    try{
+        rig_=std::make_unique<SyntheticBikeRig>(decode_checked_payload(data,sha),RigInit{.initial_speed_m_s=speed});
+        return true;
+    }catch(const std::exception& e){
+        faulted_=true;UtilityFunctions::push_error(String("Synthetic rig rejected: ")+String(e.what()));return false;
+    }
+}
+bool BRSyntheticRig::step_ticks(int64_t expected_tick,int count,double steer,double drive,double front_brake,double rear_brake){
+    if(!rig_||faulted_||expected_tick<0||count<1||count>240)return false;
+    try{
+        RigControl c{static_cast<std::uint64_t>(expected_tick),steer,drive,front_brake,rear_brake};
+        c.validate();
+        if(c.tick!=rig_->snapshot().tick)return false;
+        for(int i=0;i<count;++i){rig_->step(c);++c.tick;}
+        return true;
+    }catch(const std::exception& e){
+        faulted_=true;UtilityFunctions::push_error(String("Synthetic rig step failed: ")+String(e.what()));return false;
+    }
+}
+Array BRSyntheticRig::geometry() const{
+    Array result;
+    for(std::size_t i=0;i<rig_body_count;++i){
+        Dictionary d;d["name"]=String(rig_part_names[i].data());
+        if(i<rig_box_half_extents.size()){
+            const auto p=rig_box_half_extents[i];
+            d["kind"]="box";d["size"]=Vector3(p.x*2,p.y*2,p.z*2);
+        }else{
+            d["kind"]="cylinder";d["radius"]=rig_wheel_radius;d["height"]=rig_wheel_half_width*2;
+        }
+        result.append(d);
+    }
+    return result;
+}
+Ref<ArrayMesh> BRSyntheticRig::render_ground() const{
+    return rig_?build_render_mesh(rig_->ground()):Ref<ArrayMesh>();
+}
+Dictionary BRSyntheticRig::snapshot() const{
+    Dictionary d;d["valid"]=false;d["faulted"]=faulted_;d["gameplay_verified"]=false;d["zontes_admitted"]=false;
+    if(!rig_||faulted_)return d;
+    try{
+        const auto s=rig_->snapshot();Array bodies;
+        for(std::size_t i=0;i<s.bodies.size();++i){
+            const auto& b=s.bodies[i];const auto& q=b.rotation_xyzw;
+            Dictionary row;row["name"]=String(rig_part_names[i].data());row["position"]=v3(b.position);
+            row["rotation"]=Quaternion(q[0],q[1],q[2],q[3]);
+            row["velocity"]=v3(b.linear_velocity);row["angular_velocity"]=v3(b.angular_velocity);row["mass_kg"]=b.mass_kg;
+            bodies.append(row);
+        }
+        Dictionary a;
+        a["steer_torque_nm"]=s.actuation.steer_torque_nm;a["drive_torque_nm"]=s.actuation.drive_torque_nm;
+        a["front_brake_limit_nm"]=s.actuation.front_brake_limit_nm;a["rear_brake_limit_nm"]=s.actuation.rear_brake_limit_nm;
+        a["front_brake_impulse_nms"]=s.actuation.front_brake_impulse_nms;a["rear_brake_impulse_nms"]=s.actuation.rear_brake_impulse_nms;
+        d["tick"]=static_cast<int64_t>(s.tick);d["bodies"]=bodies;d["center_of_mass"]=v3(s.center_of_mass);
+        d["mass_kg"]=s.total_mass_kg;d["steering_rad"]=s.steering_rad;d["fork_displacement_m"]=s.fork_displacement_m;
+        d["swingarm_rad"]=s.swingarm_rad;d["front_spin_rad_s"]=s.front_spin_rad_s;d["rear_spin_rad_s"]=s.rear_spin_rad_s;
+        d["front"]=spring(s.front);d["rear"]=spring(s.rear);d["actuation"]=a;
+        d["translational_kinetic_j"]=s.translational_kinetic_j;d["gravitational_potential_j"]=s.gravitational_potential_j;
+        d["valid"]=true;
+    }catch(const std::exception& e){UtilityFunctions::push_error(String("Synthetic rig snapshot rejected: ")+String(e.what()));}
+    return d;
+}
+}

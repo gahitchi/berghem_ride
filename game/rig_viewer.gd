@@ -1,0 +1,190 @@
+# SPDX-License-Identifier: GPL-3.0-only
+extends Node3D
+# Diagnostic mechanical scene, no Godot physics nodes or balance controller.
+const MAX_PAYLOAD := 96 + 65536 * 16 + 131072 * 20
+const MAX_MANIFEST := 32 * 1024 * 1024
+var rig: RefCounted
+var body_nodes: Array[MeshInstance3D] = []
+var data: PackedByteArray
+var checksum := ""
+var initial_speed := 0.0
+var state: Dictionary = {}
+var running := false
+var failed := false
+var status: Label
+var camera: Camera3D
+var focused := true
+var ticks_per_callback := 0
+
+func _ready() -> void:
+    var hud := CanvasLayer.new()
+    add_child(hud)
+    status = Label.new()
+    status.position = Vector2(16,16)
+    hud.add_child(status)
+    var args := OS.get_cmdline_user_args()
+    if args.size() < 1 or args.size() > 2:
+        _fail("Supply engineering ground directory and optional initial speed (m/s)")
+        return
+    if args.size() == 2:
+        if not args[1].is_valid_float():
+            _fail("Invalid initial speed")
+            return
+        initial_speed = args[1].to_float()
+    if not is_finite(initial_speed) or initial_speed < 0 or initial_speed > 20:
+        _fail("Initial speed must be 0–20 m/s")
+        return
+    if Engine.physics_ticks_per_second <= 0 or 240 % Engine.physics_ticks_per_second != 0:
+        _fail("Non-integral native tick schedule")
+        return
+    ticks_per_callback = int(240 / Engine.physics_ticks_per_second)
+    var folder: String = args[0]
+    var mf := FileAccess.open(folder.path_join("manifest.json"),FileAccess.READ)
+    if mf == null or mf.get_length() > MAX_MANIFEST:
+        _fail("Engineering manifest missing or oversized")
+        return
+    var m = JSON.parse_string(mf.get_as_text())
+    mf.close()
+    if not m is Dictionary or m.get("tile_id","") != "synthetic-engineering-ground-v1" or m.get("synthetic_geometry",false) != true or m.get("production_admitted",true) != false:
+        _fail("Only synthetic engineering ground is permitted")
+        return
+    checksum = str(m.get("payload_sha256",""))
+    var file := FileAccess.open(folder.path_join("mesh.brmesh"),FileAccess.READ)
+    if file == null or file.get_length() > MAX_PAYLOAD or file.get_length() != int(m.get("payload_bytes",-1)):
+        _fail("Invalid engineering mesh payload")
+        return
+    data = file.get_buffer(file.get_length())
+    file.close()
+    if not ClassDB.class_exists("BRSyntheticRig"):
+        _fail("Native rig extension unavailable")
+        return
+    rig = ClassDB.instantiate("BRSyntheticRig")
+    if not rig.load_ground(data,checksum,initial_speed):
+        _fail("Native rig rejected")
+        return
+    var ground := MeshInstance3D.new()
+    ground.mesh = rig.render_ground()
+    if ground.mesh == null:
+        _fail("Native render mesh unavailable")
+        return
+    ground.material_override = material(Color(0.35,0.40,0.37))
+    add_child(ground)
+    for desc in rig.geometry():
+        var node := MeshInstance3D.new()
+        node.name = str(desc["name"])
+        if desc["kind"] == "box":
+            var shape := BoxMesh.new()
+            shape.size = desc["size"]
+            node.mesh = shape
+            node.material_override = material(Color(0.93,0.39,0.10) if desc["name"] == "chassis" else Color(0.30,0.47,0.70))
+        else:
+            var shape := CylinderMesh.new()
+            shape.top_radius = desc["radius"]
+            shape.bottom_radius = desc["radius"]
+            shape.height = desc["height"]
+            node.mesh = shape
+            node.material_override = material(Color(0.12,0.12,0.14))
+            # Nonphysical marker makes wheel spin visible.
+            var marker := MeshInstance3D.new()
+            var marker_mesh := BoxMesh.new()
+            marker_mesh.size = Vector3(0.035,0.012,0.12)
+            marker.mesh = marker_mesh
+            marker.position = Vector3(0.14,shape.height*0.5+0.006,0)
+            marker.material_override = material(Color(0.9,0.8,0.4))
+            node.add_child(marker)
+        add_child(node)
+        body_nodes.append(node)
+    camera = Camera3D.new()
+    add_child(camera)
+    camera.current = true
+    camera.far = 400
+    var light := DirectionalLight3D.new()
+    add_child(light)
+    light.rotation_degrees = Vector3(-50,-30,0)
+    light.shadow_enabled = true
+    state = rig.snapshot()
+    _mirror()
+
+func material(color: Color) -> StandardMaterial3D:
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    mat.roughness = 0.85
+    return mat
+
+func _fail(reason: String) -> void:
+    failed = true
+    running = false
+    set_physics_process(false)
+    push_error(reason)
+    status.text = "RIG FAULT: " + reason + "\nClose scene and inspect terminal logs."
+
+func _mirror() -> void:
+    if not state.get("valid",false) or state["bodies"].size() != body_nodes.size():
+        _fail("Snapshot invalid")
+        return
+    for i in range(body_nodes.size()):
+        var row: Dictionary = state["bodies"][i]
+        body_nodes[i].position = row["position"]
+        body_nodes[i].quaternion = row["rotation"]
+    var target: Vector3 = state["bodies"][0]["position"]
+    # Fixed world-relative view, never modifies physical pose.
+    camera.position = target + Vector3(-2.8,1.8,3.8)
+    camera.look_at(target)
+    var velocity: Vector3 = state["bodies"][0]["velocity"]
+    var a: Dictionary = state["actuation"]
+    status.text = ("Synthetic mechanical rig | %s | tick %d\n" +
+        "W drive | A/D steer torque | S front brake | X rear brake | P pause | R reset\n" +
+        "Speed %.2f km/h | steer %.2f deg | fork %.1f mm\n" +
+        "Spring forces %.0f / %.0f N | drive %.1f Nm | brake limits %.1f / %.1f Nm\n" +
+        "No balance assist, engine model or calibrated tires. Not the Zontes.") % [
+        "RUNNING" if running else "PAUSED",state["tick"],velocity.length()*3.6,
+        rad_to_deg(state["steering_rad"]),state["fork_displacement_m"]*1000,
+        state["front"]["force_n"],state["rear"]["force_n"],a["drive_torque_nm"],
+        a["front_brake_limit_nm"],a["rear_brake_limit_nm"]]
+
+func _physics_process(_delta: float) -> void:
+    if not running or failed or not focused:
+        return
+    var steer := float(Input.is_physical_key_pressed(KEY_A))-float(Input.is_physical_key_pressed(KEY_D))
+    var drive := float(Input.is_physical_key_pressed(KEY_W))
+    var front := float(Input.is_physical_key_pressed(KEY_S))
+    var rear := float(Input.is_physical_key_pressed(KEY_X))
+    var expected: int = state["tick"]
+    if not rig.step_ticks(expected,ticks_per_callback,steer,drive,front,rear):
+        _fail("Native step rejected")
+        return
+    state = rig.snapshot()
+    if not state.get("valid",false) or int(state["tick"]) != expected+ticks_per_callback:
+        _fail("Native tick continuity failure")
+        return
+    var p: Vector3 = state["bodies"][0]["position"]
+    if p.x < 0 or p.x > 120 or absf(p.z)>6 or p.y < -1:
+        running = false
+        _mirror()
+        status.text += "\nStopped: rig left flat station. Reset with R."
+        return
+    _mirror()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+    if failed or rig == null or not focused:
+        return
+    if event is InputEventKey and event.pressed and not event.echo:
+        if event.physical_keycode == KEY_P:
+            running = not running
+            _mirror()
+        elif event.physical_keycode == KEY_R:
+            running = false
+            if not rig.load_ground(data,checksum,initial_speed):
+                _fail("Reset failed")
+                return
+            state = rig.snapshot()
+            _mirror()
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+        focused = false
+        running = false
+        if status != null and not failed and state.get("valid",false):
+            _mirror()
+    elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+        focused = true

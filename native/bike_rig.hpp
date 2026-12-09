@@ -8,6 +8,25 @@ enum class RigPart:std::size_t {chassis,steering_head,fork_lower,swingarm,front_
 inline constexpr std::size_t rig_body_count=static_cast<std::size_t>(RigPart::count);
 inline constexpr std::array<std::string_view,rig_body_count> rig_part_names{
     "chassis","steering_head","fork_lower","swingarm","front_wheel","rear_wheel"};
+// Geometry constants describe the synthetic collision primitives, in body-local axes.
+inline constexpr std::array<Vec3,4> rig_box_half_extents{{
+    {.38,.19,.15},{.065,.21,.09},{.06,.19,.08},{.23,.045,.09}}};
+inline constexpr double rig_wheel_radius=.30,rig_wheel_half_width=.055;
+inline constexpr double rig_max_steer_torque_nm=12,rig_max_drive_torque_nm=60;
+inline constexpr double rig_max_front_brake_nm=100,rig_max_rear_brake_nm=60;
+struct RigControl{
+    std::uint64_t tick{};
+    double steer{},drive{},front_brake{},rear_brake{};
+    void validate() const{
+        const auto unit=[](double x){return std::isfinite(x)&&x>=0&&x<=1;};
+        if(!std::isfinite(steer)||steer<-1||steer>1||!unit(drive)||!unit(front_brake)||!unit(rear_brake))
+            throw std::invalid_argument("invalid synthetic rig control");
+    }
+};
+struct RigActuation{
+    double steer_torque_nm{},drive_torque_nm{},front_brake_limit_nm{},rear_brake_limit_nm{};
+    double front_brake_impulse_nms{},rear_brake_impulse_nms{};
+};
 struct RigBodyState{
     Vec3 position,linear_velocity,angular_velocity;
     std::array<double,4> rotation_xyzw{};
@@ -23,6 +42,7 @@ struct RigSnapshot{
     double steering_rad{},fork_displacement_m{},swingarm_rad{};
     double front_spin_rad_s{},rear_spin_rad_s{};
     Vec3 center_of_mass;
+    RigActuation actuation;
     double total_mass_kg{},translational_kinetic_j{},gravitational_potential_j{};
 };
 struct RigInit{
@@ -41,6 +61,7 @@ public:
     SyntheticBikeRig(const SyntheticBikeRig&)=delete;
     SyntheticBikeRig& operator=(const SyntheticBikeRig&)=delete;
     void step();
+    void step(const RigControl& control);
     RigSnapshot snapshot() const;
     const WorldMesh& ground() const;
 };
