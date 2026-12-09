@@ -1,5 +1,6 @@
 /build*/
 /game/.godot/
+/game/bin/
 /cache/
 /output/
 /receipts/
