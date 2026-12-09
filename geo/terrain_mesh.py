@@ -15,7 +15,7 @@ import tempfile
 import numpy as np
 from osgeo import gdal
 from geo.archive import digest
-from geo.world_mesh import Mesh,encode,decode,sha256,UNKNOWN_MATERIAL
+from geo.world_mesh import Mesh,encode,decode,sha256,UNKNOWN_MATERIAL,publish
 
 ARCHIVE_SHA="6ff0d37eb80582a32f3fe0b51ec404f114cdcd76e6d94a5b2868332a0b72f291"
 MOSAIC_SHA="77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b"
@@ -135,24 +135,6 @@ def read_tile(mosaic,receipt,tile_x,tile_y):
         release_rights_reviewed=False,world_compiler_admitted=False,
         diagnostic_geometry=True,production_admitted=False)
     return payload,report
-
-def publish(output,payload,report):
-    output=Path(output)
-    output.parent.mkdir(parents=True,exist_ok=True)
-    # Exclusively reserve destination; manifest published last as completion marker.
-    output.mkdir()
-    try:
-        for name,data in (("mesh.brmesh",payload),("manifest.json",(json.dumps(report,indent=2,sort_keys=True,allow_nan=False)+"\n").encode())):
-            with tempfile.NamedTemporaryFile(dir=output,delete=False) as f:
-                tmp=Path(f.name)
-                try:
-                    f.write(data);f.flush();os.fsync(f.fileno())
-                    os.link(tmp,output/name)
-                finally:tmp.unlink(missing_ok=True)
-    except BaseException:
-        for name in ("mesh.brmesh","manifest.json"):(output/name).unlink(missing_ok=True)
-        output.rmdir()
-        raise
 
 def main():
     p=argparse.ArgumentParser()

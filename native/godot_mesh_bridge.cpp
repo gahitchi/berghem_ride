@@ -59,6 +59,7 @@ Dictionary BRDiagnosticMesh::describe() const{
     for(double x:{m.origin.east,m.origin.north,m.origin.height})origin.append(x);
     for(double x:m.bounds)bounds.append(x);
     out["origin_east_north_height"]=origin;out["local_bounds"]=bounds;
+    out["mesh_version"]=static_cast<int64_t>(m.version);
     out["vertices"]=static_cast<int64_t>(m.vertices.size());
     out["triangles"]=static_cast<int64_t>(m.triangles.size());
     return out;

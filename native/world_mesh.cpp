@@ -35,6 +35,7 @@ std::array<double,6> calculate_bounds(const WorldMesh& mesh){
 }
 }
 void validate_diagnostic_mesh(const WorldMesh& mesh){
+    if(mesh.version!=1&&mesh.version!=2)throw std::invalid_argument("unsupported diagnostic version");
     const auto nv=mesh.vertices.size(),nt=mesh.triangles.size();
     if(nv>mesh_max_vertices||nt>mesh_max_triangles||(nv==0)!=(nt==0))
         throw std::invalid_argument("mesh counts rejected");
@@ -51,11 +52,13 @@ void validate_diagnostic_mesh(const WorldMesh& mesh){
     std::vector<bool> used(nv,false);
     for(const auto& t:mesh.triangles){
         auto [a,b,c]=t.indices;
-        if(a>=nv||b>=nv||c>=nv||a==b||b==c||a==c||t.material!=0)
+        if(a>=nv||b>=nv||c>=nv||a==b||b==c||a==c||(mesh.version==1?t.material!=0:t.material>2))
             throw std::invalid_argument("invalid triangle indices/material");
         auto p=mesh.vertices[a].position,q=mesh.vertices[b].position,r=mesh.vertices[c].position;
-        const double cy=(q.z-p.z)*(r.x-p.x)-(q.x-p.x)*(r.z-p.z);
-        if(!std::isfinite(cy)||cy<=0)throw std::invalid_argument("non-upward or degenerate triangle");
+        const Vec3 u{q.x-p.x,q.y-p.y,q.z-p.z},v{r.x-p.x,r.y-p.y,r.z-p.z};
+        const Vec3 cross{u.y*v.z-u.z*v.y,u.z*v.x-u.x*v.z,u.x*v.y-u.y*v.x};
+        if(!cross.finite()||(mesh.version==1?cross.y<=0:(cross.x==0&&cross.y==0&&cross.z==0)))
+            throw std::invalid_argument("invalid triangle geometry for version");
         used[a]=used[b]=used[c]=true;
     }
     if(std::find(used.begin(),used.end(),false)!=used.end())throw std::invalid_argument("unused mesh vertex");
@@ -66,11 +69,13 @@ WorldMesh decode_diagnostic_mesh(std::span<const std::uint8_t> bytes){
     if(bytes.size()<mesh_header_bytes||bytes.size()>mesh_max_bytes||std::memcmp(bytes.data(),"BRMESH01",8)!=0)
         throw std::invalid_argument("mesh signature or length rejected");
     Reader r(bytes.subspan(8));
-    if(r.u32()!=1||r.u32()!=0)throw std::invalid_argument("unsupported version/admission");
+    const auto version=r.u32();
+    if((version!=1&&version!=2)||r.u32()!=0)throw std::invalid_argument("unsupported version/admission");
     const auto nv=r.u32(),nt=r.u32();
     if(nv>mesh_max_vertices||nt>mesh_max_triangles||bytes.size()!=mesh_header_bytes+nv*mesh_vertex_bytes+nt*mesh_triangle_bytes)
         throw std::invalid_argument("mesh count/length mismatch");
     WorldMesh mesh;
+    mesh.version=version;
     mesh.origin={r.f64(),r.f64(),r.f64()};
     for(auto& x:mesh.bounds)x=r.f64();
     mesh.vertices.reserve(nv);mesh.triangles.reserve(nt);

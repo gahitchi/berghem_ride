@@ -16,6 +16,7 @@ struct WorldMesh {
     std::array<double,6> bounds{};
     std::vector<MeshVertex> vertices;
     std::vector<MeshTriangle> triangles;
+    std::uint32_t version{1};
 };
 WorldMesh decode_diagnostic_mesh(std::span<const std::uint8_t> bytes);
 void validate_diagnostic_mesh(const WorldMesh& mesh);
