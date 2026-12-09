@@ -14,12 +14,29 @@ HOST = "https://www.dati.lombardia.it"
 VIEW = "j5ii-5h6k"
 EXPECTED = "comune_bergamo_modello_digitale_del_terreno_dtm.zip"
 
+def normalized_filename(name):
+    if not isinstance(name, str) or "/" in name or "\\" in name:
+        return None
+    return re.sub(r"[ _-]+", "_", name.strip().casefold())
+
+def metadata_summary(meta):
+    fields = ("id", "name", "displayType", "viewType", "blobFilename",
+              "blobId", "blobMimeType", "blobFileSize")
+    result = {k: meta[k] for k in fields if k in meta}
+    result["top_level_keys"] = sorted(meta)
+    nested = meta.get("metadata") or {}
+    result["metadata_keys"] = sorted(nested)
+    result["attachments"] = [
+        {k: item[k] for k in ("name", "filename", "assetId", "blobId") if k in item}
+        for item in nested.get("attachments", []) if isinstance(item, dict)]
+    return result
+
 def distribution(meta):
     if meta.get("id") != VIEW:
         raise ValueError("unexpected portal dataset identity")
     options = []
     def add(filename, asset, blob):
-        if not isinstance(filename,str) or filename.casefold()!=EXPECTED.casefold():
+        if normalized_filename(filename) != normalized_filename(EXPECTED):
             return
         ident = asset or blob
         if not isinstance(ident,str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,256}",ident) or ident in (".",".."):
@@ -58,6 +75,7 @@ def main():
         meta=json.loads(metadata.read_text())
         r["portal_metadata_acquired"]=True
         r["title"]=meta.get("name")
+        r["portal_distribution_metadata"]=metadata_summary(meta)
         r["source_url"]=distribution(meta)
         fetch(r["source_url"],archive,512*1024*1024,240)
         r.update(inventory(archive))

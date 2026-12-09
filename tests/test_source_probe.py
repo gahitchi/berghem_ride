@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import unittest
-from geo.source_probe import distribution, VIEW, EXPECTED, HOST
+from geo.source_probe import distribution, metadata_summary, VIEW, EXPECTED, HOST
 
 class ProbeTests(unittest.TestCase):
     def test_blob(self):
@@ -17,3 +17,17 @@ class ProbeTests(unittest.TestCase):
     def test_ambiguous(self):
         m={"id":VIEW,"blobFilename":EXPECTED,"blobId":"abc","metadata":{"attachments":[{"filename":EXPECTED,"assetId":"xyz"}]}}
         with self.assertRaises(ValueError): distribution(m)
+    def test_normalized_name(self):
+        filename = EXPECTED.replace("_", " ").upper()
+        self.assertEqual(distribution(dict(id=VIEW,blobFilename=filename,blobId="abc")),
+                         HOST+"/api/assets/abc?download=true")
+    def test_filename_path_rejected(self):
+        with self.assertRaises(ValueError):
+            distribution(dict(id=VIEW,blobFilename="../"+EXPECTED,blobId="abc"))
+    def test_metadata_summary(self):
+        meta={"id":VIEW,"blobFilename":"unexpected.zip","owner":{"email":"not included"},
+              "metadata":{"attachments":[{"filename":"candidate.zip","blobId":"abc","extra":"ignored"}]}}
+        result=metadata_summary(meta)
+        self.assertEqual(result["blobFilename"],"unexpected.zip")
+        self.assertNotIn("owner",result)
+        self.assertEqual(result["attachments"],[{"filename":"candidate.zip","blobId":"abc"}])

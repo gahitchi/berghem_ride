@@ -45,6 +45,9 @@ if(BR_JOLT)
 endif()
 if(BR_GODOT)
   set(GODOTCPP_TARGET template_debug CACHE STRING "" FORCE)
+  # The native boundary handles validation errors with C++ exceptions.
+  # godot-cpp otherwise propagates -fno-exceptions to consumers.
+  set(GODOTCPP_DISABLE_EXCEPTIONS OFF CACHE BOOL "" FORCE)
   # Full upstream API: internal godot-cpp sources also require generated classes.
   # Clear previous restricted profiles even in an existing build directory.
   set(GODOTCPP_BUILD_PROFILE "" CACHE PATH "" FORCE)
