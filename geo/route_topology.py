@@ -136,6 +136,65 @@ def rows_from_response(data):
             rows.append((name,oid,i,p))
     return rows,names
 
+def tree_path(rows,start,end):
+    """Return unique source path on a tree; keep unused edges accounted for."""
+    adj,edges,dups=graph(rows)
+    comps=components(adj)
+    if len(comps)!=1 or len(edges)!=len(adj)-1 or start not in adj or end not in adj:
+        return None
+    route=shortest(adj,edges,[start],[end],max_length=10000)
+    if route is None:return None
+    used={edge_key(tuple(e["from_xy"]),tuple(e["to_xy"])) for e in route["edges"]}
+    unused=[e for k,e in edges.items() if k not in used]
+    total=sum(e["length_m"] for e in edges.values())
+    remaining=sum(e["length_m"] for e in unused)
+    if abs(total-route["length_m"]-remaining)>1e-6:
+        raise ValueError("source edge length accounting mismatch")
+    route.update(total_unique_street_length_m=total,
+        unused_source_edge_count=len(unused),unused_source_length_m=remaining,
+        entire_street_traversed=not unused,
+        # Source identities retained even when a branch isn't part of the through-road.
+        unused_source_edges=[dict(from_xy=list(e["a"]),to_xy=list(e["b"]),length_m=e["length_m"],
+            source_edges=[dict(street=s[0],objectid=s[1],path_index=s[2],segment_index=s[3]) for s in e["sources"]])
+            for e in unused])
+    return route
+
+def ordered_middle(named,joins,connector,entrance):
+    # Reuse actual named source object and path identifiers, not synthetic IDs.
+    road_rows=defaultdict(list)
+    for f in named["features"]:
+        a=f["attributes"];key=TARGETS.get(normalize(a["toponimo"]))
+        if key in PRIMARY:
+            road_rows[key].extend((a["toponimo"],a["OBJECTID"],i,p)
+                for i,p in enumerate(f["geometry"]["paths"]))
+    if connector is None or len(entrance)!=1 or any(joins[i]["shared_vertex_count"]!=1 for i in (0,2,3)):
+        return None
+    mura,beltrami,cavagnis,san=PRIMARY[1:]
+    j_bc=tuple(joins[2]["shared_vertices"][0]);j_cs=tuple(joins[3]["shared_vertices"][0])
+    specs=[(mura,next(iter(entrance)),tuple(connector["start_xy"])),
+           (beltrami,tuple(connector["end_xy"]),j_bc),(cavagnis,j_bc,j_cs)]
+    sections=[]
+    for key,start,end in specs:
+        route=tree_path(road_rows[key],start,end)
+        if route is None:return None
+        sections.append(dict(street=key,**route))
+    # Insert the actual connector after the full Mura, not a straight link.
+    sections.insert(1,dict(street="largo_colle_aperto",**connector))
+    if not sections[0]["entire_street_traversed"]:
+        raise ValueError("required Mura section truncated")
+    for a,b in zip(sections,sections[1:]):
+        if a["end_xy"]!=b["start_xy"]:raise ValueError("section vertex mismatch")
+    # Retain both possible directions along San Vigilio: user endpoint not fixed.
+    adj,_,_=graph(road_rows[san])
+    ends=sorted(p for p,links in adj.items() if len(links)==1)
+    alternatives=[tree_path(road_rows[san],j_cs,p) for p in ends]
+    return dict(sections=sections,
+        subtotal_horizontal_m=sum(r["length_m"] for r in sections),
+        san_vigilio_endpoint_candidates=[r for r in alternatives if r is not None],
+        lower_funicular_start_resolved=False,san_vigilio_end_resolved=False,
+        whole_cavagnis_world_geometry_retained=True,
+        route_fully_defined=False,physical_connectivity_verified=False)
+
 def audit(named,local):
     paths=named_paths(named)
     rows,names=rows_from_response(local)
@@ -170,6 +229,7 @@ def audit(named,local):
         nearest_mura_exit_to_connector_vertex_m=near(exit_candidates),
         nearest_beltrami_to_connector_vertex_m=near(vertices[beltrami]),
         colle_aperto_connector=route,
+        ordered_middle_candidate=ordered_middle(named,joins,route,entrance),
         whole_mura_simple_chain=by_road[mura]["single_simple_chain"],
         whole_cavagnis_simple_chain=by_road[PRIMARY[3]]["single_simple_chain"],
         exact_source_graph_only=True,road_access_verified=False,
@@ -203,6 +263,13 @@ def main():
         compact={**r}
         if r.get("colle_aperto_connector"):
             compact["colle_aperto_connector"]={k:v for k,v in r["colle_aperto_connector"].items() if k!="edges"}
+        if r.get("ordered_middle_candidate"):
+            middle=r["ordered_middle_candidate"]
+            def slim(section):
+                return {k:v for k,v in section.items() if k not in ("edges","unused_source_edges")}
+            compact["ordered_middle_candidate"]={**middle,
+                "sections":[slim(s) for s in middle["sections"]],
+                "san_vigilio_endpoint_candidates":[slim(s) for s in middle["san_vigilio_endpoint_candidates"]]}
         print(json.dumps(compact,sort_keys=True,allow_nan=False))
     return 0 if r["source_inspected"] else 1
 if __name__=="__main__":

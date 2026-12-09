@@ -27,15 +27,27 @@ jobs:
       - run: python3 -m unittest discover -s tests -p test_route_topology.py -v
       - name: Resolve Colle Aperto source-vertex topology
         run: python3 -m geo.route_topology cache/san-vigilio/streets.json --output cache/route-topology
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: br01-topology-receipt
+          path: |
+            cache/san-vigilio/receipt.json
+            cache/route-topology/receipt.json
+          if-no-files-found: warn
+  cadastre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m geo.san_vigilio --output cache/san-vigilio
       - name: Audit municipal road elements along priority corridor
         run: python3 -m geo.road_reference cache/san-vigilio/streets.json --output cache/road-reference
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: san-vigilio-source-receipt
+          name: municipal-cadastre-geometry-receipt
           path: |
-            cache/san-vigilio/receipt.json
             cache/road-reference/receipt.json
             cache/road-reference/profile.json
-            cache/route-topology/receipt.json
           if-no-files-found: warn

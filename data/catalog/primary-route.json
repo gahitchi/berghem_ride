@@ -43,5 +43,18 @@
   "closed_loop": false,
   "retain_citta_alta_mvp": true,
   "route_connectivity_verified": false,
-  "production_admitted": false
+  "production_admitted": false,
+  "horizontal_topology_evidence": {
+    "receipt": "https://github.com/gahitchi/berghem_ride/actions/runs/48271312774",
+    "colle_aperto": {
+      "street": "Largo Colle Aperto",
+      "length_m": 68.65949318447898,
+      "edge_count": 13,
+      "exact_vertex_path": true
+    },
+    "all_primary_streets_connected_in_source": true,
+    "full_mura_simple_chain": true,
+    "cavagnis_source_branch_count": 1,
+    "physical_connectivity_verified": false
+  }
 }
