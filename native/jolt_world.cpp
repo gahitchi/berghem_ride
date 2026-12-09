@@ -10,6 +10,7 @@
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/Physics/Collision/Shape/SphereShape.h>
 #include "jolt_world.hpp"
+#include "fixture_geometry.hpp"
 namespace {
 using namespace JPH;
 struct Runtime {
@@ -50,10 +51,10 @@ struct JoltWorld::Impl {
         system.Init(64,0,128,128,broad,object_broad,pair);
         system.SetGravity(JPH::Vec3(0,-9.81f,0));
         auto& bi=system.GetBodyInterface();
-        BodyCreationSettings f(new BoxShape(JPH::Vec3(20,0.5f,20)),RVec3(0,-0.5,0),Quat::sIdentity(),EMotionType::Static,ground);
+        BodyCreationSettings f(new BoxShape(JPH::Vec3(fixture::floor_half_extent.x,fixture::floor_half_extent.y,fixture::floor_half_extent.z)),RVec3(fixture::floor_center.x,fixture::floor_center.y,fixture::floor_center.z),Quat::sIdentity(),EMotionType::Static,ground);
         floor=bi.CreateAndAddBody(f,EActivation::DontActivate);
         if(floor.IsInvalid())throw std::runtime_error("floor allocation failed");
-        BodyCreationSettings b(new SphereShape(0.5f),RVec3(0,2,0),Quat::sIdentity(),EMotionType::Dynamic,moving);
+        BodyCreationSettings b(new SphereShape(static_cast<float>(fixture::sphere_radius)),RVec3(fixture::sphere_initial.x,fixture::sphere_initial.y,fixture::sphere_initial.z),Quat::sIdentity(),EMotionType::Dynamic,moving);
         b.mLinearDamping=0; b.mAngularDamping=0; b.mRestitution=0;
         body=bi.CreateAndAddBody(b,EActivation::Activate);
         if(body.IsInvalid()){bi.RemoveBody(floor);bi.DestroyBody(floor);throw std::runtime_error("body allocation failed");}

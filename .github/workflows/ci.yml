@@ -46,8 +46,10 @@ jobs:
           set -o pipefail
           mkdir -p receipts
           ./build/br_jolt_tests | tee receipts/jolt.jsonl
+          ./build/br_fixture_trace > receipts/native-trace.json
           ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --editor --import
           ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --script res://qualify.gd | tee receipts/godot.log
+          python3 -m geo.runtime_parity receipts/native-trace.json receipts/godot.log --output receipts/runtime-parity.json
           git rev-parse HEAD > receipts/commit.txt
       - uses: actions/upload-artifact@v4
         with:
