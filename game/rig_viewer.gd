@@ -8,6 +8,7 @@ var body_nodes: Array[MeshInstance3D] = []
 var data: PackedByteArray
 var checksum := ""
 var initial_speed := 0.0
+var rounded_tread := false
 var state: Dictionary = {}
 var running := false
 var failed := false
@@ -23,6 +24,9 @@ func _ready() -> void:
     status.position = Vector2(16,16)
     hud.add_child(status)
     var args := OS.get_cmdline_user_args()
+    if args.size() > 0 and args[args.size()-1] == "--rounded-tread":
+        rounded_tread = true
+        args.remove_at(args.size()-1)
     if args.size() < 1 or args.size() > 2:
         _fail("Supply engineering ground directory and optional initial speed (m/s)")
         return
@@ -59,7 +63,7 @@ func _ready() -> void:
         _fail("Native rig extension unavailable")
         return
     rig = ClassDB.instantiate("BRSyntheticRig")
-    if not rig.load_ground(data,checksum,initial_speed):
+    if not rig.load_ground_mode(data,checksum,initial_speed,rounded_tread):
         _fail("Native rig rejected")
         return
     var ground := MeshInstance3D.new()
@@ -141,6 +145,11 @@ func _mirror() -> void:
         rad_to_deg(state["steering_rad"]),state["fork_displacement_m"]*1000,
         state["front"]["force_n"],state["rear"]["force_n"],a["drive_torque_nm"],
         a["front_brake_limit_nm"],a["rear_brake_limit_nm"]]
+    status.text += "\nContact mode: " + str(state["contact_mode"])
+    if rounded_tread:
+        var tires: Array = state["tires"]
+        if tires[0]["evaluated"] and tires[1]["evaluated"]:
+            status.text += "\nLast step tire loads %.0f / %.0f N | slip %.3f / %.3f | grip %.0f / %.0f%%" % [tires[0]["load_n"],tires[1]["load_n"],tires[0]["slip_ratio"],tires[1]["slip_ratio"],100*tires[0]["friction_utilization"],100*tires[1]["friction_utilization"]]
 
 func _physics_process(_delta: float) -> void:
     if not running or failed or not focused:
@@ -174,7 +183,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
             _mirror()
         elif event.physical_keycode == KEY_R:
             running = false
-            if not rig.load_ground(data,checksum,initial_speed):
+            if not rig.load_ground_mode(data,checksum,initial_speed,rounded_tread):
                 _fail("Reset failed")
                 return
             state = rig.snapshot()

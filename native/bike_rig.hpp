@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
 #include "world_mesh.hpp"
+#include "tire_contact.hpp"
 #include <memory>
 #include <string_view>
 namespace br {
@@ -35,6 +36,13 @@ struct RigBodyState{
 struct RigSpringState{
     double length_m{},rate_m_s{},force_n{},elastic_energy_j{};
 };
+enum class RigContactMode {primitive,rounded_tread};
+struct RigTireTelemetry{
+    bool evaluated{};
+    std::uint64_t input_tick{};
+    std::uint32_t triangle_index{};
+    TireResult result;
+};
 struct RigSnapshot{
     std::uint64_t tick{};
     std::array<RigBodyState,rig_body_count> bodies{};
@@ -43,12 +51,15 @@ struct RigSnapshot{
     double front_spin_rad_s{},rear_spin_rad_s{};
     Vec3 center_of_mass;
     RigActuation actuation;
+    RigContactMode contact_mode{RigContactMode::primitive};
+    std::array<RigTireTelemetry,2> tires{}; // front, rear
     double total_mass_kg{},translational_kinetic_j{},gravitational_potential_j{};
 };
 struct RigInit{
     // Ground reference under rear axle, +X forward. Flat straight only.
     Vec3 ground_reference{10,0,0};
     double initial_speed_m_s{};
+    RigContactMode contact_mode{RigContactMode::primitive};
 };
 // Synthetic mechanical rig, NOT the Zontes or production bike. Fixed
 // parameters have no conversion path from the incomplete Zontes profile.

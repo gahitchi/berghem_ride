@@ -15,15 +15,19 @@ Dictionary spring(const br::RigSpringState& s){
 namespace br {
 void BRSyntheticRig::_bind_methods(){
     ClassDB::bind_method(D_METHOD("load_ground","data","sha","speed"),&BRSyntheticRig::load_ground);
+    ClassDB::bind_method(D_METHOD("load_ground_mode","data","sha","speed","rounded"),&BRSyntheticRig::load_ground_mode);
     ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","drive","front_brake","rear_brake"),&BRSyntheticRig::step_ticks);
     ClassDB::bind_method(D_METHOD("snapshot"),&BRSyntheticRig::snapshot);
     ClassDB::bind_method(D_METHOD("geometry"),&BRSyntheticRig::geometry);
     ClassDB::bind_method(D_METHOD("render_ground"),&BRSyntheticRig::render_ground);
 }
 bool BRSyntheticRig::load_ground(const PackedByteArray& data,const String& sha,double speed){
+    return load_ground_mode(data,sha,speed,false);
+}
+bool BRSyntheticRig::load_ground_mode(const PackedByteArray& data,const String& sha,double speed,bool rounded){
     rig_.reset();faulted_=false;
     try{
-        rig_=std::make_unique<SyntheticBikeRig>(decode_checked_payload(data,sha),RigInit{.initial_speed_m_s=speed});
+        rig_=std::make_unique<SyntheticBikeRig>(decode_checked_payload(data,sha),RigInit{.initial_speed_m_s=speed,.contact_mode=rounded?RigContactMode::rounded_tread:RigContactMode::primitive});
         return true;
     }catch(const std::exception& e){
         faulted_=true;UtilityFunctions::push_error(String("Synthetic rig rejected: ")+String(e.what()));return false;
@@ -79,6 +83,19 @@ Dictionary BRSyntheticRig::snapshot() const{
         d["swingarm_rad"]=s.swingarm_rad;d["front_spin_rad_s"]=s.front_spin_rad_s;d["rear_spin_rad_s"]=s.rear_spin_rad_s;
         d["front"]=spring(s.front);d["rear"]=spring(s.rear);d["actuation"]=a;
         d["translational_kinetic_j"]=s.translational_kinetic_j;d["gravitational_potential_j"]=s.gravitational_potential_j;
+        Array tires;
+        for(const auto& t:s.tires){
+            const auto& r=t.result;Dictionary row;
+            row["evaluated"]=t.evaluated;row["input_tick"]=static_cast<int64_t>(t.input_tick);
+            row["triangle_index"]=static_cast<int64_t>(t.triangle_index);
+            row["contact"]=r.contact;row["point"]=v3(r.point);row["force"]=v3(r.force);
+            row["load_n"]=r.normal_load_n;row["slip_ratio"]=r.slip_ratio;row["slip_angle_rad"]=r.slip_angle_rad;
+            row["camber_rad"]=r.camber_rad;row["deflection_m"]=r.deflection_m;
+            row["friction_utilization"]=r.friction_utilization;row["tangential_power_w"]=r.tangential_power_w;
+            tires.append(row);
+        }
+        d["contact_mode"]=s.contact_mode==RigContactMode::rounded_tread?"rounded_tread":"primitive";
+        d["tires"]=tires;
         d["valid"]=true;
     }catch(const std::exception& e){UtilityFunctions::push_error(String("Synthetic rig snapshot rejected: ")+String(e.what()));}
     return d;

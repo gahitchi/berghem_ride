@@ -15,11 +15,12 @@
 #include "jolt_runtime.hpp"
 #include "jolt_mesh_shape.hpp"
 #include "bike_rig.hpp"
+#include "tire_mesh_support.hpp"
 #include <algorithm>
 #include <numbers>
 namespace {
 using namespace JPH;
-constexpr ObjectLayer ground_layer=0,rig_layer=1;
+constexpr ObjectLayer ground_layer=0,rig_layer=1,custom_wheel_layer=2;
 constexpr std::array<float,br::rig_body_count> masses{120,8,7,9,10,12};
 constexpr float wheel_radius=static_cast<float>(br::rig_wheel_radius),wheel_half_width=static_cast<float>(br::rig_wheel_half_width);
 constexpr float rake=25.f*std::numbers::pi_v<float>/180.f;
@@ -30,17 +31,17 @@ constexpr float friction=.65f; // synthetic primitive contact, NOT measured tire
 constexpr std::size_t id(br::RigPart p){return static_cast<std::size_t>(p);}
 class Broad final:public BroadPhaseLayerInterface{
 public:
-    uint GetNumBroadPhaseLayers() const override{return 2;}
+    uint GetNumBroadPhaseLayers() const override{return 3;}
     BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer l) const override{return BroadPhaseLayer(static_cast<uint8>(l));}
 #if defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
-    const char* GetBroadPhaseLayerName(BroadPhaseLayer l) const override{return l==BroadPhaseLayer(0)?"ground":"rig";}
+    const char* GetBroadPhaseLayerName(BroadPhaseLayer l) const override{return l==BroadPhaseLayer(0)?"ground":l==BroadPhaseLayer(1)?"rig":"custom_wheel";}
 #endif
 };
 class Pair final:public ObjectLayerPairFilter{
-public:bool ShouldCollide(ObjectLayer a,ObjectLayer b) const override{return a!=b;}
+public:bool ShouldCollide(ObjectLayer a,ObjectLayer b) const override{return (a==ground_layer&&b==rig_layer)||(a==rig_layer&&b==ground_layer);}
 };
 class ObjectBroad final:public ObjectVsBroadPhaseLayerFilter{
-public:bool ShouldCollide(ObjectLayer a,BroadPhaseLayer b) const override{return BroadPhaseLayer(static_cast<uint8>(a))!=b;}
+public:bool ShouldCollide(ObjectLayer a,BroadPhaseLayer b) const override{return (a==ground_layer&&b==BroadPhaseLayer(1))||(a==rig_layer&&b==BroadPhaseLayer(0));}
 };
 br::Vec3 vector(Vec3Arg v){return {v.GetX(),v.GetY(),v.GetZ()};}
 br::Vec3 position(RVec3Arg v){return {v.GetX(),v.GetY(),v.GetZ()};}
@@ -69,9 +70,14 @@ struct SyntheticBikeRig::Impl{
     JPH::HingeConstraint* front_hinge{};
     JPH::HingeConstraint* rear_hinge{};
     RigActuation actuation{};
+    RigContactMode mode;
+    std::unique_ptr<FlatTireSupport> tire_support;
+    TireParameters tire_parameters{};
+    std::array<TireMemory,2> tire_memory{};
+    std::array<RigTireTelemetry,2> tires{};
     Spring front{},rear{};
     bool faulted{};
-    explicit Impl(WorldMesh m,RigInit init):ground(std::move(m)){
+    explicit Impl(WorldMesh m,RigInit init):ground(std::move(m)),mode(init.contact_mode){
         using namespace JPH;
         validate_diagnostic_mesh(ground);
         if(ground.version!=2||ground.origin.east!=0||ground.origin.north!=0||ground.origin.height!=0)
@@ -81,6 +87,12 @@ struct SyntheticBikeRig::Impl{
            init.ground_reference.y!=0||std::abs(init.ground_reference.z)>4||
            !std::isfinite(init.initial_speed_m_s)||init.initial_speed_m_s<0||init.initial_speed_m_s>20)
             throw std::invalid_argument("invalid flat-straight rig spawn/speed");
+        if(mode!=RigContactMode::primitive&&mode!=RigContactMode::rounded_tread)
+            throw std::invalid_argument("invalid contact ownership mode");
+        if(mode==RigContactMode::rounded_tread){
+            tire_parameters=synthetic_tire_parameters();
+            tire_support=std::make_unique<FlatTireSupport>(ground);
+        }
         owned.reserve(rig_body_count+1);joints.reserve(5);
         system.Init(64,0,512,512,broad,object_broad,pair);
         system.SetGravity(JPH::Vec3(0,-gravity,0));
@@ -163,11 +175,13 @@ struct SyntheticBikeRig::Impl{
         using namespace JPH;
         const auto i=id(part);
         const JPH::Ref<JPH::Shape> owned_shape(shape);
-        BodyCreationSettings settings(owned_shape.GetPtr(),p,q,EMotionType::Dynamic,rig_layer);
+        const bool wheel=part==RigPart::front_wheel||part==RigPart::rear_wheel;
+        const auto layer=wheel&&mode==RigContactMode::rounded_tread?custom_wheel_layer:rig_layer;
+        BodyCreationSettings settings(owned_shape.GetPtr(),p,q,EMotionType::Dynamic,layer);
         settings.mOverrideMassProperties=EOverrideMassProperties::CalculateInertia;
         settings.mMassPropertiesOverride.mMass=masses[i];
         settings.mLinearDamping=0;settings.mAngularDamping=0;
-        settings.mFriction=friction;settings.mRestitution=0;
+        settings.mFriction=layer==custom_wheel_layer?0:friction;settings.mRestitution=0;
         settings.mMotionQuality=EMotionQuality::LinearCast;
         settings.mAllowSleeping=false;
         auto& bi=system.GetBodyInterface();
@@ -242,20 +256,50 @@ struct SyntheticBikeRig::Impl{
         brake(front_hinge,actuation.front_brake_limit_nm);
         brake(rear_hinge,actuation.rear_brake_limit_nm);
     }
+    std::array<RigTireTelemetry,2> evaluate_tires() const{
+        std::array<RigTireTelemetry,2> next{};
+        if(mode!=RigContactMode::rounded_tread)return next;
+        const auto& bi=system.GetBodyInterface();
+        for(std::size_t i=0;i<2;++i){
+            const auto body=bodies[id(i==0?RigPart::front_wheel:RigPart::rear_wheel)]->GetID();
+            const auto axle=(bi.GetRotation(body)*JPH::Vec3::sAxisY()).Normalized();
+            const TireKinematics k{position(bi.GetCenterOfMassPosition(body)),vector(axle),
+                vector(bi.GetLinearVelocity(body)),vector(bi.GetAngularVelocity(body))};
+            const auto support=tire_support->select(tire_parameters,k);
+            next[i]={true,clock.tick(),support.triangle_index,
+                evaluate_tire(tire_parameters,k,support.plane,tire_memory[i],clock.dt())};
+        }
+        return next;
+    }
+    void apply_tires(const std::array<RigTireTelemetry,2>& next){
+        auto& bi=system.GetBodyInterface();
+        for(std::size_t i=0;i<2;++i){
+            const auto& r=next[i].result;
+            if(!next[i].evaluated||!r.contact)continue;
+            const auto body=bodies[id(i==0?RigPart::front_wheel:RigPart::rear_wheel)]->GetID();
+            // AddForce at world contact supplies both force and moment. Do not
+            // also apply the reported torque. Jolt wheel collision is excluded.
+            bi.AddForce(body,JPH::Vec3(static_cast<float>(r.force.x),static_cast<float>(r.force.y),static_cast<float>(r.force.z)),
+                JPH::RVec3(r.point.x,r.point.y,r.point.z));
+        }
+    }
     void step(const RigControl& input){
         if(faulted)throw std::runtime_error("rig faulted; recreate world");
         input.validate();
         if(input.tick!=clock.tick())throw std::invalid_argument("out-of-order rig control");
         try{
             const auto f=evaluate(front),r=evaluate(rear);
+            const auto next_tires=evaluate_tires();
             actuate(input);
-            apply(front,f);apply(rear,r);
+            apply(front,f);apply(rear,r);apply_tires(next_tires);
             const auto error=system.Update(static_cast<float>(clock.dt()),1,&temp,&jobs);
             if(error!=JPH::EPhysicsUpdateError::None)throw std::runtime_error("rig update failed");
             actuation.front_brake_impulse_nms=input.front_brake>0?front_hinge->GetTotalLambdaMotor():0;
             actuation.rear_brake_impulse_nms=input.rear_brake>0?rear_hinge->GetTotalLambdaMotor():0;
             if(!std::isfinite(actuation.front_brake_impulse_nms)||!std::isfinite(actuation.rear_brake_impulse_nms))
                 throw std::runtime_error("nonfinite brake impulse");
+            tires=next_tires;
+            for(std::size_t i=0;i<2;++i)tire_memory[i]=tires[i].result.next;
             clock.advance();
             // Read every body after step, so nonfinite states cannot advance silently.
             (void)snapshot();
@@ -263,7 +307,7 @@ struct SyntheticBikeRig::Impl{
     }
     RigSnapshot snapshot() const{
         const auto& bi=system.GetBodyInterface();
-        RigSnapshot s;s.tick=clock.tick();s.actuation=actuation;
+        RigSnapshot s;s.tick=clock.tick();s.actuation=actuation;s.contact_mode=mode;s.tires=tires;
         for(std::size_t i=0;i<bodies.size();++i){
             const auto body=bodies[i]->GetID();
             auto& out=s.bodies[i];

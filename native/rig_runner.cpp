@@ -10,6 +10,15 @@ void vec(br::Vec3 v){std::cout<<'['<<v.x<<','<<v.y<<','<<v.z<<']';}
 void spring(const br::RigSpringState& s){
     std::cout<<"{\"length_m\":"<<s.length_m<<",\"rate_m_s\":"<<s.rate_m_s<<",\"force_n\":"<<s.force_n<<",\"elastic_energy_j\":"<<s.elastic_energy_j<<'}';
 }
+void tire(const br::RigTireTelemetry& t){
+    const auto& r=t.result;
+    std::cout<<"{\"evaluated\":"<<(t.evaluated?"true":"false")<<",\"input_tick\":"<<t.input_tick
+        <<",\"triangle_index\":"<<t.triangle_index<<",\"contact\":"<<(r.contact?"true":"false")
+        <<",\"load_n\":"<<r.normal_load_n<<",\"slip_ratio\":"<<r.slip_ratio<<",\"slip_angle_rad\":"<<r.slip_angle_rad
+        <<",\"camber_rad\":"<<r.camber_rad<<",\"deflection_m\":"<<r.deflection_m
+        <<",\"friction_utilization\":"<<r.friction_utilization<<",\"tangential_power_w\":"<<r.tangential_power_w
+        <<",\"force\":";vec(r.force);std::cout<<",\"point\":";vec(r.point);std::cout<<'}';
+}
 void emit(const br::RigSnapshot& s){
     std::cout<<"{\"scope\":\"synthetic_mechanical_rig\",\"gameplay_verified\":false,\"zontes_admitted\":false,\"tick\":"<<s.tick
         <<",\"mass_kg\":"<<s.total_mass_kg<<",\"center_of_mass\":";vec(s.center_of_mass);
@@ -22,6 +31,8 @@ void emit(const br::RigSnapshot& s){
     std::cout<<",\"actuation\":{\"steer_torque_nm\":"<<a.steer_torque_nm<<",\"drive_torque_nm\":"<<a.drive_torque_nm
         <<",\"front_brake_limit_nm\":"<<a.front_brake_limit_nm<<",\"rear_brake_limit_nm\":"<<a.rear_brake_limit_nm
         <<",\"front_brake_impulse_nms\":"<<a.front_brake_impulse_nms<<",\"rear_brake_impulse_nms\":"<<a.rear_brake_impulse_nms<<'}';
+    std::cout<<",\"contact_mode\":\""<<(s.contact_mode==br::RigContactMode::rounded_tread?"rounded_tread":"primitive")<<"\",\"tires\":[";
+    tire(s.tires[0]);std::cout<<',';tire(s.tires[1]);std::cout<<']';
     std::cout<<",\"bodies\":[";
     for(std::size_t i=0;i<s.bodies.size();++i){
         if(i)std::cout<<',';
@@ -37,7 +48,9 @@ void emit(const br::RigSnapshot& s){
 }
 int main(int argc,char** argv){
     try{
-        if(argc!=4&&argc!=8)throw std::invalid_argument("usage: br_rig_runner ENGINEERING_MESH TICKS INITIAL_SPEED_M_S [STEER DRIVE FRONT_BRAKE REAR_BRAKE]");
+        auto mode=br::RigContactMode::primitive;
+        if(argc>1&&std::string(argv[argc-1])=="--rounded-tread"){mode=br::RigContactMode::rounded_tread;--argc;}
+        if(argc!=4&&argc!=8)throw std::invalid_argument("usage: br_rig_runner ENGINEERING_MESH TICKS INITIAL_SPEED_M_S [STEER DRIVE FRONT_BRAKE REAR_BRAKE] [--rounded-tread]");
         std::size_t end=0;
         const auto ticks=std::stoul(argv[2],&end);
         if(end!=std::string(argv[2]).size()||ticks>2400)throw std::invalid_argument("tick count exceeds budget");
@@ -58,7 +71,7 @@ int main(int argc,char** argv){
         if(!in.read(reinterpret_cast<char*>(bytes.data()),static_cast<std::streamsize>(bytes.size())))
             throw std::runtime_error("mesh read failed");
         // Standalone diagnostic only. This does not authenticate source metadata.
-        br::SyntheticBikeRig rig(br::decode_diagnostic_mesh(bytes),{.initial_speed_m_s=speed});
+        br::SyntheticBikeRig rig(br::decode_diagnostic_mesh(bytes),{.initial_speed_m_s=speed,.contact_mode=mode});
         std::cout.imbue(std::locale::classic());std::cout<<std::setprecision(17);
         emit(rig.snapshot());
         for(unsigned long i=0;i<ticks;++i){control.tick=i;rig.step(control);if((i+1)%24==0||i+1==ticks)emit(rig.snapshot());}

@@ -1,0 +1,13 @@
+# C02 contact integration — exclusive rounded tread diagnostic
+Implementation only; no build, test, CI or execution. Default primitive mode unchanged in intended behavior. Optional rounded_tread mode selected at construction, not a rider assist or production gameplay choice. Jolt object-layer pairs allow ground versus ordinary rig only. In custom mode both wheels use a third layer with no solver collision pairs; their cylinder shapes remain for mass/inertia, not contact. Other rig bodies retain Jolt ground collision. There is no hidden fallback wheel collision, no duplicate normal force/friction, and no dynamic switching of owners.
+
+FlatTireSupport validates canonical v2 synthetic zone-1, material-1 upward horizontal triangles. It computes the projected rounded support location and selects a finite triangle with exact footprint containment, stable lowest index at shared edges, rejects multiple interior matches, missing support, station edge margin, below-ground center and extreme lean. No general triangle slope, curb, sidewall, sweep, or full mesh contact selector. A flat local plane is constructed only after a finite canonical triangle is selected. Airborne wheel still requires an underlying supported footprint; tire solver returns no force when detached. One candidate per wheel; evaluate both before applying forces. Force applied once at world contact, supplying lever-arm moment through Jolt; reported torque not applied again. Transient memory committed after successful native Update. Fault requires recreation; no recovery/teleport except explicit reset. No guarantee of passivity or stable integration.
+
+Snapshots expose mode, previous accepted step input tick, triangle index, load, deflection, slip, camber, utilization and signed contact work. At initial snapshot no tire has been evaluated. These are forces from the preceding input tick, not recalculated at the new pose. Same native implementation in runner and Godot. Existing primitive visual geometry retained; not exact rounded tread rendering. No Zontes admission.
+
+Future invocation (unexecuted):
+```sh
+./build/br_rig_runner output/engineering-ground/mesh.brmesh 240 2 --rounded-tread
+godot --path game res://rig_viewer.tscn -- /absolute/path/to/engineering-ground 2 --rounded-tread
+```
+Omit flag for original primitive mode. Need compile qualification, collision-filter ownership audit, static load equilibrium, energy/work consistency, contact selection and time-step convergence before adding sloped or real roads. Low-speed static friction, curb/sidewall contact and surface grip classification remain unresolved. All numeric tire parameters synthetic. C02 remains unqualified; no C03 branch or production claim.
