@@ -15,9 +15,11 @@ Dictionary spring(const br::RigSpringState& s){
 namespace br {
 void BRSyntheticRig::_bind_methods(){
     ClassDB::bind_method(D_METHOD("load_ground","data","sha","speed"),&BRSyntheticRig::load_ground);
+    ClassDB::bind_method(D_METHOD("load_station_mode","data","sha","speed","rounded","station","drivetrain"),&BRSyntheticRig::load_station_mode);
     ClassDB::bind_method(D_METHOD("load_station","data","sha","speed","rounded","station"),&BRSyntheticRig::load_station);
     ClassDB::bind_method(D_METHOD("load_ground_mode","data","sha","speed","rounded"),&BRSyntheticRig::load_ground_mode);
     ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","drive","front_brake","rear_brake"),&BRSyntheticRig::step_ticks);
+    ClassDB::bind_method(D_METHOD("step_drive_ticks","expected_tick","count","steer","throttle","front_brake","rear_brake","gear","clutch"),&BRSyntheticRig::step_drive_ticks);
     ClassDB::bind_method(D_METHOD("snapshot"),&BRSyntheticRig::snapshot);
     ClassDB::bind_method(D_METHOD("geometry"),&BRSyntheticRig::geometry);
     ClassDB::bind_method(D_METHOD("render_ground"),&BRSyntheticRig::render_ground);
@@ -29,21 +31,33 @@ bool BRSyntheticRig::load_ground_mode(const PackedByteArray& data,const String& 
     return load_station(data,sha,speed,rounded,1);
 }
 bool BRSyntheticRig::load_station(const PackedByteArray& data,const String& sha,double speed,bool rounded,int station){
+    return load_station_mode(data,sha,speed,rounded,station,false);
+}
+bool BRSyntheticRig::load_station_mode(const PackedByteArray& data,const String& sha,double speed,bool rounded,int station,bool drivetrain){
     rig_.reset();faulted_=false;
     try{
         if(station<1||station>10)throw std::invalid_argument("invalid station");
-        rig_=std::make_unique<SyntheticBikeRig>(decode_checked_payload(data,sha),RigInit{.initial_speed_m_s=speed,.contact_mode=rounded?RigContactMode::rounded_tread:RigContactMode::primitive,.station=static_cast<std::uint32_t>(station)});
+        rig_=std::make_unique<SyntheticBikeRig>(decode_checked_payload(data,sha),RigInit{.initial_speed_m_s=speed,.contact_mode=rounded?RigContactMode::rounded_tread:RigContactMode::primitive,.station=static_cast<std::uint32_t>(station),.drivetrain_enabled=drivetrain});
         return true;
     }catch(const std::exception& e){
         faulted_=true;UtilityFunctions::push_error(String("Synthetic rig rejected: ")+String(e.what()));return false;
     }
 }
 bool BRSyntheticRig::step_ticks(int64_t expected_tick,int count,double steer,double drive,double front_brake,double rear_brake){
-    if(!rig_||faulted_||expected_tick<0||count<1||count>240)return false;
+    return step_control(expected_tick,count,steer,drive,front_brake,rear_brake,0,0,false);
+}
+bool BRSyntheticRig::step_drive_ticks(int64_t expected_tick,int count,double steer,double throttle,double front_brake,double rear_brake,int gear,double clutch){
+    return step_control(expected_tick,count,steer,throttle,front_brake,rear_brake,gear,clutch,true);
+}
+bool BRSyntheticRig::step_control(int64_t expected_tick,int count,double steer,double drive,double front_brake,double rear_brake,int gear,double clutch,bool drivetrain){
+    if(!rig_||faulted_||expected_tick<0||count<1||count>240||gear<0||gear>6)return false;
+    RigControl c{static_cast<std::uint64_t>(expected_tick),steer,drive,front_brake,rear_brake,static_cast<unsigned>(gear),clutch};
+    // Reject invalid input without advancing or invalidating an otherwise healthy rig.
+    try{c.validate();}catch(const std::invalid_argument&){return false;}
     try{
-        RigControl c{static_cast<std::uint64_t>(expected_tick),steer,drive,front_brake,rear_brake};
-        c.validate();
-        if(c.tick!=rig_->snapshot().tick)return false;
+        const auto before=rig_->snapshot();
+        if(c.tick!=before.tick||drivetrain!=before.drivetrain_enabled)return false;
+        if(drivetrain&&c.gear!=before.drivetrain_state.gear&&c.clutch_engagement!=0)return false;
         for(int i=0;i<count;++i){rig_->step(c);++c.tick;}
         return true;
     }catch(const std::exception& e){
@@ -83,7 +97,21 @@ Dictionary BRSyntheticRig::snapshot() const{
         a["steer_torque_nm"]=s.actuation.steer_torque_nm;a["drive_torque_nm"]=s.actuation.drive_torque_nm;
         a["front_brake_limit_nm"]=s.actuation.front_brake_limit_nm;a["rear_brake_limit_nm"]=s.actuation.rear_brake_limit_nm;
         a["front_brake_impulse_nms"]=s.actuation.front_brake_impulse_nms;a["rear_brake_impulse_nms"]=s.actuation.rear_brake_impulse_nms;
-        d["drivetrain_enabled"]=s.drivetrain_enabled; // existing scene remains direct torque
+        d["drivetrain_enabled"]=s.drivetrain_enabled;
+        Dictionary drive;
+        const auto& q=s.drivetrain_last;
+        drive["evaluated"]=s.drivetrain_evaluated;
+        drive["engine_rad_s"]=s.drivetrain_state.engine_rad_s;
+        drive["gear"]=static_cast<int64_t>(s.drivetrain_state.gear);
+        drive["ratio"]=q.ratio;drive["throttle"]=q.throttle;drive["clutch_engagement"]=q.clutch_engagement;
+        drive["wheel_forward_rad_s"]=q.wheel_forward_rad_s;
+        drive["combustion_nm"]=q.combustion_nm;drive["drag_nm"]=q.drag_nm;
+        drive["clutch_nm"]=q.clutch_nm;drive["wheel_nm"]=q.wheel_nm;
+        drive["clutch_loss_j"]=q.clutch_loss_j;drive["drag_loss_j"]=q.drag_loss_j;
+        drive["combustion_work_j"]=q.combustion_work_j;drive["wheel_work_j"]=q.wheel_work_j;
+        drive["engine_energy_change_j"]=q.engine_energy_change_j;
+        drive["energy_residual_j"]=q.engine_energy_change_j-q.combustion_work_j+q.drag_loss_j+q.clutch_loss_j+q.wheel_work_j;
+        d["drivetrain"]=drive;
         d["tick"]=static_cast<int64_t>(s.tick);d["bodies"]=bodies;d["center_of_mass"]=v3(s.center_of_mass);
         d["mass_kg"]=s.total_mass_kg;d["steering_rad"]=s.steering_rad;d["fork_displacement_m"]=s.fork_displacement_m;
         d["swingarm_rad"]=s.swingarm_rad;d["front_spin_rad_s"]=s.front_spin_rad_s;d["rear_spin_rad_s"]=s.rear_spin_rad_s;

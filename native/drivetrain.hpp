@@ -30,6 +30,7 @@ struct DriveInput {
 struct DriveResult {
     DriveState next;
     double ratio{},combustion_nm{},drag_nm{},clutch_nm{},wheel_nm{};
+    double throttle{},clutch_engagement{},wheel_forward_rad_s{};
     double clutch_loss_j{},drag_loss_j{},combustion_work_j{},wheel_work_j{},engine_energy_change_j{};
 };
 // Implicit midpoint crank step with prescribed wheel speed for this tick.
@@ -46,6 +47,7 @@ inline DriveResult evaluate_drive(const DriveParameters& p,const DriveState& s,c
     if(in.gear!=s.gear&&in.clutch_engagement!=0)throw std::domain_error("disengage clutch before shift");
     DriveResult o;
     o.next.gear=in.gear;
+    o.throttle=in.throttle;o.clutch_engagement=in.clutch_engagement;o.wheel_forward_rad_s=in.wheel_forward_rad_s;
     o.ratio=in.gear?p.final_ratio*p.gear_ratios[in.gear-1]:0;
     const double w=s.engine_rad_s;
     // Explicit throttle curve and idle regulator; no measured engine map.

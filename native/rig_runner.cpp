@@ -38,10 +38,12 @@ void emit(const br::RigSnapshot& s){
     std::cout<<",\"drivetrain\":{\"enabled\":"<<(s.drivetrain_enabled?"true":"false")
         <<",\"evaluated\":"<<(s.drivetrain_evaluated?"true":"false")<<",\"engine_rad_s\":"<<s.drivetrain_state.engine_rad_s
         <<",\"gear\":"<<s.drivetrain_state.gear<<",\"ratio\":"<<d.ratio<<",\"clutch_nm\":"<<d.clutch_nm
+        <<",\"throttle\":"<<d.throttle<<",\"clutch_engagement\":"<<d.clutch_engagement<<",\"wheel_forward_rad_s\":"<<d.wheel_forward_rad_s
         <<",\"wheel_nm\":"<<d.wheel_nm<<",\"combustion_nm\":"<<d.combustion_nm<<",\"drag_nm\":"<<d.drag_nm
         <<",\"clutch_loss_j\":"<<d.clutch_loss_j<<",\"drag_loss_j\":"<<d.drag_loss_j
         <<",\"combustion_work_j\":"<<d.combustion_work_j<<",\"wheel_work_j\":"<<d.wheel_work_j
-        <<",\"engine_energy_change_j\":"<<d.engine_energy_change_j<<'}';
+        <<",\"engine_energy_change_j\":"<<d.engine_energy_change_j
+        <<",\"energy_residual_j\":"<<(d.engine_energy_change_j-d.combustion_work_j+d.drag_loss_j+d.clutch_loss_j+d.wheel_work_j)<<'}';
     std::cout<<",\"station\":"<<s.station<<",\"contact_mode\":\""<<(s.contact_mode==br::RigContactMode::rounded_tread?"rounded_tread":"primitive")<<"\",\"tires\":[";
     tire(s.tires[0]);std::cout<<',';tire(s.tires[1]);std::cout<<']';
     std::cout<<",\"bodies\":[";

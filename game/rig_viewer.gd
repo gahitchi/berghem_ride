@@ -10,6 +10,12 @@ var checksum := ""
 var initial_speed := 0.0
 var rounded_tread := false
 var station := 1
+var drivetrain := false
+var clutch_engagement := 0.0
+var requested_gear := 0
+var shift_notice := ""
+# Keyboard lever slew only; not a balance, auto-shift, or anti-stall assist.
+const CLUTCH_RATE := 2.0
 var state: Dictionary = {}
 var running := false
 var failed := false
@@ -28,7 +34,9 @@ func _ready() -> void:
     var seen_station := false
     while args.size() > 0:
         var flag: String = args[args.size()-1]
-        if flag == "--rounded-tread" and not rounded_tread:
+        if flag == "--drivetrain" and not drivetrain:
+            drivetrain = true
+        elif flag == "--rounded-tread" and not rounded_tread:
             rounded_tread = true
         elif flag.begins_with("--station=") and not seen_station:
             var value := flag.substr(10)
@@ -79,7 +87,7 @@ func _ready() -> void:
         _fail("Native rig extension unavailable")
         return
     rig = ClassDB.instantiate("BRSyntheticRig")
-    if not rig.load_station(data,checksum,initial_speed,rounded_tread,station):
+    if not _load_rig():
         _fail("Native rig rejected")
         return
     var ground := MeshInstance3D.new()
@@ -125,6 +133,12 @@ func _ready() -> void:
     state = rig.snapshot()
     _mirror()
 
+func _load_rig() -> bool:
+    clutch_engagement = 0.0
+    requested_gear = 0
+    shift_notice = ""
+    return rig.load_station_mode(data,checksum,initial_speed,rounded_tread,station,drivetrain)
+
 func material(color: Color) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
     mat.albedo_color = color
@@ -156,12 +170,24 @@ func _mirror() -> void:
         "W drive | A/D steer torque | S front brake | X rear brake | P pause | R reset\n" +
         "Speed %.2f km/h | steer %.2f deg | fork %.1f mm\n" +
         "Spring forces %.0f / %.0f N | drive %.1f Nm | brake limits %.1f / %.1f Nm\n" +
-        "No balance assist, engine model or calibrated tires. Not the Zontes.") % [
+        "No balance assist or calibrated tires. Not the Zontes.") % [
         "RUNNING" if running else "PAUSED",state["tick"],velocity.length()*3.6,
         rad_to_deg(state["steering_rad"]),state["fork_displacement_m"]*1000,
         state["front"]["force_n"],state["rear"]["force_n"],a["drive_torque_nm"],
         a["front_brake_limit_nm"],a["rear_brake_limit_nm"]]
     status.text += "\nStation %d | contact mode: %s" % [state["station"],state["contact_mode"]]
+    if drivetrain:
+        var d: Dictionary = state["drivetrain"]
+        var actual_gear := int(d["gear"])
+        status.text += "\nW throttle | C disengage clutch | V engage clutch | Q/E shift down/up"
+        status.text += "\nRPM %.0f | gear %s | clutch %.0f%% engaged | axle %.1f Nm" % [float(d["engine_rad_s"])*60.0/TAU, "N" if actual_gear == 0 else str(actual_gear),100.0*clutch_engagement,d["wheel_nm"]]
+        if actual_gear != requested_gear:
+            status.text += " | requested gear %d" % requested_gear
+        if not shift_notice.is_empty():
+            status.text += "\n" + shift_notice
+        status.text += "\nSynthetic drivetrain; crank stall may fault. No auto clutch."
+    else:
+        status.text += "\nDirect torque diagnostic (no drivetrain)"
     if rounded_tread:
         var tires: Array = state["tires"]
         if tires[0]["evaluated"] and tires[1]["evaluated"]:
@@ -175,13 +201,32 @@ func _physics_process(_delta: float) -> void:
     var front := float(Input.is_physical_key_pressed(KEY_S))
     var rear := float(Input.is_physical_key_pressed(KEY_X))
     var expected: int = state["tick"]
-    if not rig.step_ticks(expected,ticks_per_callback,steer,drive,front,rear):
+    var accepted := false
+    var next_clutch := clutch_engagement
+    if drivetrain:
+        var actual_gear := int(state["drivetrain"]["gear"])
+        # A queued shift gets one fully disengaged native batch. Engagement
+        # can only resume on a later callback, after the gear is accepted.
+        if requested_gear != actual_gear:
+            next_clutch = 0.0
+        else:
+            var lever := float(Input.is_physical_key_pressed(KEY_V))-float(Input.is_physical_key_pressed(KEY_C))
+            next_clutch = clampf(clutch_engagement+lever*CLUTCH_RATE*float(ticks_per_callback)/240.0,0.0,1.0)
+        accepted = rig.step_drive_ticks(expected,ticks_per_callback,steer,drive,front,rear,requested_gear,next_clutch)
+    else:
+        accepted = rig.step_ticks(expected,ticks_per_callback,steer,drive,front,rear)
+    if not accepted:
         _fail("Native step rejected")
         return
     state = rig.snapshot()
     if not state.get("valid",false) or int(state["tick"]) != expected+ticks_per_callback:
         _fail("Native tick continuity failure")
         return
+    if drivetrain:
+        if int(state["drivetrain"]["gear"]) != requested_gear or not bool(state["drivetrain"]["evaluated"]) or absf(float(state["drivetrain"]["clutch_engagement"])-next_clutch)>0.000001:
+            _fail("Drivetrain input acceptance mismatch")
+            return
+        clutch_engagement = next_clutch
     var p: Vector3 = state["bodies"][0]["position"]
     if not rounded_tread and (p.x < 0 or p.x > 120 or absf(p.z)>6 or p.y < -1):
         running = false
@@ -199,16 +244,28 @@ func _unhandled_key_input(event: InputEvent) -> void:
             _mirror()
         elif event.physical_keycode == KEY_R:
             running = false
-            if not rig.load_station(data,checksum,initial_speed,rounded_tread,station):
+            if not _load_rig():
                 _fail("Reset failed")
                 return
             state = rig.snapshot()
+            _mirror()
+        elif drivetrain and (event.physical_keycode == KEY_Q or event.physical_keycode == KEY_E):
+            var actual_gear := int(state["drivetrain"]["gear"])
+            if not running or clutch_engagement != 0.0 or requested_gear != actual_gear:
+                shift_notice = "Shift requires running rig, fully disengaged clutch and no pending shift."
+            else:
+                var direction := 1 if event.physical_keycode == KEY_E else -1
+                requested_gear = clampi(actual_gear+direction,0,6)
+                shift_notice = ""
             _mirror()
 
 func _notification(what: int) -> void:
     if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
         focused = false
         running = false
+        if drivetrain and state.get("valid",false):
+            requested_gear = int(state["drivetrain"]["gear"])
+            shift_notice = "Focus lost; pending shift cancelled."
         if status != null and not failed and state.get("valid",false):
             _mirror()
     elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
