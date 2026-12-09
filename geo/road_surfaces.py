@@ -10,7 +10,7 @@ from collections import Counter
 from osgeo import ogr,osr
 from geo.cross_reference import srs
 from geo.ordered_profile import section_path,SECTION_ORDER
-from geo.road_reference import sample_path,quantile
+from geo.road_reference import sample_path,quantile,projection
 from geo.road_profile import tangent_samples
 
 LAYER="AC_VEI"
@@ -54,6 +54,56 @@ def boundary_inventory(g):
                 lo=z if lo is None else min(lo,z)
                 hi=z if hi is None else max(hi,z)
     return dict(vertices=vertices,nonzero_z_vertices=nonzero,source_z_min=lo,source_z_max=hi)
+
+# Numerical tolerance for locating a GEOS-computed intersection on the
+# original boundary segment. This is not a survey-accuracy tolerance.
+BOUNDARY_XY_EPSILON=1e-5
+BOUNDARY_Z_EPSILON=1e-6
+
+def boundary_height(geometry,point):
+    matches=[]
+    missing=0
+    for ring_id,ring in enumerate(rings(geometry)):
+        has_z=bool(ogr.GT_HasZ(ring.GetGeometryType()))
+        for i in range(ring.GetPointCount()-1):
+            a,b=ring.GetPoint(i),ring.GetPoint(i+1)
+            distance,t,_=projection(point,a,b)
+            if distance>BOUNDARY_XY_EPSILON:continue
+            if not has_z or a[2]==0 or b[2]==0:
+                missing+=1
+                continue
+            if a[:2]==b[:2] and abs(a[2]-b[2])>BOUNDARY_Z_EPSILON:
+                # A vertical boundary segment has no unique height at its XY.
+                matches.extend([dict(ring=ring_id,segment=i,fraction=0.,z=a[2]),
+                                dict(ring=ring_id,segment=i,fraction=1.,z=b[2])])
+            else:
+                z=a[2]+t*(b[2]-a[2])
+                matches.append(dict(ring=ring_id,segment=i,fraction=t,z=z))
+    row=dict(xy=list(point),status="no_boundary_match",source_z=None,
+             source_segments=matches,missing_z_segments=missing)
+    if not matches:
+        if missing:row["status"]="missing_boundary_z"
+        return row
+    if missing or max(r["z"] for r in matches)-min(r["z"] for r in matches)>BOUNDARY_Z_EPSILON:
+        row["status"]="ambiguous_boundary_z"
+        return row
+    row.update(status="candidate_boundary_z",source_z=matches[0]["z"])
+    return row
+
+def boundary_pair(geometry,point,normal,span):
+    if span.get("span_m") is None:return None
+    left=[point[i]+normal[i]*span["left_m"] for i in range(2)]
+    right=[point[i]-normal[i]*span["right_m"] for i in range(2)]
+    l=boundary_height(geometry,left)
+    r=boundary_height(geometry,right)
+    result=dict(left=l,right=r,status="unresolved_boundary_pair",
+                left_minus_right_source_z=None,boundary_chord_percent=None,
+                camber_verified=False)
+    if l["source_z"] is not None and r["source_z"] is not None:
+        dz=l["source_z"]-r["source_z"]
+        result.update(status="candidate_boundary_pair",left_minus_right_source_z=dz,
+                      boundary_chord_percent=100*dz/span["span_m"])
+    return result
 
 def line_parts(g):
     if g is None or g.IsEmpty():return
@@ -119,12 +169,12 @@ def inspect(ds,middle):
         flat=g.Clone();flat.FlattenTo2D()
         if not flat.IsValid():invalid+=1;continue
         attrs={k:str(f.GetField(k)) for k in fields if k.upper().startswith("AC_VEI")}
-        areas.append((f.GetFID(),flat,flat.GetEnvelope(),attrs,inv))
+        areas.append((f.GetFID(),flat,flat.GetEnvelope(),attrs,inv,g.Clone()))
     layer.SetSpatialFilter(None)
     if not areas:raise ValueError("no valid circulation areas in route envelope")
     result=[];count=0
     for section,path in zip(sections,transformed):
-        samples=[];status=Counter();spans=[]
+        samples=[];status=Counter();spans=[];boundary_status=Counter();chords=[]
         # Sample in the DBGT frame at 10 m chainage. No alignment rescaling.
         points=list(sample_path(path,SAMPLE_STEP))
         for i,(p,d) in enumerate(points):
@@ -137,16 +187,16 @@ def inspect(ds,middle):
             if n>1e-8:
                 normal=(-dy/n,dx/n)
                 candidates=[]
-                for oid,g,env,attrs,inv in areas:
+                for oid,g,env,attrs,inv,original in areas:
                     if env[0]<=p[0]<=env[1] and env[2]<=p[1]<=env[3]:
                         center=ogr.Geometry(ogr.wkbPoint);center.AddPoint_2D(*p)
                         if g.Intersects(center):
-                            candidates.append((oid,g,attrs,inv))
+                            candidates.append((oid,g,attrs,inv,original))
                 row["intersecting_polygon_count"]=len(candidates)
                 if len(candidates)>1:row["status"]="overlapping_or_boundary_polygons"
                 elif not candidates:row["status"]="no_polygon"
                 else:
-                    oid,g,attrs,inv=candidates[0]
+                    oid,g,attrs,inv,original=candidates[0]
                     span=transverse_span(g,p,normal)
                     row["polygon_id"]=oid
                     row["source_attributes"]=attrs
@@ -154,18 +204,29 @@ def inspect(ds,middle):
                     if span is None:row["status"]="boundary_or_unresolved_span"
                     else:
                         row.update(span)
-                        if span["span_m"] is not None:spans.append(span["span_m"])
+                        if span["span_m"] is not None:
+                            spans.append(span["span_m"])
+                            pair=boundary_pair(original,p,normal,span)
+                            row["boundary_pair"]=pair
+                            boundary_status[pair["status"]]+=1
+                            if pair["boundary_chord_percent"] is not None:
+                                chords.append(pair["boundary_chord_percent"])
             status[row["status"]]+=1;samples.append(row)
         result.append(dict(street=section["street"],sample_count=len(samples),
             status_counts=dict(status),candidate_span_count=len(spans),
             median_candidate_span_m=quantile(spans,.5),p05_candidate_span_m=quantile(spans,.05),
-            p95_candidate_span_m=quantile(spans,.95),samples=samples))
+            p95_candidate_span_m=quantile(spans,.95),
+            boundary_pair_status_counts=dict(boundary_status),
+            boundary_pair_count=len(chords),
+            median_signed_boundary_chord_percent=quantile(chords,.5),
+            p95_absolute_boundary_chord_percent=quantile(list(map(abs,chords)),.95),
+            samples=samples))
     return dict(source_layer=LAYER,source_crs="EPSG:7791",sample_step_m=SAMPLE_STEP,
         maximum_cross_section_half_span_m=HALF_SPAN,source_fields=fields,
         valid_polygons=len(areas),invalid_polygons=invalid,empty_polygons=empty,
         boundary_vertices=vertex_count,nonzero_boundary_z_vertices=nonzero,
         sections=result,sample_count=count,polygon_span_not_carriageway_width=True,
-        road_width_verified=False,camber_verified=False,vertical_datum_verified=False,
+        boundary_chord_is_not_camber=True,road_width_verified=False,camber_verified=False,vertical_datum_verified=False,
         collision_surface_generated=False,world_compiler_admitted=False)
 
 def summary(receipt):
