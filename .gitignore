@@ -1,0 +1,8 @@
+/build*/
+/game/.godot/
+/cache/
+/output/
+/receipts/
+__pycache__/
+*.pyc
+.venv/

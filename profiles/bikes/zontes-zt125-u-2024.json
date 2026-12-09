@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "zontes-zt125-u-2024-eu",
+  "configuration": "factory-stock",
+  "color": "orange/blue",
+  "qualification": "unverified",
+  "parameters": {
+    "mass_kg": null,
+    "wheelbase_m": null,
+    "steering_rake_rad": null,
+    "trail_m": null,
+    "torque_curve": null,
+    "gear_ratios": null,
+    "tire_coefficients": null,
+    "suspension": null
+  },
+  "simulation_admitted": false
+}

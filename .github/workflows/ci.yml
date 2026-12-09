@@ -1,0 +1,35 @@
+name: C01 foundation
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {cxx: g++, build_type: Debug}
+          - {cxx: g++, build_type: Release}
+          - {cxx: clang++, build_type: Debug}
+          - {cxx: clang++, build_type: Release}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        env:
+          CXX: ${{ matrix.cxx }}
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+      - run: cmake --build build
+      - name: Native tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Provenance tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Receipt
+        run: |
+          mkdir -p receipts
+          ./build/br_headless > receipts/foundation.json
+          git rev-parse HEAD > receipts/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foundation-${{ matrix.cxx == 'g++' && 'gcc' || 'clang' }}-${{ matrix.build_type }}
+          path: receipts/
