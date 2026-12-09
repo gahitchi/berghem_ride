@@ -13,9 +13,10 @@ class SanVigilioTests(unittest.TestCase):
         self.assertEqual(r["horizontal_length_m"],5)
         self.assertEqual(r["max_segment_absolute_grade_percent"],20)
     def test_targets(self):
-        r=audit(response(feature(1,"VIA SAN VIGILIO"),feature(2,"VIA AL CASTELLO"),feature(3,"SALITA SAN VIGILIO")))
+        r=audit(response(feature(1,"VIA SAN VIGILIO"),feature(2,"VIA AL CASTELLO"),feature(3,"SALITA SAN VIGILIO"),feature(4,"VIALE VITTORIO EMANUELE II"),feature(5,"VIALE DELLE MURA"),feature(6,"VIA BELTRAMI COSTANTINO"),feature(7,"VIA CAVAGNIS FELICE")))
         self.assertTrue(r["target_streets_present"])
-        self.assertEqual(len(r["street_summaries"]),2)
+        self.assertEqual(len(r["street_summaries"]),6)
+        self.assertEqual(len(r["endpoint_diagnostics"]),4)
         self.assertFalse(r["route_connectivity_verified"])
         self.assertFalse(r["world_compiler_admitted"])
     def test_missing(self):
@@ -33,3 +34,11 @@ class SanVigilioTests(unittest.TestCase):
         with self.assertRaises(ValueError):path_metrics([[550000,5061000,400],[550003,5061004,float("nan")]])
     def test_duplicate(self):
         with self.assertRaises(ValueError):audit(response(feature(1,"VIA SAN VIGILIO"),feature(1,"VIA AL CASTELLO")))
+    def test_zero_z_not_flat(self):
+        r=path_metrics([[550000,5061000,0],[550003,5061004,0]])
+        self.assertFalse(r["source_z_nonzero"])
+        self.assertIsNone(r["max_segment_absolute_grade_percent"])
+        self.assertIsNone(r["source_3d_length"])
+    def test_wrong_cavagnis_not_admitted(self):
+        r=audit(response(feature(1,"SALITA CAVAGNIS")))
+        self.assertIn("via_felice_cavagnis",r["required_streets_missing"])

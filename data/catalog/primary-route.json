@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "primary-funicolare-mura-san-vigilio",
+  "priority": "first_playable_corridor",
+  "ordered": [
+    {
+      "kind": "landmark",
+      "name": "Lower Città Alta funicular station",
+      "street": "Viale Vittorio Emanuele II",
+      "address_number": 60
+    },
+    {
+      "kind": "street",
+      "id": "viale_vittorio_emanuele_ii",
+      "coverage": "from lower funicular to Porta Sant'Agostino"
+    },
+    {
+      "kind": "landmark",
+      "name": "Porta Sant'Agostino"
+    },
+    {
+      "kind": "street",
+      "id": "viale_delle_mura",
+      "coverage": "entire"
+    },
+    {
+      "kind": "street",
+      "id": "via_costantino_beltrami",
+      "coverage": "connecting traversal"
+    },
+    {
+      "kind": "street",
+      "id": "via_felice_cavagnis",
+      "coverage": "entire"
+    },
+    {
+      "kind": "street",
+      "id": "via_san_vigilio",
+      "coverage": "towards castle/belvedere; exact endpoint unresolved"
+    }
+  ],
+  "allow_shortcuts": false,
+  "closed_loop": false,
+  "retain_citta_alta_mvp": true,
+  "route_connectivity_verified": false,
+  "production_admitted": false
+}

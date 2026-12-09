@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Inspect named municipal 3D street geometry for the San Vigilio priority corridor.
+"""Inspect named municipal street alignment for the full priority riding corridor.
 No fabricated connections, CRS reassignment, road widths or surface properties.
 """
 import argparse
@@ -12,10 +12,19 @@ from urllib.parse import urlencode
 from geo.source_probe import fetch
 
 LAYER="https://territorio.comune.bergamo.it/arcgis/rest/services/SiCo/AreePredefinite_ArchiWeb/MapServer/2"
-QUERY=LAYER+"/query?"+urlencode({"where":"UPPER(toponimo) LIKE '%SAN VIGILIO%' OR UPPER(toponimo) LIKE '%CASTELLO%' OR UPPER(toponimo) LIKE '%CAVAGNIS%'","outFields":"OBJECTID,comune,toponimo,Codice","returnGeometry":"true","returnZ":"true","returnM":"false","outSR":"32632","f":"json"})
-TARGETS={"via san vigilio":"via_san_vigilio","san vigilio via":"via_san_vigilio",
+QUERY=LAYER+"/query?"+urlencode({"where":"UPPER(toponimo) LIKE '%SAN VIGILIO%' OR UPPER(toponimo) LIKE '%CASTELLO%' OR UPPER(toponimo) LIKE '%CAVAGNIS%' OR UPPER(toponimo) LIKE '%VITTORIO EMANUELE%' OR UPPER(toponimo) LIKE '%MURA%' OR UPPER(toponimo) LIKE '%BELTRAMI%' OR UPPER(toponimo) LIKE '%AGOSTINO%'","outFields":"OBJECTID,comune,toponimo,Codice","returnGeometry":"true","returnZ":"true","returnM":"false","outSR":"32632","f":"json"})
+PRIMARY=("viale_vittorio_emanuele_ii","viale_delle_mura","via_costantino_beltrami","via_felice_cavagnis","via_san_vigilio")
+TARGETS={"viale vittorio emanuele ii":"viale_vittorio_emanuele_ii",
+         "viale vittorio emanuele 2":"viale_vittorio_emanuele_ii",
+         "viale vittorio emanuele":"viale_vittorio_emanuele_ii",
+         "viale delle mura":"viale_delle_mura","viale mura delle":"viale_delle_mura",
+         "viale mura":"viale_delle_mura",
+         "via costantino beltrami":"via_costantino_beltrami","via beltrami costantino":"via_costantino_beltrami",
+         "via beltrami":"via_costantino_beltrami",
+         "via felice cavagnis":"via_felice_cavagnis","via cavagnis felice":"via_felice_cavagnis",
+         "via san vigilio":"via_san_vigilio","san vigilio via":"via_san_vigilio",
          "via al castello":"via_al_castello","al castello via":"via_al_castello",
-         "via cavagnis":"via_cavagnis","cavagnis via":"via_cavagnis",
+         "via cavagnis":"via_felice_cavagnis","cavagnis via":"via_felice_cavagnis",
          "via del castello":"via_al_castello","del castello via":"via_al_castello"}
 # Explicitly leave similarly named stairs/streets unassigned.
 def normalize(name):
@@ -45,10 +54,11 @@ def path_metrics(path):
             zero_horizontal+=1
     if horizontal<=0:
         raise ValueError("zero-length horizontal road path")
-    return dict(vertices=len(path),horizontal_length_m=horizontal,source_3d_length=length,
+    z_available=any(p[2]!=0 for p in path)
+    return dict(vertices=len(path),horizontal_length_m=horizontal,source_z_nonzero=z_available,source_3d_length=length if z_available else None,
                 elevation_min=min(p[2] for p in path),elevation_max=max(p[2] for p in path),
-                stored_direction_ascent=ascent,stored_direction_descent=descent,
-                max_segment_absolute_grade_percent=max(grades),
+                stored_direction_ascent=ascent if z_available else None,stored_direction_descent=descent if z_available else None,
+                max_segment_absolute_grade_percent=max(grades) if z_available else None,
                 vertical_segments=zero_horizontal,first_xyz=path[0],last_xyz=path[-1])
 
 def audit(data):
@@ -90,16 +100,24 @@ def audit(data):
             total_stored_horizontal_length_m=sum(r["horizontal_length_m"] for r in rows),
             min_source_z=min(r["elevation_min"] for r in rows),
             max_source_z=max(r["elevation_max"] for r in rows),
-            max_segment_absolute_grade_percent=max(r["max_segment_absolute_grade_percent"] for r in rows),
+            source_z_nonzero_paths=sum(r["source_z_nonzero"] for r in rows),
+            max_segment_absolute_grade_percent=max((r["max_segment_absolute_grade_percent"] for r in rows if r["source_z_nonzero"]),default=None),
             vertical_segments=sum(r["vertical_segments"] for r in rows),paths=rows)
-    missing=[k for k in ("via_san_vigilio","via_al_castello") if k not in summaries]
+    missing=[k for k in PRIMARY if k not in summaries]
+    joins=[]
+    for a,b in zip(PRIMARY,PRIMARY[1:]):
+        if a not in groups or b not in groups:continue
+        # Endpoint distances diagnose possible junctions, never prove connectivity.
+        ends=lambda key:[r[e] for r in groups[key] for e in ("first_xyz","last_xyz")]
+        gap=min(math.hypot(p[0]-q[0],p[1]-q[1]) for p in ends(a) for q in ends(b))
+        joins.append(dict(from_street=a,to_street=b,minimum_endpoint_distance_m=gap,connectivity_verified=False))
     return dict(source_crs="EPSG:32632",feature_count=len(features),named_candidates=candidates,
-                street_summaries=summaries,required_streets_missing=missing,
+                street_summaries=summaries,primary_order=list(PRIMARY),endpoint_diagnostics=joins,required_streets_missing=missing,
                 target_streets_present=not missing,source_vertical_datum_verified=False,
                 route_connectivity_verified=False,road_width_verified=False,camber_verified=False,
                 road_surface_current_verified=False,redistribution_rights_verified=False,
                 world_compiler_admitted=False,
-                interpretation="Lengths sum source paths and may double count overlaps. Elevation and segment gradients are diagnostics only; storage direction is not riding direction.")
+                interpretation="Lengths sum entire named source paths, not the clipped riding route. Zero-only Z is missing elevation evidence, not flat terrain. Nonzero Z and grades are diagnostic only. Endpoint gaps do not prove connectivity.")
 
 def main():
     p=argparse.ArgumentParser()
