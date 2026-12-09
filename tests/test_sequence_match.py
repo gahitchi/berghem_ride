@@ -28,12 +28,18 @@ class SequenceTests(unittest.TestCase):
         self.assertEqual([r[0]["source_id"] for r in selected],[1,1,1])
     def test_no_bridge(self):
         r=audit(middle(),[feature(1,[p(0),p(19)]),feature(2,[p(21),p(40)])])
-        self.assertLess(r["connected_hypothesis_m"],40)
+        self.assertFalse(r["complete_source_graph_hypothesis"])
+        self.assertGreater(r["disconnected_junctions"],0)
         self.assertFalse(r["physical_connectivity_verified"])
+    def test_interior_gap_reduces_length(self):
+        r=audit(middle(),[feature(1,[p(0),p(13)]),feature(2,[p(17),p(40)])])
+        self.assertLess(r["connected_hypothesis_m"],40)
+        self.assertFalse(r["complete_source_graph_hypothesis"])
     def test_complete(self):
         r=audit(middle(),[feature(1,[p(0),p(10),p(20),p(30),p(40)])])
         self.assertEqual(r["connected_hypothesis_m"],40)
         self.assertEqual(len(r["junctions"]),3)
+        self.assertTrue(r["complete_source_graph_hypothesis"])
         self.assertFalse(r["world_compiler_admitted"])
     def test_missing_height(self):
         index=Index([feature(1,[p(0,z=0),p(10,z=0)])])

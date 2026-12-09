@@ -7,6 +7,8 @@ on:
       - 'geo/dbgt_roads.py'
       - 'geo/ordered_profile.py'
       - 'geo/sequence_match.py'
+      - 'geo/road_surfaces.py'
+      - 'tests/test_road_surfaces.py'
       - 'tests/test_sequence_match.py'
       - 'geo/route_topology.py'
       - 'tests/test_ordered_profile.py'
@@ -44,6 +46,7 @@ jobs:
           python3 -m geo.route_topology cache/san-vigilio/streets.json --output cache/route-topology
           /usr/bin/python3 -m unittest discover -s tests -p test_ordered_profile.py -v
           /usr/bin/python3 -m unittest discover -s tests -p test_sequence_match.py -v
+          /usr/bin/python3 -m unittest discover -s tests -p test_road_surfaces.py -v
           /usr/bin/python3 -m unittest discover -s tests -p test_dbgt_roads.py -v
           /usr/bin/python3 -m geo.dbgt_roads cache/dbgt-probe/bergamo-dbgt.zip cache/san-vigilio/streets.json --output cache/dbgt-probe/road-reference.json --topology cache/route-topology/receipt.json
       - name: Acquire and compile pinned DTM for cross-reference

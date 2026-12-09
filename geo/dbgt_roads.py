@@ -86,6 +86,8 @@ def inspect(ds,paths,max_features=MAX_IDS,middle=None):
         r['ordered_profile']=build_profile(middle,candidates)
         from geo.sequence_match import audit as sequence_audit
         r['sequence_hypothesis']=sequence_audit(middle,candidates)
+        from geo.road_surfaces import inspect as inspect_surfaces
+        r['surface_evidence']=inspect_surfaces(ds,middle)
     r.update(layer=LAYER,source_crs="EPSG:7791",comparison_crs="EPSG:32632",
              horizontal_transform_only=True,source_z_preserved=True,
              scanned_features=scanned,scanned_vertices=vertices,empty_source_geometries=missing,
@@ -123,7 +125,7 @@ def main():
     if a.topology:r["topology_receipt_sha256"]=digest(a.topology)
     a.output.write_text(json.dumps(r,sort_keys=True,indent=2,allow_nan=False)+"\n")
     from geo.road_profile import summary
-    compact={k:v for k,v in r.items() if k not in ("raw_attribute_counts","candidate_profile","ordered_profile","sequence_hypothesis")}
+    compact={k:v for k,v in r.items() if k not in ("raw_attribute_counts","candidate_profile","ordered_profile","sequence_hypothesis","surface_evidence")}
     compact["candidate_profile_summary"]=summary(r["candidate_profile"])
     if "ordered_profile" in r:
         from geo.ordered_profile import summary as ordered_summary
@@ -131,6 +133,9 @@ def main():
     if "sequence_hypothesis" in r:
         from geo.sequence_match import summary as sequence_summary
         compact["sequence_hypothesis_summary"]=sequence_summary(r["sequence_hypothesis"])
+    if "surface_evidence" in r:
+        from geo.road_surfaces import summary as surface_summary
+        compact["surface_evidence_summary"]=surface_summary(r["surface_evidence"])
     print(json.dumps(compact,sort_keys=True,allow_nan=False))
 if __name__=="__main__":
     main()

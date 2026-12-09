@@ -117,7 +117,11 @@ def audit(middle,features):
                 counts[status]+=1;lengths[status]+=ds
         rows.append(row);prev=choice;prev_s=s
     if abs(sum(lengths.values())-chainage)>1e-6:raise ValueError("length accounting mismatch")
+    disconnected_junctions=sum(j["status"]!="connected" for j in junctions)
+    complete=bool(rows) and all(r["selected"] is not None for r in rows) and disconnected_junctions==0 and all(r["link_status"] in ("connected","connected_large_gradient") for r in rows[1:])
     return dict(total_horizontal_m=chainage,sample_count=len(rows),
+        disconnected_junctions=disconnected_junctions,
+        complete_source_graph_hypothesis=complete,
         selected_sample_count=sum(r["selected"] is not None for r in rows),
         truncated_candidate_sets=sum(r["alternatives_truncated"] for r in rows),
         interval_counts=dict(counts),interval_lengths_m=dict(lengths),junctions=junctions,
