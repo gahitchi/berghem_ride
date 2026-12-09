@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'geo/san_vigilio.py'
+      - 'geo/route_topology.py'
+      - 'tests/test_route_topology.py'
       - 'geo/road_reference.py'
       - 'geo/road_profile.py'
       - 'tests/test_road_profile.py'
@@ -22,6 +24,9 @@ jobs:
       - run: python3 -m geo.san_vigilio --output cache/san-vigilio
       - run: python3 -m unittest discover -s tests -p test_road_reference.py -v
       - run: python3 -m unittest discover -s tests -p test_road_profile.py -v
+      - run: python3 -m unittest discover -s tests -p test_route_topology.py -v
+      - name: Resolve Colle Aperto source-vertex topology
+        run: python3 -m geo.route_topology cache/san-vigilio/streets.json --output cache/route-topology
       - name: Audit municipal road elements along priority corridor
         run: python3 -m geo.road_reference cache/san-vigilio/streets.json --output cache/road-reference
       - uses: actions/upload-artifact@v4
@@ -32,4 +37,5 @@ jobs:
             cache/san-vigilio/receipt.json
             cache/road-reference/receipt.json
             cache/road-reference/profile.json
+            cache/route-topology/receipt.json
           if-no-files-found: warn
