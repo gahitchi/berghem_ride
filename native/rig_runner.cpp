@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#include "bike_rig.hpp"
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <locale>
+#include <string>
+namespace {
+void vec(br::Vec3 v){std::cout<<'['<<v.x<<','<<v.y<<','<<v.z<<']';}
+void spring(const br::RigSpringState& s){
+    std::cout<<"{\"length_m\":"<<s.length_m<<",\"rate_m_s\":"<<s.rate_m_s<<",\"force_n\":"<<s.force_n<<",\"elastic_energy_j\":"<<s.elastic_energy_j<<'}';
+}
+void emit(const br::RigSnapshot& s){
+    std::cout<<"{\"scope\":\"synthetic_mechanical_rig\",\"gameplay_verified\":false,\"zontes_admitted\":false,\"tick\":"<<s.tick
+        <<",\"mass_kg\":"<<s.total_mass_kg<<",\"center_of_mass\":";vec(s.center_of_mass);
+    std::cout<<",\"steering_rad\":"<<s.steering_rad<<",\"fork_displacement_m\":"<<s.fork_displacement_m
+        <<",\"swingarm_rad\":"<<s.swingarm_rad<<",\"front_spin_rad_s\":"<<s.front_spin_rad_s
+        <<",\"rear_spin_rad_s\":"<<s.rear_spin_rad_s<<",\"translational_kinetic_j\":"<<s.translational_kinetic_j
+        <<",\"gravitational_potential_j\":"<<s.gravitational_potential_j<<",\"front_spring\":";
+    spring(s.front);std::cout<<",\"rear_spring\":";spring(s.rear);
+    std::cout<<",\"bodies\":[";
+    for(std::size_t i=0;i<s.bodies.size();++i){
+        if(i)std::cout<<',';
+        const auto& b=s.bodies[i];
+        std::cout<<"{\"name\":\""<<br::rig_part_names[i]<<"\",\"mass_kg\":"<<b.mass_kg<<",\"position\":";vec(b.position);
+        std::cout<<",\"linear_velocity\":";vec(b.linear_velocity);
+        std::cout<<",\"angular_velocity\":";vec(b.angular_velocity);
+        const auto& q=b.rotation_xyzw;
+        std::cout<<",\"rotation_xyzw\":["<<q[0]<<','<<q[1]<<','<<q[2]<<','<<q[3]<<"]}";
+    }
+    std::cout<<"]}\n";
+}
+}
+int main(int argc,char** argv){
+    try{
+        if(argc!=4)throw std::invalid_argument("usage: br_rig_runner ENGINEERING_MESH TICKS INITIAL_SPEED_M_S");
+        std::size_t end=0;
+        const auto ticks=std::stoul(argv[2],&end);
+        if(end!=std::string(argv[2]).size()||ticks>2400)throw std::invalid_argument("tick count exceeds budget");
+        const auto speed=std::stod(argv[3],&end);
+        if(end!=std::string(argv[3]).size())throw std::invalid_argument("invalid speed");
+        std::ifstream in(argv[1],std::ios::binary|std::ios::ate);
+        if(!in)throw std::runtime_error("cannot open mesh");
+        const auto n=in.tellg();
+        if(n<static_cast<std::streamoff>(br::mesh_header_bytes)||n>static_cast<std::streamoff>(br::mesh_max_bytes))
+            throw std::invalid_argument("mesh byte budget exceeded");
+        std::vector<std::uint8_t> bytes(static_cast<std::size_t>(n));
+        in.seekg(0);
+        if(!in.read(reinterpret_cast<char*>(bytes.data()),static_cast<std::streamsize>(bytes.size())))
+            throw std::runtime_error("mesh read failed");
+        // Standalone diagnostic only. This does not authenticate source metadata.
+        br::SyntheticBikeRig rig(br::decode_diagnostic_mesh(bytes),{.initial_speed_m_s=speed});
+        std::cout.imbue(std::locale::classic());std::cout<<std::setprecision(17);
+        emit(rig.snapshot());
+        for(unsigned long i=0;i<ticks;++i){rig.step();if((i+1)%24==0||i+1==ticks)emit(rig.snapshot());}
+        return 0;
+    }catch(const std::exception& e){std::cerr<<"rig rejected: "<<e.what()<<'\n';return 1;}
+}

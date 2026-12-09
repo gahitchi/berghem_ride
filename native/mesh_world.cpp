@@ -7,6 +7,7 @@
 #include <Jolt/Physics/Collision/RayCast.h>
 #include <Jolt/Physics/Collision/CastResult.h>
 #include "jolt_runtime.hpp"
+#include "jolt_mesh_shape.hpp"
 #include "mesh_world.hpp"
 #include <cmath>
 namespace {
@@ -34,24 +35,9 @@ struct DiagnosticMeshWorld::Impl {
     JPH::PhysicsSystem system;
     JPH::BodyID surface;
     explicit Impl(WorldMesh m):mesh(std::move(m)){
-        validate_diagnostic_mesh(mesh);
-        if(mesh.triangles.empty())throw std::invalid_argument("empty diagnostic surface");
-        // Limit local extents for the prototype, not a geographical admission.
-        for(double x:mesh.bounds)if(std::abs(x)>100000.)throw std::invalid_argument("diagnostic local extent exceeds budget");
         system.Init(16,0,32,32,broad,object_broad,pair);
-        JPH::VertexList vertices;
-        JPH::IndexedTriangleList triangles;
-        vertices.reserve(mesh.vertices.size());triangles.reserve(mesh.triangles.size());
-        for(const auto& v:mesh.vertices)vertices.emplace_back(static_cast<float>(v.position.x),static_cast<float>(v.position.y),static_cast<float>(v.position.z));
-        for(std::uint32_t i=0;i<mesh.triangles.size();++i){
-            const auto& t=mesh.triangles[i];
-            triangles.emplace_back(t.indices[0],t.indices[1],t.indices[2],0,i);
-        }
-        JPH::MeshShapeSettings settings(std::move(vertices),std::move(triangles));
-        settings.mPerTriangleUserData=true;
-        const auto shape=settings.Create();
-        if(shape.HasError())throw std::runtime_error("Jolt diagnostic mesh creation failed");
-        JPH::BodyCreationSettings body(shape.Get().GetPtr(),JPH::RVec3::sZero(),JPH::Quat::sIdentity(),JPH::EMotionType::Static,0);
+        const auto shape=make_canonical_static_shape(mesh);
+        JPH::BodyCreationSettings body(shape.GetPtr(),JPH::RVec3::sZero(),JPH::Quat::sIdentity(),JPH::EMotionType::Static,0);
         // No material/grip assumption is exposed to gameplay.
         body.mFriction=0;
         surface=system.GetBodyInterface().CreateAndAddBody(body,JPH::EActivation::DontActivate);
