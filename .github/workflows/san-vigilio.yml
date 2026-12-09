@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'geo/san_vigilio.py'
+      - 'geo/road_reference.py'
+      - 'tests/test_road_reference.py'
       - 'tests/test_san_vigilio.py'
       - '.github/workflows/san-vigilio.yml'
   workflow_dispatch:
@@ -11,14 +13,19 @@ permissions:
 jobs:
   source:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s tests -p test_san_vigilio.py -v
       - run: python3 -m geo.san_vigilio --output cache/san-vigilio
+      - run: python3 -m unittest discover -s tests -p test_road_reference.py -v
+      - name: Audit municipal road elements along priority corridor
+        run: python3 -m geo.road_reference cache/san-vigilio/streets.json --output cache/road-reference
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: san-vigilio-source-receipt
-          path: cache/san-vigilio/receipt.json
+          path: |
+            cache/san-vigilio/receipt.json
+            cache/road-reference/receipt.json
           if-no-files-found: warn
