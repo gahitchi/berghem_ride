@@ -37,17 +37,23 @@ def distribution(meta):
     if meta.get("id") != VIEW:
         raise ValueError("unexpected portal dataset identity")
     options = []
-    def add(filename, asset, blob):
+    def add(filename, asset, blob, primary=False):
         if normalized_filename(filename) not in {normalized_filename(EXPECTED), normalized_filename(PORTAL_FILENAME)}:
             return
         ident = asset or blob
         if not isinstance(ident,str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,256}",ident) or ident in (".",".."):
             raise ValueError("invalid distribution identifier")
-        if asset:
+        if primary and meta.get("displayType") == "blob":
+            # Socrata file datasets have their own dataset-level download route.
+            mime = meta.get("blobMimeType", "").split(";", 1)[0].strip().lower()
+            if mime != "application/zip":
+                raise ValueError("primary distribution is not declared ZIP")
+            options.append(f"{HOST}/download/{VIEW}/application/zip")
+        elif asset:
             options.append(f"{HOST}/api/views/{VIEW}/files/{quote(ident,safe='')}?download=true&filename={quote(filename,safe='')}")
         else:
             options.append(f"{HOST}/api/assets/{quote(ident,safe='')}?download=true")
-    add(meta.get("blobFilename"),None,meta.get("blobId"))
+    add(meta.get("blobFilename"),None,meta.get("blobId"),primary=True)
     for item in (meta.get("metadata") or {}).get("attachments",[]):
         add(item.get("filename"),item.get("assetId"),item.get("blobId"))
     options = sorted(set(options))

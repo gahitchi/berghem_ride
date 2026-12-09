@@ -33,8 +33,9 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(result["attachments"],[{"filename":"candidate.zip","blobId":"abc"}])
     def test_live_portal_alias(self):
         meta={"id":VIEW,"displayType":"blob","viewType":"blobby",
-              "blobFilename":PORTAL_FILENAME,"blobId":"b_example","blobFileSize":75028783}
-        self.assertEqual(distribution(meta),HOST+"/api/assets/b_example?download=true")
+              "blobFilename":PORTAL_FILENAME,"blobId":"b_example","blobFileSize":75028783,
+              "blobMimeType":"application/zip; charset=binary"}
+        self.assertEqual(distribution(meta),HOST+"/download/"+VIEW+"/application/zip")
     def test_alias_other_dataset_rejected(self):
         with self.assertRaises(ValueError):
             distribution(dict(id="other",blobFilename=PORTAL_FILENAME,blobId="abc"))
@@ -42,3 +43,7 @@ class ProbeTests(unittest.TestCase):
         m={"id":VIEW,"blobFilename":PORTAL_FILENAME,"blobId":"abc",
            "metadata":{"attachments":[{"filename":EXPECTED,"assetId":"xyz"}]}}
         with self.assertRaises(ValueError): distribution(m)
+    def test_primary_wrong_mime(self):
+        meta={"id":VIEW,"displayType":"blob","blobFilename":PORTAL_FILENAME,
+              "blobId":"b_example","blobMimeType":"text/html"}
+        with self.assertRaises(ValueError): distribution(meta)
