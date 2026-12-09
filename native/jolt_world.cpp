@@ -11,13 +11,9 @@
 #include <Jolt/Physics/Collision/Shape/SphereShape.h>
 #include "jolt_world.hpp"
 #include "fixture_geometry.hpp"
+#include "jolt_runtime.hpp"
 namespace {
 using namespace JPH;
-struct Runtime {
-    Runtime(){RegisterDefaultAllocator(); Factory::sInstance=new Factory(); RegisterTypes();}
-    ~Runtime(){UnregisterTypes();delete Factory::sInstance;Factory::sInstance=nullptr;}
-};
-Runtime& runtime(){static Runtime instance;return instance;}
 constexpr ObjectLayer ground=0, moving=1;
 constexpr BroadPhaseLayer bp_ground(0),bp_moving(1);
 class Broad final:public BroadPhaseLayerInterface {
@@ -38,7 +34,6 @@ public: bool ShouldCollide(ObjectLayer a,BroadPhaseLayer b) const override{retur
 namespace br {
 struct JoltWorld::Impl {
     Clock clock;
-    Runtime& rt;
     Broad broad;
     Pair pair;
     ObjectBroad object_broad;
@@ -46,7 +41,7 @@ struct JoltWorld::Impl {
     JPH::JobSystemThreadPool jobs{JPH::cMaxPhysicsJobs,JPH::cMaxPhysicsBarriers,1};
     JPH::PhysicsSystem system;
     JPH::BodyID floor,body;
-    explicit Impl(unsigned hz):clock(hz),rt(runtime()){
+    explicit Impl(unsigned hz):clock(hz){
         using namespace JPH;
         system.Init(64,0,128,128,broad,object_broad,pair);
         system.SetGravity(JPH::Vec3(0,-9.81f,0));
@@ -66,7 +61,7 @@ struct JoltWorld::Impl {
         bi.RemoveBody(floor);bi.DestroyBody(floor);
     }
 };
-JoltWorld::JoltWorld(unsigned hz):p_(std::make_unique<Impl>(hz)){}
+JoltWorld::JoltWorld(unsigned hz){ensure_jolt_runtime();p_=std::make_unique<Impl>(hz);}
 JoltWorld::~JoltWorld()=default;
 void JoltWorld::step(const InputFrame& in){
     in.validate();

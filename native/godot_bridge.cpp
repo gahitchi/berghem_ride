@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "jolt_world.hpp"
 #include "fixture_geometry.hpp"
+#include "godot_mesh_bridge.hpp"
 #include <godot_cpp/classes/ref_counted.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/godot.hpp>
@@ -38,7 +39,7 @@ public:
     int64_t tick() const{return static_cast<int64_t>(world.snapshot().tick);}
 };
 void initialize(ModuleInitializationLevel level){
-    if(level==MODULE_INITIALIZATION_LEVEL_SCENE)ClassDB::register_class<BRPhysicsFixture>();
+    if(level==MODULE_INITIALIZATION_LEVEL_SCENE){ClassDB::register_class<BRPhysicsFixture>();ClassDB::register_class<br::BRDiagnosticMesh>();}
 }
 void terminate(ModuleInitializationLevel){}
 extern "C" GDExtensionBool GDE_EXPORT br_library_init(
