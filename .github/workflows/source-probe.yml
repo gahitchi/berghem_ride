@@ -3,6 +3,9 @@ on:
   push:
     paths:
       - 'geo/source_probe.py'
+      - 'geo/asc_audit.py'
+      - 'tests/test_asc_audit.py'
+      - 'data/catalog/bergamo.json'
       - '.github/workflows/source-probe.yml'
   workflow_dispatch:
 permissions:
@@ -10,16 +13,23 @@ permissions:
 jobs:
   dtm:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s tests -p test_source_probe.py -v
       - name: Acquire municipal archive and record inventory
         run: python3 -m geo.source_probe --output cache/dtm-probe
-      - name: Upload source receipt only
+      - run: sudo apt-get update && sudo apt-get install -y python3-gdal python3-numpy
+      - run: /usr/bin/python3 -m unittest discover -s tests -p test_asc_audit.py -v
+      - name: Inspect all pinned municipal elevation tiles
+        run: |
+          /usr/bin/python3 -m geo.asc_audit cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip --sha256 6ff0d37eb80582a32f3fe0b51ec404f114cdcd76e6d94a5b2868332a0b72f291 --expected-tiles 19 --output cache/dtm-probe/terrain-audit.json
+      - name: Upload source receipts only
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: municipal-dtm-receipt
-          path: cache/dtm-probe/receipt.json
+          path: |
+            cache/dtm-probe/receipt.json
+            cache/dtm-probe/terrain-audit.json
           if-no-files-found: warn

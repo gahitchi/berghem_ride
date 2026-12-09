@@ -13,12 +13,17 @@
       "license": "CC-BY-4.0",
       "crs": null,
       "vertical_datum": null,
-      "sha256": null,
+      "sha256": "6ff0d37eb80582a32f3fe0b51ec404f114cdcd76e6d94a5b2868332a0b72f291",
       "accuracy_statement": "Grid spacing is not accuracy. Survey age and vertical datum require verification.",
-      "status": "catalogued_not_acquired",
+      "status": "archive_acquired_inventory_verified",
       "portal_archive_name": "DTM_ComBG.zip",
       "portal_reported_bytes": 75028783,
-      "portal_metadata_observed": "2026-12-09"
+      "portal_metadata_observed": "2026-12-09",
+      "download_url": "https://www.dati.lombardia.it/download/j5ii-5h6k/application/zip",
+      "archive_members": 19,
+      "archive_member_format": "ASC",
+      "acquisition_receipt": "https://github.com/gahitchi/berghem_ride/actions/runs/48246913804",
+      "crs_evidence": "Tile names contain WGS; UTM zone 32 candidate, not independently established."
     },
     {
       "id": "bergamo-dbgt",
