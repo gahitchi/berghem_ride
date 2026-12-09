@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "dtm_mosaic_sha256": "77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b",
+  "dbgt_member_sha256": "48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",
+  "declarations": {
+    "terrain_horizontal_crs_source_document": null,
+    "terrain_vertical_datum_source_document": null,
+    "road_vertical_datum_source_document": null,
+    "verified_horizontal_operation": null,
+    "verified_vertical_operation": null,
+    "independent_control_accuracy_report": null,
+    "per_feature_vertical_level_evidence": null,
+    "road_interior_height_and_transition_evidence": null,
+    "source_reuse_rights_review": null
+  },
+  "geographic_composition_allowed": false
+}
