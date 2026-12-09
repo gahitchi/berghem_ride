@@ -52,7 +52,7 @@ def ids_response(data):
 def read_batch(data,expected):
     sr=data.get("spatialReference",{})
     if data.get("error") or data.get("exceededTransferLimit") or data.get("geometryType")!="esriGeometryPolyline" or sr.get("latestWkid",sr.get("wkid"))!=32632 or data.get("hasZ") is not True:
-        raise ValueError("invalid road-element response or CRS")
+        raise ValueError("invalid road-element response or CRS: "+json.dumps({k:data.get(k) for k in ("error","exceededTransferLimit","geometryType","spatialReference","hasZ","hasM")},sort_keys=True))
     features=data.get("features")
     if not isinstance(features,list):
         raise ValueError("missing road elements")
@@ -73,7 +73,7 @@ def acquire(paths,root):
     features=[];hashes=[]
     for offset in range(0,len(ids),200):
         batch=ids[offset:offset+200]
-        q=query_url(objectIds=",".join(map(str,batch)),outFields=",".join(FIELDS),
+        q=query_url(where="1=1",objectIds=",".join(map(str,batch)),outFields=",".join(FIELDS),
                     returnGeometry="true",returnZ="true",returnM="false",outSR=32632,f="json")
         p=root/f"roads-{offset}.json"
         fetch(q,p,16*1024*1024,60)

@@ -4,6 +4,8 @@ on:
     paths:
       - 'geo/dbgt_probe.py'
       - 'geo/dbgt_audit.py'
+      - 'geo/dbgt_roads.py'
+      - 'tests/test_dbgt_roads.py'
       - 'geo/cross_reference.py'
       - 'geo/residuals.py'
       - 'geo/district_probe.py'
@@ -28,6 +30,11 @@ jobs:
       - run: /usr/bin/python3 -m unittest discover -s tests -p test_dbgt_audit.py -v
       - name: Inspect municipal GeoPackage schema
         run: /usr/bin/python3 -m geo.dbgt_audit cache/dbgt-probe/bergamo-dbgt.zip cache/dbgt-probe/receipt.json --output cache/dbgt-probe/schema-audit.json
+      - name: Inspect BR-01 using independently surveyed DBGT road elements
+        run: |
+          python3 -m geo.san_vigilio --output cache/san-vigilio
+          /usr/bin/python3 -m unittest discover -s tests -p test_dbgt_roads.py -v
+          /usr/bin/python3 -m geo.dbgt_roads cache/dbgt-probe/bergamo-dbgt.zip cache/san-vigilio/streets.json --output cache/dbgt-probe/road-reference.json
       - name: Acquire and compile pinned DTM for cross-reference
         run: |
           python3 -m geo.source_probe --output cache/dtm-probe
@@ -47,6 +54,7 @@ jobs:
           path: |
             cache/dbgt-probe/receipt.json
             cache/dbgt-probe/schema-audit.json
+            cache/dbgt-probe/road-reference.json
             cache/dbgt-probe/cross-reference.json
             cache/district-probe/receipt.json
           if-no-files-found: warn
