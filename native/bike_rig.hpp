@@ -21,6 +21,7 @@ struct RigControl{
     double steer{},drive{},front_brake{},rear_brake{};
     unsigned gear{};
     double clutch_engagement{};
+    bool ignition{true},starter{};
     void validate() const{
         const auto unit=[](double x){return std::isfinite(x)&&x>=0&&x<=1;};
         if(!std::isfinite(steer)||steer<-1||steer>1||!unit(drive)||!unit(front_brake)||!unit(rear_brake)||gear>6||!unit(clutch_engagement))
@@ -74,6 +75,7 @@ struct RigInit{
     RigContactMode contact_mode{RigContactMode::primitive};
     std::uint32_t station{1};
     bool drivetrain_enabled{};
+    bool cold_start{};
 };
 // Synthetic mechanical rig, NOT the Zontes or production bike. Fixed
 // parameters have no conversion path from the incomplete Zontes profile.

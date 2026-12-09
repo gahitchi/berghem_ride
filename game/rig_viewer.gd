@@ -14,6 +14,7 @@ var drivetrain := false
 # Player setting: binary manual clutch unless explicitly opted in.
 var progressive_clutch := false
 var clutch_engagement := 0.0
+var ignition := true
 var requested_gear := 0
 var shift_notice := ""
 # Keyboard lever slew only; not a balance, auto-shift, or anti-stall assist.
@@ -141,6 +142,7 @@ func _ready() -> void:
     _mirror()
 
 func _load_rig() -> bool:
+    ignition = true
     clutch_engagement = 0.0
     requested_gear = 0
     shift_notice = ""
@@ -193,7 +195,11 @@ func _mirror() -> void:
             status.text += " | requested gear %d" % requested_gear
         if not shift_notice.is_empty():
             status.text += "\n" + shift_notice
-        status.text += "\nSynthetic drivetrain; crank stall may fault. No auto clutch."
+        var engine_status := "FIRING" if bool(d["firing"]) else ("STOPPED / COASTING" if not bool(d["starter_active"]) else "CRANKING")
+        status.text += "\nI ignition | hold K starter | %s | ignition %s" % [engine_status,"ON" if ignition else "OFF"]
+        if bool(d["starter_interlocked"]):
+            status.text += " | starter blocked: neutral or disengage clutch"
+        status.text += "\nSynthetic drivetrain; no auto clutch or balance."
     else:
         status.text += "\nDirect torque diagnostic (no drivetrain)"
     if rounded_tread:
@@ -227,7 +233,7 @@ func _physics_process(_delta: float) -> void:
                 next_clutch = 0.0
             elif engage:
                 next_clutch = 1.0
-        accepted = rig.step_drive_ticks(expected,ticks_per_callback,steer,drive,front,rear,requested_gear,next_clutch)
+        accepted = rig.step_power_ticks(expected,ticks_per_callback,steer,drive,front,rear,requested_gear,next_clutch,ignition,Input.is_physical_key_pressed(KEY_K))
     else:
         accepted = rig.step_ticks(expected,ticks_per_callback,steer,drive,front,rear)
     if not accepted:
@@ -263,6 +269,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
                 _fail("Reset failed")
                 return
             state = rig.snapshot()
+            _mirror()
+        elif drivetrain and event.physical_keycode == KEY_I:
+            ignition = not ignition
             _mirror()
         elif drivetrain and event.physical_keycode == KEY_F2:
             if running or clutch_engagement != 0.0 or requested_gear != int(state["drivetrain"]["gear"]):

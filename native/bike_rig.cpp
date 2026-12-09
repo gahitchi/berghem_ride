@@ -84,7 +84,9 @@ struct SyntheticBikeRig::Impl{
     bool faulted{};
     explicit Impl(WorldMesh m,RigInit init):ground(std::move(m)),mode(init.contact_mode),station(init.station){
         drivetrain_enabled=init.drivetrain_enabled;
-        drivetrain_state.engine_rad_s=drivetrain_parameters.idle_rad_s;
+        if(init.cold_start&&!drivetrain_enabled)throw std::invalid_argument("cold start requires drivetrain");
+        drivetrain_state.engine_rad_s=init.cold_start?0:drivetrain_parameters.idle_rad_s;
+        drivetrain_state.firing=!init.cold_start;
         using namespace JPH;
         validate_diagnostic_mesh(ground);
         if(ground.version!=2||ground.origin.east!=0||ground.origin.north!=0||ground.origin.height!=0)
@@ -330,9 +332,9 @@ struct SyntheticBikeRig::Impl{
                 const auto axis=bi.GetRotation(wheel)*JPH::Vec3::sAxisY();
                 const double forward_spin=-(bi.GetAngularVelocity(wheel)-bi.GetAngularVelocity(arm)).Dot(axis);
                 next_drive=evaluate_drive(drivetrain_parameters,drivetrain_state,
-                    {input.drive,input.clutch_engagement,forward_spin,input.gear},clock.dt());
+                    {input.drive,input.clutch_engagement,forward_spin,input.gear,input.ignition,input.starter},clock.dt());
                 drive_nm=next_drive.wheel_nm;
-            }else if(input.gear!=0||input.clutch_engagement!=0){
+            }else if(input.gear!=0||input.clutch_engagement!=0||!input.ignition||input.starter){
                 throw std::invalid_argument("gear/clutch requires drivetrain mode");
             }
             actuate(input,drive_nm);

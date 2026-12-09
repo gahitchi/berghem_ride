@@ -20,6 +20,7 @@ void BRSyntheticRig::_bind_methods(){
     ClassDB::bind_method(D_METHOD("load_ground_mode","data","sha","speed","rounded"),&BRSyntheticRig::load_ground_mode);
     ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","drive","front_brake","rear_brake"),&BRSyntheticRig::step_ticks);
     ClassDB::bind_method(D_METHOD("step_drive_ticks","expected_tick","count","steer","throttle","front_brake","rear_brake","gear","clutch"),&BRSyntheticRig::step_drive_ticks);
+    ClassDB::bind_method(D_METHOD("step_power_ticks","expected_tick","count","steer","throttle","front_brake","rear_brake","gear","clutch","ignition","starter"),&BRSyntheticRig::step_power_ticks);
     ClassDB::bind_method(D_METHOD("snapshot"),&BRSyntheticRig::snapshot);
     ClassDB::bind_method(D_METHOD("geometry"),&BRSyntheticRig::geometry);
     ClassDB::bind_method(D_METHOD("render_ground"),&BRSyntheticRig::render_ground);
@@ -44,14 +45,17 @@ bool BRSyntheticRig::load_station_mode(const PackedByteArray& data,const String&
     }
 }
 bool BRSyntheticRig::step_ticks(int64_t expected_tick,int count,double steer,double drive,double front_brake,double rear_brake){
-    return step_control(expected_tick,count,steer,drive,front_brake,rear_brake,0,0,false);
+    return step_control(expected_tick,count,steer,drive,front_brake,rear_brake,0,0,false,true,false);
 }
 bool BRSyntheticRig::step_drive_ticks(int64_t expected_tick,int count,double steer,double throttle,double front_brake,double rear_brake,int gear,double clutch){
-    return step_control(expected_tick,count,steer,throttle,front_brake,rear_brake,gear,clutch,true);
+    return step_control(expected_tick,count,steer,throttle,front_brake,rear_brake,gear,clutch,true,true,false);
 }
-bool BRSyntheticRig::step_control(int64_t expected_tick,int count,double steer,double drive,double front_brake,double rear_brake,int gear,double clutch,bool drivetrain){
+bool BRSyntheticRig::step_power_ticks(int64_t expected_tick,int count,double steer,double throttle,double front_brake,double rear_brake,int gear,double clutch,bool ignition,bool starter){
+    return step_control(expected_tick,count,steer,throttle,front_brake,rear_brake,gear,clutch,true,ignition,starter);
+}
+bool BRSyntheticRig::step_control(int64_t expected_tick,int count,double steer,double drive,double front_brake,double rear_brake,int gear,double clutch,bool drivetrain,bool ignition,bool starter){
     if(!rig_||faulted_||expected_tick<0||count<1||count>240||gear<0||gear>6)return false;
-    RigControl c{static_cast<std::uint64_t>(expected_tick),steer,drive,front_brake,rear_brake,static_cast<unsigned>(gear),clutch};
+    RigControl c{static_cast<std::uint64_t>(expected_tick),steer,drive,front_brake,rear_brake,static_cast<unsigned>(gear),clutch,ignition,starter};
     // Reject invalid input without advancing or invalidating an otherwise healthy rig.
     try{c.validate();}catch(const std::invalid_argument&){return false;}
     try{
@@ -110,7 +114,17 @@ Dictionary BRSyntheticRig::snapshot() const{
         drive["clutch_loss_j"]=q.clutch_loss_j;drive["drag_loss_j"]=q.drag_loss_j;
         drive["combustion_work_j"]=q.combustion_work_j;drive["wheel_work_j"]=q.wheel_work_j;
         drive["engine_energy_change_j"]=q.engine_energy_change_j;
-        drive["energy_residual_j"]=q.engine_energy_change_j-q.combustion_work_j+q.drag_loss_j+q.clutch_loss_j+q.wheel_work_j;
+        drive["energy_residual_j"]=q.energy_residual_j;
+        drive["firing"]=s.drivetrain_state.firing;drive["ignition"]=s.drivetrain_state.ignition;
+        drive["starter_nm"]=q.starter_nm;
+        drive["starter_work_j"]=q.starter_work_j;
+        drive["stop_reaction_nm"]=q.stop_reaction_nm;
+        drive["starter_requested"]=q.starter_requested;
+        drive["starter_active"]=q.starter_active;
+        drive["starter_interlocked"]=q.starter_interlocked;
+        drive["stalled_this_tick"]=q.stalled_this_tick;
+        drive["started_this_tick"]=q.started_this_tick;
+        drive["zero_stop"]=q.zero_stop;
         d["drivetrain"]=drive;
         d["tick"]=static_cast<int64_t>(s.tick);d["bodies"]=bodies;d["center_of_mass"]=v3(s.center_of_mass);
         d["mass_kg"]=s.total_mass_kg;d["steering_rad"]=s.steering_rad;d["fork_displacement_m"]=s.fork_displacement_m;

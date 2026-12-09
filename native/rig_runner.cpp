@@ -51,7 +51,17 @@ void emit(const br::RigSnapshot& s){
         <<",\"clutch_loss_j\":"<<d.clutch_loss_j<<",\"drag_loss_j\":"<<d.drag_loss_j
         <<",\"combustion_work_j\":"<<d.combustion_work_j<<",\"wheel_work_j\":"<<d.wheel_work_j
         <<",\"engine_energy_change_j\":"<<d.engine_energy_change_j
-        <<",\"energy_residual_j\":"<<(d.engine_energy_change_j-d.combustion_work_j+d.drag_loss_j+d.clutch_loss_j+d.wheel_work_j)<<'}';
+        <<",\"energy_residual_j\":"<<d.energy_residual_j
+        <<",\"firing\":"<<(s.drivetrain_state.firing?"true":"false")<<",\"ignition\":"<<(s.drivetrain_state.ignition?"true":"false")
+        <<",\"starter_nm\":"<<d.starter_nm
+        <<",\"starter_work_j\":"<<d.starter_work_j
+        <<",\"stop_reaction_nm\":"<<d.stop_reaction_nm
+        <<",\"starter_requested\":"<<(d.starter_requested?"true":"false")
+        <<",\"starter_active\":"<<(d.starter_active?"true":"false")
+        <<",\"starter_interlocked\":"<<(d.starter_interlocked?"true":"false")
+        <<",\"stalled_this_tick\":"<<(d.stalled_this_tick?"true":"false")
+        <<",\"started_this_tick\":"<<(d.started_this_tick?"true":"false")
+        <<",\"zero_stop\":"<<(d.zero_stop?"true":"false")<<'}';
     std::cout<<",\"station\":"<<s.station<<",\"contact_mode\":\""<<(s.contact_mode==br::RigContactMode::rounded_tread?"rounded_tread":"primitive")<<"\",\"tires\":[";
     tire(s.tires[0]);std::cout<<',';tire(s.tires[1]);std::cout<<']';
     std::cout<<",\"bodies\":[";
@@ -72,9 +82,13 @@ int main(int argc,char** argv){
         auto mode=br::RigContactMode::primitive;
         std::uint32_t station=1;bool seen_station=false,seen_mode=false,drivetrain=false,seen_gear=false,seen_clutch=false;
         unsigned gear=0;double clutch=0;
+        bool ignition=true,starter=false,cold_start=false;
         while(argc>1){
             const std::string flag=argv[argc-1];
             if(flag=="--drivetrain"&&!drivetrain){drivetrain=true;--argc;}
+            else if(flag=="--ignition-off"&&ignition){ignition=false;--argc;}
+            else if(flag=="--starter"&&!starter){starter=true;--argc;}
+            else if(flag=="--cold-start"&&!cold_start){cold_start=true;--argc;}
             else if(flag.starts_with("--gear=")&&!seen_gear){
                 std::size_t n=0;const auto value=flag.substr(7);const auto g=std::stoul(value,&n);
                 if(n!=value.size()||g>6)throw std::invalid_argument("invalid gear");
@@ -90,15 +104,15 @@ int main(int argc,char** argv){
                 station=static_cast<std::uint32_t>(id);seen_station=true;--argc;
             }else break;
         }
-        if(argc!=4&&argc!=8)throw std::invalid_argument("usage: br_rig_runner ENGINEERING_MESH TICKS INITIAL_SPEED_M_S [STEER DRIVE FRONT_BRAKE REAR_BRAKE] [--rounded-tread] [--station=ID] [--drivetrain --gear=0..6 --clutch=0..1]");
-        if(!drivetrain&&(seen_gear||seen_clutch))throw std::invalid_argument("gear/clutch requires drivetrain");
+        if(argc!=4&&argc!=8)throw std::invalid_argument("usage: br_rig_runner ENGINEERING_MESH TICKS INITIAL_SPEED_M_S [STEER DRIVE FRONT_BRAKE REAR_BRAKE] [--rounded-tread] [--station=ID] [--drivetrain --gear=0..6 --clutch=0..1 --cold-start --starter --ignition-off]");
+        if(!drivetrain&&(seen_gear||seen_clutch||!ignition||starter||cold_start))throw std::invalid_argument("power controls require drivetrain");
         std::size_t end=0;
         const auto ticks=std::stoul(argv[2],&end);
         if(end!=std::string(argv[2]).size()||ticks>2400)throw std::invalid_argument("tick count exceeds budget");
         const auto speed=std::stod(argv[3],&end);
         if(end!=std::string(argv[3]).size())throw std::invalid_argument("invalid speed");
         br::RigControl control;
-        control.gear=gear;control.clutch_engagement=clutch;
+        control.gear=gear;control.clutch_engagement=clutch;control.ignition=ignition;control.starter=starter;
         if(argc==8){
             const auto parse=[&](int i){const auto x=std::stod(argv[i],&end);if(end!=std::string(argv[i]).size())throw std::invalid_argument("invalid control");return x;};
             control.steer=parse(4);control.drive=parse(5);control.front_brake=parse(6);control.rear_brake=parse(7);control.validate();
@@ -113,7 +127,7 @@ int main(int argc,char** argv){
         if(!in.read(reinterpret_cast<char*>(bytes.data()),static_cast<std::streamsize>(bytes.size())))
             throw std::runtime_error("mesh read failed");
         // Standalone diagnostic only. This does not authenticate source metadata.
-        br::SyntheticBikeRig rig(br::decode_diagnostic_mesh(bytes),{.initial_speed_m_s=speed,.contact_mode=mode,.station=station,.drivetrain_enabled=drivetrain});
+        br::SyntheticBikeRig rig(br::decode_diagnostic_mesh(bytes),{.initial_speed_m_s=speed,.contact_mode=mode,.station=station,.drivetrain_enabled=drivetrain,.cold_start=cold_start});
         std::cout.imbue(std::locale::classic());std::cout<<std::setprecision(17);
         emit(rig.snapshot());
         for(unsigned long i=0;i<ticks;++i){control.tick=i;auto current=control;if(drivetrain&&i==0)current.clutch_engagement=0;rig.step(current);if((i+1)%24==0||i+1==ticks)emit(rig.snapshot());}
