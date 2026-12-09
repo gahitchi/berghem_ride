@@ -15,7 +15,7 @@
       "vertical_datum": null,
       "sha256": "6ff0d37eb80582a32f3fe0b51ec404f114cdcd76e6d94a5b2868332a0b72f291",
       "accuracy_statement": "Grid spacing is not accuracy. Survey age and vertical datum require verification.",
-      "status": "archive_acquired_inventory_verified",
+      "status": "archive_samples_inspected_not_admitted",
       "portal_archive_name": "DTM_ComBG.zip",
       "portal_reported_bytes": 75028783,
       "portal_metadata_observed": "2026-12-09",
@@ -23,7 +23,21 @@
       "archive_members": 19,
       "archive_member_format": "ASC",
       "acquisition_receipt": "https://github.com/gahitchi/berghem_ride/actions/runs/48246913804",
-      "crs_evidence": "Tile names contain WGS; UTM zone 32 candidate, not independently established."
+      "crs_evidence": "Tile names contain WGS; UTM zone 32 candidate, not independently established.",
+      "terrain_audit_receipt": "https://github.com/gahitchi/berghem_ride/actions/runs/48247263132",
+      "source_bounds": [
+        548187.5,
+        5055968.5,
+        555575.5,
+        5064444.5
+      ],
+      "valid_samples_including_overlaps": 40535755,
+      "nodata_samples_including_overlaps": 7928802,
+      "source_sample_range": [
+        204.945,
+        628.807
+      ],
+      "grid_aligned": true
     },
     {
       "id": "bergamo-dbgt",

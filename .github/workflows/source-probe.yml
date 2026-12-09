@@ -4,6 +4,8 @@ on:
     paths:
       - 'geo/source_probe.py'
       - 'geo/asc_audit.py'
+      - 'geo/seams.py'
+      - 'tests/test_seams.py'
       - 'tests/test_asc_audit.py'
       - 'data/catalog/bergamo.json'
       - '.github/workflows/source-probe.yml'
@@ -24,6 +26,10 @@ jobs:
       - name: Inspect all pinned municipal elevation tiles
         run: |
           /usr/bin/python3 -m geo.asc_audit cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip --sha256 6ff0d37eb80582a32f3fe0b51ec404f114cdcd76e6d94a5b2868332a0b72f291 --expected-tiles 19 --output cache/dtm-probe/terrain-audit.json
+      - name: Compare original overlapping samples
+        run: |
+          /usr/bin/python3 -m unittest discover -s tests -p test_seams.py -v
+          /usr/bin/python3 -m geo.seams cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip cache/dtm-probe/terrain-audit.json --output cache/dtm-probe/seam-audit.json
       - name: Upload source receipts only
         if: always()
         uses: actions/upload-artifact@v4
@@ -32,4 +38,5 @@ jobs:
           path: |
             cache/dtm-probe/receipt.json
             cache/dtm-probe/terrain-audit.json
+            cache/dtm-probe/seam-audit.json
           if-no-files-found: warn
