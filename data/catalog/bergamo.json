@@ -62,9 +62,9 @@
       "license": "CC-BY-4.0",
       "crs_reported": "RDN2008 / UTM zone 32N",
       "vertical_datum": null,
-      "sha256": null,
+      "sha256": "eadb2c5ed6813ce275fa24adf5c0825d1379ff51ac0481ca6bcbde0f8f00f44f",
       "survey_year": null,
-      "status": "municipal_index_record_observed_archive_not_yet_acquired",
+      "status": "archive_acquired_schema_inspected_not_admitted",
       "official_index": "https://www.cartografia.servizirl.it/arcgis1/rest/services/territorio/DBGT_Download_Vettoriali/MapServer/2",
       "index_fields": [
         "COD_ISTATN",
@@ -78,7 +78,16 @@
       "index_reported_survey_update_year": "2008",
       "index_year_field": 2019,
       "observed_package_url": "https://www.geoportale.regione.lombardia.it/rlregis_download/service/package?dbId=514&cod=16024",
-      "index_receipt": "https://github.com/gahitchi/berghem_ride/actions/runs/48252079790"
+      "index_receipt": "https://github.com/gahitchi/berghem_ride/actions/runs/48252079790",
+      "primary_member": "dbgt.gpkg",
+      "primary_member_sha256": "48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",
+      "downloaded_bytes": 201892879,
+      "primary_member_bytes": 360280064,
+      "declared_crs": "EPSG:7791",
+      "layer_count": 106,
+      "spatial_layers": 84,
+      "feature_count_sum": 457638,
+      "acquisition_receipt": "https://github.com/gahitchi/berghem_ride/actions/runs/48252361973"
     }
   ]
 }

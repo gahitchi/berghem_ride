@@ -4,6 +4,8 @@ on:
     paths:
       - 'geo/dbgt_probe.py'
       - 'geo/dbgt_audit.py'
+      - 'geo/cross_reference.py'
+      - 'tests/test_cross_reference.py'
       - 'tests/test_dbgt_audit.py'
       - 'tests/test_dbgt_probe.py'
       - '.github/workflows/dbgt-probe.yml'
@@ -13,7 +15,7 @@ permissions:
 jobs:
   dbgt:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s tests -p test_dbgt_probe.py -v
@@ -22,6 +24,15 @@ jobs:
       - run: /usr/bin/python3 -m unittest discover -s tests -p test_dbgt_audit.py -v
       - name: Inspect municipal GeoPackage schema
         run: /usr/bin/python3 -m geo.dbgt_audit cache/dbgt-probe/bergamo-dbgt.zip cache/dbgt-probe/receipt.json --output cache/dbgt-probe/schema-audit.json
+      - name: Acquire and compile pinned DTM for cross-reference
+        run: |
+          python3 -m geo.source_probe --output cache/dtm-probe
+          /usr/bin/python3 -m geo.asc_audit cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip --sha256 6ff0d37eb80582a32f3fe0b51ec404f114cdcd76e6d94a5b2868332a0b72f291 --expected-tiles 19 --output cache/dtm-probe/terrain-audit.json
+          /usr/bin/python3 -m geo.mosaic cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip cache/dtm-probe/terrain-audit.json --output cache/dtm-probe/source-mosaic.tif --report cache/dtm-probe/mosaic-audit.json
+      - name: Compare DBGT spot heights with DTM under candidate horizontal frames
+        run: |
+          /usr/bin/python3 -m unittest discover -s tests -p test_cross_reference.py -v
+          /usr/bin/python3 -m geo.cross_reference cache/dbgt-probe/bergamo-dbgt.zip cache/dbgt-probe/schema-audit.json cache/dtm-probe/source-mosaic.tif cache/dtm-probe/mosaic-audit.json --output cache/dbgt-probe/cross-reference.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -29,4 +40,5 @@ jobs:
           path: |
             cache/dbgt-probe/receipt.json
             cache/dbgt-probe/schema-audit.json
+            cache/dbgt-probe/cross-reference.json
           if-no-files-found: warn
