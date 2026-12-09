@@ -52,7 +52,7 @@ def ids_response(data):
 def read_batch(data,expected):
     sr=data.get("spatialReference",{})
     if data.get("error") or data.get("exceededTransferLimit") or data.get("geometryType")!="esriGeometryPolyline" or sr.get("latestWkid",sr.get("wkid"))!=32632 or data.get("hasZ") is not True:
-        raise ValueError("invalid road-element response or CRS: "+json.dumps({k:data.get(k) for k in ("error","exceededTransferLimit","geometryType","spatialReference","hasZ","hasM")},sort_keys=True))
+        raise ValueError("invalid road-element response or CRS: "+json.dumps({k:data.get(k) for k in ("error","exceededTransferLimit","geometryType","spatialReference","hasZ","hasM")} | {"response_keys":sorted(data),"object_id_count":len(data.get("objectIds") or []), "feature_count":len(data.get("features") or [])},sort_keys=True))
     features=data.get("features")
     if not isinstance(features,list):
         raise ValueError("missing road elements")
@@ -60,6 +60,16 @@ def read_batch(data,expected):
     if sorted(ids)!=sorted(expected):
         raise ValueError("road-element response differs from requested ID set")
     return features
+
+def batch_query(batch):
+    # ArcGIS 10.71 may return an ID-only envelope for objectIds queries.
+    # An explicit bounded numeric predicate requests feature records instead.
+    if not 1<=len(batch)<=200 or any(type(i) is not int or i<0 for i in batch):
+        raise ValueError("invalid feature batch")
+    return query_url(where="OBJECTID IN ("+",".join(map(str,batch))+")",
+                     outFields=",".join(FIELDS),returnIdsOnly="false",
+                     returnCountOnly="false",returnGeometry="true",returnZ="true",
+                     returnM="false",outSR=32632,f="json")
 
 def acquire(paths,root):
     bounds=envelope(paths)
@@ -73,8 +83,7 @@ def acquire(paths,root):
     features=[];hashes=[]
     for offset in range(0,len(ids),200):
         batch=ids[offset:offset+200]
-        q=query_url(where="1=1",objectIds=",".join(map(str,batch)),outFields=",".join(FIELDS),
-                    returnGeometry="true",returnZ="true",returnM="false",outSR=32632,f="json")
+        q=batch_query(batch)
         p=root/f"roads-{offset}.json"
         fetch(q,p,16*1024*1024,60)
         raw=p.read_bytes()
@@ -224,6 +233,10 @@ def main():
         features,receipt=acquire(paths,a.output)
         r.update(receipt)
         r.update(audit_matches(paths,features))
+        from geo.road_profile import profile,summary
+        profiles=profile(paths,features)
+        (a.output/"profile.json").write_text(json.dumps(profiles,sort_keys=True,indent=2,allow_nan=False)+"\n")
+        r["candidate_profile_summary"]=summary(profiles)
         r["named_response_sha256"]=hashlib.sha256(a.named.read_bytes()).hexdigest()
         r["source_inspected"]=True
     except Exception as e:

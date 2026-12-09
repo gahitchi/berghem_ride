@@ -4,6 +4,8 @@ on:
     paths:
       - 'geo/san_vigilio.py'
       - 'geo/road_reference.py'
+      - 'geo/road_profile.py'
+      - 'tests/test_road_profile.py'
       - 'tests/test_road_reference.py'
       - 'tests/test_san_vigilio.py'
       - '.github/workflows/san-vigilio.yml'
@@ -19,6 +21,7 @@ jobs:
       - run: python3 -m unittest discover -s tests -p test_san_vigilio.py -v
       - run: python3 -m geo.san_vigilio --output cache/san-vigilio
       - run: python3 -m unittest discover -s tests -p test_road_reference.py -v
+      - run: python3 -m unittest discover -s tests -p test_road_profile.py -v
       - name: Audit municipal road elements along priority corridor
         run: python3 -m geo.road_reference cache/san-vigilio/streets.json --output cache/road-reference
       - uses: actions/upload-artifact@v4
@@ -28,4 +31,5 @@ jobs:
           path: |
             cache/san-vigilio/receipt.json
             cache/road-reference/receipt.json
+            cache/road-reference/profile.json
           if-no-files-found: warn

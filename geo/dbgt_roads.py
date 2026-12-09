@@ -79,6 +79,8 @@ def inspect(ds,paths,max_features=MAX_IDS):
                                            "Fondo":None,"Sede":None},geometry={"paths":output}))
     if not candidates:raise ValueError("no DBGT road elements in corridor envelope")
     r=audit_matches(paths,candidates)
+    from geo.road_profile import profile
+    r['candidate_profile']=profile(paths,candidates)
     r.update(layer=LAYER,source_crs="EPSG:7791",comparison_crs="EPSG:32632",
              horizontal_transform_only=True,source_z_preserved=True,
              scanned_features=scanned,scanned_vertices=vertices,empty_source_geometries=missing,
@@ -105,6 +107,9 @@ def main():
     a=p.parse_args()
     r=audit(a.archive,json.loads(a.named.read_text()))
     a.output.write_text(json.dumps(r,sort_keys=True,indent=2,allow_nan=False)+"\n")
-    print(json.dumps({k:v for k,v in r.items() if k!="raw_attribute_counts"},sort_keys=True,allow_nan=False))
+    from geo.road_profile import summary
+    compact={k:v for k,v in r.items() if k not in ("raw_attribute_counts","candidate_profile")}
+    compact["candidate_profile_summary"]=summary(r["candidate_profile"])
+    print(json.dumps(compact,sort_keys=True,allow_nan=False))
 if __name__=="__main__":
     main()
