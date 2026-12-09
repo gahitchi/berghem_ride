@@ -38,6 +38,9 @@ jobs:
       - name: Fetch Godot 4.4.1
         run: |
           curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o godot.zip
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/SHA512-SUMS.txt -o godot-SHA512-SUMS.txt
+          python3 -c 'from pathlib import Path; n="Godot_v4.4.1-stable_linux.x86_64.zip"; rows=[x.split() for x in Path("godot-SHA512-SUMS.txt").read_text().splitlines() if x.strip()]; hits=[r[0] for r in rows if len(r)==2 and r[1].lstrip("*")==n]; assert len(hits)==1 and len(hits[0])==128; print(hits[0]+"  godot.zip")' > godot-checksum.txt
+          sha512sum -c godot-checksum.txt
           unzip -q godot.zip
           chmod +x Godot_v4.4.1-stable_linux.x86_64
           ./Godot_v4.4.1-stable_linux.x86_64 --version
@@ -50,6 +53,9 @@ jobs:
           ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --editor --import
           ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --script res://qualify.gd | tee receipts/godot.log
           python3 -m geo.runtime_parity receipts/native-trace.json receipts/godot.log --output receipts/runtime-parity.json
+          timeout 45s ./Godot_v4.4.1-stable_linux.x86_64 --headless --fixed-fps 60 --path game --script res://qualify_auto.gd | tee receipts/automatic-ticks.log
+          cp godot-checksum.txt receipts/
+          bash -n tools/qualify-c01.sh
           git rev-parse HEAD > receipts/commit.txt
       - uses: actions/upload-artifact@v4
         with:

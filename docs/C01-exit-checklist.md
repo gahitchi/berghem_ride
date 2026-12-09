@@ -10,6 +10,9 @@ Status: foundation implemented; review and target runtime smoke outstanding.
 - [ ] Review remaining source/license/accuracy uncertainties and C02 design; no production geometry or calibrated bike admitted.
 - [ ] All mandatory jobs green at final C01 revision and user review before merge to main.
 ## Target smoke (from repository root, current C01 branch)
+Recommended: `bash tools/qualify-c01.sh --graphical` (set `BR_GODOT_BIN=/absolute/path/to/Godot_v4.4.1-stable_linux.x86_64` if needed). The script checks tracked-tree cleanliness, exact stable version, conservative new-build disk preflight, captures command logs and exit code in a unique receipt directory, and requests explicit observation of the graphical fixture. No sudo or deletion. CI checks the Godot release archive against the official same-release SHA512-SUMS.txt; this is release integrity verification, not an independently pinned digest. Automatic callback qualification tests 180 callbacks/720 native ticks in addition to manual parity.
+
+Manual equivalent:
 Use installed CMake, Ninja, C++20 compiler and Godot 4.4.1 (matching candidate). Ensure adequate free disk before building. Do not overwrite or delete unrelated files. Native dependencies download on first configure.
 ```sh
 cmake -S . -B build-c01 -G Ninja -DCMAKE_BUILD_TYPE=Release -DBR_GODOT=ON

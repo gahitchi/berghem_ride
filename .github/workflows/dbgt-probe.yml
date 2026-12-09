@@ -8,6 +8,7 @@ on:
       - 'geo/ordered_profile.py'
       - 'geo/sequence_match.py'
       - 'geo/road_surfaces.py'
+      # Ensure the boundary-height extension is exercised on pinned real data.
       - 'tests/test_road_surfaces.py'
       - 'tests/test_sequence_match.py'
       - 'geo/route_topology.py'
