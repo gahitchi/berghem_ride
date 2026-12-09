@@ -45,7 +45,9 @@ if(BR_JOLT)
 endif()
 if(BR_GODOT)
   set(GODOTCPP_TARGET template_debug CACHE STRING "" FORCE)
-  set(GODOTCPP_BUILD_PROFILE "${CMAKE_CURRENT_SOURCE_DIR}/game/build_profile.json" CACHE PATH "" FORCE)
+  # Full upstream API: internal godot-cpp sources also require generated classes.
+  # Clear previous restricted profiles even in an existing build directory.
+  set(GODOTCPP_BUILD_PROFILE "" CACHE PATH "" FORCE)
   FetchContent_Declare(godotcpp GIT_REPOSITORY https://github.com/godotengine/godot-cpp.git
     GIT_TAG e4b7c25e721ce3435a029087e3917a30aa73f06b)
   FetchContent_MakeAvailable(godotcpp)
