@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import unittest
-from geo.source_probe import distribution, metadata_summary, VIEW, EXPECTED, HOST
+from geo.source_probe import distribution, metadata_summary, VIEW, EXPECTED, HOST, PORTAL_FILENAME
 
 class ProbeTests(unittest.TestCase):
     def test_blob(self):
@@ -31,3 +31,14 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(result["blobFilename"],"unexpected.zip")
         self.assertNotIn("owner",result)
         self.assertEqual(result["attachments"],[{"filename":"candidate.zip","blobId":"abc"}])
+    def test_live_portal_alias(self):
+        meta={"id":VIEW,"displayType":"blob","viewType":"blobby",
+              "blobFilename":PORTAL_FILENAME,"blobId":"b_example","blobFileSize":75028783}
+        self.assertEqual(distribution(meta),HOST+"/api/assets/b_example?download=true")
+    def test_alias_other_dataset_rejected(self):
+        with self.assertRaises(ValueError):
+            distribution(dict(id="other",blobFilename=PORTAL_FILENAME,blobId="abc"))
+    def test_alias_ambiguous(self):
+        m={"id":VIEW,"blobFilename":PORTAL_FILENAME,"blobId":"abc",
+           "metadata":{"attachments":[{"filename":EXPECTED,"assetId":"xyz"}]}}
+        with self.assertRaises(ValueError): distribution(m)

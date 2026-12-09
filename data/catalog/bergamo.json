@@ -15,7 +15,10 @@
       "vertical_datum": null,
       "sha256": null,
       "accuracy_statement": "Grid spacing is not accuracy. Survey age and vertical datum require verification.",
-      "status": "catalogued_not_acquired"
+      "status": "catalogued_not_acquired",
+      "portal_archive_name": "DTM_ComBG.zip",
+      "portal_reported_bytes": 75028783,
+      "portal_metadata_observed": "2026-12-09"
     },
     {
       "id": "bergamo-dbgt",

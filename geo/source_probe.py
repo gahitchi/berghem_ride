@@ -13,6 +13,8 @@ from geo.archive import inventory
 HOST = "https://www.dati.lombardia.it"
 VIEW = "j5ii-5h6k"
 EXPECTED = "comune_bergamo_modello_digitale_del_terreno_dtm.zip"
+# Observed in the official portal response for VIEW, 2026-12-09.
+PORTAL_FILENAME = "DTM_ComBG.zip"
 
 def normalized_filename(name):
     if not isinstance(name, str) or "/" in name or "\\" in name:
@@ -36,7 +38,7 @@ def distribution(meta):
         raise ValueError("unexpected portal dataset identity")
     options = []
     def add(filename, asset, blob):
-        if normalized_filename(filename) != normalized_filename(EXPECTED):
+        if normalized_filename(filename) not in {normalized_filename(EXPECTED), normalized_filename(PORTAL_FILENAME)}:
             return
         ident = asset or blob
         if not isinstance(ident,str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,256}",ident) or ident in (".",".."):
@@ -78,6 +80,11 @@ def main():
         r["portal_distribution_metadata"]=metadata_summary(meta)
         r["source_url"]=distribution(meta)
         fetch(r["source_url"],archive,512*1024*1024,240)
+        if meta.get("blobId") and normalized_filename(meta.get("blobFilename")) in {normalized_filename(EXPECTED), normalized_filename(PORTAL_FILENAME)}:
+            declared_bytes = meta.get("blobFileSize")
+            if isinstance(declared_bytes, int) and not isinstance(declared_bytes, bool) and declared_bytes != archive.stat().st_size:
+                raise ValueError("archive size differs from provider metadata")
+        r["downloaded_bytes"]=archive.stat().st_size
         r.update(inventory(archive))
         r["archive_acquired"]=True
     except Exception as exc:
