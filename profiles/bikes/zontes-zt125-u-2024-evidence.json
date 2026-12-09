@@ -30,6 +30,66 @@
         "width_m": 0.865
       },
       "status": "exclude_from_target_calibration_until_variant_reconciled"
+    },
+    {
+      "source": "https://www.mosportgroup.ch/files/Catalogo-Zontes-2024-Moto-Web.pdf#page=7",
+      "scope": "Swiss 2024 distributor catalogue, U 125 24, page 7; Italian variant equivalence unconfirmed",
+      "values": {
+        "displacement_cc": 124.7,
+        "gear_count": 6,
+        "peak_power_kw": 10.8,
+        "peak_power_rpm": 9000,
+        "peak_torque_nm": 13,
+        "peak_torque_rpm": 7000,
+        "seat_height_m": 0.785,
+        "reported_mass_kg": 128,
+        "tank_l": 12.5,
+        "front_disc_diameter_m": 0.3,
+        "rear_disc_diameter_m": 0.22,
+        "front_tire": "110/70-17",
+        "rear_tire": "130/70-17",
+        "front_suspension_type": "inverted hydraulic fork",
+        "rear_suspension_type": "hydraulic shock",
+        "abs_present": true
+      },
+      "status": "provisional_not_admitted"
+    },
+    {
+      "source": "https://www.manualslib.com/manual/2149168/Zontes-Zt125-U.html?page=29",
+      "scope": "Earlier U/U1 service manual, rear wheel; U cast-wheel parts; confirm 2024 part applicability",
+      "values": {
+        "rear_disc_diameter_m": 0.23,
+        "rear_disc_thickness_m": 0.0045,
+        "rear_abs_ring_teeth": 60,
+        "rear_rim_width_in": 3.5,
+        "rear_rim_diameter_in": 17,
+        "rear_tire": "130/70-17",
+        "rear_cold_pressure_kpa": 250
+      },
+      "status": "provisional_not_admitted",
+      "part_numbers": {
+        "rear_disc": "1100100-600000",
+        "rear_abs_ring": "1274200-058000",
+        "u_rear_rim": "1091200-023000"
+      }
+    },
+    {
+      "source": "https://www.manualslib.com/manual/2149168/Zontes-Zt125-U.html?page=53",
+      "scope": "Earlier U/U1 service manual, front wheel; U cast-wheel parts; confirm 2024 part applicability",
+      "values": {
+        "front_disc_diameter_m": 0.3,
+        "front_disc_thickness_m": 0.0045,
+        "front_abs_ring_teeth": 60,
+        "front_rim_width_in": 3,
+        "front_rim_diameter_in": 17,
+        "front_tire": "110/70-17"
+      },
+      "status": "provisional_not_admitted",
+      "part_numbers": {
+        "front_disc": "1100100-601000",
+        "front_abs_ring": "1274200-058000",
+        "u_front_rim": "1091200-032000"
+      }
     }
   ],
   "unresolved": [
@@ -41,7 +101,11 @@
     "primary, gear and final ratios",
     "suspension characteristics",
     "tire force coefficients",
-    "ABS behavior"
+    "ABS behavior",
+    "rear brake disc diameter: older service manual 230 mm vs Swiss 2024 catalogue 220 mm",
+    "seat height and tank capacity: different market specifications",
+    "target homologation/model variant and exact part revision",
+    "peak power rpm confirmation and full torque curve"
   ],
-  "notes": "Dry mass and running-order mass are different definitions, not a direct contradiction. No provisional observations are copied into runnable profile."
+  "notes": "Dry mass and running-order mass are different definitions, not a direct contradiction. No provisional observations are copied into runnable profile. Catalogue mass has no documented loading convention; do not relabel as curb mass. Nominal tire geometry is not loaded rolling radius. Peak torque and peak power do not define a torque curve."
 }

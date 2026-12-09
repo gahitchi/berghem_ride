@@ -62,6 +62,7 @@ jobs:
       - run: |
           mkdir -p receipts
           python3 -m geo.bike_profile profiles/bikes/zontes-zt125-u-2024.json > receipts/bike-admission.json
+          python3 -m geo.bike_evidence profiles/bikes/zontes-zt125-u-2024-evidence.json --output receipts/bike-evidence.json
           git rev-parse HEAD > receipts/commit.txt
       - uses: actions/upload-artifact@v4
         with:
