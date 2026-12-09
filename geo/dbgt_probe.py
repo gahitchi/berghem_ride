@@ -11,19 +11,31 @@ from geo.source_probe import fetch
 from geo.archive import inventory
 
 INDEX="https://www.cartografia.servizirl.it/arcgis1/rest/services/territorio/DBGT_Download_Vettoriali/MapServer/2/query"
-QUERY=INDEX+"?"+urlencode({"where":"COD_ISTATN IN ('016024','16024')",
-    "outFields":"NOME_COM,COD_ISTATN,COD_PRO,NOME_PRO,DOWNLOAD,ANNO,ANNO_RIL_AGG",
+FIELDS=("COD_ISTATN","NOME_COM","COD_PRO","NOME_PRO","ANNO","ANNO_RIL_AGG","DOWNLOAD","BELFIORE")
+QUERY=INDEX+"?"+urlencode({"where":"COD_ISTATN IN ('016024','16024') OR UPPER(NOME_COM) = 'BERGAMO'",
+    "outFields":",".join(FIELDS),
     "returnGeometry":"false","f":"json"})
+def candidates(data):
+    features=data.get("features") if isinstance(data,dict) else None
+    if not isinstance(features,list):
+        return {"response_keys":sorted(data) if isinstance(data,dict) else [],"error":data.get("error") if isinstance(data,dict) else None}
+    return {"feature_count":len(features),"exceeded_transfer_limit":data.get("exceededTransferLimit",False),
+            "records":[{k:a.get(k) for k in FIELDS} for feature in features[:20]
+                       if isinstance(feature,dict) and isinstance((a:=feature.get("attributes")),dict)]}
 def select(data):
     if not isinstance(data,dict) or data.get("error") or data.get("exceededTransferLimit"):
         raise ValueError("invalid or incomplete index response")
     features=data.get("features")
-    if not isinstance(features,list) or len(features)!=1:
-        raise ValueError("expected exactly one municipal record")
-    a=features[0]["attributes"]
-    if str(a.get("COD_ISTATN","")).zfill(6)!="016024" or str(a.get("NOME_COM","")).strip().casefold()!="bergamo":
-        raise ValueError("wrong municipality")
-    return {k:a.get(k) for k in ("COD_ISTATN","NOME_COM","COD_PRO","NOME_PRO","ANNO","ANNO_RIL_AGG","DOWNLOAD")}
+    if not isinstance(features,list) or not 1<=len(features)<=20:
+        raise ValueError("unexpected municipality candidate count")
+    matches=[]
+    for feature in features:
+        a=feature["attributes"]
+        if str(a.get("COD_ISTATN","")).strip().zfill(6)=="016024" and str(a.get("NOME_COM","")).strip().casefold()=="bergamo":
+            matches.append({k:a.get(k) for k in FIELDS})
+    if len(matches)!=1:
+        raise ValueError("expected exactly one identity-verified municipal record")
+    return matches[0]
 
 def download_url(raw):
     if not isinstance(raw,str) or len(raw)>1024:
@@ -51,7 +63,9 @@ def main():
         raw=a.output/"index.json"
         fetch(QUERY,raw,2*1024*1024,60)
         r["index_retrieved"]=True
-        r["municipality"]=select(json.loads(raw.read_text()))
+        data=json.loads(raw.read_text())
+        r["index_candidates"]=candidates(data)
+        r["municipality"]=select(data)
         r["source_url"]=download_url(r["municipality"]["DOWNLOAD"])
         archive=a.output/"bergamo-dbgt.zip"
         fetch(r["source_url"],archive,512*1024*1024,240)

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import unittest
-from geo.dbgt_probe import select,download_url
+from geo.dbgt_probe import select,download_url,candidates
 
 class DBGTTests(unittest.TestCase):
     def row(self,code="016024",name="BERGAMO"):
@@ -20,3 +20,12 @@ class DBGTTests(unittest.TestCase):
         with self.assertRaises(ValueError):download_url("https://www.cartografia.servizirl.it/PROV_BERGAMO.zip")
     def test_wrong_host(self):
         with self.assertRaises(ValueError):download_url("https://servizirl.it.example.org/BERGAMO.zip")
+    def test_padded_code(self):
+        self.assertEqual(select(self.row(" 016024 "))["NOME_COM"],"BERGAMO")
+    def test_name_candidate_with_wrong_code(self):
+        a=self.row();a["features"]+=self.row("016025")["features"]
+        self.assertEqual(select(a)["COD_ISTATN"],"016024")
+    def test_diagnostics(self):
+        a=self.row("unexpected")
+        self.assertEqual(candidates(a)["feature_count"],1)
+        self.assertEqual(candidates(a)["records"][0]["COD_ISTATN"],"unexpected")
