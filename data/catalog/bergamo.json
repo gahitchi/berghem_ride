@@ -37,7 +37,14 @@
         204.945,
         628.807
       ],
-      "grid_aligned": true
+      "grid_aligned": true,
+      "seam_audit_receipt": "https://github.com/gahitchi/berghem_ride/actions/runs/48250187869",
+      "seam_pair_count": 45,
+      "seam_shared_cells": 40950,
+      "seam_valid_cells": 37833,
+      "seam_nodata_cells": 3117,
+      "seam_conflicts": 0,
+      "seam_mask_disagreements": 0
     },
     {
       "id": "bergamo-dbgt",
@@ -50,7 +57,15 @@
       "vertical_datum": null,
       "sha256": null,
       "survey_year": null,
-      "status": "catalogued_not_acquired"
+      "status": "official_download_index_identified_not_acquired",
+      "official_index": "https://www.cartografia.servizirl.it/arcgis1/rest/services/territorio/DBGT_Download_Vettoriali/MapServer/2",
+      "index_fields": [
+        "COD_ISTATN",
+        "NOME_COM",
+        "DOWNLOAD",
+        "ANNO_RIL_AGG"
+      ],
+      "index_crs": "EPSG:7791"
     }
   ]
 }

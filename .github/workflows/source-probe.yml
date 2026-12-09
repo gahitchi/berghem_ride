@@ -5,6 +5,8 @@ on:
       - 'geo/source_probe.py'
       - 'geo/asc_audit.py'
       - 'geo/seams.py'
+      - 'geo/mosaic.py'
+      - 'tests/test_mosaic.py'
       - 'tests/test_seams.py'
       - 'tests/test_asc_audit.py'
       - 'data/catalog/bergamo.json'
@@ -30,6 +32,10 @@ jobs:
         run: |
           /usr/bin/python3 -m unittest discover -s tests -p test_seams.py -v
           /usr/bin/python3 -m geo.seams cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip cache/dtm-probe/terrain-audit.json --output cache/dtm-probe/seam-audit.json
+      - name: Compile lossless source-grid mosaic and verify roundtrip
+        run: |
+          /usr/bin/python3 -m unittest discover -s tests -p test_mosaic.py -v
+          /usr/bin/python3 -m geo.mosaic cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip cache/dtm-probe/terrain-audit.json --output cache/dtm-probe/source-mosaic.tif --report cache/dtm-probe/mosaic-audit.json
       - name: Upload source receipts only
         if: always()
         uses: actions/upload-artifact@v4
@@ -39,4 +45,5 @@ jobs:
             cache/dtm-probe/receipt.json
             cache/dtm-probe/terrain-audit.json
             cache/dtm-probe/seam-audit.json
+            cache/dtm-probe/mosaic-audit.json
           if-no-files-found: warn
