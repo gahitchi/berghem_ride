@@ -15,7 +15,7 @@
       "vertical_datum": null,
       "sha256": "6ff0d37eb80582a32f3fe0b51ec404f114cdcd76e6d94a5b2868332a0b72f291",
       "accuracy_statement": "Grid spacing is not accuracy. Survey age and vertical datum require verification.",
-      "status": "archive_samples_inspected_not_admitted",
+      "status": "lossless_mosaic_qualified_not_geographically_admitted",
       "portal_archive_name": "DTM_ComBG.zip",
       "portal_reported_bytes": 75028783,
       "portal_metadata_observed": "2026-12-09",
@@ -44,7 +44,14 @@
       "seam_valid_cells": 37833,
       "seam_nodata_cells": 3117,
       "seam_conflicts": 0,
-      "seam_mask_disagreements": 0
+      "seam_mask_disagreements": 0,
+      "mosaic_receipt": "https://github.com/gahitchi/berghem_ride/actions/runs/48251893214",
+      "mosaic_width": 7388,
+      "mosaic_height": 8476,
+      "mosaic_valid_samples": 40497949,
+      "mosaic_duplicate_valid_removed": 37806,
+      "mosaic_sha256": "77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b",
+      "mosaic_bytes": 164762582
     },
     {
       "id": "bergamo-dbgt",
@@ -57,7 +64,7 @@
       "vertical_datum": null,
       "sha256": null,
       "survey_year": null,
-      "status": "official_download_index_identified_not_acquired",
+      "status": "municipal_index_record_observed_archive_not_yet_acquired",
       "official_index": "https://www.cartografia.servizirl.it/arcgis1/rest/services/territorio/DBGT_Download_Vettoriali/MapServer/2",
       "index_fields": [
         "COD_ISTATN",
@@ -65,7 +72,13 @@
         "DOWNLOAD",
         "ANNO_RIL_AGG"
       ],
-      "index_crs": "EPSG:7791"
+      "index_crs": "EPSG:7791",
+      "regional_index_code": "03016024",
+      "belfiore": "A794",
+      "index_reported_survey_update_year": "2008",
+      "index_year_field": 2019,
+      "observed_package_url": "https://www.geoportale.regione.lombardia.it/rlregis_download/service/package?dbId=514&cod=16024",
+      "index_receipt": "https://github.com/gahitchi/berghem_ride/actions/runs/48252079790"
     }
   ]
 }

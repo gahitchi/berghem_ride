@@ -6,13 +6,13 @@ import argparse
 import json
 from pathlib import Path
 import re
-from urllib.parse import urlencode, urlsplit, unquote, urlunsplit
+from urllib.parse import urlencode, urlsplit, unquote, urlunsplit, parse_qsl
 from geo.source_probe import fetch
 from geo.archive import inventory
 
 INDEX="https://www.cartografia.servizirl.it/arcgis1/rest/services/territorio/DBGT_Download_Vettoriali/MapServer/2/query"
 FIELDS=("COD_ISTATN","NOME_COM","COD_PRO","NOME_PRO","ANNO","ANNO_RIL_AGG","DOWNLOAD","BELFIORE")
-QUERY=INDEX+"?"+urlencode({"where":"COD_ISTATN IN ('016024','16024') OR UPPER(NOME_COM) = 'BERGAMO'",
+QUERY=INDEX+"?"+urlencode({"where":"COD_ISTATN IN ('03016024','016024','16024') OR UPPER(NOME_COM) = 'BERGAMO'",
     "outFields":",".join(FIELDS),
     "returnGeometry":"false","f":"json"})
 def candidates(data):
@@ -31,7 +31,12 @@ def select(data):
     matches=[]
     for feature in features:
         a=feature["attributes"]
-        if str(a.get("COD_ISTATN","")).strip().zfill(6)=="016024" and str(a.get("NOME_COM","")).strip().casefold()=="bergamo":
+        code=str(a.get("COD_ISTATN","")).strip()
+        name=str(a.get("NOME_COM","")).strip().casefold()
+        identity=code.zfill(6)=="016024"
+        if code=="03016024":
+            identity=str(a.get("BELFIORE","")).strip().upper()=="A794" and str(a.get("COD_PRO","")).strip().zfill(3)=="016"
+        if identity and name=="bergamo":
             matches.append({k:a.get(k) for k in FIELDS})
     if len(matches)!=1:
         raise ValueError("expected exactly one identity-verified municipal record")
@@ -45,6 +50,10 @@ def download_url(raw):
     if (p.scheme not in ("https","http") or p.username or p.password or p.port not in (None,443)
             or not any(host==d or host.endswith("."+d) for d in ("regione.lombardia.it","servizirl.it"))):
         raise ValueError("unapproved download host")
+    if host=="www.geoportale.regione.lombardia.it" and p.path=="/rlregis_download/service/package":
+        if p.scheme!="https" or p.fragment or sorted(parse_qsl(p.query,keep_blank_values=True))!=[("cod","16024"),("dbId","514")]:
+            raise ValueError("unapproved municipal package selector")
+        return urlunsplit(("https",p.netloc,p.path,urlencode({"dbId":"514","cod":"16024"}),""))
     name=unquote(p.path.rsplit("/",1)[-1]).casefold()
     if not re.fullmatch(r"(?:com_)?bergamo\.zip",name):
         raise ValueError("not a directly identified municipal Bergamo ZIP")

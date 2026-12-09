@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'geo/dbgt_probe.py'
+      - 'geo/dbgt_audit.py'
+      - 'tests/test_dbgt_audit.py'
       - 'tests/test_dbgt_probe.py'
       - '.github/workflows/dbgt-probe.yml'
   workflow_dispatch:
@@ -11,14 +13,20 @@ permissions:
 jobs:
   dbgt:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s tests -p test_dbgt_probe.py -v
       - run: python3 -m geo.dbgt_probe --output cache/dbgt-probe
+      - run: sudo apt-get update && sudo apt-get install -y python3-gdal python3-numpy
+      - run: /usr/bin/python3 -m unittest discover -s tests -p test_dbgt_audit.py -v
+      - name: Inspect municipal GeoPackage schema
+        run: /usr/bin/python3 -m geo.dbgt_audit cache/dbgt-probe/bergamo-dbgt.zip cache/dbgt-probe/receipt.json --output cache/dbgt-probe/schema-audit.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: municipal-dbgt-receipt
-          path: cache/dbgt-probe/receipt.json
+          path: |
+            cache/dbgt-probe/receipt.json
+            cache/dbgt-probe/schema-audit.json
           if-no-files-found: warn
