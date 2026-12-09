@@ -98,14 +98,8 @@ def compile_window(a,valid,x,y,gt,width,height):
         global_vertex_key="row*source_width+column",triangle_source_key="NW_cell_sample_key",
         no_extrapolation=True,resampling=False,production_admitted=False)
 
-def read_tile(mosaic,receipt,tile_x,tile_y):
+def open_mosaic(mosaic,receipt):
     validate_receipt(receipt)
-    if type(tile_x) is not int or type(tile_y) is not int or min(tile_x,tile_y)<0:
-        raise ValueError("invalid tile address")
-    x,y=tile_x*TILE,tile_y*TILE
-    width,height=SHAPE
-    w,h=min(TILE+1,width-x),min(TILE+1,height-y)
-    if min(w,h)<2:raise ValueError("tile owns no source cells")
     if digest(mosaic)!=MOSAIC_SHA:raise ValueError("mosaic checksum mismatch")
     ds=gdal.OpenEx(str(mosaic),gdal.OF_RASTER|gdal.OF_READONLY,allowed_drivers=["GTiff"])
     if ds is None or ds.RasterCount!=1 or (ds.RasterXSize,ds.RasterYSize)!=SHAPE or tuple(ds.GetGeoTransform())!=GRID:
@@ -116,6 +110,16 @@ def read_tile(mosaic,receipt,tile_x,tile_y):
     nodata=b.GetNoDataValue()
     if b.DataType!=gdal.GDT_Float64 or nodata is None or not math.isnan(nodata) or b.GetScale() not in (None,1.) or b.GetOffset() not in (None,0.):
         raise ValueError("mosaic sample encoding mismatch")
+    return ds
+
+def read_open_tile(ds,tile_x,tile_y):
+    if type(tile_x) is not int or type(tile_y) is not int or min(tile_x,tile_y)<0:
+        raise ValueError("invalid tile address")
+    x,y=tile_x*TILE,tile_y*TILE
+    width,height=SHAPE
+    w,h=min(TILE+1,width-x),min(TILE+1,height-y)
+    if min(w,h)<2:raise ValueError("tile owns no source cells")
+    b=ds.GetRasterBand(1)
     a=b.ReadAsArray(x,y,w,h)
     mask=b.GetMaskBand().ReadAsArray(x,y,w,h)
     if a is None or mask is None or a.shape!=(h,w) or mask.shape!=(h,w):
@@ -135,6 +139,9 @@ def read_tile(mosaic,receipt,tile_x,tile_y):
         release_rights_reviewed=False,world_compiler_admitted=False,
         diagnostic_geometry=True,production_admitted=False)
     return payload,report
+
+def read_tile(mosaic,receipt,tile_x,tile_y):
+    return read_open_tile(open_mosaic(mosaic,receipt),tile_x,tile_y)
 
 def main():
     p=argparse.ArgumentParser()

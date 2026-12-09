@@ -19,7 +19,7 @@ from osgeo import gdal,ogr,osr
 from geo.archive import digest,extract
 from geo.cross_reference import PIN_DBGT,srs
 from geo.world_mesh import Mesh,encode,decode,sha256,UNKNOWN_MATERIAL,MAX_VERTICES,MAX_TRIANGLES
-from geo.terrain_mesh import publish
+from geo.world_mesh import publish
 
 LAYERS=("AC_VEI","AR_STR","AC_PED")
 MAX_FEATURES=512
