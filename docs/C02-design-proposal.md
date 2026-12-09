@@ -1,5 +1,5 @@
 # C02 — Metric world and multibody motorcycle foundation
-Status: proposed design; implementation and qualification not started.
+Status: C02.1 implementation started on stacked C02 branch; qualification deferred.
 Baseline: C01 revision 70fa1837820535e8a4dbd7b728501ff79efd5bee. Full software CI passed; target graphical smoke and live boundary-height repeat remain open. On 2026-12-09 the user requested continuation without tests for now. Preserve these outstanding checks; do not imply pass, change branch policy, merge unqualified C01, or disable mandatory CI permanently.
 
 ## 1. Scope and hard constraints
@@ -49,4 +49,4 @@ C02.1 bounded terrain compiler + canonical payload; C02.2 road polygons and cand
 Qualification plan: source masks/diagonals/holes/roundtrip/tiles and malformed payload; constrained polygons and holes/levels; mesh identity/raycast normals and seam checks; no duplicate collision; fixture parity; static mass/COM/loads, constraint DOF and suspension limits; 120/240/480 Hz convergence; target laptop 1080p60 as eventual target, not a pass from synthetic headless. C02 acceptance cannot be claimed while deferred tests remain unexecuted or data/parameter admission is missing.
  
 ## 9. Milestone handling
-This document is planning only, kept on the single C01 branch to avoid creating an unapproved branch or merging unqualified work. C01 remains open for its laptop smoke, source repeat and final review. No C02 implementation commit has been made. A subsequent building phase must respect the one-branch-per-milestone rule; do not silently use C01 for C02 code or merge C01 without explicit authorization for the deferred qualification. No tests were launched for this documentation-only change.
+C02 implementation uses one stacked branch, c02/metric-world-foundation, based on the C01 design commit d07243f. This is a temporary sequencing exception to the earlier close-before-start milestone policy in response to continued building with tests deferred. C01 remains frozen and unmerged, not waived. Do not merge C02 ahead of C01 qualification/review. See C02-mesh-format.md for the implemented diagnostic compiler contract.
