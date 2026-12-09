@@ -57,10 +57,31 @@ jobs:
           cp godot-checksum.txt receipts/
           bash -n tools/qualify-c01.sh
           git rev-parse HEAD > receipts/commit.txt
+      - name: Package and independently qualify relocated diagnostic
+        run: |
+          set -o pipefail
+          bash -n tools/package-c01.sh tools/qualify-package.sh
+          bash tools/package-c01.sh build output/c01-package
+          mkdir -p output/c01-relocated
+          tar -xzf output/c01-package/bergamoride-c01-linux-x86_64.tar.gz -C output/c01-relocated
+          BR_GODOT_BIN="$PWD/Godot_v4.4.1-stable_linux.x86_64" bash output/c01-relocated/qualify-package.sh --headless
+          cp -a output/c01-relocated/receipts receipts/relocated
       - uses: actions/upload-artifact@v4
         with:
           name: native-runtime
           path: receipts/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c01-linux-x86_64-diagnostic
+          path: |
+            output/c01-package/bergamoride-c01-linux-x86_64.tar.gz
+            output/c01-package/SHA256SUMS
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c01-corresponding-source
+          path: output/c01-package/source/
+          if-no-files-found: error
   geography:
     runs-on: ubuntu-latest
     steps:
