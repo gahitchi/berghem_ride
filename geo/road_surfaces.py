@@ -84,7 +84,7 @@ def transverse_span(geometry,point,normal,half_span=HALF_SPAN):
     a,b=candidates[0]
     if a<=-half_span+1e-6 or b>=half_span-1e-6:
         return dict(status="truncated",span_m=None,left_m=None,right_m=None)
-    return dict(status="candidate_polygon_span",span_m=b-a,left_m=-a,right_m=b)
+    return dict(status="candidate_polygon_span",span_m=b-a,left_m=b,right_m=-a)
 
 def inspect(ds,middle):
     sections=middle["sections"]

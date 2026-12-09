@@ -8,7 +8,7 @@ class RoadSurfaceTests(unittest.TestCase):
         g=poly("POLYGON ((-5 -3,5 -3,5 4,-5 4,-5 -3))")
         r=transverse_span(g,(0,0),(0,1))
         self.assertAlmostEqual(r["span_m"],7)
-        self.assertEqual((r["left_m"],r["right_m"]),(3,4))
+        self.assertEqual((r["left_m"],r["right_m"]),(4,3))
     def test_outside(self):
         g=poly("POLYGON ((0 0,10 0,10 10,0 10,0 0))")
         self.assertIsNone(transverse_span(g,(-1,5),(0,1)))
