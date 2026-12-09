@@ -31,7 +31,15 @@ int main(int argc,char** argv){
             std::cout<<",\"normal_load_n\":"<<o.normal_load_n<<",\"slip_ratio\":"<<o.slip_ratio<<",\"slip_angle_rad\":"<<o.slip_angle_rad
                 <<",\"camber_rad\":"<<o.camber_rad<<",\"relaxed_longitudinal\":"<<o.relaxed_longitudinal
                 <<",\"relaxed_lateral\":"<<o.relaxed_lateral<<",\"friction_utilization\":"<<o.friction_utilization
-                <<",\"tangential_power_w\":"<<o.tangential_power_w<<"}\n";
+                <<",\"tangential_power_w\":"<<o.tangential_power_w
+                <<",\"sliding\":"<<o.sliding
+                <<",\"tangential_elastic_energy_j\":"<<o.tangential_elastic_energy_j
+                <<",\"tangential_energy_change_j\":"<<o.tangential_energy_change_j
+                <<",\"tangential_work_j\":"<<o.tangential_work_j
+                <<",\"tangential_dissipation_j\":"<<o.tangential_dissipation_j
+                <<",\"camber_input_work_j\":"<<o.camber_input_work_j
+                <<",\"tangential_energy_residual_j\":"<<o.tangential_energy_residual_j
+                <<",\"bristle_world\":";vec(o.bristle_world);std::cout<<"}\n";
         }
         return 0;
     }catch(const std::exception& e){std::cerr<<"tire probe rejected: "<<e.what()<<'\n';return 1;}

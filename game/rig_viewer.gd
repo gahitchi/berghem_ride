@@ -11,6 +11,8 @@ var initial_speed := 0.0
 var rounded_tread := false
 var station := 1
 var drivetrain := false
+# Player setting: binary manual clutch unless explicitly opted in.
+var progressive_clutch := false
 var clutch_engagement := 0.0
 var requested_gear := 0
 var shift_notice := ""
@@ -34,7 +36,9 @@ func _ready() -> void:
     var seen_station := false
     while args.size() > 0:
         var flag: String = args[args.size()-1]
-        if flag == "--drivetrain" and not drivetrain:
+        if flag == "--progressive-clutch" and not progressive_clutch:
+            progressive_clutch = true
+        elif flag == "--drivetrain" and not drivetrain:
             drivetrain = true
         elif flag == "--rounded-tread" and not rounded_tread:
             rounded_tread = true
@@ -48,6 +52,9 @@ func _ready() -> void:
         else:
             break
         args.remove_at(args.size()-1)
+    if progressive_clutch and not drivetrain:
+        _fail("Progressive clutch requires drivetrain mode")
+        return
     if station < 1 or station > 10 or (station != 1 and not rounded_tread):
         _fail("Invalid station/contact mode")
         return
@@ -180,6 +187,7 @@ func _mirror() -> void:
         var d: Dictionary = state["drivetrain"]
         var actual_gear := int(d["gear"])
         status.text += "\nW throttle | C disengage clutch | V engage clutch | Q/E shift down/up"
+        status.text += "\nClutch setting: %s | F2 toggle while paused and disengaged" % ("progressive (hold C/V)" if progressive_clutch else "binary (C/V)")
         status.text += "\nRPM %.0f | gear %s | clutch %.0f%% engaged | axle %.1f Nm" % [float(d["engine_rad_s"])*60.0/TAU, "N" if actual_gear == 0 else str(actual_gear),100.0*clutch_engagement,d["wheel_nm"]]
         if actual_gear != requested_gear:
             status.text += " | requested gear %d" % requested_gear
@@ -210,8 +218,15 @@ func _physics_process(_delta: float) -> void:
         if requested_gear != actual_gear:
             next_clutch = 0.0
         else:
-            var lever := float(Input.is_physical_key_pressed(KEY_V))-float(Input.is_physical_key_pressed(KEY_C))
-            next_clutch = clampf(clutch_engagement+lever*CLUTCH_RATE*float(ticks_per_callback)/240.0,0.0,1.0)
+            var disengage := Input.is_physical_key_pressed(KEY_C)
+            var engage := Input.is_physical_key_pressed(KEY_V)
+            if progressive_clutch:
+                var lever := float(engage)-float(disengage)
+                next_clutch = clampf(clutch_engagement+lever*CLUTCH_RATE*float(ticks_per_callback)/240.0,0.0,1.0)
+            elif disengage:
+                next_clutch = 0.0
+            elif engage:
+                next_clutch = 1.0
         accepted = rig.step_drive_ticks(expected,ticks_per_callback,steer,drive,front,rear,requested_gear,next_clutch)
     else:
         accepted = rig.step_ticks(expected,ticks_per_callback,steer,drive,front,rear)
@@ -248,6 +263,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
                 _fail("Reset failed")
                 return
             state = rig.snapshot()
+            _mirror()
+        elif drivetrain and event.physical_keycode == KEY_F2:
+            if running or clutch_engagement != 0.0 or requested_gear != int(state["drivetrain"]["gear"]):
+                shift_notice = "Pause with clutch disengaged before changing clutch setting."
+            else:
+                progressive_clutch = not progressive_clutch
+                shift_notice = ""
             _mirror()
         elif drivetrain and (event.physical_keycode == KEY_Q or event.physical_keycode == KEY_E):
             var actual_gear := int(state["drivetrain"]["gear"])

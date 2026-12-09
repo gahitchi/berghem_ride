@@ -11,7 +11,7 @@ struct TireParameters{
     double reference_load_n{},max_load_n{};
     double mu_longitudinal{},mu_lateral{},load_sensitivity{};
     double longitudinal_stiffness_n{},cornering_stiffness_n_rad{},camber_stiffness_n_rad{};
-    double relaxation_longitudinal_m{},relaxation_lateral_m{},regularization_speed_m_s{};
+    double tangential_stiffness_n_m{},regularization_speed_m_s{};
     void validate() const;
 };
 struct TirePlane{
@@ -31,7 +31,7 @@ struct TireProjection{
 TireProjection project_tread(const TireParameters&,const TireKinematics&,Vec3 plane_point,Vec3 plane_normal);
 struct TireMemory{
     bool attached{};
-    Vec3 relaxed_slip_world; // tangent slip demand, transported to next contact frame
+    Vec3 bristle_world; // elastic tangential displacement (m), stored in world coordinates
 };
 struct TireResult{
     bool contact{};
@@ -41,6 +41,10 @@ struct TireResult{
     double slip_ratio{},slip_angle_rad{},relaxed_longitudinal{},relaxed_lateral{};
     double longitudinal_force_n{},lateral_force_n{},mu_x{},mu_y{},friction_utilization{};
     double normal_elastic_energy_j{},tangential_power_w{};
+    Vec3 bristle_world;
+    double tangential_elastic_energy_j{},tangential_energy_change_j{},tangential_work_j{};
+    double tangential_dissipation_j{},camber_input_work_j{},tangential_energy_residual_j{};
+    bool sliding{}; // friction-envelope return mapping active, not exact rigid stiction
     std::uint32_t source_key{},material{};
     TireMemory next;
 };

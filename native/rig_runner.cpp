@@ -17,10 +17,18 @@ void tire(const br::RigTireTelemetry& t){
         <<",\"load_n\":"<<r.normal_load_n<<",\"slip_ratio\":"<<r.slip_ratio<<",\"slip_angle_rad\":"<<r.slip_angle_rad
         <<",\"camber_rad\":"<<r.camber_rad<<",\"deflection_m\":"<<r.deflection_m
         <<",\"friction_utilization\":"<<r.friction_utilization<<",\"tangential_power_w\":"<<r.tangential_power_w
+        <<",\"sliding\":"<<(r.sliding?"true":"false")
+        <<",\"tangential_elastic_energy_j\":"<<r.tangential_elastic_energy_j
+        <<",\"tangential_energy_change_j\":"<<r.tangential_energy_change_j
+        <<",\"tangential_work_j\":"<<r.tangential_work_j
+        <<",\"tangential_dissipation_j\":"<<r.tangential_dissipation_j
+        <<",\"camber_input_work_j\":"<<r.camber_input_work_j
+        <<",\"tangential_energy_residual_j\":"<<r.tangential_energy_residual_j
         <<",\"candidate_count\":"<<t.candidate_count<<",\"penetrating_candidates\":"<<t.penetrating_candidates
         <<",\"source_zone\":"<<t.source_zone<<",\"material\":"<<t.material<<",\"support_compression_m\":"<<t.support_compression_m<<",\"grip_scale\":"<<t.grip_scale
         <<",\"support_normal\":";vec(t.support_normal);
-    std::cout<<",\"force\":";vec(r.force);std::cout<<",\"point\":";vec(r.point);std::cout<<'}';
+    std::cout<<",\"force\":";vec(r.force);std::cout<<",\"point\":";vec(r.point);
+    std::cout<<",\"bristle_world\":";vec(r.bristle_world);std::cout<<'}';
 }
 void emit(const br::RigSnapshot& s){
     std::cout<<"{\"scope\":\"synthetic_mechanical_rig\",\"gameplay_verified\":false,\"zontes_admitted\":false,\"tick\":"<<s.tick

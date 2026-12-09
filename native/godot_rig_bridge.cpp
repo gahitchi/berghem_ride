@@ -126,6 +126,13 @@ Dictionary BRSyntheticRig::snapshot() const{
             row["load_n"]=r.normal_load_n;row["slip_ratio"]=r.slip_ratio;row["slip_angle_rad"]=r.slip_angle_rad;
             row["camber_rad"]=r.camber_rad;row["deflection_m"]=r.deflection_m;
             row["friction_utilization"]=r.friction_utilization;row["tangential_power_w"]=r.tangential_power_w;
+            row["sliding"]=r.sliding;row["bristle_world"]=v3(r.bristle_world);
+            row["tangential_elastic_energy_j"]=r.tangential_elastic_energy_j;
+            row["tangential_energy_change_j"]=r.tangential_energy_change_j;
+            row["tangential_work_j"]=r.tangential_work_j;
+            row["tangential_dissipation_j"]=r.tangential_dissipation_j;
+            row["camber_input_work_j"]=r.camber_input_work_j;
+            row["tangential_energy_residual_j"]=r.tangential_energy_residual_j;
             row["candidate_count"]=static_cast<int64_t>(t.candidate_count);row["penetrating_candidates"]=static_cast<int64_t>(t.penetrating_candidates);
             row["source_zone"]=static_cast<int64_t>(t.source_zone);row["material"]=static_cast<int64_t>(t.material);
             row["support_normal"]=v3(t.support_normal);row["support_compression_m"]=t.support_compression_m;row["grip_scale"]=t.grip_scale;
