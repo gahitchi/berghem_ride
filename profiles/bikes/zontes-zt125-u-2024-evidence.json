@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "model": "2024 Italian ZT 125 U",
+  "admission": false,
+  "observations": [
+    {
+      "source": "https://www.dueruote.it/moto-scooter/zontes/zontes-zt-125-u-7827-2/",
+      "scope": "Italian 2024 listing; secondary source",
+      "values": {
+        "wheelbase_m": 1.355,
+        "dry_mass_kg": 128,
+        "length_m": 1.985,
+        "width_m": 0.845,
+        "seat_height_m": 0.795,
+        "peak_power_kw": 10.8,
+        "displacement_cc": 125,
+        "gear_count": 6,
+        "tank_l": 12,
+        "front_tire": "110/70-17",
+        "rear_tire": "130/70-17"
+      },
+      "status": "provisional_not_admitted"
+    },
+    {
+      "source": "https://zontes.co.uk/zt125-u1/",
+      "scope": "UK U1 variant; not verified equivalent",
+      "values": {
+        "wheelbase_m": 1.37,
+        "mass_in_running_order_kg": 150,
+        "width_m": 0.865
+      },
+      "status": "exclude_from_target_calibration_until_variant_reconciled"
+    }
+  ],
+  "unresolved": [
+    "running-order mass of target variant",
+    "front/rear weight distribution",
+    "rake and trail",
+    "inertia tensor",
+    "engine torque curve",
+    "primary, gear and final ratios",
+    "suspension characteristics",
+    "tire force coefficients",
+    "ABS behavior"
+  ],
+  "notes": "Dry mass and running-order mass are different definitions, not a direct contradiction. No provisional observations are copied into runnable profile."
+}

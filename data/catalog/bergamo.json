@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "reviewed": "2026-12-09",
+  "sources": [
+    {
+      "id": "bergamo-dtm-2013",
+      "provider": "Comune di Bergamo / Regione Lombardia",
+      "landing_page": "https://www.dati.lombardia.it/d/j5ii-5h6k",
+      "metadata": "https://www.dati.gov.it/node/view-dataset/dataset?id=914f9185-f4fc-4087-83da-e15cf91d6548",
+      "archive_name": "comune_bergamo_modello_digitale_del_terreno_dtm.zip",
+      "survey_year": 2013,
+      "grid_spacing_m": 1,
+      "license": "CC-BY-4.0",
+      "crs": null,
+      "vertical_datum": null,
+      "sha256": null,
+      "accuracy_statement": "Grid spacing is not accuracy. Survey age and vertical datum require verification.",
+      "status": "catalogued_not_acquired"
+    },
+    {
+      "id": "bergamo-dbgt",
+      "provider": "Regione Lombardia",
+      "landing_page": "https://www.geoportale.regione.lombardia.it/download-pacchetti?_dwnpackageportlet_WAR_gptdownloadportlet_metadataid=r_lombar%3A0092b7ba-c697-433b-b5f2-9f9d9b8694e3&_jsfBridgeRedirect=true&p_p_id=dwnpackageportlet_WAR_gptdownloadportlet&p_p_lifecycle=0&p_p_mode=view&p_p_state=normal",
+      "metadata": "https://www.geoportale.regione.lombardia.it/metadati?_detailSheetMetadata_WAR_gptmetadataportlet_identifier=r_lombar%3A0092b7ba-c697-433b-b5f2-9f9d9b8694e3&_jsfBridgeRedirect=true&p_p_id=detailSheetMetadata_WAR_gptmetadataportlet&p_p_lifecycle=0&p_p_mode=view&p_p_state=normal",
+      "selection": "Comuni / Bergamo (ISTAT 016024), not provincial ZIP",
+      "license": "CC-BY-4.0",
+      "crs_reported": "RDN2008 / UTM zone 32N",
+      "vertical_datum": null,
+      "sha256": null,
+      "survey_year": null,
+      "status": "catalogued_not_acquired"
+    }
+  ]
+}
