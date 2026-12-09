@@ -33,11 +33,13 @@ jobs:
           python3 -m geo.source_probe --output cache/dtm-probe
           /usr/bin/python3 -m geo.asc_audit cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip --sha256 6ff0d37eb80582a32f3fe0b51ec404f114cdcd76e6d94a5b2868332a0b72f291 --expected-tiles 19 --output cache/dtm-probe/terrain-audit.json
           /usr/bin/python3 -m geo.mosaic cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip cache/dtm-probe/terrain-audit.json --output cache/dtm-probe/source-mosaic.tif --report cache/dtm-probe/mosaic-audit.json
+      - name: Inspect pinned official district for residual analysis
+        run: /usr/bin/python3 -m geo.district_probe --output cache/district-probe
       - name: Compare DBGT spot heights with DTM under candidate horizontal frames
         run: |
           /usr/bin/python3 -m unittest discover -s tests -p test_cross_reference.py -v
           /usr/bin/python3 -m unittest discover -s tests -p test_residuals.py -v
-          /usr/bin/python3 -m geo.cross_reference cache/dbgt-probe/bergamo-dbgt.zip cache/dbgt-probe/schema-audit.json cache/dtm-probe/source-mosaic.tif cache/dtm-probe/mosaic-audit.json --output cache/dbgt-probe/cross-reference.json
+          /usr/bin/python3 -m geo.cross_reference cache/dbgt-probe/bergamo-dbgt.zip cache/dbgt-probe/schema-audit.json cache/dtm-probe/source-mosaic.tif cache/dtm-probe/mosaic-audit.json --output cache/dbgt-probe/cross-reference.json --district cache/district-probe/districts.geojson
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -46,6 +48,7 @@ jobs:
             cache/dbgt-probe/receipt.json
             cache/dbgt-probe/schema-audit.json
             cache/dbgt-probe/cross-reference.json
+            cache/district-probe/receipt.json
           if-no-files-found: warn
   district:
     runs-on: ubuntu-latest

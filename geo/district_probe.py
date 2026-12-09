@@ -84,6 +84,21 @@ def audit(data):
         administrative_boundary_only=True,game_scope_approved=False,
         redistribution_rights_verified=False,world_compiler_admitted=False)
 
+def pinned_projected_district(data):
+    receipt=audit(data)
+    if receipt["district_code"]!=109 or receipt["geometry_wkb_sha256"]!="3bfd1d75ae3195667b44728eaad537969a819fb5bfd731a30f6c5ac27ab8cc83":
+        raise ValueError("district differs from verified boundary")
+    f=next(f for f in data["features"] if normalize_name(f["properties"]["A_SCOM_NOM"])=="citta alta")
+    geom=ogr.CreateGeometryFromJson(json.dumps(f["geometry"]))
+    src=srs(4326);dst=srs(7791)
+    opts=osr.CoordinateTransformationOptions()
+    opts.SetBallparkAllowed(False)
+    opts.SetAreaOfInterest(9.5,45.5,10.0,45.9)
+    tr=osr.CreateCoordinateTransformation(src,dst,opts)
+    if tr is None or geom.Transform(tr)!=0 or not geom.IsValid():
+        raise ValueError("district DBGT projection failed")
+    return geom
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--output",type=Path,required=True)

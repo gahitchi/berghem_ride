@@ -7,3 +7,10 @@
 - Official municipal DBGT archive and primary member SHA-256 recorded in data/catalog/bergamo.json. 106 layers, 84 spatial, 457,638 summed feature records; declared EPSG:7791. Regional index survey/update field 2008. https://github.com/gahitchi/berghem_ride/actions/runs/48252361973
 - Python: 84 tests passed at 49965d2 (geography job). https://github.com/gahitchi/berghem_ride/actions/runs/48253469856
 - Terrain source-specific reference, actual absolute survey accuracy, modern infrastructure change detection, full world compiler and calibrated motorcycle remain open.
+
+## Residual and district evidence
+- https://github.com/gahitchi/berghem_ride/actions/runs/48264722028 : 95,765 points matched; all PT_QUO_Q values agree with geometry Z within 1 mm. 11,722 differences >10 source units, of which 11,592 are code 0302.
+- Official regional class domain: https://www.cartografia.servizirl.it/arcgis5/rest/services/BaseMap/DBGT_Strato05_Orografia/MapServer/32?f=pjson . Code 0302 refers to roof/eaves, 0301 structure foot, 01 ground, 0101 road/transport ground, 95 other. Preserve all categories but do not conflate roof heights with terrain validation.
+- Code 01: 42,868 points, median absolute residual 0.145671, P95 1.335784. Code 0101: 10,535 points, median absolute residual 0.106315, P95 0.571740. These are source consistency, not certified real-world accuracy.
+- 66 code-95 scale records have very large negative residuals; cause unverified. No automatic deletion or elevation correction.
+- District 109 acquired and validated in https://github.com/gahitchi/berghem_ride/actions/runs/48265270892 . Projected area 739108.0395 square metres in EPSG:32632. Geometry pin recorded in catalogue. District membership is a diagnostic selection, not approval of game extent or data rights.

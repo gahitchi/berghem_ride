@@ -14,6 +14,7 @@ import numpy as np
 from osgeo import gdal, ogr, osr
 from geo.archive import digest, extract
 from geo.residuals import inspect as inspect_residuals
+from geo.district_probe import pinned_projected_district
 
 CANDIDATES=(7791,32632,25832)
 PIN_DBGT="48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e"
@@ -131,7 +132,7 @@ def evaluate(points,grid,gt,transforms):
                             no_valid_sample_or_transform=rejected,**stats(residuals)))
     return results
 
-def audit(archive,dbgt_receipt,mosaic,mosaic_receipt,max_cells=70_000_000):
+def audit(archive,dbgt_receipt,mosaic,mosaic_receipt,max_cells=70_000_000,district=None):
     if digest(archive)!=dbgt_receipt["archive_sha256"] or dbgt_receipt["member_sha256"]!=PIN_DBGT:
         raise ValueError("DBGT source does not match qualified primary member")
     if mosaic_receipt["archive_sha256"]!=PIN_DTM or digest(mosaic)!=mosaic_receipt["mosaic_sha256"] or not mosaic_receipt["roundtrip_all_source_samples_exact"]:
@@ -157,7 +158,7 @@ def audit(archive,dbgt_receipt,mosaic,mosaic_receipt,max_cells=70_000_000):
         layer_inventory=[dict(name=ds.GetLayerByIndex(i).GetName(),
             geometry_type=ogr.GeometryTypeToName(ds.GetLayerByIndex(i).GetGeomType()))
             for i in range(ds.GetLayerCount())]
-        residual_analysis=inspect_residuals(ds,grid,gt)
+        residual_analysis=inspect_residuals(ds,grid,gt,district=district)
         ds=None
     return dict(dbgt_member_sha256=PIN_DBGT,dtm_archive_sha256=PIN_DTM,
                 spot_layers=layers,spot_points=len(points),layer_inventory=layer_inventory,
@@ -173,8 +174,10 @@ def main():
     p.add_argument("archive",type=Path);p.add_argument("dbgt_receipt",type=Path)
     p.add_argument("mosaic",type=Path);p.add_argument("mosaic_receipt",type=Path)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--district",type=Path)
     a=p.parse_args()
-    r=audit(a.archive,json.loads(a.dbgt_receipt.read_text()),a.mosaic,json.loads(a.mosaic_receipt.read_text()))
+    district=pinned_projected_district(json.loads(a.district.read_text())) if a.district else None
+    r=audit(a.archive,json.loads(a.dbgt_receipt.read_text()),a.mosaic,json.loads(a.mosaic_receipt.read_text()),district=district)
     a.output.write_text(json.dumps(r,indent=2,sort_keys=True,allow_nan=False)+"\n")
     # Full detail stays in the receipt; compact aggregate in CI log.
     summary={k:v for k,v in r.items() if k not in ("residual_analysis","layer_inventory")}

@@ -88,6 +88,21 @@
       "spatial_layers": 84,
       "feature_count_sum": 457638,
       "acquisition_receipt": "https://github.com/gahitchi/berghem_ride/actions/runs/48252361973"
+    },
+    {
+      "id": "bergamo-districts-2018",
+      "provider": "Comune di Bergamo",
+      "landing_page": "https://territorio.comune.bergamo.it/arcgis/rest/services/AtlanteBG/AAA_ConfineQuartieri2018/MapServer/0",
+      "status": "boundary_inspected_not_admitted",
+      "selected_name": "CITTA' ALTA",
+      "district_code": 109,
+      "objectid": 9,
+      "geometry_wkb_sha256": "3bfd1d75ae3195667b44728eaad537969a819fb5bfd731a30f6c5ac27ab8cc83",
+      "projected_crs": "EPSG:32632",
+      "projected_area_m2": 739108.0395223957,
+      "receipt": "https://github.com/gahitchi/berghem_ride/actions/runs/48265270892",
+      "redistribution_rights_verified": false,
+      "game_scope_approved": false
     }
   ]
 }

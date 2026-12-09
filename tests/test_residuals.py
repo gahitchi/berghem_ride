@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 from osgeo import ogr
 from geo.cross_reference import srs
-from geo.residuals import classify,local_sample,summarize,inspect,anchor_xy
+from geo.residuals import classify,local_sample,summarize,inspect,anchor_xy,surface_group
 
 class ResidualTests(unittest.TestCase):
     def setUp(self):
@@ -51,3 +51,22 @@ class ResidualTests(unittest.TestCase):
     def test_anchor(self):
         x,y=anchor_xy()
         self.assertTrue(548000<x<556000 and 5055000<y<5065000)
+    def test_surface_semantics(self):
+        for code in ("01","0101","0102","0103","0104"):
+            self.assertEqual(surface_group(code),"ground")
+        self.assertEqual(surface_group("0302"),"roof_or_eaves")
+        self.assertEqual(surface_group("0301"),"structure_foot")
+        self.assertEqual(surface_group("95"),"other_or_unknown")
+        self.assertEqual(surface_group("0109"),"other_or_unknown")
+    def test_ground_roof_separate(self):
+        r=classify([self.record(cat="0101"),self.record(z=33,cat="0302",fid=2)],self.grid,self.gt,(101,199))
+        self.assertEqual(r["surface_semantics"]["ground"]["median_absolute"],0)
+        self.assertEqual(r["surface_semantics"]["roof_or_eaves"]["median_absolute"],20)
+        self.assertEqual(r["overall"]["count"],2)
+    def test_district_semantic_accounting(self):
+        polygon=ogr.CreateGeometryFromWkt("POLYGON ((100.5 198.5,101.2 198.5,101.2 200,100.5 200,100.5 198.5))")
+        r=classify([self.record(cat="0101"),self.record(x=101.3,cat="0302",fid=2)],self.grid,self.gt,(101,199),district=polygon)
+        self.assertEqual(r["official_district"]["inside"]["count"],1)
+        self.assertEqual(r["official_district"]["outside"]["count"],1)
+        self.assertIn("ground",r["official_district"]["inside_surface_semantics"])
+        self.assertFalse(r["official_district"]["game_scope_approved"])

@@ -13,6 +13,16 @@ CELL_M=250
 THRESHOLDS=(0.5,1.0,2.0,5.0,10.0,20.0)
 CATEGORY_FIELDS=("PT_QUO_SED","PT_QUO_RIL","PT_QUO_SCA","FONTE","SCALA","MD_UPDSTY")
 MAX_CATEGORIES=128
+# Regione Lombardia class 050102, PT_QUO_SED, official coded-value domain.
+# https://www.cartografia.servizirl.it/arcgis5/rest/services/BaseMap/DBGT_Strato05_Orografia/MapServer/32?f=pjson
+GROUND_CODES=frozenset(("01","0101","0102","0103","0104"))
+def surface_group(code):
+    if code in GROUND_CODES:return "ground"
+    if code=="0301":return "structure_foot"
+    if code=="0302":return "roof_or_eaves"
+    if code=="03":return "unspecified_structure"
+    if code=="02":return "water"
+    return "other_or_unknown"
 
 def category(value):
     if value is None or not str(value).strip():
@@ -74,13 +84,16 @@ def anchor_xy():
     if not math.isfinite(x) or not math.isfinite(y):raise ValueError("invalid anchor")
     return x,y
 
-def classify(records,grid,gt,anchor,max_points=100_000):
+def classify(records,grid,gt,anchor,max_points=100_000,district=None):
     grouped={f:defaultdict(list) for f in CATEGORY_FIELDS}
     slopes=defaultdict(list)
     cells=defaultdict(list)
     overall=[];inside=[];outside=[];attribute_deltas=[]
     mismatches=missing_attribute=unmatched=processed=0
     worst=[]
+    semantic=defaultdict(list)
+    district_groups=defaultdict(list)
+    district_inside=[];district_outside=[]
     for rec in records:
         processed+=1
         if processed>max_points:raise ValueError("point budget exceeded")
@@ -101,6 +114,16 @@ def classify(records,grid,gt,anchor,max_points=100_000):
         h,slope=sampled
         err=z-h
         overall.append(err)
+        group=surface_group(category(rec["categories"].get("PT_QUO_SED")))
+        semantic[group].append(err)
+        if district is not None:
+            pt=ogr.Geometry(ogr.wkbPoint)
+            pt.AddPoint_2D(x,y)
+            if district.Intersects(pt):
+                district_inside.append(err)
+                district_groups[group].append(err)
+            else:
+                district_outside.append(err)
         is_inside=abs(x-anchor[0])<=HALF_WINDOW_M and abs(y-anchor[1])<=HALF_WINDOW_M
         (inside if is_inside else outside).append(err)
         slopes[slope_class(slope)].append(err)
@@ -118,7 +141,16 @@ def classify(records,grid,gt,anchor,max_points=100_000):
     if len(inside)+len(outside)!=len(overall):raise ValueError("region accounting mismatch")
     by_grid=[dict(east_min=x,north_min=y,**summarize(v)) for (x,y),v in sorted(cells.items())]
     worst.sort(key=lambda r:(-abs(r["residual"]),r["fid"]))
-    return dict(frame_hypothesis="EPSG:7791 numeric alignment only",
+    if sum(map(len,semantic.values()))!=len(overall):
+        raise ValueError("surface accounting mismatch")
+    if district is not None and len(district_inside)+len(district_outside)!=len(overall):
+        raise ValueError("district accounting mismatch")
+    return dict(surface_semantics={k:summarize(v) for k,v in sorted(semantic.items())},
+        official_district=None if district is None else dict(
+            id=109,inside=summarize(district_inside),outside=summarize(district_outside),
+            inside_surface_semantics={k:summarize(v) for k,v in sorted(district_groups.items())},
+            game_scope_approved=False),
+        frame_hypothesis="EPSG:7791 numeric alignment only",
         processed=processed,unmatched=unmatched,overall=summarize(overall),
         diagnostic_window=dict(anchor_lon_lat=list(ANCHOR_LON_LAT),anchor_dbgt_xy=list(anchor),
             half_width_m=HALF_WINDOW_M,official_boundary=False,inside=summarize(inside),outside=summarize(outside)),
@@ -131,7 +163,7 @@ def classify(records,grid,gt,anchor,max_points=100_000):
         source_modified=False,crs_assigned=False,vertical_datum_verified=False,
         geometry_validated=False,world_compiler_admitted=False)
 
-def inspect(ds,grid,gt):
+def inspect(ds,grid,gt,district=None):
     layer=ds.GetLayerByName("PT_QUO")
     if layer is None:raise ValueError("expected primary PT_QUO layer")
     ref=layer.GetSpatialRef()
@@ -152,7 +184,7 @@ def inspect(ds,grid,gt):
             yield dict(fid=f.GetFID(),xyz=tuple(g.GetPoint(0)[:3]),
                 height_attribute=f.GetField(fields["PT_QUO_Q"]) if "PT_QUO_Q" in fields else None,
                 categories={k:category(f.GetField(fields[k])) for k in active})
-    result=classify(records(),grid,gt,anchor_xy())
+    result=classify(records(),grid,gt,anchor_xy(),district=district)
     result["available_category_fields"]=active
     result["height_attribute_available"]="PT_QUO_Q" in fields
     return result
