@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: GPL-3.0-only
+"""Acquire the explicitly named municipal DTM distribution from portal metadata.
+A successful probe inventories archive bytes, never asserts geometric accuracy.
+"""
+import argparse
+import json
+import re
+import subprocess
+from pathlib import Path
+from urllib.parse import quote
+from geo.archive import inventory
+
+HOST = "https://www.dati.lombardia.it"
+VIEW = "j5ii-5h6k"
+EXPECTED = "comune_bergamo_modello_digitale_del_terreno_dtm.zip"
+
+def distribution(meta):
+    if meta.get("id") != VIEW:
+        raise ValueError("unexpected portal dataset identity")
+    options = []
+    def add(filename, asset, blob):
+        if not isinstance(filename,str) or filename.casefold()!=EXPECTED.casefold():
+            return
+        ident = asset or blob
+        if not isinstance(ident,str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,256}",ident) or ident in (".",".."):
+            raise ValueError("invalid distribution identifier")
+        if asset:
+            options.append(f"{HOST}/api/views/{VIEW}/files/{quote(ident,safe='')}?download=true&filename={quote(filename,safe='')}")
+        else:
+            options.append(f"{HOST}/api/assets/{quote(ident,safe='')}?download=true")
+    add(meta.get("blobFilename"),None,meta.get("blobId"))
+    for item in (meta.get("metadata") or {}).get("attachments",[]):
+        add(item.get("filename"),item.get("assetId"),item.get("blobId"))
+    options = sorted(set(options))
+    if len(options)!=1:
+        raise ValueError("expected exactly one named DTM archive in metadata")
+    return options[0]
+
+def fetch(url, path, limit, seconds):
+    subprocess.run(["curl","--fail","--silent","--show-error","--location",
+                    "--proto","=https","--proto-redir","=https","--connect-timeout","15",
+                    "--max-time",str(seconds),"--max-filesize",str(limit),
+                    "--output",str(path),url],check=True)
+    if path.stat().st_size>limit:
+        raise ValueError("download exceeds budget")
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--output",type=Path,required=True)
+    a=p.parse_args()
+    a.output.mkdir(parents=True,exist_ok=True)
+    metadata=a.output/"portal.json"
+    archive=a.output/EXPECTED
+    receipt=a.output/"receipt.json"
+    r={"dataset":VIEW,"geometry_validated":False,"archive_acquired":False}
+    try:
+        fetch(f"{HOST}/api/views/{VIEW}.json",metadata,2*1024*1024,60)
+        meta=json.loads(metadata.read_text())
+        r["portal_metadata_acquired"]=True
+        r["title"]=meta.get("name")
+        r["source_url"]=distribution(meta)
+        fetch(r["source_url"],archive,512*1024*1024,240)
+        r.update(inventory(archive))
+        r["archive_acquired"]=True
+    except Exception as exc:
+        r["error"]=f"{type(exc).__name__}: {exc}"
+    finally:
+        receipt.write_text(json.dumps(r,indent=2,sort_keys=True)+"\n")
+        print(json.dumps(r,sort_keys=True))
+    return 0 if r["archive_acquired"] else 1
+
+if __name__=="__main__":
+    raise SystemExit(main())
