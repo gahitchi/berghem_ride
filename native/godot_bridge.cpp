@@ -3,6 +3,7 @@
 #include "fixture_geometry.hpp"
 #include "godot_mesh_bridge.hpp"
 #include "godot_rig_bridge.hpp"
+#include "godot_collection_bridge.hpp"
 #include <godot_cpp/classes/ref_counted.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/godot.hpp>
@@ -40,7 +41,7 @@ public:
     int64_t tick() const{return static_cast<int64_t>(world.snapshot().tick);}
 };
 void initialize(ModuleInitializationLevel level){
-    if(level==MODULE_INITIALIZATION_LEVEL_SCENE){ClassDB::register_class<BRPhysicsFixture>();ClassDB::register_class<br::BRDiagnosticMesh>();ClassDB::register_class<br::BRSyntheticRig>();}
+    if(level==MODULE_INITIALIZATION_LEVEL_SCENE){ClassDB::register_class<BRPhysicsFixture>();ClassDB::register_class<br::BRDiagnosticMesh>();ClassDB::register_class<br::BRSyntheticRig>();ClassDB::register_class<br::BRDiagnosticCollection>();}
 }
 void terminate(ModuleInitializationLevel){}
 extern "C" GDExtensionBool GDE_EXPORT br_library_init(
