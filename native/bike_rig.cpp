@@ -70,6 +70,10 @@ struct SyntheticBikeRig::Impl{
     JPH::HingeConstraint* front_hinge{};
     JPH::HingeConstraint* rear_hinge{};
     RigActuation actuation{};
+    bool drivetrain_enabled{},drivetrain_evaluated{};
+    DriveParameters drivetrain_parameters;
+    DriveState drivetrain_state;
+    DriveResult drivetrain_last;
     RigContactMode mode;
     std::uint32_t station;
     std::unique_ptr<FiniteTireSupport> tire_support;
@@ -79,6 +83,8 @@ struct SyntheticBikeRig::Impl{
     Spring front{},rear{};
     bool faulted{};
     explicit Impl(WorldMesh m,RigInit init):ground(std::move(m)),mode(init.contact_mode),station(init.station){
+        drivetrain_enabled=init.drivetrain_enabled;
+        drivetrain_state.engine_rad_s=drivetrain_parameters.idle_rad_s;
         using namespace JPH;
         validate_diagnostic_mesh(ground);
         if(ground.version!=2||ground.origin.east!=0||ground.origin.north!=0||ground.origin.height!=0)
@@ -252,7 +258,7 @@ struct SyntheticBikeRig::Impl{
         auto& bi=system.GetBodyInterface();
         bi.AddForce(s.a,-e.force_b,e.a);bi.AddForce(s.b,e.force_b,e.b);
     }
-    void actuate(const RigControl& input){
+    void actuate(const RigControl& input,double drive_nm){
         using namespace JPH;
         auto& bi=system.GetBodyInterface();
         const auto chassis=bodies[id(RigPart::chassis)]->GetID();
@@ -263,13 +269,13 @@ struct SyntheticBikeRig::Impl{
         const auto axle=bi.GetRotation(rear_id)*JPH::Vec3::sAxisY();
         actuation={};
         actuation.steer_torque_nm=input.steer*rig_max_steer_torque_nm;
-        actuation.drive_torque_nm=input.rear_brake>0?0:input.drive*rig_max_drive_torque_nm;
+        actuation.drive_torque_nm=drive_nm;
         actuation.front_brake_limit_nm=input.front_brake*rig_max_front_brake_nm;
         actuation.rear_brake_limit_nm=input.rear_brake*rig_max_rear_brake_nm;
         const auto steer_torque=steer_axis*static_cast<float>(actuation.steer_torque_nm);
         // Equal/opposite reaction on chassis; positive steer rotates +X toward -Z.
         bi.AddTorque(head,steer_torque);bi.AddTorque(chassis,-steer_torque);
-        // Direct synthetic rear axle torque, no engine/gearbox model.
+        // One rear axle torque owner: direct diagnostic or optional drivetrain.
         const auto drive_torque=axle*(-static_cast<float>(actuation.drive_torque_nm));
         bi.AddTorque(rear_id,drive_torque);bi.AddTorque(arm,-drive_torque);
         const auto brake=[](HingeConstraint* h,double limit){
@@ -316,7 +322,20 @@ struct SyntheticBikeRig::Impl{
         try{
             const auto f=evaluate(front),r=evaluate(rear);
             const auto next_tires=evaluate_tires();
-            actuate(input);
+            double drive_nm=input.rear_brake>0?0:input.drive*rig_max_drive_torque_nm;
+            DriveResult next_drive;
+            if(drivetrain_enabled){
+                const auto& bi=system.GetBodyInterface();
+                const auto wheel=bodies[id(RigPart::rear_wheel)]->GetID(),arm=bodies[id(RigPart::swingarm)]->GetID();
+                const auto axis=bi.GetRotation(wheel)*JPH::Vec3::sAxisY();
+                const double forward_spin=-(bi.GetAngularVelocity(wheel)-bi.GetAngularVelocity(arm)).Dot(axis);
+                next_drive=evaluate_drive(drivetrain_parameters,drivetrain_state,
+                    {input.drive,input.clutch_engagement,forward_spin,input.gear},clock.dt());
+                drive_nm=next_drive.wheel_nm;
+            }else if(input.gear!=0||input.clutch_engagement!=0){
+                throw std::invalid_argument("gear/clutch requires drivetrain mode");
+            }
+            actuate(input,drive_nm);
             apply(front,f);apply(rear,r);apply_tires(next_tires);
             const auto error=system.Update(static_cast<float>(clock.dt()),1,&temp,&jobs);
             if(error!=JPH::EPhysicsUpdateError::None)throw std::runtime_error("rig update failed");
@@ -324,6 +343,7 @@ struct SyntheticBikeRig::Impl{
             actuation.rear_brake_impulse_nms=input.rear_brake>0?rear_hinge->GetTotalLambdaMotor():0;
             if(!std::isfinite(actuation.front_brake_impulse_nms)||!std::isfinite(actuation.rear_brake_impulse_nms))
                 throw std::runtime_error("nonfinite brake impulse");
+            if(drivetrain_enabled){drivetrain_state=next_drive.next;drivetrain_last=next_drive;drivetrain_evaluated=true;}
             tires=next_tires;
             for(std::size_t i=0;i<2;++i)tire_memory[i]=tires[i].result.next;
             clock.advance();
@@ -334,6 +354,8 @@ struct SyntheticBikeRig::Impl{
     RigSnapshot snapshot() const{
         const auto& bi=system.GetBodyInterface();
         RigSnapshot s;s.tick=clock.tick();s.actuation=actuation;s.contact_mode=mode;s.station=station;s.tires=tires;
+        s.drivetrain_enabled=drivetrain_enabled;s.drivetrain_evaluated=drivetrain_evaluated;
+        s.drivetrain_state=drivetrain_state;s.drivetrain_last=drivetrain_last;
         for(std::size_t i=0;i<bodies.size();++i){
             const auto body=bodies[i]->GetID();
             auto& out=s.bodies[i];

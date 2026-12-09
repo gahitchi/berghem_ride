@@ -1,0 +1,12 @@
+# C02 — Synthetic crank, clutch and gearbox
+Implementation only; no build, CI, execution or testing in this pass. Not Zontes calibration. Existing direct rear torque remains the default and the Godot scene remains in direct mode.
+
+## Model
+Optional native drivetrain uses a scalar crank inertia, synthetic throttle curve, idle governor, viscous drag and redline fuel cutoff. Six positive ratios and neutral, ideal lossless ratio transmission, explicit clutch engagement 0..1. No automatic shifts or fake speed lock; changing gear requires fully disengaged clutch. Wheel speed is signed forward hinge-relative speed. One rear torque owner, equal/opposite wheel/swingarm torques as before. In drivetrain mode brakes do not cut throttle or clutch, so engine braking and brake/drive competition are possible. No torque converter, starter, automatic clutch, ABS, rider or engine reaction inertia on chassis; crank speed outside envelope faults rather than being silently clamped (stall/restart behavior not modeled).
+
+Crank uses implicit midpoint with constant per-tick combustion and prescribed pre-step wheel speed. The bounded clutch torque is proportional to midpoint crank minus ratio times wheel speed. Friction work is nonnegative, and crank energy change should equal combustion work minus viscous loss, clutch loss and wheel work for that discrete subsystem. Wheel work uses prescribed speed, not integrated Jolt work; not a whole-vehicle energy guarantee. One-step partitioned coupling and shifts require convergence and load qualification. State committed only after successful native physics update; failure faults the rig. All constants are engineering placeholders.
+
+## Future headless invocation (not run)
+`./build/br_rig_runner output/engineering-ground/mesh.brmesh 240 2 0 .3 0 0 --rounded-tread --drivetrain --gear=1 --clutch=.5`
+
+Runner holds constant controls, first tick explicitly disengages clutch to select gear from neutral; subsequent ticks use requested engagement. JSONL includes enabled/evaluated, gear, engine speed, ratio, torques, per-last-tick work and losses. No change to prior positional controls or default primitive mode. Native tick API supports explicit gear/clutch; Godot controls and live gear selection are deferred. Need compile, signs, neutral and shift cases, static/rolling coupling, overrun and energy residual, stall, transient and timestep qualification. No production or geographical admission.

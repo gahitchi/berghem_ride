@@ -83,6 +83,7 @@ Dictionary BRSyntheticRig::snapshot() const{
         a["steer_torque_nm"]=s.actuation.steer_torque_nm;a["drive_torque_nm"]=s.actuation.drive_torque_nm;
         a["front_brake_limit_nm"]=s.actuation.front_brake_limit_nm;a["rear_brake_limit_nm"]=s.actuation.rear_brake_limit_nm;
         a["front_brake_impulse_nms"]=s.actuation.front_brake_impulse_nms;a["rear_brake_impulse_nms"]=s.actuation.rear_brake_impulse_nms;
+        d["drivetrain_enabled"]=s.drivetrain_enabled; // existing scene remains direct torque
         d["tick"]=static_cast<int64_t>(s.tick);d["bodies"]=bodies;d["center_of_mass"]=v3(s.center_of_mass);
         d["mass_kg"]=s.total_mass_kg;d["steering_rad"]=s.steering_rad;d["fork_displacement_m"]=s.fork_displacement_m;
         d["swingarm_rad"]=s.swingarm_rad;d["front_spin_rad_s"]=s.front_spin_rad_s;d["rear_spin_rad_s"]=s.rear_spin_rad_s;

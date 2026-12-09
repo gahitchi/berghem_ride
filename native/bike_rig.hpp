@@ -2,6 +2,7 @@
 #pragma once
 #include "world_mesh.hpp"
 #include "tire_contact.hpp"
+#include "drivetrain.hpp"
 #include <memory>
 #include <string_view>
 namespace br {
@@ -18,9 +19,11 @@ inline constexpr double rig_max_front_brake_nm=100,rig_max_rear_brake_nm=60;
 struct RigControl{
     std::uint64_t tick{};
     double steer{},drive{},front_brake{},rear_brake{};
+    unsigned gear{};
+    double clutch_engagement{};
     void validate() const{
         const auto unit=[](double x){return std::isfinite(x)&&x>=0&&x<=1;};
-        if(!std::isfinite(steer)||steer<-1||steer>1||!unit(drive)||!unit(front_brake)||!unit(rear_brake))
+        if(!std::isfinite(steer)||steer<-1||steer>1||!unit(drive)||!unit(front_brake)||!unit(rear_brake)||gear>6||!unit(clutch_engagement))
             throw std::invalid_argument("invalid synthetic rig control");
     }
 };
@@ -54,6 +57,10 @@ struct RigSnapshot{
     double front_spin_rad_s{},rear_spin_rad_s{};
     Vec3 center_of_mass;
     RigActuation actuation;
+    bool drivetrain_enabled{};
+    bool drivetrain_evaluated{};
+    DriveState drivetrain_state;
+    DriveResult drivetrain_last;
     RigContactMode contact_mode{RigContactMode::primitive};
     std::uint32_t station{1};
     std::array<RigTireTelemetry,2> tires{}; // front, rear
@@ -66,6 +73,7 @@ struct RigInit{
     double initial_speed_m_s{};
     RigContactMode contact_mode{RigContactMode::primitive};
     std::uint32_t station{1};
+    bool drivetrain_enabled{};
 };
 // Synthetic mechanical rig, NOT the Zontes or production bike. Fixed
 // parameters have no conversion path from the incomplete Zontes profile.
