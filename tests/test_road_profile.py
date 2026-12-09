@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import unittest
 from urllib.parse import urlsplit,parse_qs
-from geo.road_reference import Index,batch_query
+from geo.road_reference import Index,batch_query,geometry_query
 from geo.road_profile import matched_sample,profile
 from geo.san_vigilio import PRIMARY
 A=[550000,5061000,250];B=[550010,5061000,251]
@@ -41,3 +41,9 @@ class ProfileTests(unittest.TestCase):
         paths={k:[[A,[550020,5061000,252]]] for k in PRIMARY}
         p=profile(paths,[feature(),feature(2,B,[550020,5061000,252])])["profiles"][PRIMARY[0]][0]
         self.assertGreater(p["discontinuities"]["source_feature_change"],0)
+    def test_geometry_only_query(self):
+        q=parse_qs(urlsplit(geometry_query([7],"geometry_only")).query)
+        self.assertEqual(q["outFields"],["OBJECTID"])
+        self.assertEqual(q["returnGeometry"],["true"])
+        self.assertEqual(q["returnZ"],["true"])
+        with self.assertRaises(ValueError):geometry_query([7],"unknown")

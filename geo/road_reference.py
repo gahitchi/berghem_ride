@@ -71,6 +71,44 @@ def batch_query(batch):
                      returnCountOnly="false",returnGeometry="true",returnZ="true",
                      returnM="false",outSR=32632,f="json")
 
+def geometry_query(batch,mode):
+    if mode=="full":
+        return batch_query(batch)
+    if mode=="geometry_only":
+        return query_url(where="OBJECTID IN ("+",".join(map(str,batch))+")",
+            outFields="OBJECTID",returnGeometry="true",returnZ="true",outSR=32632,f="json")
+    if mode=="default_geometry":
+        return query_url(where="OBJECTID IN ("+",".join(map(str,batch))+")",
+            outFields="OBJECTID",returnZ="true",outSR=32632,f="json")
+    if mode=="single_object":
+        return query_url(objectIds=",".join(map(str,batch)),outFields="OBJECTID",
+            returnGeometry="true",returnZ="true",outSR=32632,f="json")
+    raise ValueError("unapproved geometry query mode")
+
+def geometry_probe(oid,root):
+    diagnostics=[]
+    for mode in ("full","geometry_only","default_geometry","single_object"):
+        p=root/("probe-"+mode+".json")
+        try:
+            fetch(geometry_query([oid],mode),p,2*1024*1024,30)
+            data=json.loads(p.read_text())
+            features=data.get("features") or []
+            diagnostic=dict(mode=mode,keys=sorted(data),feature_count=len(features),
+                first_feature_keys=sorted(features[0]) if features else [],
+                geometry_type=data.get("geometryType"),has_z=data.get("hasZ"),
+                spatial_reference=data.get("spatialReference"),error=data.get("error"))
+            diagnostics.append(diagnostic)
+            print("ROAD_GEOMETRY_PROBE "+json.dumps(diagnostic,sort_keys=True))
+            rows=read_batch(data,[oid])
+            if not rows[0].get("geometry",{}).get("paths"):
+                raise ValueError("geometry paths absent")
+            return mode,diagnostics
+        except (ValueError,RuntimeError,KeyError,OSError) as exc:
+            print("ROAD_GEOMETRY_PROBE_REJECT "+mode+" "+str(exc))
+        except Exception as exc:
+            print("ROAD_GEOMETRY_PROBE_REJECT "+mode+" "+type(exc).__name__+": "+str(exc))
+    raise ValueError("no query mode returned explicit XYZ road geometry; "+json.dumps(diagnostics,sort_keys=True))
+
 def acquire(paths,root):
     bounds=envelope(paths)
     if (bounds[2]-bounds[0])*(bounds[3]-bounds[1])>25_000_000:
@@ -80,16 +118,38 @@ def acquire(paths,root):
     p=root/"road-ids.json"
     fetch(q,p,2*1024*1024,60)
     ids=ids_response(json.loads(p.read_text()))
+    mode,diagnostics=geometry_probe(ids[0],root)
     features=[];hashes=[]
     for offset in range(0,len(ids),200):
         batch=ids[offset:offset+200]
-        q=batch_query(batch)
+        q=geometry_query(batch,mode)
         p=root/f"roads-{offset}.json"
         fetch(q,p,16*1024*1024,60)
         raw=p.read_bytes()
         hashes.append(hashlib.sha256(raw).hexdigest())
-        features.extend(read_batch(json.loads(raw),batch))
-    return features,dict(query_bounds=bounds,object_ids=len(ids),response_sha256s=hashes)
+        rows=read_batch(json.loads(raw),batch)
+        if mode!="full":
+            # Geometry-only variants lack surface/structure attributes. Fetch those
+            # separately and join by exact ID rather than guessing categories.
+            ap=root/f"attributes-{offset}.json"
+            fetch(query_url(where="OBJECTID IN ("+",".join(map(str,batch))+")",
+                            outFields=",".join(FIELDS),returnGeometry="false",f="json"),
+                  ap,16*1024*1024,60)
+            attr_raw=ap.read_bytes()
+            hashes.append(hashlib.sha256(attr_raw).hexdigest())
+            attrs=json.loads(attr_raw)
+            if attrs.get("error") or attrs.get("exceededTransferLimit"):
+                raise ValueError("attribute batch failed")
+            items=attrs.get("features") or []
+            ids2=[f["attributes"]["OBJECTID"] for f in items]
+            if sorted(ids2)!=batch:
+                raise ValueError("attribute ID mismatch")
+            byid={f["attributes"]["OBJECTID"]:f["attributes"] for f in items}
+            for row in rows:
+                row["attributes"]=byid[row["attributes"]["OBJECTID"]]
+        features.extend(rows)
+    return features,dict(query_bounds=bounds,object_ids=len(ids),response_sha256s=hashes,
+                         geometry_query_mode=mode,geometry_probe=diagnostics)
 
 def projection(p,a,b):
     dx=b[0]-a[0];dy=b[1]-a[1]
