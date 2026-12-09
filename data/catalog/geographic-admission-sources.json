@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-09",
+  "terrain": {
+    "id": "j5ii-5h6k",
+    "catalog": "https://www.dati.gov.it/node/view-dataset/dataset?id=914f9185-f4fc-4087-83da-e15cf91d6548",
+    "survey_year": 2013,
+    "grid_spacing_m": 1,
+    "declared_license": "CC-BY-4.0",
+    "attribution": "Comune di Bergamo; Regione Lombardia (publisher)",
+    "horizontal_crs": null,
+    "vertical_datum": null,
+    "accuracy": null,
+    "source_reuse_rights_review_completed": false
+  },
+  "dbgt": {
+    "metadata": "https://geodati.gov.it/geoportale/visualizzazione-metadati/scheda-metadati?metadataid=r_lombar:0092b7ba-c697-433b-b5f2-9f9d9b8694e3",
+    "metadata_date": "2026-11-13",
+    "horizontal_crs": "EPSG:7791",
+    "vertical_datum": null,
+    "declared_license": "CC-BY-4.0",
+    "attribution": "Regione Lombardia",
+    "series_reported_positional_accuracy_m": 4,
+    "series_accuracy_not_bergamo_control": true,
+    "source_reuse_rights_review_completed": false,
+    "local_package_schema_not_equated_with_live_service": true
+  },
+  "ac_vei_service": {
+    "url": "https://www.cartografia.servizirl.it/arcgis5/rest/services/BaseMap/DBGT_Viste/MapServer/840?f=pjson",
+    "class_id": "010101",
+    "geometry": "polygon",
+    "has_z": true,
+    "horizontal_crs": "EPSG:7791",
+    "vertical_crs_declared": false,
+    "fields": {
+      "ac_vei_fon": "surface_code",
+      "ac_vei_fon_d": "surface_description",
+      "ac_vei_liv": "level_code",
+      "ac_vei_liv_d": "level_description",
+      "ac_vei_sed": "structural_setting_code",
+      "ac_vei_sed_d": "structural_setting_description",
+      "ac_vei_zon": "zone_code",
+      "ac_vei_zon_d": "zone_description"
+    },
+    "field_domains_in_service": null,
+    "live_to_pinned_package_join_verified": false
+  },
+  "alternate_sources": [
+    {
+      "id": "lombardia_dtm5_2015",
+      "url": "https://geodati.gov.it/geoportale/visualizzazione-metadati/scheda-metadati?metadataid=r_lombar:dfc98d60-5f02-4a2b-8113-5ad24cc53a9c",
+      "role": "independent-source candidate only; may reuse DBGT, not independent by default",
+      "admitted": false
+    },
+    {
+      "id": "bergamo_2016_mobile_mapping",
+      "url": "https://rosa.uniroma1.it/rosa03/semestrale_di_geografia/article/download/14968/14433/28789",
+      "role": "research lead; underlying data access and reuse rights unverified",
+      "admitted": false
+    }
+  ],
+  "terrain_road_fusion_allowed": false,
+  "road_level_admitted": false,
+  "production_admitted": false
+}
