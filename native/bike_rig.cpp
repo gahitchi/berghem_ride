@@ -71,27 +71,33 @@ struct SyntheticBikeRig::Impl{
     JPH::HingeConstraint* rear_hinge{};
     RigActuation actuation{};
     RigContactMode mode;
-    std::unique_ptr<FlatTireSupport> tire_support;
+    std::uint32_t station;
+    std::unique_ptr<FiniteTireSupport> tire_support;
     TireParameters tire_parameters{};
     std::array<TireMemory,2> tire_memory{};
     std::array<RigTireTelemetry,2> tires{};
     Spring front{},rear{};
     bool faulted{};
-    explicit Impl(WorldMesh m,RigInit init):ground(std::move(m)),mode(init.contact_mode){
+    explicit Impl(WorldMesh m,RigInit init):ground(std::move(m)),mode(init.contact_mode),station(init.station){
         using namespace JPH;
         validate_diagnostic_mesh(ground);
         if(ground.version!=2||ground.origin.east!=0||ground.origin.north!=0||ground.origin.height!=0)
             throw std::invalid_argument("synthetic v2 local ground required");
-        // This is a restricted engineering scenario, not arbitrary geographic spawn.
+        // Flat station accepts the existing reference; all other station poses
+        // are fixed explicitly below, never inferred from geographic data.
         if(!init.ground_reference.finite()||init.ground_reference.x<2||init.ground_reference.x>110||
            init.ground_reference.y!=0||std::abs(init.ground_reference.z)>4||
            !std::isfinite(init.initial_speed_m_s)||init.initial_speed_m_s<0||init.initial_speed_m_s>20)
-            throw std::invalid_argument("invalid flat-straight rig spawn/speed");
+            throw std::invalid_argument("invalid rig spawn/speed");
+        if(!tread_station(station)||(station!=1&&mode!=RigContactMode::rounded_tread))
+            throw std::invalid_argument("station requires supported rounded tread mode");
+        if(station!=1&&(init.ground_reference.x!=10||init.ground_reference.y!=0||init.ground_reference.z!=0))
+            throw std::invalid_argument("nonflat station uses its fixed spawn");
         if(mode!=RigContactMode::primitive&&mode!=RigContactMode::rounded_tread)
             throw std::invalid_argument("invalid contact ownership mode");
         if(mode==RigContactMode::rounded_tread){
             tire_parameters=synthetic_tire_parameters();
-            tire_support=std::make_unique<FlatTireSupport>(ground);
+            tire_support=std::make_unique<FiniteTireSupport>(ground,station);
         }
         owned.reserve(rig_body_count+1);joints.reserve(5);
         system.Init(64,0,512,512,broad,object_broad,pair);
@@ -105,35 +111,53 @@ struct SyntheticBikeRig::Impl{
             if(gid.IsInvalid())throw std::runtime_error("ground body allocation failed");
             owned.push_back(gid);
             system.OptimizeBroadPhase();
-            // Require supporting surface at both axle references before adding rig.
+            // Explicit spawn frame: x along surface, y surface normal, z right.
+            // Fixed slope spawns lie on constant-grade interior, not a kink.
+            RVec3 offset(init.ground_reference.x,0,init.ground_reference.z);
+            Quat frame=Quat::sIdentity();
+            if(station==2)offset=RVec3(35,0,20);
+            else if(station>=3&&station<=5){
+                const double grade=.05*(station-2);
+                offset=RVec3(20,10*grade,90+14*(station-3));
+                frame=Quat::sRotation(JPH::Vec3::sAxisZ(),static_cast<float>(std::atan(grade)));
+            }else if(station==6){
+                offset=RVec3(10,0,140);
+                frame=Quat::sRotation(JPH::Vec3::sAxisX(),-10.f*std::numbers::pi_v<float>/180.f);
+            }else if(station==7)offset=RVec3(10,0,158);
+            else if(station==10)offset=RVec3(10,0,194);
+            const auto wp=[&](double x,double y,double z=0.){
+                return offset+RVec3(frame*JPH::Vec3(static_cast<float>(x),static_cast<float>(y),static_cast<float>(z)));
+            };
+            const auto up=frame*JPH::Vec3::sAxisY();
+            const auto right=frame*JPH::Vec3::sAxisZ();
+            const auto forward=frame*JPH::Vec3::sAxisX();
             for(double dx:{0.,1.4}){
-                RRayCast ray(RVec3(init.ground_reference.x+dx,1,init.ground_reference.z),JPH::Vec3(0,-2,0));
+                const auto reference=wp(dx,0);
+                RRayCast ray(reference+RVec3(up),-2.f*up);
                 RayCastResult hit;
                 if(!system.GetNarrowPhaseQuery().CastRay(ray,hit)||hit.mBodyID!=gid||
-                    std::abs(ray.GetPointOnRay(hit.mFraction).GetY())>1e-4)
-                    throw std::invalid_argument("flat ground support missing at spawn");
+                   (ray.GetPointOnRay(hit.mFraction)-reference).Length()>.001)
+                    throw std::invalid_argument("station support missing at spawn");
                 const auto source_triangle=static_cast<const MeshShape*>(shape.GetPtr())->GetTriangleUserData(hit.mSubShapeID2);
-                if(source_triangle>=ground.triangles.size()||ground.triangles[source_triangle].source_key!=1)
-                    throw std::invalid_argument("spawn not on designated synthetic straight");
+                if(source_triangle>=ground.triangles.size()||!station_contains(station,ground.triangles[source_triangle].source_key))
+                    throw std::invalid_argument("spawn not on designated station");
             }
-            const RVec3 offset(init.ground_reference.x,0,init.ground_reference.z);
-            const auto wp=[&](double x,double y,double z=0.){return offset+RVec3(x,y,z);};
-            const JPH::Vec3 axis(-std::sin(rake),std::cos(rake),0);
-            const JPH::Vec3 normal(std::cos(rake),std::sin(rake),0);
+            const JPH::Vec3 axis=frame*JPH::Vec3(-std::sin(rake),std::cos(rake),0);
+            const JPH::Vec3 normal=frame*JPH::Vec3(std::cos(rake),std::sin(rake),0);
             const auto front_axle=wp(1.4,.31),rear_axle=wp(0,.31);
             const auto head=front_axle+RVec3(axis*.82f);
             const auto arm_pivot=wp(.44,.49);
             const auto upper_center=front_axle+RVec3(axis*.61f);
             const auto lower_center=front_axle+RVec3(axis*.22f);
             const auto arm_center=wp(.22,.40);
-            const auto fork_q=Quat::sRotation(JPH::Vec3::sAxisZ(),rake);
-            const auto arm_q=Quat::sRotation(JPH::Vec3::sAxisZ(),std::atan2(.18f,.44f));
-            const auto wheel_q=Quat::sRotation(JPH::Vec3::sAxisX(),std::numbers::pi_v<float>/2);
+            const auto fork_q=frame*Quat::sRotation(JPH::Vec3::sAxisZ(),rake);
+            const auto arm_q=frame*Quat::sRotation(JPH::Vec3::sAxisZ(),std::atan2(.18f,.44f));
+            const auto wheel_q=frame*Quat::sRotation(JPH::Vec3::sAxisX(),std::numbers::pi_v<float>/2);
             const auto box_shape=[](RigPart part){
                 const auto p=rig_box_half_extents[id(part)];
                 return new BoxShape(JPH::Vec3(static_cast<float>(p.x),static_cast<float>(p.y),static_cast<float>(p.z)));
             };
-            add(RigPart::chassis,box_shape(RigPart::chassis),wp(.70,.80),Quat::sIdentity());
+            add(RigPart::chassis,box_shape(RigPart::chassis),wp(.70,.80),frame);
             add(RigPart::steering_head,box_shape(RigPart::steering_head),upper_center,fork_q);
             add(RigPart::fork_lower,box_shape(RigPart::fork_lower),lower_center,fork_q);
             add(RigPart::swingarm,box_shape(RigPart::swingarm),arm_center,arm_q);
@@ -147,9 +171,9 @@ struct SyntheticBikeRig::Impl{
             fs.mLimitsMin=-.04f;fs.mLimitsMax=.10f;
             fork=static_cast<SliderConstraint*>(fs.Create(*bodies[id(RigPart::steering_head)],*bodies[id(RigPart::fork_lower)]));
             attach(fork);
-            swing=hinge(RigPart::chassis,RigPart::swingarm,arm_pivot,JPH::Vec3::sAxisZ(),JPH::Vec3::sAxisY(),-swing_limit,swing_limit);
-            front_hinge=hinge(RigPart::fork_lower,RigPart::front_wheel,front_axle,JPH::Vec3::sAxisZ(),JPH::Vec3::sAxisY(),-JPH_PI,JPH_PI);
-            rear_hinge=hinge(RigPart::swingarm,RigPart::rear_wheel,rear_axle,JPH::Vec3::sAxisZ(),JPH::Vec3::sAxisY(),-JPH_PI,JPH_PI);
+            swing=hinge(RigPart::chassis,RigPart::swingarm,arm_pivot,right,up,-swing_limit,swing_limit);
+            front_hinge=hinge(RigPart::fork_lower,RigPart::front_wheel,front_axle,right,up,-JPH_PI,JPH_PI);
+            rear_hinge=hinge(RigPart::swingarm,RigPart::rear_wheel,rear_axle,right,up,-JPH_PI,JPH_PI);
             // Equal and opposite spring/damper forces at body-local anchors.
             // Rest lengths include explicit synthetic preload.
             front=make_spring(RigPart::steering_head,RigPart::fork_lower,
@@ -157,8 +181,8 @@ struct SyntheticBikeRig::Impl{
             rear=make_spring(RigPart::chassis,RigPart::swingarm,wp(.36,.79),wp(.16,.38),.49f,35000.f,1800.f);
             for(std::size_t i=0;i<bodies.size();++i){
                 const bool wheel=i==id(RigPart::front_wheel)||i==id(RigPart::rear_wheel);
-                bi.SetLinearAndAngularVelocity(bodies[i]->GetID(),JPH::Vec3(static_cast<float>(init.initial_speed_m_s),0,0),
-                    JPH::Vec3(0,0,wheel?-static_cast<float>(init.initial_speed_m_s)/wheel_radius:0));
+                bi.SetLinearAndAngularVelocity(bodies[i]->GetID(),forward*static_cast<float>(init.initial_speed_m_s),
+                    right*(wheel?-static_cast<float>(init.initial_speed_m_s)/wheel_radius:0.f));
             }
             system.OptimizeBroadPhase();
         }catch(...){clear();throw;}
@@ -267,7 +291,9 @@ struct SyntheticBikeRig::Impl{
                 vector(bi.GetLinearVelocity(body)),vector(bi.GetAngularVelocity(body))};
             const auto support=tire_support->select(tire_parameters,k);
             next[i]={true,clock.tick(),support.triangle_index,
-                evaluate_tire(tire_parameters,k,support.plane,tire_memory[i],clock.dt())};
+                evaluate_tire(tire_parameters,k,support.plane,tire_memory[i],clock.dt()),
+                support.candidate_count,support.penetrating_candidates,support.plane.source_key,support.plane.material,
+                support.plane.normal,support.compression_m,support.plane.grip_scale};
         }
         return next;
     }
@@ -307,7 +333,7 @@ struct SyntheticBikeRig::Impl{
     }
     RigSnapshot snapshot() const{
         const auto& bi=system.GetBodyInterface();
-        RigSnapshot s;s.tick=clock.tick();s.actuation=actuation;s.contact_mode=mode;s.tires=tires;
+        RigSnapshot s;s.tick=clock.tick();s.actuation=actuation;s.contact_mode=mode;s.station=station;s.tires=tires;
         for(std::size_t i=0;i<bodies.size();++i){
             const auto body=bodies[i]->GetID();
             auto& out=s.bodies[i];

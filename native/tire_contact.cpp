@@ -29,6 +29,20 @@ void TireParameters::validate() const{
        !positive(relaxation_longitudinal_m)||!positive(relaxation_lateral_m)||!positive(regularization_speed_m_s))
         throw std::invalid_argument("invalid or incomplete tire parameters");
 }
+TireProjection project_tread(const TireParameters& p,const TireKinematics& k,Vec3 plane_point,Vec3 n){
+    p.validate();
+    require_unit(n);require_unit(k.axle);
+    if(!k.center.finite()||!plane_point.finite())throw std::invalid_argument("invalid tread projection");
+    const auto radial=sub(n,scale(k.axle,dot(k.axle,n)));
+    const double factor=norm(radial);
+    if(factor<.1)throw std::domain_error("tread projection outside rolling geometry");
+    const auto arm=add(scale(unit(radial),-(p.outer_radius_m-p.crown_radius_m)),scale(n,-p.crown_radius_m));
+    const auto support=add(k.center,arm);
+    const auto compression=dot(sub(plane_point,support),n);
+    const auto point=add(support,scale(n,compression));
+    if(!std::isfinite(compression)||!point.finite())throw std::runtime_error("nonfinite tire projection");
+    return {arm,point,compression,factor};
+}
 TireResult evaluate_tire(const TireParameters& p,const TireKinematics& k,
                          const std::optional<TirePlane>& surface,const TireMemory& previous,double dt){
     p.validate();
@@ -50,17 +64,12 @@ TireResult evaluate_tire(const TireParameters& p,const TireKinematics& k,
     const Vec3 n=s.normal;
     const Vec3 f=unit(cross(n,k.axle));
     const Vec3 r=unit(cross(f,n));
-    // Toroidal support against plane: major ring radius R-r_c plus round crown.
-    const Vec3 undeformed_arm=add(scale(unit(radial),-(p.outer_radius_m-p.crown_radius_m)),
-                                  scale(n,-p.crown_radius_m));
-    const Vec3 support=add(k.center,undeformed_arm);
-    const double compression=dot(sub(s.point,support),n);
-    if(!std::isfinite(compression))throw std::runtime_error("nonfinite tire penetration");
+    const auto projection=project_tread(p,k,s.point,n);
+    const auto undeformed_arm=projection.undeformed_arm;
+    const auto compression=projection.compression_m;
     if(compression<=0)return out;
     if(compression>p.max_deflection_m)throw std::domain_error("tire deflection exceeds model envelope");
-    // Contact lies on the plane, rather than applying a force at undeformed
-    // penetration depth. Use actual lever arm for wheel torque.
-    const Vec3 contact=add(support,scale(n,compression));
+    const auto contact=projection.point;
     const Vec3 lever=sub(contact,k.center);
     const Vec3 relative_center=sub(k.linear_velocity,s.velocity);
     const Vec3 relative_contact=add(relative_center,cross(k.angular_velocity,lever));

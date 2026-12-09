@@ -9,6 +9,7 @@ var data: PackedByteArray
 var checksum := ""
 var initial_speed := 0.0
 var rounded_tread := false
+var station := 1
 var state: Dictionary = {}
 var running := false
 var failed := false
@@ -24,9 +25,24 @@ func _ready() -> void:
     status.position = Vector2(16,16)
     hud.add_child(status)
     var args := OS.get_cmdline_user_args()
-    if args.size() > 0 and args[args.size()-1] == "--rounded-tread":
-        rounded_tread = true
+    var seen_station := false
+    while args.size() > 0:
+        var flag: String = args[args.size()-1]
+        if flag == "--rounded-tread" and not rounded_tread:
+            rounded_tread = true
+        elif flag.begins_with("--station=") and not seen_station:
+            var value := flag.substr(10)
+            if not value.is_valid_int():
+                _fail("Invalid station")
+                return
+            station = value.to_int()
+            seen_station = true
+        else:
+            break
         args.remove_at(args.size()-1)
+    if station < 1 or station > 10 or (station != 1 and not rounded_tread):
+        _fail("Invalid station/contact mode")
+        return
     if args.size() < 1 or args.size() > 2:
         _fail("Supply engineering ground directory and optional initial speed (m/s)")
         return
@@ -63,7 +79,7 @@ func _ready() -> void:
         _fail("Native rig extension unavailable")
         return
     rig = ClassDB.instantiate("BRSyntheticRig")
-    if not rig.load_ground_mode(data,checksum,initial_speed,rounded_tread):
+    if not rig.load_station(data,checksum,initial_speed,rounded_tread,station):
         _fail("Native rig rejected")
         return
     var ground := MeshInstance3D.new()
@@ -145,7 +161,7 @@ func _mirror() -> void:
         rad_to_deg(state["steering_rad"]),state["fork_displacement_m"]*1000,
         state["front"]["force_n"],state["rear"]["force_n"],a["drive_torque_nm"],
         a["front_brake_limit_nm"],a["rear_brake_limit_nm"]]
-    status.text += "\nContact mode: " + str(state["contact_mode"])
+    status.text += "\nStation %d | contact mode: %s" % [state["station"],state["contact_mode"]]
     if rounded_tread:
         var tires: Array = state["tires"]
         if tires[0]["evaluated"] and tires[1]["evaluated"]:
@@ -167,7 +183,7 @@ func _physics_process(_delta: float) -> void:
         _fail("Native tick continuity failure")
         return
     var p: Vector3 = state["bodies"][0]["position"]
-    if p.x < 0 or p.x > 120 or absf(p.z)>6 or p.y < -1:
+    if not rounded_tread and (p.x < 0 or p.x > 120 or absf(p.z)>6 or p.y < -1):
         running = false
         _mirror()
         status.text += "\nStopped: rig left flat station. Reset with R."
@@ -183,7 +199,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
             _mirror()
         elif event.physical_keycode == KEY_R:
             running = false
-            if not rig.load_ground_mode(data,checksum,initial_speed,rounded_tread):
+            if not rig.load_station(data,checksum,initial_speed,rounded_tread,station):
                 _fail("Reset failed")
                 return
             state = rig.snapshot()

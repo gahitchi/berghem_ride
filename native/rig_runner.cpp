@@ -17,7 +17,10 @@ void tire(const br::RigTireTelemetry& t){
         <<",\"load_n\":"<<r.normal_load_n<<",\"slip_ratio\":"<<r.slip_ratio<<",\"slip_angle_rad\":"<<r.slip_angle_rad
         <<",\"camber_rad\":"<<r.camber_rad<<",\"deflection_m\":"<<r.deflection_m
         <<",\"friction_utilization\":"<<r.friction_utilization<<",\"tangential_power_w\":"<<r.tangential_power_w
-        <<",\"force\":";vec(r.force);std::cout<<",\"point\":";vec(r.point);std::cout<<'}';
+        <<",\"candidate_count\":"<<t.candidate_count<<",\"penetrating_candidates\":"<<t.penetrating_candidates
+        <<",\"source_zone\":"<<t.source_zone<<",\"material\":"<<t.material<<",\"support_compression_m\":"<<t.support_compression_m<<",\"grip_scale\":"<<t.grip_scale
+        <<",\"support_normal\":";vec(t.support_normal);
+    std::cout<<",\"force\":";vec(r.force);std::cout<<",\"point\":";vec(r.point);std::cout<<'}';
 }
 void emit(const br::RigSnapshot& s){
     std::cout<<"{\"scope\":\"synthetic_mechanical_rig\",\"gameplay_verified\":false,\"zontes_admitted\":false,\"tick\":"<<s.tick
@@ -31,7 +34,7 @@ void emit(const br::RigSnapshot& s){
     std::cout<<",\"actuation\":{\"steer_torque_nm\":"<<a.steer_torque_nm<<",\"drive_torque_nm\":"<<a.drive_torque_nm
         <<",\"front_brake_limit_nm\":"<<a.front_brake_limit_nm<<",\"rear_brake_limit_nm\":"<<a.rear_brake_limit_nm
         <<",\"front_brake_impulse_nms\":"<<a.front_brake_impulse_nms<<",\"rear_brake_impulse_nms\":"<<a.rear_brake_impulse_nms<<'}';
-    std::cout<<",\"contact_mode\":\""<<(s.contact_mode==br::RigContactMode::rounded_tread?"rounded_tread":"primitive")<<"\",\"tires\":[";
+    std::cout<<",\"station\":"<<s.station<<",\"contact_mode\":\""<<(s.contact_mode==br::RigContactMode::rounded_tread?"rounded_tread":"primitive")<<"\",\"tires\":[";
     tire(s.tires[0]);std::cout<<',';tire(s.tires[1]);std::cout<<']';
     std::cout<<",\"bodies\":[";
     for(std::size_t i=0;i<s.bodies.size();++i){
@@ -49,8 +52,17 @@ void emit(const br::RigSnapshot& s){
 int main(int argc,char** argv){
     try{
         auto mode=br::RigContactMode::primitive;
-        if(argc>1&&std::string(argv[argc-1])=="--rounded-tread"){mode=br::RigContactMode::rounded_tread;--argc;}
-        if(argc!=4&&argc!=8)throw std::invalid_argument("usage: br_rig_runner ENGINEERING_MESH TICKS INITIAL_SPEED_M_S [STEER DRIVE FRONT_BRAKE REAR_BRAKE] [--rounded-tread]");
+        std::uint32_t station=1;bool seen_station=false,seen_mode=false;
+        while(argc>1){
+            const std::string flag=argv[argc-1];
+            if(flag=="--rounded-tread"&&!seen_mode){mode=br::RigContactMode::rounded_tread;seen_mode=true;--argc;}
+            else if(flag.starts_with("--station=")&&!seen_station){
+                std::size_t n=0;const auto value=flag.substr(10);const auto id=std::stoul(value,&n);
+                if(n!=value.size()||id>10||id==0)throw std::invalid_argument("invalid station");
+                station=static_cast<std::uint32_t>(id);seen_station=true;--argc;
+            }else break;
+        }
+        if(argc!=4&&argc!=8)throw std::invalid_argument("usage: br_rig_runner ENGINEERING_MESH TICKS INITIAL_SPEED_M_S [STEER DRIVE FRONT_BRAKE REAR_BRAKE] [--rounded-tread] [--station=ID]");
         std::size_t end=0;
         const auto ticks=std::stoul(argv[2],&end);
         if(end!=std::string(argv[2]).size()||ticks>2400)throw std::invalid_argument("tick count exceeds budget");
@@ -71,7 +83,7 @@ int main(int argc,char** argv){
         if(!in.read(reinterpret_cast<char*>(bytes.data()),static_cast<std::streamsize>(bytes.size())))
             throw std::runtime_error("mesh read failed");
         // Standalone diagnostic only. This does not authenticate source metadata.
-        br::SyntheticBikeRig rig(br::decode_diagnostic_mesh(bytes),{.initial_speed_m_s=speed,.contact_mode=mode});
+        br::SyntheticBikeRig rig(br::decode_diagnostic_mesh(bytes),{.initial_speed_m_s=speed,.contact_mode=mode,.station=station});
         std::cout.imbue(std::locale::classic());std::cout<<std::setprecision(17);
         emit(rig.snapshot());
         for(unsigned long i=0;i<ticks;++i){control.tick=i;rig.step(control);if((i+1)%24==0||i+1==ticks)emit(rig.snapshot());}

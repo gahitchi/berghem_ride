@@ -24,6 +24,11 @@ struct TireKinematics{
     // Unit axle points to rider right. For an upright wheel going +X, axle +Z
     // and angular velocity -Z. World-space velocities, not hinge-relative spin.
 };
+struct TireProjection{
+    Vec3 undeformed_arm,point;
+    double compression_m{},radial_factor{};
+};
+TireProjection project_tread(const TireParameters&,const TireKinematics&,Vec3 plane_point,Vec3 plane_normal);
 struct TireMemory{
     bool attached{};
     Vec3 relaxed_slip_world; // tangent slip demand, transported to next contact frame

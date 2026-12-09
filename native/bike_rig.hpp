@@ -42,6 +42,9 @@ struct RigTireTelemetry{
     std::uint64_t input_tick{};
     std::uint32_t triangle_index{};
     TireResult result;
+    std::uint32_t candidate_count{},penetrating_candidates{},source_zone{},material{};
+    Vec3 support_normal;
+    double support_compression_m{},grip_scale{};
 };
 struct RigSnapshot{
     std::uint64_t tick{};
@@ -52,14 +55,17 @@ struct RigSnapshot{
     Vec3 center_of_mass;
     RigActuation actuation;
     RigContactMode contact_mode{RigContactMode::primitive};
+    std::uint32_t station{1};
     std::array<RigTireTelemetry,2> tires{}; // front, rear
     double total_mass_kg{},translational_kinetic_j{},gravitational_potential_j{};
 };
 struct RigInit{
-    // Ground reference under rear axle, +X forward. Flat straight only.
+    // Flat station retains explicit rear ground reference. Other stations use
+    // fixed documented diagnostic spawn poses; no geographic spawn.
     Vec3 ground_reference{10,0,0};
     double initial_speed_m_s{};
     RigContactMode contact_mode{RigContactMode::primitive};
+    std::uint32_t station{1};
 };
 // Synthetic mechanical rig, NOT the Zontes or production bike. Fixed
 // parameters have no conversion path from the incomplete Zontes profile.
