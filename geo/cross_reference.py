@@ -13,6 +13,7 @@ import tempfile
 import numpy as np
 from osgeo import gdal, ogr, osr
 from geo.archive import digest, extract
+from geo.residuals import inspect as inspect_residuals
 
 CANDIDATES=(7791,32632,25832)
 PIN_DBGT="48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e"
@@ -156,10 +157,12 @@ def audit(archive,dbgt_receipt,mosaic,mosaic_receipt,max_cells=70_000_000):
         layer_inventory=[dict(name=ds.GetLayerByIndex(i).GetName(),
             geometry_type=ogr.GeometryTypeToName(ds.GetLayerByIndex(i).GetGeomType()))
             for i in range(ds.GetLayerCount())]
+        residual_analysis=inspect_residuals(ds,grid,gt)
         ds=None
     return dict(dbgt_member_sha256=PIN_DBGT,dtm_archive_sha256=PIN_DTM,
                 spot_layers=layers,spot_points=len(points),layer_inventory=layer_inventory,
                 candidate_results=evaluate(points,grid,gt,transformations()),
+                residual_analysis=residual_analysis,
                 residual_definition="DBGT raw Z minus bilinear DTM raw elevation",
                 offset_fitted=False,crs_assigned=False,vertical_datum_verified=False,
                 geometry_validated=False,world_compiler_admitted=False,
@@ -173,6 +176,9 @@ def main():
     a=p.parse_args()
     r=audit(a.archive,json.loads(a.dbgt_receipt.read_text()),a.mosaic,json.loads(a.mosaic_receipt.read_text()))
     a.output.write_text(json.dumps(r,indent=2,sort_keys=True,allow_nan=False)+"\n")
-    print(json.dumps(r,sort_keys=True,allow_nan=False))
+    # Full detail stays in the receipt; compact aggregate in CI log.
+    summary={k:v for k,v in r.items() if k not in ("residual_analysis","layer_inventory")}
+    summary["residual_analysis"]={k:v for k,v in r["residual_analysis"].items() if k not in ("grid_cells","largest_residuals")}
+    print(json.dumps(summary,sort_keys=True,allow_nan=False))
 if __name__=="__main__":
     main()
