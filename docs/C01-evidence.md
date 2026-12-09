@@ -14,3 +14,5 @@
 - Code 01: 42,868 points, median absolute residual 0.145671, P95 1.335784. Code 0101: 10,535 points, median absolute residual 0.106315, P95 0.571740. These are source consistency, not certified real-world accuracy.
 - 66 code-95 scale records have very large negative residuals; cause unverified. No automatic deletion or elevation correction.
 - District 109 acquired and validated in https://github.com/gahitchi/berghem_ride/actions/runs/48265270892 . Projected area 739108.0395 square metres in EPSG:32632. Geometry pin recorded in catalogue. District membership is a diagnostic selection, not approval of game extent or data rights.
+
+- Ground-only semantic qualification https://github.com/gahitchi/berghem_ride/actions/runs/48265891104 : municipality 53,403 points, median absolute 0.136333, P95 1.211120, RMSE 0.840888; official district 1,070 ground points, median absolute 0.157255, P95 4.267448, RMSE 1.787657. Raw source residuals, not absolute accuracy certification. San Vigilio now a priority corridor; no inferred road profile.
