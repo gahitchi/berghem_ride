@@ -35,7 +35,7 @@ def lines(g):
             yield from lines(g.GetGeometryRef(i))
     else:raise ValueError("unexpected road geometry family")
 
-def inspect(ds,paths,max_features=MAX_IDS):
+def inspect(ds,paths,max_features=MAX_IDS,middle=None):
     layer=ds.GetLayerByName(LAYER)
     if layer is None:raise ValueError("missing DBGT EL_STR")
     actual=layer.GetSpatialRef()
@@ -81,6 +81,9 @@ def inspect(ds,paths,max_features=MAX_IDS):
     r=audit_matches(paths,candidates)
     from geo.road_profile import profile
     r['candidate_profile']=profile(paths,candidates)
+    if middle is not None:
+        from geo.ordered_profile import build_profile
+        r['ordered_profile']=build_profile(middle,candidates)
     r.update(layer=LAYER,source_crs="EPSG:7791",comparison_crs="EPSG:32632",
              horizontal_transform_only=True,source_z_preserved=True,
              scanned_features=scanned,scanned_vertices=vertices,empty_source_geometries=missing,
@@ -88,7 +91,7 @@ def inspect(ds,paths,max_features=MAX_IDS):
              road_types_interpreted=False,road_identity_verified=False)
     return r
 
-def audit(archive,named):
+def audit(archive,named,middle=None):
     paths=named_paths(named)
     with tempfile.TemporaryDirectory() as d:
         path=Path(d)/"dbgt.gpkg"
@@ -96,7 +99,7 @@ def audit(archive,named):
         if source["sha256"]!=PIN_DBGT:raise ValueError("DBGT primary member changed")
         ds=gdal.OpenEx(str(path),gdal.OF_VECTOR|gdal.OF_READONLY,allowed_drivers=["GPKG"])
         if ds is None:raise ValueError("unreadable DBGT source")
-        result=inspect(ds,paths)
+        result=inspect(ds,paths,middle=middle)
         ds=None
     return dict(result,member_sha256=source["sha256"],archive_sha256=source["archive_sha256"])
 
@@ -104,12 +107,25 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("archive",type=Path);p.add_argument("named",type=Path)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--topology",type=Path)
     a=p.parse_args()
-    r=audit(a.archive,json.loads(a.named.read_text()))
+    middle=None
+    if a.topology:
+        import hashlib
+        topology=json.loads(a.topology.read_text())
+        if not topology["source_inspected"] or topology["named_response_sha256"]!=hashlib.sha256(a.named.read_bytes()).hexdigest():
+            raise ValueError("named topology source mismatch")
+        middle=topology["ordered_middle_candidate"]
+        if middle is None:raise ValueError("ordered middle unavailable")
+    r=audit(a.archive,json.loads(a.named.read_text()),middle=middle)
+    if a.topology:r["topology_receipt_sha256"]=digest(a.topology)
     a.output.write_text(json.dumps(r,sort_keys=True,indent=2,allow_nan=False)+"\n")
     from geo.road_profile import summary
-    compact={k:v for k,v in r.items() if k not in ("raw_attribute_counts","candidate_profile")}
+    compact={k:v for k,v in r.items() if k not in ("raw_attribute_counts","candidate_profile","ordered_profile")}
     compact["candidate_profile_summary"]=summary(r["candidate_profile"])
+    if "ordered_profile" in r:
+        from geo.ordered_profile import summary as ordered_summary
+        compact["ordered_profile_summary"]=ordered_summary(r["ordered_profile"])
     print(json.dumps(compact,sort_keys=True,allow_nan=False))
 if __name__=="__main__":
     main()

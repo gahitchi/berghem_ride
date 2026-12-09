@@ -5,6 +5,9 @@ on:
       - 'geo/dbgt_probe.py'
       - 'geo/dbgt_audit.py'
       - 'geo/dbgt_roads.py'
+      - 'geo/ordered_profile.py'
+      - 'geo/route_topology.py'
+      - 'tests/test_ordered_profile.py'
       - 'geo/road_profile.py'
       - 'geo/road_reference.py'
       - 'tests/test_road_profile.py'
@@ -36,8 +39,10 @@ jobs:
       - name: Inspect BR-01 using independently surveyed DBGT road elements
         run: |
           python3 -m geo.san_vigilio --output cache/san-vigilio
+          python3 -m geo.route_topology cache/san-vigilio/streets.json --output cache/route-topology
+          /usr/bin/python3 -m unittest discover -s tests -p test_ordered_profile.py -v
           /usr/bin/python3 -m unittest discover -s tests -p test_dbgt_roads.py -v
-          /usr/bin/python3 -m geo.dbgt_roads cache/dbgt-probe/bergamo-dbgt.zip cache/san-vigilio/streets.json --output cache/dbgt-probe/road-reference.json
+          /usr/bin/python3 -m geo.dbgt_roads cache/dbgt-probe/bergamo-dbgt.zip cache/san-vigilio/streets.json --output cache/dbgt-probe/road-reference.json --topology cache/route-topology/receipt.json
       - name: Acquire and compile pinned DTM for cross-reference
         run: |
           python3 -m geo.source_probe --output cache/dtm-probe
@@ -58,6 +63,7 @@ jobs:
             cache/dbgt-probe/receipt.json
             cache/dbgt-probe/schema-audit.json
             cache/dbgt-probe/road-reference.json
+            cache/route-topology/receipt.json
             cache/dbgt-probe/cross-reference.json
             cache/district-probe/receipt.json
           if-no-files-found: warn
