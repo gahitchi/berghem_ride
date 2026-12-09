@@ -1,0 +1,2 @@
+# Optional C02 road triangulator candidate; qualification deferred.
+shapely==2.1.2

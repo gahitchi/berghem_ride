@@ -1,0 +1,14 @@
+# C02.2 — Surveyed road polygon compiler
+Implementation only; no tests, data acquisition or real polygon compilation performed. Candidate Shapely 2.1.2 (BSD-3-Clause) constrained Delaunay with GEOS >=3.10 (LGPL); exact GEOS version recorded, wheel/library hashes and redistribution review pending. Reference: https://shapely.readthedocs.io/en/2.1.2/reference/shapely.constrained_delaunay_triangles.html . Use existing GDAL and NumPy environment; do not install packages automatically.
+ 
+Source: pinned DBGT GeoPackage member (same PIN_DBGT as C01), EPSG:7791; original polygon XYZ. Select AC_VEI, AR_STR or AC_PED by explicit source-frame bounding rectangle or exact FIDs. Each source feature/part stays separate; original rings/holes and per-vertex source XYZ retained in manifest. Use f64 local XY for constrained triangulation, reject new vertices, duplicate/touching XY, missing/zero Z and invalid polygon topology without repair. Each boundary segment must occur once, interior edges twice, and triangle union must equal the polygon with no interior overlap. Recheck topology after f32 payload quantization; reject collapsed or invalid footprints. Original boundary height is retained; interior planar triangles are diagnostic hypotheses, not verified crossfall/camber. BRMESH01 material 0 unknown; triangle source key is part index within feature; vertex source key indexes the source vertex table.
+ 
+Per-feature failures produce explicit records; no partial feature is emitted. Collection reports positive-area overlaps within selected layer; vertical relationships remain unresolved and composition is prohibited. A bbox selects whole features, not clipped geometry. Separate layer collections can overlap; AR_STR and AC_VEI may describe the same surface, so never add them all to the collision world. No terrain carving, no inferred road classification, no production admission. Whole-source geometry and release rights remain open. A collection manifest is a completion marker, not a qualification certificate.
+ 
+Example (illustrative source coordinates, not certified corridor selection):
+```sh
+python3 -m geo.road_mesh cache/dbgt-probe/bergamo-dbgt.zip --layer AC_VEI --bounds 550300 5061400 551400 5062400 --output output/roads/ac-vei-example
+```
+Alternative: repeat --fid with actual source FIDs. No download is triggered. Budget: 512 features, 4096 unique vertices per polygon, 250000 accepted/staged vertices total, 5 km maximum selection axis. Larger features need a separately designed partition policy. Local source frame is not yet a shared admitted terrain frame.
+ 
+Next: native decoder and Jolt/Godot integration. Real source compile, geometry equivalence, cross-layer classification, level separation, terrain transition seams and actual height validation deferred. No tests run for this revision.

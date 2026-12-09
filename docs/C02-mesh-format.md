@@ -15,4 +15,6 @@ python3 -m geo.terrain_mesh cache/dtm-probe/source-mosaic.tif cache/dtm-probe/mo
 The indices above are illustrative, not verified BR-01 coverage. Manifest is the completion marker, output path must not exist. The original source mosaic is immutable. No download is triggered by compilation. No real tile has been compiled in this development pass.
  
 ## Deferred
-Real-data compile and seam comparisons; native C++ decoder; Jolt mesh and Godot mirror; explicit coordinate/datum admission, road triangulation and layer composition; test ground and rig. No claim of rendered/colliding/rideable world.
+Real-data compile and seam comparisons; native C++ decoder; Jolt mesh and Godot mirror; explicit coordinate/datum admission, real road triangulation qualification and layer composition; test ground and rig. No claim of rendered/colliding/rideable world.
+
+C02.2 road compiler implemented in geo/road_mesh.py; see C02-road-mesh.md. Same BRMESH01 encoding, with per-part source vertex table rather than raster cell keys. Still diagnostic.
