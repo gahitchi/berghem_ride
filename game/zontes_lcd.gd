@@ -257,7 +257,7 @@ func _draw() -> void:
     for i in range(10):
         var x:=51.0 if i<5 else 582.0
         var y:=54.0+float(i%5)*69
-        var active:=all_segments or (i==1 and valid and gear==0 and not check) or (i==0 and left_signal) or (i==5 and right_signal) or (i==6 and high_beam) or (i==2 and warning_state.get("efi",false)) or (i==7 and warning_state.get("abs",false)) or (i==9 and warning_state.get("battery",false)) or (i==3 and thermal.get("overheat",false) and fuel_flash) or (i==4 and thermal.get("reserve",false) and fuel_flash)
+        var active: bool=all_segments or (i==1 and valid and gear==0 and not check) or (i==0 and left_signal) or (i==5 and right_signal) or (i==6 and high_beam) or (i==2 and (warning_state.get("efi",false)==true)) or (i==7 and (warning_state.get("abs",false)==true)) or (i==9 and (warning_state.get("battery",false)==true)) or (i==3 and (thermal.get("overheat",false)==true) and fuel_flash) or (i==4 and (thermal.get("reserve",false)==true) and fuel_flash)
         _lamp(i,Vector2(x,y),lights[i] if active else OFF)
     _number(Vector2(122,57),48,"8" if all_segments else ("N" if gear==0 else str(gear)) if valid else "-")
     _text(Vector2(124,114),"GEAR",11)

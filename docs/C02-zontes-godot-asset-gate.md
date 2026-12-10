@@ -20,3 +20,11 @@ Run the independent visual integration fixture using the pinned binary:
     "$HOME/BergamoRide/toolchain/Godot_v4.4.1-stable_linux.x86_64" --headless --path game --script res://qualify_zontes_brake_preview.gd -- "$PWD/output/zontes-brakes-01"
 
 No new directories or assets are created. The fixture checks actual BikeVisual mounting and procedural default without native physics.
+
+## Presentation compile regression
+
+Owner run on 1a8c5cf failed before geometry attachment: zontes_lcd.gd:260 inferred a type from Variant-valued dictionary lookups. Explicit bool predicates and a typed local fix that source error, leaving warning conditions unchanged for boolean inputs. Other dependent scripts reviewed for the same inference pattern. No new asset generation needed. Use the pinned-engine presentation runner from the existing checkout:
+
+    python3 tools/qualify_zontes_presentation.py output/zontes-brakes-01
+
+It checks parsing of the LCD, visual and viewer dependency trees, runs warnings and preview fixtures only after clean parses, and rejects engine errors even if exit code is zero. It retains a fresh timestamped receipt inside the existing output directory. New runner and corrected GDScript not yet executed on owner hardware. No new dependencies or physics changes.
