@@ -23,6 +23,8 @@ var clutch := 0.0
 var ticks := 4
 var notice := ""
 var road_preview := false
+var terrain_preview := false
+var terrain_visible := false
 var road_spawn: Array = []
 var road_bounds := AABB()
 var perf_elapsed := 0.0
@@ -43,9 +45,14 @@ func _ready() -> void:
             progressive=true
         elif flag=="--road-preview" and not road_preview:
             road_preview=true
+        elif flag=="--terrain-preview" and not terrain_preview:
+            terrain_preview=true
         else:
             break
         args.remove_at(args.size()-1)
+    if terrain_preview and not road_preview:
+        _fail("Terrain preview requires road-preview mode")
+        return
     if args.size()<1 or args.size()>2:
         _fail("Supply engineering ground directory and optional initial speed")
         return
@@ -105,7 +112,26 @@ func _ready() -> void:
     ground.material_override=_material(Color(0.24,0.25,0.26) if road_preview else Color(0.35,0.40,0.37))
     add_child(ground)
     if road_preview:
-        _load_buildings(folder,checksum)
+        _load_overlay(folder,checksum,"buildings","br01_volumetric_building_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.67,.61,.52))
+        if terrain_preview:
+            terrain_visible=_load_overlay(folder,checksum,"terrain","br01_visual_terrain_overlay","source_mosaic_sha256","77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b",Color(.30,.39,.24))
+    if road_preview:
+        var env:=WorldEnvironment.new()
+        var settings:=Environment.new()
+        var sky:=Sky.new()
+        var sky_material:=ProceduralSkyMaterial.new()
+        sky_material.sky_top_color=Color(.25,.45,.69)
+        sky_material.sky_horizon_color=Color(.74,.82,.89)
+        sky_material.ground_bottom_color=Color(.28,.30,.29)
+        sky_material.ground_horizon_color=Color(.70,.76,.80)
+        sky.sky_material=sky_material
+        settings.background_mode=Environment.BG_SKY
+        settings.sky=sky
+        settings.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+        settings.ambient_light_color=Color(.79,.85,.94)
+        settings.ambient_light_energy=.55
+        env.environment=settings
+        add_child(env)
     chassis=MeshInstance3D.new()
     var box:=BoxMesh.new()
     box.size=Vector3(.30,.38,.76)
@@ -141,55 +167,59 @@ func _ready() -> void:
 
 # The overlay is optional and visual-only. It shares the road origin but
 # is never registered in the motorcycle physics world.
-func _load_buildings(folder: String, road_sha: String) -> void:
-    var root := folder.path_join("buildings")
-    if not FileAccess.file_exists(root.path_join("buildings.json")):
-        return
-    var mf:=FileAccess.open(root.path_join("buildings.json"),FileAccess.READ)
+func _load_overlay(folder: String, road_sha: String, layer: String, kind: String, source_field: String, source_sha: String, tint: Color) -> bool:
+    var root := folder.path_join(layer)
+    if not FileAccess.file_exists(root.path_join(layer+".json")):
+        return false
+    var mf:=FileAccess.open(root.path_join(layer+".json"),FileAccess.READ)
     if mf==null or mf.get_length()>4*1024*1024:
-        push_warning("Building overlay manifest rejected")
-        return
+        push_warning(layer+" overlay manifest rejected")
+        return false
     var m=JSON.parse_string(mf.get_as_text())
     mf.close()
-    if not m is Dictionary or m.get("kind","")!="br01_volumetric_building_overlay" or m.get("road_payload_sha256","")!=road_sha or m.get("source_member_sha256","")!="48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e" or m.get("production_admitted",true)!=false or m.get("visual_only",false)!=true:
-        push_warning("Building overlay identity rejected")
-        return
+    if not m is Dictionary or m.get("kind","")!=kind or m.get("road_payload_sha256","")!=road_sha or m.get(source_field,"")!=source_sha or m.get("production_admitted",true)!=false or m.get("visual_only",false)!=true:
+        push_warning(layer+" overlay identity rejected")
+        return false
+    if layer=="terrain" and (m.get("horizontal_hypothesis","")!="numeric_identity_only" or m.get("vertical_datum_verified",true)!=false or m.get("collision_enabled",true)!=false):
+        push_warning("Terrain hypothesis not explicitly declared")
+        return false
     var rows=m.get("parts",[])
-    if not rows is Array or rows.size()>64:
-        push_warning("Building overlay budget rejected")
-        return
+    if not rows is Array or rows.size()>64 or rows.is_empty():
+        push_warning(layer+" overlay budget rejected or empty")
+        return false
     var staged := Node3D.new()
     var total:=0
     var seen: Dictionary={}
     for row in rows:
         if not row is Dictionary:
             staged.free()
-            return
+            return false
         var name:=str(row.get("id",""))
-        if not name.begins_with("buildings-") or not name.trim_prefix("buildings-").is_valid_int() or seen.has(name):
+        if not name.begins_with(layer+"-") or not name.trim_prefix(layer+"-").is_valid_int() or seen.has(name):
             staged.free()
-            push_warning("Building part identity rejected")
-            return
+            push_warning(layer+" part identity rejected")
+            return false
         seen[name]=true
         var file:=FileAccess.open(root.path_join(name).path_join("mesh.brmesh"),FileAccess.READ)
         if file==null or file.get_length()>MAX_PAYLOAD or file.get_length()!=int(row.get("payload_bytes",-1)):
             staged.free()
-            push_warning("Building payload rejected")
-            return
+            push_warning(layer+" payload rejected")
+            return false
         total+=file.get_length()
         if total>32*1024*1024:
             staged.free()
-            return
+            return false
         var mesh: ArrayMesh=world.render_road_overlay(file.get_buffer(file.get_length()),str(row.get("payload_sha256","")))
         file.close()
         if mesh==null:
             staged.free()
-            return
+            return false
         var instance:=MeshInstance3D.new()
         instance.mesh=mesh
-        instance.material_override=_material(Color(.67,.61,.52))
+        instance.material_override=_material(tint)
         staged.add_child(instance)
     add_child(staged)
+    return true
 
 func _material(color: Color) -> StandardMaterial3D:
     var mat:=StandardMaterial3D.new()
@@ -244,7 +274,7 @@ func _mirror() -> void:
         camera.position=chassis.position+Vector3(-2.8,1.8,3.8)
     camera.look_at(chassis.position)
     var v: Vector3=state["velocity"]
-    label.text=(("BR-01 road-only prototype | " if road_preview else "Jolt motorcycle comparison | ")+"%s | tick %d\n"+
+    label.text=((("BR-01 road + unverified visual terrain | " if terrain_visible else "BR-01 road-only prototype | ") if road_preview else "Jolt motorcycle comparison | ")+"%s | tick %d\n"+
         "Lean impulses: %s | synthetic, not calibrated\n"+
         "W throttle | A/D steer | S/X front/rear brake | Q/E shift\n"+
         "C/V clutch | P pause | R reset | F2 clutch mode | F3 metrics\n"+

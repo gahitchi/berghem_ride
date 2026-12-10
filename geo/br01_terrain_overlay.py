@@ -1,0 +1,197 @@
+# SPDX-License-Identifier: GPL-3.0-only
+"""Experimental, visual-only terrain around a BR-01 riding bundle.
+
+Numerically align the unassigned native grid with road EPSG:7791 coordinates
+only under an explicit hypothesis. Never infer a CRS, fit a vertical offset,
+replace a road triangle or enable terrain collision. Clip the canonical TIN
+against the existing road footprint, preserving planar source-cell heights.
+"""
+import argparse
+import json
+import math
+from pathlib import Path
+import tempfile
+import shutil
+import shapely
+from shapely.geometry import Polygon,box
+from geo.terrain_mesh import open_mosaic,read_open_tile,GRID,SHAPE,TILE,MOSAIC_SHA,ARCHIVE_SHA
+from geo.world_mesh import Mesh,encode,decode,sha256,publish,MAX_PAYLOAD,MAX_VERTICES,MAX_TRIANGLES
+from geo.world_collection import read_bounded,DBGT
+
+MAX_TILES=64
+MAX_BYTES=32*1024*1024
+MAX_OVERLAY_VERTICES=500000
+
+def polygon_pieces(g):
+    if g.is_empty:
+        return
+    if g.geom_type=="Polygon":
+        if g.area>0:yield g
+    elif g.geom_type in ("MultiPolygon","GeometryCollection"):
+        for p in g.geoms:yield from polygon_pieces(p)
+
+def clipped_tile(mesh,origin,road_mask):
+    e,n,h=origin
+    de,dn,dh=mesh.origin
+    points=[(de+v[0]-e,dh+v[1]-h,n-dn+v[2],v[3]) for v in mesh.vertices]
+    verts=[];tris=[];lookup={}
+    counts={"input_triangles":len(mesh.triangles),"retained_whole":0,"removed":0,"clipped":0}
+    def vertex(p):
+        key=tuple(p)
+        if key not in lookup:
+            lookup[key]=len(verts)
+            verts.append(key)
+        return lookup[key]
+    def emit(a,b,c,source):
+        # Local X/Z orientation is clockwise for upward-facing triangles.
+        signed=(b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])
+        if signed==0:raise ValueError("degenerate clipped triangle")
+        if signed>0:b,c=c,b
+        tris.append((vertex(a),vertex(b),vertex(c),0,source))
+    for t in mesh.triangles:
+        a,b,c=(points[i] for i in t[:3])
+        footprint=Polygon([(p[0],p[2]) for p in (a,b,c)])
+        if not road_mask.intersects(footprint):
+            emit(a,b,c,t[4]);counts["retained_whole"]+=1
+            continue
+        overlap=footprint.intersection(road_mask)
+        if overlap.area==0:
+            emit(a,b,c,t[4]);counts["retained_whole"]+=1
+            continue
+        remainder=footprint.difference(road_mask)
+        if remainder.is_empty or remainder.area==0:
+            counts["removed"]+=1
+            continue
+        counts["clipped"]+=1
+        # Interpolate solely on the original canonical terrain triangle.
+        ux,uz=b[0]-a[0],b[2]-a[2]
+        vx,vz=c[0]-a[0],c[2]-a[2]
+        det=ux*vz-uz*vx
+        originals={(p[0],p[2]):p for p in (a,b,c)}
+        def point(x,z):
+            if (x,z) in originals:return originals[x,z]
+            dx,dz=x-a[0],z-a[2]
+            u=(dx*vz-dz*vx)/det
+            v=(ux*dz-uz*dx)/det
+            if min(u,v,1-u-v)<-1e-8:raise ValueError("clipped vertex outside source triangle")
+            return (x,a[1]+u*(b[1]-a[1])+v*(c[1]-a[1]),z,0xffffffff)
+        pieces=[]
+        for poly in polygon_pieces(remainder):
+            if not poly.is_valid:raise ValueError("invalid clipped footprint")
+            for tri in shapely.constrained_delaunay_triangles(poly).geoms:
+                xy=list(tri.exterior.coords)[:-1]
+                if len(xy)!=3 or tri.area<=0 or not poly.covers(tri):
+                    raise ValueError("unexpected clipped terrain triangle")
+                emit(*(point(x,z) for x,z in xy),t[4])
+                pieces.append(tri)
+        if not pieces or not shapely.union_all(pieces).equals(remainder):
+            raise ValueError("clipped terrain coverage mismatch")
+    if len(verts)>MAX_VERTICES or len(tris)>MAX_TRIANGLES:
+        raise ValueError("clipped tile exceeds mesh budget")
+    if not tris:return None,counts
+    if any(abs(v)>10000 for p in verts for v in p[:3]):
+        raise ValueError("terrain extent budget")
+    data=encode(Mesh(origin,tuple(verts),tuple(tris),2))
+    return data,counts
+
+def build(road,mosaic,receipt,radius,clearance):
+    if shapely.__version__!="2.1.2":
+        raise RuntimeError("requires pinned Shapely 2.1.2")
+    if not math.isfinite(radius) or not 25<=radius<=250 or not math.isfinite(clearance) or not .005<=clearance<=.20:
+        raise ValueError("invalid visual extent or clearance")
+    manifest=json.loads(read_bounded(road/"manifest.json",4*1024*1024))
+    payload=read_bounded(road/"mesh.brmesh",MAX_PAYLOAD)
+    mesh=decode(payload)
+    if (manifest.get("kind")!="br01_experimental_road_riding" or manifest.get("production_admitted") is not False
+            or manifest.get("source_member_sha256")!=DBGT or mesh.version!=1 or not mesh.triangles
+            or sha256(payload)!=manifest.get("payload_sha256") or len(payload)!=manifest.get("payload_bytes")
+            or list(mesh.origin)!=manifest["origin_east_north_height"]):
+        raise ValueError("road bundle identity mismatch")
+    e,n,h=mesh.origin
+    road_shape=shapely.union_all([Polygon([(mesh.vertices[i][0],mesh.vertices[i][2]) for i in t[:3]]) for t in mesh.triangles])
+    if not road_shape.is_valid or road_shape.is_empty:raise ValueError("invalid road footprint")
+    # Small explicit gap in visual mesh prevents quantized overlap and z-fighting.
+    # No road edge movement, elevation edit or implicit terrain/road fusion.
+    mask=road_shape.buffer(clearance)
+    shapely.prepare(mask)
+    xmin,zmin,xmax,zmax=road_shape.bounds
+    # Pixel centers, integer cell ownership; all chosen tiles are preserved.
+    col0=math.floor(e+xmin-radius-GRID[0]-.5)
+    col1=math.ceil(e+xmax+radius-GRID[0]-.5)
+    row0=math.floor(GRID[3]-(n-zmin+radius)-.5)
+    row1=math.ceil(GRID[3]-(n-zmax-radius)-.5)
+    width,height=SHAPE
+    c0,c1=max(0,col0),min(width-2,col1)
+    r0,r1=max(0,row0),min(height-2,row1)
+    if c0>c1 or r0>r1:raise ValueError("no terrain tiles in hypothesis window")
+    tiles=[(x,y) for y in range(r0//TILE,r1//TILE+1) for x in range(c0//TILE,c1//TILE+1)]
+    if not 1<=len(tiles)<=MAX_TILES:raise ValueError("terrain tile budget")
+    ds=open_mosaic(mosaic,json.loads(read_bounded(receipt,2*1024*1024)))
+    output=road/"terrain"
+    if output.exists():raise ValueError("terrain overlay already exists")
+    staging=Path(tempfile.mkdtemp(prefix=".terrain-overlay-",dir=road))
+    parts=[];empty=[];total_bytes=total_vertices=0
+    try:
+        for x,y in tiles:
+            data,source=read_open_tile(ds,x,y)
+            q=decode(data)
+            out,counts=clipped_tile(q,mesh.origin,mask)
+            if out is None:
+                empty.append({"tile":[x,y],"source_payload_sha256":sha256(data),"counts":counts,
+                              "unavailable_cells":source["unavailable_cells"]})
+                continue
+            decoded=decode(out)
+            # Verify actual serialized terrain triangles do not enter road footprint.
+            triangles=[Polygon([(decoded.vertices[i][0],decoded.vertices[i][2]) for i in t[:3]]) for t in decoded.triangles]
+            if any(road_shape.intersection(t).area>0 for t in triangles if road_shape.intersects(t)):
+                raise ValueError("quantized terrain overlaps road")
+            total_bytes+=len(out);total_vertices+=len(decoded.vertices)
+            if total_bytes>MAX_BYTES or total_vertices>MAX_OVERLAY_VERTICES:
+                raise ValueError("terrain overlay aggregate budget")
+            ident=f"terrain-{len(parts):03d}"
+            row={"id":ident,"tile":[x,y],"payload_sha256":sha256(out),"payload_bytes":len(out),
+                 "source_payload_sha256":sha256(data),"source_cell_window":source["cell_window"],
+                 "vertex_count":len(decoded.vertices),"triangle_count":len(decoded.triangles),
+                 "counts":counts,"unavailable_cells":source["unavailable_cells"],
+                 "origin_east_north_height":list(mesh.origin),"production_admitted":False,
+                 "visual_only":True}
+            publish(staging/ident,out,row)
+            parts.append(row)
+        if not parts:raise ValueError("empty terrain overlay")
+        report={"schema_version":1,"kind":"br01_visual_terrain_overlay",
+                "source_archive_sha256":ARCHIVE_SHA,"source_mosaic_sha256":MOSAIC_SHA,
+                "road_payload_sha256":sha256(payload),"origin_east_north_height":list(mesh.origin),
+                "radius_m":radius,"road_visual_clearance_m":clearance,"parts":parts,"empty_tiles":empty,
+                "payload_bytes":total_bytes,"horizontal_hypothesis":"numeric_identity_only",
+                "crs_assigned":False,"vertical_datum_verified":False,"vertical_offset_fitted":False,
+                "geographic_accuracy_verified":False,"source_rights_reviewed":False,
+                "visual_only":True,"collision_enabled":False,"terrain_road_fusion":False,
+                "production_admitted":False,"source_heights_modified":False,
+                "clip_model":"piecewise planar interpolation on original canonical terrain triangles",
+                "vertex_source_key":"original DTM sample key; 0xffffffff denotes clipped interpolated vertex",
+                "triangle_source_key":"original NW cell sample key"}
+        (staging/"terrain.json").write_text(json.dumps(report,indent=2,sort_keys=True,allow_nan=False)+"\n")
+        if output.exists():raise ValueError("overlay destination appeared")
+        staging.rename(output)
+        return report
+    except BaseException:
+        shutil.rmtree(staging)
+        raise
+    finally:
+        ds=None
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("road",type=Path)
+    p.add_argument("mosaic",type=Path)
+    p.add_argument("mosaic_receipt",type=Path)
+    p.add_argument("--assume-numeric-alignment",action="store_true",required=True,
+                   help="explicitly opt in to an unverified visual alignment")
+    p.add_argument("--radius-m",type=float,default=100)
+    p.add_argument("--road-clearance-m",type=float,default=.02)
+    a=p.parse_args()
+    r=build(a.road,a.mosaic,a.mosaic_receipt,a.radius_m,a.road_clearance_m)
+    print(json.dumps({k:r[k] for k in ("kind","payload_bytes","horizontal_hypothesis","visual_only","collision_enabled","production_admitted")},sort_keys=True))
+
+if __name__=="__main__":
+    main()
