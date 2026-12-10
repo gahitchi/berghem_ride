@@ -21,7 +21,7 @@
 namespace {
 using namespace JPH;
 constexpr ObjectLayer ground_layer=0,rig_layer=1,custom_wheel_layer=2;
-constexpr std::array<float,br::rig_body_count> masses{120,8,7,9,10,12};
+constexpr std::array<float,br::rig_max_body_count> masses{120,8,7,9,10,12,25,50};
 constexpr float wheel_radius=static_cast<float>(br::rig_wheel_radius),wheel_half_width=static_cast<float>(br::rig_wheel_half_width);
 constexpr float rake=25.f*std::numbers::pi_v<float>/180.f;
 constexpr float steer_limit=35.f*std::numbers::pi_v<float>/180.f;
@@ -62,13 +62,16 @@ struct SyntheticBikeRig::Impl{
     JPH::JobSystemThreadPool jobs{JPH::cMaxPhysicsJobs,JPH::cMaxPhysicsBarriers,1};
     JPH::PhysicsSystem system;
     std::vector<JPH::BodyID> owned;
-    std::array<JPH::Body*,rig_body_count> bodies{};
+    std::array<JPH::Body*,rig_max_body_count> bodies{};
+    std::size_t body_count{rig_body_count};
     std::vector<JPH::Ref<JPH::Constraint>> joints;
     JPH::HingeConstraint* steering{};
     JPH::SliderConstraint* fork{};
     JPH::HingeConstraint* swing{};
     JPH::HingeConstraint* front_hinge{};
     JPH::HingeConstraint* rear_hinge{};
+    bool rider_body_enabled{},posture_evaluated{};
+    RiderPosture posture_last;
     RigActuation actuation{};
     bool balance_enabled{},balance_evaluated{};
     BalanceParameters balance_parameters;
@@ -88,6 +91,8 @@ struct SyntheticBikeRig::Impl{
     explicit Impl(WorldMesh m,RigInit init):ground(std::move(m)),mode(init.contact_mode),station(init.station){
         drivetrain_enabled=init.drivetrain_enabled;
         balance_enabled=init.rider_balance;
+        rider_body_enabled=init.rider_body;
+        body_count=rider_body_enabled?rig_max_body_count:rig_body_count;
         if(balance_enabled&&mode!=RigContactMode::rounded_tread)
             throw std::invalid_argument("rider balance requires rounded tread contact telemetry");
         if(init.cold_start&&!drivetrain_enabled)throw std::invalid_argument("cold start requires drivetrain");
@@ -113,7 +118,7 @@ struct SyntheticBikeRig::Impl{
             tire_parameters=synthetic_tire_parameters();
             tire_support=std::make_unique<FiniteTireSupport>(ground,station);
         }
-        owned.reserve(rig_body_count+1);joints.reserve(5);
+        owned.reserve(body_count+1);joints.reserve(rider_body_enabled?7:5);
         system.Init(64,0,512,512,broad,object_broad,pair);
         system.SetGravity(JPH::Vec3(0,-gravity,0));
         auto& bi=system.GetBodyInterface();
@@ -193,7 +198,20 @@ struct SyntheticBikeRig::Impl{
             front=make_spring(RigPart::steering_head,RigPart::fork_lower,
                 front_axle+RVec3(axis*.62f),front_axle+RVec3(axis*.20f),.45f,17000.f,1400.f);
             rear=make_spring(RigPart::chassis,RigPart::swingarm,wp(.36,.79),wp(.16,.38),.49f,35000.f,1800.f);
-            for(std::size_t i=0;i<bodies.size();++i){
+            if(rider_body_enabled){
+                const auto rider_shape=[](std::size_t i){
+                    const auto p=rider_box_half_extents[i];
+                    return new BoxShape(JPH::Vec3(static_cast<float>(p.x),static_cast<float>(p.y),static_cast<float>(p.z)));
+                };
+                add(RigPart::pelvis,rider_shape(0),wp(.62,1.04),frame);
+                add(RigPart::torso,rider_shape(1),wp(.62,1.34),frame);
+                // Positive roll = left lean (-X), positive pitch = forward (-Z).
+                hinge(RigPart::chassis,RigPart::pelvis,wp(.62,.98),-forward,up,
+                    -static_cast<float>(rider_roll_axis.joint_limit_rad),static_cast<float>(rider_roll_axis.joint_limit_rad));
+                hinge(RigPart::pelvis,RigPart::torso,wp(.62,1.13),-right,up,
+                    -static_cast<float>(rider_pitch_axis.joint_limit_rad),static_cast<float>(rider_pitch_axis.joint_limit_rad));
+            }
+            for(std::size_t i=0;i<body_count;++i){
                 const bool wheel=i==id(RigPart::front_wheel)||i==id(RigPart::rear_wheel);
                 bi.SetLinearAndAngularVelocity(bodies[i]->GetID(),forward*static_cast<float>(init.initial_speed_m_s),
                     right*(wheel?-static_cast<float>(init.initial_speed_m_s)/wheel_radius:0.f));
@@ -291,6 +309,32 @@ struct SyntheticBikeRig::Impl{
         observation.both_loaded=contact[0].evaluated&&contact[1].evaluated&&contact[0].result.contact&&contact[1].result.contact;
         return evaluate_balance(balance_parameters,observation);
     }
+    struct PostureCommand {RiderPosture telemetry;JPH::Vec3 roll_axis,pitch_axis;};
+    PostureCommand observe_posture(const RigControl& input) const{
+        const auto& bi=system.GetBodyInterface();
+        const auto chassis=bodies[id(RigPart::chassis)]->GetID();
+        const auto pelvis=bodies[id(RigPart::pelvis)]->GetID();
+        const auto torso=bodies[id(RigPart::torso)]->GetID();
+        const auto qc=bi.GetRotation(chassis),qp=bi.GetRotation(pelvis),qt=bi.GetRotation(torso);
+        const auto up_c=qc*JPH::Vec3::sAxisY(),up_p=qp*JPH::Vec3::sAxisY(),up_t=qt*JPH::Vec3::sAxisY();
+        const auto roll_axis=-(qc*JPH::Vec3::sAxisX()),pitch_axis=-(qp*JPH::Vec3::sAxisZ());
+        const double roll=std::atan2(-up_p.Dot(qc*JPH::Vec3::sAxisZ()),up_p.Dot(up_c));
+        const double pitch=std::atan2(up_t.Dot(qp*JPH::Vec3::sAxisX()),up_t.Dot(up_p));
+        const double roll_rate=(bi.GetAngularVelocity(pelvis)-bi.GetAngularVelocity(chassis)).Dot(roll_axis);
+        const double pitch_rate=(bi.GetAngularVelocity(torso)-bi.GetAngularVelocity(pelvis)).Dot(pitch_axis);
+        return {{evaluate_posture(rider_roll_axis,input.rider_left,roll,roll_rate),
+                 evaluate_posture(rider_pitch_axis,input.rider_forward,pitch,pitch_rate)},roll_axis,pitch_axis};
+    }
+    void apply_posture(const PostureCommand& p){
+        auto& bi=system.GetBodyInterface();
+        const auto chassis=bodies[id(RigPart::chassis)]->GetID();
+        const auto pelvis=bodies[id(RigPart::pelvis)]->GetID();
+        const auto torso=bodies[id(RigPart::torso)]->GetID();
+        const auto roll=p.roll_axis*static_cast<float>(p.telemetry.roll.torque_nm);
+        const auto pitch=p.pitch_axis*static_cast<float>(p.telemetry.pitch.torque_nm);
+        // Internal joint couples only; no external upright torque.
+        bi.AddTorque(chassis,-roll);bi.AddTorque(pelvis,roll-pitch);bi.AddTorque(torso,pitch);
+    }
     void actuate(const RigControl& input,double drive_nm,double steer_nm){
         using namespace JPH;
         auto& bi=system.GetBodyInterface();
@@ -352,6 +396,8 @@ struct SyntheticBikeRig::Impl{
         if(faulted)throw std::runtime_error("rig faulted; recreate world");
         input.validate();
         if(input.tick!=clock.tick())throw std::invalid_argument("out-of-order rig control");
+        if(!rider_body_enabled&&(input.rider_left!=0||input.rider_forward!=0))
+            throw std::invalid_argument("posture commands require rider body");
         try{
             const auto f=evaluate(front),r=evaluate(rear);
             const auto next_tires=evaluate_tires();
@@ -371,7 +417,10 @@ struct SyntheticBikeRig::Impl{
             BalanceResult next_balance;
             double steer_nm=input.steer*rig_max_steer_torque_nm;
             if(balance_enabled){next_balance=rider_command(input,next_tires);steer_nm=next_balance.torque_nm;}
+            PostureCommand next_posture{};
+            if(rider_body_enabled)next_posture=observe_posture(input);
             actuate(input,drive_nm,steer_nm);
+            if(rider_body_enabled)apply_posture(next_posture);
             apply(front,f);apply(rear,r);apply_tires(next_tires);
             const auto error=system.Update(static_cast<float>(clock.dt()),1,&temp,&jobs);
             if(error!=JPH::EPhysicsUpdateError::None)throw std::runtime_error("rig update failed");
@@ -381,6 +430,7 @@ struct SyntheticBikeRig::Impl{
                 throw std::runtime_error("nonfinite brake impulse");
             if(drivetrain_enabled){drivetrain_state=next_drive.next;drivetrain_last=next_drive;drivetrain_evaluated=true;}
             if(balance_enabled){balance_last=next_balance;balance_evaluated=true;}
+            if(rider_body_enabled){posture_last=next_posture.telemetry;posture_evaluated=true;}
             tires=next_tires;
             for(std::size_t i=0;i<2;++i)tire_memory[i]=tires[i].result.next;
             clock.advance();
@@ -394,7 +444,9 @@ struct SyntheticBikeRig::Impl{
         s.balance_enabled=balance_enabled;s.balance_evaluated=balance_evaluated;s.balance=balance_last;
         s.drivetrain_enabled=drivetrain_enabled;s.drivetrain_evaluated=drivetrain_evaluated;
         s.drivetrain_state=drivetrain_state;s.drivetrain_last=drivetrain_last;
-        for(std::size_t i=0;i<bodies.size();++i){
+        s.rider_body_enabled=rider_body_enabled;s.posture_evaluated=posture_evaluated;s.posture=posture_last;
+        s.bodies.resize(body_count);
+        for(std::size_t i=0;i<body_count;++i){
             const auto body=bodies[i]->GetID();
             auto& out=s.bodies[i];
             out.position=position(bi.GetPosition(body));
@@ -411,10 +463,24 @@ struct SyntheticBikeRig::Impl{
             const auto v=out.linear_velocity;
             s.center_of_mass.x+=out.mass_kg*com.x;s.center_of_mass.y+=out.mass_kg*com.y;s.center_of_mass.z+=out.mass_kg*com.z;
             s.total_mass_kg+=out.mass_kg;
+            if(i>=rig_body_count){
+                s.rider_center_of_mass.x+=out.mass_kg*com.x;s.rider_center_of_mass.y+=out.mass_kg*com.y;
+                s.rider_center_of_mass.z+=out.mass_kg*com.z;s.rider_mass_kg+=out.mass_kg;
+            }
             s.translational_kinetic_j+=.5*out.mass_kg*(v.x*v.x+v.y*v.y+v.z*v.z);
             s.gravitational_potential_j+=out.mass_kg*gravity*com.y;
         }
         s.center_of_mass.x/=s.total_mass_kg;s.center_of_mass.y/=s.total_mass_kg;s.center_of_mass.z/=s.total_mass_kg;
+        if(s.rider_mass_kg>0){
+            s.rider_center_of_mass.x/=s.rider_mass_kg;s.rider_center_of_mass.y/=s.rider_mass_kg;s.rider_center_of_mass.z/=s.rider_mass_kg;
+        }
+        const auto chassis=bodies[id(RigPart::chassis)]->GetID();
+        const auto com=bi.GetCenterOfMassPosition(chassis);
+        const auto rel=JPH::Vec3(static_cast<float>(s.center_of_mass.x-com.GetX()),
+            static_cast<float>(s.center_of_mass.y-com.GetY()),static_cast<float>(s.center_of_mass.z-com.GetZ()));
+        s.combined_com_chassis_local=vector(bi.GetRotation(chassis).Conjugated()*rel);
+        if(!s.combined_com_chassis_local.finite()||!s.rider_center_of_mass.finite())
+            throw std::runtime_error("nonfinite rider mass telemetry");
         s.front=evaluate(front).state;s.rear=evaluate(rear).state;
         s.steering_rad=steering->GetCurrentAngle();s.fork_displacement_m=fork->GetCurrentPosition();s.swingarm_rad=swing->GetCurrentAngle();
         const auto spin=[&](RigPart wheel,RigPart support){

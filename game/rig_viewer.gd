@@ -12,6 +12,7 @@ var rounded_tread := false
 var station := 1
 var drivetrain := false
 var rider_balance := false
+var rider_body := false
 # Player setting: binary manual clutch unless explicitly opted in.
 var progressive_clutch := false
 var clutch_engagement := 0.0
@@ -38,7 +39,9 @@ func _ready() -> void:
     var seen_station := false
     while args.size() > 0:
         var flag: String = args[args.size()-1]
-        if flag == "--rider-balance" and not rider_balance:
+        if flag == "--rider-body" and not rider_body:
+            rider_body = true
+        elif flag == "--rider-balance" and not rider_balance:
             rider_balance = true
         elif flag == "--progressive-clutch" and not progressive_clutch:
             progressive_clutch = true
@@ -118,7 +121,10 @@ func _ready() -> void:
             var shape := BoxMesh.new()
             shape.size = desc["size"]
             node.mesh = shape
-            node.material_override = material(Color(0.93,0.39,0.10) if desc["name"] == "chassis" else Color(0.30,0.47,0.70))
+            var color := Color(0.93,0.39,0.10) if desc["name"] == "chassis" else Color(0.30,0.47,0.70)
+            if desc["name"] == "pelvis" or desc["name"] == "torso":
+                color = Color(0.60,0.57,0.48)
+            node.material_override = material(color)
         else:
             var shape := CylinderMesh.new()
             shape.top_radius = desc["radius"]
@@ -152,7 +158,7 @@ func _load_rig() -> bool:
     clutch_engagement = 0.0
     requested_gear = 0
     shift_notice = ""
-    return rig.load_station_rider(data,checksum,initial_speed,rounded_tread,station,drivetrain,rider_balance)
+    return rig.load_station_full(data,checksum,initial_speed,rounded_tread,station,drivetrain,rider_balance,rider_body)
 
 func material(color: Color) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -197,6 +203,11 @@ func _mirror() -> void:
         status.text += "\nHandlebar %.2f Nm | no standstill support or fall recovery" % z["torque_nm"]
     else:
         status.text += "\nRaw steering torque; balance disabled"
+    if rider_body:
+        var posture: Dictionary = state["rider"]
+        status.text += "\nArrow keys: rider shift | rider %.0f kg | total %.0f kg" % [posture["mass_kg"],state["mass_kg"]]
+        if posture["evaluated"]:
+            status.text += "\nRelative roll %.1f / %.1f deg | pitch %.1f / %.1f deg" % [rad_to_deg(float(posture["roll"]["angle_rad"])),rad_to_deg(float(posture["roll"]["target_rad"])),rad_to_deg(float(posture["pitch"]["angle_rad"])),rad_to_deg(float(posture["pitch"]["target_rad"]))]
     if drivetrain:
         var d: Dictionary = state["drivetrain"]
         var actual_gear := int(d["gear"])
@@ -228,6 +239,11 @@ func _physics_process(_delta: float) -> void:
     var rear := float(Input.is_physical_key_pressed(KEY_X))
     var expected: int = state["tick"]
     var accepted := false
+    var rider_left := 0.0
+    var rider_forward := 0.0
+    if rider_body:
+        rider_left = float(Input.is_physical_key_pressed(KEY_LEFT))-float(Input.is_physical_key_pressed(KEY_RIGHT))
+        rider_forward = float(Input.is_physical_key_pressed(KEY_UP))-float(Input.is_physical_key_pressed(KEY_DOWN))
     var next_clutch := clutch_engagement
     if drivetrain:
         var actual_gear := int(state["drivetrain"]["gear"])
@@ -245,9 +261,9 @@ func _physics_process(_delta: float) -> void:
                 next_clutch = 0.0
             elif engage:
                 next_clutch = 1.0
-        accepted = rig.step_power_ticks(expected,ticks_per_callback,steer,drive,front,rear,requested_gear,next_clutch,ignition,Input.is_physical_key_pressed(KEY_K))
+        accepted = rig.step_rider_ticks(expected,ticks_per_callback,steer,drive,front,rear,requested_gear,next_clutch,true,ignition,Input.is_physical_key_pressed(KEY_K),rider_left,rider_forward)
     else:
-        accepted = rig.step_ticks(expected,ticks_per_callback,steer,drive,front,rear)
+        accepted = rig.step_rider_ticks(expected,ticks_per_callback,steer,drive,front,rear,0,0.0,false,true,false,rider_left,rider_forward)
     if not accepted:
         _fail("Native step rejected")
         return

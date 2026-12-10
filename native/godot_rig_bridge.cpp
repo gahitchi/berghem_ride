@@ -15,6 +15,7 @@ Dictionary spring(const br::RigSpringState& s){
 namespace br {
 void BRSyntheticRig::_bind_methods(){
     ClassDB::bind_method(D_METHOD("load_ground","data","sha","speed"),&BRSyntheticRig::load_ground);
+    ClassDB::bind_method(D_METHOD("load_station_full","data","sha","speed","rounded","station","drivetrain","balance","rider_body"),&BRSyntheticRig::load_station_full);
     ClassDB::bind_method(D_METHOD("load_station_rider","data","sha","speed","rounded","station","drivetrain","balance"),&BRSyntheticRig::load_station_rider);
     ClassDB::bind_method(D_METHOD("load_station_mode","data","sha","speed","rounded","station","drivetrain"),&BRSyntheticRig::load_station_mode);
     ClassDB::bind_method(D_METHOD("load_station","data","sha","speed","rounded","station"),&BRSyntheticRig::load_station);
@@ -22,6 +23,7 @@ void BRSyntheticRig::_bind_methods(){
     ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","drive","front_brake","rear_brake"),&BRSyntheticRig::step_ticks);
     ClassDB::bind_method(D_METHOD("step_drive_ticks","expected_tick","count","steer","throttle","front_brake","rear_brake","gear","clutch"),&BRSyntheticRig::step_drive_ticks);
     ClassDB::bind_method(D_METHOD("step_power_ticks","expected_tick","count","steer","throttle","front_brake","rear_brake","gear","clutch","ignition","starter"),&BRSyntheticRig::step_power_ticks);
+    ClassDB::bind_method(D_METHOD("step_rider_ticks","expected_tick","count","steer","drive","front_brake","rear_brake","gear","clutch","drivetrain","ignition","starter","rider_left","rider_forward"),&BRSyntheticRig::step_rider_ticks);
     ClassDB::bind_method(D_METHOD("snapshot"),&BRSyntheticRig::snapshot);
     ClassDB::bind_method(D_METHOD("geometry"),&BRSyntheticRig::geometry);
     ClassDB::bind_method(D_METHOD("render_ground"),&BRSyntheticRig::render_ground);
@@ -39,10 +41,14 @@ bool BRSyntheticRig::load_station_mode(const PackedByteArray& data,const String&
     return load_station_rider(data,sha,speed,rounded,station,drivetrain,false);
 }
 bool BRSyntheticRig::load_station_rider(const PackedByteArray& data,const String& sha,double speed,bool rounded,int station,bool drivetrain,bool balance){
-    rig_.reset();faulted_=false;
+    return load_station_full(data,sha,speed,rounded,station,drivetrain,balance,false);
+}
+bool BRSyntheticRig::load_station_full(const PackedByteArray& data,const String& sha,double speed,bool rounded,int station,bool drivetrain,bool balance,bool rider_body){
+    rig_.reset();faulted_=false;rider_body_=false;
     try{
         if(station<1||station>10)throw std::invalid_argument("invalid station");
-        rig_=std::make_unique<SyntheticBikeRig>(decode_checked_payload(data,sha),RigInit{.initial_speed_m_s=speed,.contact_mode=rounded?RigContactMode::rounded_tread:RigContactMode::primitive,.station=static_cast<std::uint32_t>(station),.drivetrain_enabled=drivetrain,.rider_balance=balance});
+        rig_=std::make_unique<SyntheticBikeRig>(decode_checked_payload(data,sha),RigInit{.initial_speed_m_s=speed,.contact_mode=rounded?RigContactMode::rounded_tread:RigContactMode::primitive,.station=static_cast<std::uint32_t>(station),.drivetrain_enabled=drivetrain,.rider_balance=balance,.rider_body=rider_body});
+        rider_body_=rider_body;
         return true;
     }catch(const std::exception& e){
         faulted_=true;UtilityFunctions::push_error(String("Synthetic rig rejected: ")+String(e.what()));return false;
@@ -57,9 +63,14 @@ bool BRSyntheticRig::step_drive_ticks(int64_t expected_tick,int count,double ste
 bool BRSyntheticRig::step_power_ticks(int64_t expected_tick,int count,double steer,double throttle,double front_brake,double rear_brake,int gear,double clutch,bool ignition,bool starter){
     return step_control(expected_tick,count,steer,throttle,front_brake,rear_brake,gear,clutch,true,ignition,starter);
 }
-bool BRSyntheticRig::step_control(int64_t expected_tick,int count,double steer,double drive,double front_brake,double rear_brake,int gear,double clutch,bool drivetrain,bool ignition,bool starter){
+bool BRSyntheticRig::step_rider_ticks(int64_t expected_tick,int count,double steer,double drive,double front_brake,double rear_brake,int gear,double clutch,bool drivetrain,bool ignition,bool starter,double rider_left,double rider_forward){
+    return step_control(expected_tick,count,steer,drive,front_brake,rear_brake,gear,clutch,drivetrain,ignition,starter,rider_left,rider_forward);
+}
+bool BRSyntheticRig::step_control(int64_t expected_tick,int count,double steer,double drive,double front_brake,double rear_brake,int gear,double clutch,bool drivetrain,bool ignition,bool starter,double rider_left,double rider_forward){
     if(!rig_||faulted_||expected_tick<0||count<1||count>240||gear<0||gear>6)return false;
-    RigControl c{static_cast<std::uint64_t>(expected_tick),steer,drive,front_brake,rear_brake,static_cast<unsigned>(gear),clutch,ignition,starter};
+    RigControl c{static_cast<std::uint64_t>(expected_tick),steer,drive,front_brake,rear_brake,static_cast<unsigned>(gear),clutch,ignition,starter,rider_left,rider_forward};
+    if(!rider_body_&&(rider_left!=0||rider_forward!=0))return false;
+    if(!drivetrain&&(gear!=0||clutch!=0||!ignition||starter))return false;
     // Reject invalid input without advancing or invalidating an otherwise healthy rig.
     try{c.validate();}catch(const std::invalid_argument&){return false;}
     try{
@@ -74,10 +85,13 @@ bool BRSyntheticRig::step_control(int64_t expected_tick,int count,double steer,d
 }
 Array BRSyntheticRig::geometry() const{
     Array result;
-    for(std::size_t i=0;i<rig_body_count;++i){
+    for(std::size_t i=0;i<(rider_body_?rig_max_body_count:rig_body_count);++i){
         Dictionary d;d["name"]=String(rig_part_names[i].data());
         if(i<rig_box_half_extents.size()){
             const auto p=rig_box_half_extents[i];
+            d["kind"]="box";d["size"]=Vector3(p.x*2,p.y*2,p.z*2);
+        }else if(i>=rig_body_count){
+            const auto p=rider_box_half_extents[i-rig_body_count];
             d["kind"]="box";d["size"]=Vector3(p.x*2,p.y*2,p.z*2);
         }else{
             d["kind"]="cylinder";d["radius"]=rig_wheel_radius;d["height"]=rig_wheel_half_width*2;
@@ -105,6 +119,23 @@ Dictionary BRSyntheticRig::snapshot() const{
         a["steer_torque_nm"]=s.actuation.steer_torque_nm;a["drive_torque_nm"]=s.actuation.drive_torque_nm;
         a["front_brake_limit_nm"]=s.actuation.front_brake_limit_nm;a["rear_brake_limit_nm"]=s.actuation.rear_brake_limit_nm;
         a["front_brake_impulse_nms"]=s.actuation.front_brake_impulse_nms;a["rear_brake_impulse_nms"]=s.actuation.rear_brake_impulse_nms;
+        Dictionary rider;
+        rider["enabled"]=s.rider_body_enabled;rider["evaluated"]=s.posture_evaluated;
+        rider["mass_kg"]=s.rider_mass_kg;rider["center_of_mass"]=v3(s.rider_center_of_mass);
+        rider["combined_com_chassis_local"]=v3(s.combined_com_chassis_local);
+        const auto axis=[](const PostureResult& p){
+            Dictionary a;
+            a["command"]=p.command;
+            a["target_rad"]=p.target_rad;
+            a["angle_rad"]=p.angle_rad;
+            a["rate_rad_s"]=p.rate_rad_s;
+            a["torque_nm"]=p.torque_nm;
+            a["power_w"]=p.power_w;
+            a["limited"]=p.limited;
+            return a;
+        };
+        rider["roll"]=axis(s.posture.roll);rider["pitch"]=axis(s.posture.pitch);
+        d["rider"]=rider;
         Dictionary balance;
         const auto& z=s.balance;
         balance["enabled"]=s.balance_enabled;balance["evaluated"]=s.balance_evaluated;
