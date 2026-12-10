@@ -6,6 +6,7 @@ extends RefCounted
 const Cluster = preload("res://zontes_lcd.gd")
 const BrakeAssets = preload("res://zontes_brake_assets.gd")
 const TyreMesh = preload("res://zontes_tyre_mesh.gd")
+const RimMesh = preload("res://zontes_rim_mesh.gd")
 var body: MeshInstance3D
 var cluster: Control
 var helmet: MeshInstance3D
@@ -119,8 +120,9 @@ func _wheel(root: MeshInstance3D,front: bool,model_radius: float,model_width: fl
     if zontes_candidate:
         var bead_width:=TyreMesh.bead_width(front)
         _instance(root,TyreMesh.make(model_radius,model_width,bead_width),rubber)
-        # External flange width and rim cross-section are still provisional.
-        _torus(root,.198,.224,bead_width+.010,metal)
+        # Candidate cross-section, with bead seats at documented dimensions.
+        var rim:=_instance(root,RimMesh.make(bead_width),black)
+        rim.name="CandidateRim"
     else:
         _torus(root,.215,model_radius,model_width,rubber)
         _torus(root,.198,.224,.074,metal)

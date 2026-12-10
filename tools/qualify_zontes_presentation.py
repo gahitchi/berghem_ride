@@ -12,7 +12,7 @@ GODOT = ROOT.parent / "toolchain/Godot_v4.4.1-stable_linux.x86_64"
 MARKERS = ("SCRIPT ERROR:", "ERROR:")
 SCRIPTS = ("zontes_lcd.gd", "bike_visual.gd", "jolt_bike_viewer.gd",
            "qualify_zontes_warnings.gd", "qualify_zontes_brake_preview.gd",
-           "qualify_zontes_brake_assets.gd", "qualify_zontes_tyre_mesh.gd")
+           "qualify_zontes_brake_assets.gd", "qualify_zontes_tyre_mesh.gd", "qualify_zontes_rim_mesh.gd")
 
 def main():
     if len(sys.argv) != 2:
@@ -52,7 +52,8 @@ def main():
         warnings = run("warnings", ["--script", "res://qualify_zontes_warnings.gd"], "Zontes warning logic PASS")
         preview = run("preview", ["--script", "res://qualify_zontes_brake_preview.gd", "--", str(folder)], "GODOT_BRAKE_PREVIEW pass")
         tyres = run("tyres", ["--script", "res://qualify_zontes_tyre_mesh.gd"], "GODOT_TYRE_MESH pass")
-        passed = warnings and preview and tyres
+        rims = run("rims", ["--script", "res://qualify_zontes_rim_mesh.gd"], "GODOT_RIM_MESH pass")
+        passed = warnings and preview and tyres and rims
     with receipt.open("x", encoding="utf-8") as f:
         json.dump(dict(status="pass" if passed else "fail", production_admitted=False,
                        checks=results), f, indent=2)

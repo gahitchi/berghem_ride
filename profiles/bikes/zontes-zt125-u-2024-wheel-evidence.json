@@ -9,7 +9,9 @@
       "rim_part": "1091200-032000",
       "section_width_m": 0.11,
       "nominal_diameter_m": 0.5858,
-      "bead_width_m": 0.0762
+      "bead_width_m": 0.0762,
+      "rim_part_scope": "earlier U and aftermarket OEM-fitment listing; 2024 Italian revision unresolved",
+      "alternative_rim_part": "1094200-026000"
     },
     "rear": {
       "tyre": "130/70-17 62S",
@@ -36,6 +38,22 @@
     {
       "url": "https://www.dauto.ch/it/typenscheine/6zb103-zontes-zt125",
       "scope": "Swiss homologation family, both rim widths"
+    },
+    {
+      "url": "https://recambiooriginalzontes.com/pages/125u/llanta-delantera",
+      "scope": "Spanish 125U catalogue lists 3.00x17 front rim 1094200-026000, 6004-2RS-C3 bearing and 300x4.5 rotor; exact Italian year/part equivalence unknown"
+    },
+    {
+      "url": "https://www.motor-x.com/p/rear-wheel-350x17-aluminum-zontes-125",
+      "scope": "rear 1091200-023000 aluminum rim corroboration"
+    },
+    {
+      "url": "https://www.manualslib.com/manual/2149168/Zontes-Zt125-U.html",
+      "scope": "earlier U front/rear ABS induction ring 1274200-058000, 60 teeth; exact 2024 fitment unconfirmed"
+    },
+    {
+      "url": "https://www.zontes.com/En/Products/Part9Bom.aspx?Cid=4AAD933146014205",
+      "scope": "manufacturer confirms ring part number and 60 teeth; model/market applicability not established by this page alone"
     }
   ],
   "visual_candidate": {
@@ -49,7 +67,27 @@
       "rim flange profile",
       "spoke and hub geometry",
       "rim axial offsets"
-    ]
+    ],
+    "rim_profile_assumptions": {
+      "flange_extra_width_each_side_m": 0.005,
+      "flange_height_m": 0.01,
+      "well_drop_m": 0.012,
+      "inner_radius_offset_m": 0.017,
+      "bead_seat_length_m": 0.006,
+      "profile_scope": "simplified visualization only, not a rim standard or measured part"
+    }
   },
-  "production_admitted": false
+  "production_admitted": false,
+  "abs_ring_candidate": {
+    "part": "1274200-058000",
+    "teeth": 60,
+    "scope": "earlier U manual both axles",
+    "not_measured": [
+      "outer and inner diameter",
+      "slot shape",
+      "axial offset",
+      "mounting pattern"
+    ],
+    "geometry_admitted": false
+  }
 }
