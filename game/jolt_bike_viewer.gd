@@ -22,6 +22,9 @@ var gear := 0
 var clutch := 0.0
 var ticks := 4
 var notice := ""
+var road_preview := false
+var road_spawn: Array = []
+var road_bounds := AABB()
 var perf_elapsed := 0.0
 var perf_text := ""
 
@@ -38,6 +41,8 @@ func _ready() -> void:
             assist=true
         elif flag=="--progressive-clutch" and not progressive:
             progressive=true
+        elif flag=="--road-preview" and not road_preview:
+            road_preview=true
         else:
             break
         args.remove_at(args.size()-1)
@@ -60,7 +65,22 @@ func _ready() -> void:
         return
     var m=JSON.parse_string(mf.get_as_text())
     mf.close()
-    if not m is Dictionary or m.get("tile_id","")!="synthetic-engineering-ground-v1" or m.get("synthetic_geometry",false)!=true or m.get("production_admitted",true)!=false:
+    if not m is Dictionary or m.get("production_admitted",true)!=false:
+        _fail("Invalid diagnostic manifest")
+        return
+    if road_preview:
+        if m.get("kind","")!="br01_experimental_road_riding" or m.get("source_member_sha256","")!="48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e" or m.get("terrain_road_fusion",true)!=false:
+            _fail("Only explicit BR-01 road preview accepted")
+            return
+        road_spawn=m.get("spawn",[])
+        if road_spawn.size()!=4:
+            _fail("Road spawn missing")
+            return
+        for v in road_spawn:
+            if not (v is float or v is int) or not is_finite(float(v)):
+                _fail("Invalid road spawn")
+                return
+    elif m.get("tile_id","")!="synthetic-engineering-ground-v1" or m.get("synthetic_geometry",false)!=true:
         _fail("Only synthetic engineering ground is permitted")
         return
     checksum=str(m.get("payload_sha256",""))
@@ -81,7 +101,8 @@ func _ready() -> void:
     if ground.mesh==null:
         _fail("Ground presentation unavailable")
         return
-    ground.material_override=_material(Color(0.35,0.40,0.37))
+    road_bounds=ground.get_aabb()
+    ground.material_override=_material(Color(0.24,0.25,0.26) if road_preview else Color(0.35,0.40,0.37))
     add_child(ground)
     chassis=MeshInstance3D.new()
     var box:=BoxMesh.new()
@@ -136,7 +157,12 @@ func _reset() -> bool:
     notice=""
     perf_text=""
     metrics.reset()
-    if not world.load_ground(payload,checksum,speed,assist):
+    var loaded: bool
+    if road_preview:
+        loaded=world.load_road_preview(payload,checksum,speed,assist,float(road_spawn[0]),float(road_spawn[1]),float(road_spawn[2]),float(road_spawn[3]))
+    else:
+        loaded=world.load_ground(payload,checksum,speed,assist)
+    if not loaded:
         _fail("Native baseline rejected")
         return false
     state=world.snapshot()
@@ -153,10 +179,18 @@ func _mirror() -> void:
     for i in range(2):
         wheels[i].position=state["wheels"][i]["position"]
         wheels[i].quaternion=state["wheels"][i]["rotation"]
-    camera.position=chassis.position+Vector3(-2.8,1.8,3.8)
+    if road_preview:
+        var forward: Vector3=chassis.quaternion*Vector3(0,0,1)
+        forward.y=0
+        if forward.length_squared()<.001:
+            forward=Vector3(float(road_spawn[2]),0,float(road_spawn[3]))
+        forward=forward.normalized()
+        camera.position=chassis.position-forward*4.8+Vector3.UP*2.2
+    else:
+        camera.position=chassis.position+Vector3(-2.8,1.8,3.8)
     camera.look_at(chassis.position)
     var v: Vector3=state["velocity"]
-    label.text=("Jolt motorcycle comparison | %s | tick %d\n"+
+    label.text=(("BR-01 road-only prototype | " if road_preview else "Jolt motorcycle comparison | ")+"%s | tick %d\n"+
         "Lean impulses: %s | synthetic, not calibrated\n"+
         "W throttle | A/D steer | S/X front/rear brake | Q/E shift\n"+
         "C/V clutch | P pause | R reset | F2 clutch mode | F3 metrics\n"+
@@ -201,7 +235,11 @@ func _physics_process(_delta: float) -> void:
     clutch=next_clutch
     metrics.batch(after-before,done-after,ticks)
     var p: Vector3=state["chassis"]["position"]
-    if p.x<0 or p.x>120 or absf(p.z)>6 or p.y<-.5:
+    if road_preview:
+        if p.x<road_bounds.position.x-2 or p.x>road_bounds.end.x+2 or p.z<road_bounds.position.z-2 or p.z>road_bounds.end.z+2 or p.y<road_bounds.position.y-2:
+            running=false
+            notice="Left available road geometry. Reset with R."
+    elif p.x<0 or p.x>120 or absf(p.z)>6 or p.y<-.5:
         running=false
         notice="Left flat station. Reset with R."
     _mirror()

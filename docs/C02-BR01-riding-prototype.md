@@ -1,0 +1,10 @@
+# C02 — First integrated road-only riding candidate
+
+MVP-first change: reuse the existing native Jolt motorcycle baseline, same controls, tick rate and synthetic parameters. Create a bounded v1 road-only riding bundle from the previously assembled BR-01 collection. Original quantized positions and triangles are retained; concatenate, remap vertex indices and triangle source keys, retain per-part provenance ranges. No guessed geometry or material codes. Select initial spawn along the original named route with a fully covered 0.35 m buffered 10 m straight corridor, then native raycast checks both wheel reference points and estimates longitudinal pitch, rejecting slope >25%. No production admission. The synthetic v2 ground constructor and control defaults remain unchanged; explicit --road-preview mode loads v1 road-only mesh, uses existing synthetic friction and motorcycle dimensions, heading-relative chase camera and bounds-based reset notice. Terrain, buildings, walls, road markings, sound, calibrated bike and continuous full route still missing. No automatic stabilizing beyond existing optional Jolt lean assist.
+
+Local generation after successful preview:
+```sh
+python3 -m geo.br01_ride_bundle output/mura-preview --named cache/san-vigilio/streets.json --junction cache/route-topology/junction.json --output output/mura-ride
+godot --path game res://jolt_bike_viewer.tscn -- "$PWD/output/mura-ride" 4 --lean-assist --road-preview
+```
+Requires rebuilt native extension, pinned source bytes and existing geographical dependencies. Starts paused, neutral, 4 m/s initial speed in example. Use P, Q/E, C/V, W, A/D, S/X, R as before. No source geometry is included in repository or public artifact. This is a local development candidate, not an available playable package or a verified safe/accurate driving route. Tests and compilation intentionally deferred per MVP-first direction; no existing CI gates changed. Next work: reusable presentation scene and source-derived built environment, then broader integrated road/terrain experience. No claim of successful execution yet.

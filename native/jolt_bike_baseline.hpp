@@ -79,6 +79,9 @@ inline std::array<double,4> rotation(QuatArg q){
     for(double x:out)if(!std::isfinite(x))throw std::runtime_error("nonfinite baseline rotation");
     return out;
 }
+struct RoadSpawn {
+    double rear_x{},rear_z{},forward_x{},forward_z{};
+};
 class Baseline {
     Broad broad;
     Pair pair;
@@ -101,10 +104,16 @@ class Baseline {
         for(const auto body:{bike,ground})if(!body.IsInvalid()){bi.RemoveBody(body);bi.DestroyBody(body);}
     }
 public:
-    Baseline(const br::WorldMesh& mesh,double speed,bool assist):lean_assist(assist){
+    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr):lean_assist(assist){
         if(!std::isfinite(speed)||speed<0||speed>20)throw std::invalid_argument("invalid initial speed");
         br::validate_diagnostic_mesh(mesh);
-        if(mesh.version!=2||mesh.origin.east!=0||mesh.origin.north!=0||mesh.origin.height!=0)
+        if(road){
+            if(mesh.version!=1||mesh.triangles.empty())throw std::invalid_argument("road preview requires v1 diagnostic mesh");
+            const auto length=std::hypot(road->forward_x,road->forward_z);
+            if(!std::isfinite(road->rear_x)||!std::isfinite(road->rear_z)||!std::isfinite(length)||std::abs(length-1.)>1e-5)
+                throw std::invalid_argument("invalid road spawn");
+            for(auto b:mesh.bounds)if(std::abs(b)>10000.)throw std::invalid_argument("road preview extent budget");
+        }else if(mesh.version!=2||mesh.origin.east!=0||mesh.origin.north!=0||mesh.origin.height!=0)
             throw std::invalid_argument("synthetic v2 local mesh required");
         system.Init(64,0,512,512,broad,object_broad,pair);
         system.SetGravity(Vec3(0,-9.81f,0));
@@ -116,6 +125,25 @@ public:
             ground=bi.CreateAndAddBody(gs,EActivation::DontActivate);
             if(ground.IsInvalid())throw std::runtime_error("ground allocation failed");
             system.OptimizeBroadPhase();
+            double dx=1.,dz=0.,cx=10.7,cy=.80,cz=0.;
+            float pitch=0.f;
+            if(road){
+                dx=road->forward_x;dz=road->forward_z;
+                const auto height=[&](double x,double z){
+                    const RRayCast ray(RVec3(x,mesh.bounds[4]+1.,z),Vec3(0,static_cast<float>(mesh.bounds[1]-mesh.bounds[4]-2.),0));
+                    RayCastResult hit;
+                    if(!system.GetNarrowPhaseQuery().CastRay(ray,hit)||hit.mBodyID!=ground)
+                        throw std::invalid_argument("road spawn wheel support missing");
+                    return static_cast<double>(ray.GetPointOnRay(hit.mFraction).GetY());
+                };
+                const auto yr=height(road->rear_x,road->rear_z);
+                const auto yf=height(road->rear_x+wheelbase*dx,road->rear_z+wheelbase*dz);
+                const auto grade=(yf-yr)/wheelbase;
+                if(!std::isfinite(grade)||std::abs(grade)>.25)throw std::invalid_argument("road spawn longitudinal grade exceeds diagnostic bound");
+                pitch=static_cast<float>(std::atan(grade));
+                cx=road->rear_x+.5*wheelbase*dx;cz=road->rear_z+.5*wheelbase*dz;
+                cy=(yr+yf)*.5+.80;
+            }else{
             // The same flat station wheel reference positions as br_rig_runner.
             for(double x:{10.,11.4}){
                 const RVec3 p(x,0,0);
@@ -128,9 +156,11 @@ public:
                 if(triangle>=mesh.triangles.size()||!br::station_contains(1,mesh.triangles[triangle].source_key))
                     throw std::invalid_argument("spawn outside flat station");
             }
-            // Jolt vehicle local +Z forward; yaw +90 maps forward to world +X.
-            const auto orientation=Quat::sRotation(Vec3::sAxisY(),JPH_PI/2);
-            BodyCreationSettings bs(new BoxShape(Vec3(.15f,.19f,.38f)),RVec3(10.7,.80,0),orientation,EMotionType::Dynamic,bike_layer);
+            }
+            // Jolt vehicle local +Z forward; slope pitch is about local X.
+            const auto yaw=road?static_cast<float>(std::atan2(dx,dz)):JPH_PI/2;
+            const auto orientation=Quat::sRotation(Vec3::sAxisY(),yaw)*Quat::sRotation(Vec3::sAxisX(),-pitch);
+            BodyCreationSettings bs(new BoxShape(Vec3(.15f,.19f,.38f)),RVec3(cx,cy,cz),orientation,EMotionType::Dynamic,bike_layer);
             bs.mOverrideMassProperties=EOverrideMassProperties::CalculateInertia;
             bs.mMassPropertiesOverride.mMass=mass;
             bs.mLinearDamping=0;bs.mAngularDamping=0;
@@ -189,7 +219,7 @@ public:
             controller()->EnableLeanSteeringLimit(assist);
             system.AddConstraint(constraint.GetPtr());attached=true;
             system.AddStepListener(constraint.GetPtr());listening=true;
-            bi.SetLinearAndAngularVelocity(bike,Vec3(static_cast<float>(speed),0,0),Vec3::sZero());
+            bi.SetLinearAndAngularVelocity(bike,road?orientation*Vec3(0,0,static_cast<float>(speed)):Vec3(static_cast<float>(speed),0,0),Vec3::sZero());
             for(unsigned i=0;i<2;++i)constraint->GetWheel(i)->SetAngularVelocity(static_cast<float>(speed)/radius);
             controller()->GetEngine().SetCurrentRPM(cs->mEngine.mMinRPM);
             controller()->GetTransmission().Set(0,0);
