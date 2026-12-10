@@ -18,7 +18,7 @@
         12000
       ],
       "trip_reset_hold_s": 2,
-      "target_status": "excluded_owner_correction"
+      "target_status": "matching_layout_family_confirmed_by_photo; firmware details provisional"
     },
     {
       "url": "https://www.manualslib.com/manual/2149168/Zontes-Zt125-U.html",
@@ -39,30 +39,40 @@
     {
       "url": "https://www.dueruote.it/advertorial/bacheca/2024/ZONTES1.amp/",
       "scope": "Italian summer 2024 promotional material specifically includes blue/orange U; describes colour TFT LCD and Carbit Ride for range; not independent proof of target unit",
-      "target_status": "candidate"
+      "target_status": "excluded_for_owner_target"
     },
     {
       "url": "https://recambiooriginalzontes.com/pages/125u/panel-tft",
       "scope": "U/U1 TFT assembly catalogue",
       "instrument_part": "1161200-049000",
       "mount_part": "1274200-355051",
-      "target_status": "candidate_not_confirmed"
+      "target_status": "excluded_for_owner_target"
     },
     {
       "url": "https://www.motor-x.com/p/speedometer-2023-version-zuntes-u-125-u1-125",
       "scope": "2023 version U/U1 replacement with same 1161200-049000 number",
-      "target_status": "candidate_not_confirmed"
+      "target_status": "excluded_for_owner_target"
+    },
+    {
+      "url": "https://zontes.pt/modelos_/zontes-125ulcd/",
+      "scope": "official Portuguese LCD variant product page, image 125U-LCD-14 (https://zontes.pt/wp-content/uploads/125U-LCD-14.jpg) matches bezel, mounting style and relative LCD arrangement",
+      "target_status": "visual_corroboration_not_metric_measurement"
     }
   ],
   "modelled": [
-    "speed from chassis horizontal velocity (not OEM sensor calibration)",
-    "RPM from native engine",
+    "horizontal chassis speed",
+    "native engine RPM",
     "gear and neutral",
-    "session trip distance and reset"
+    "session trip distance/reset",
+    "session average speed using accepted simulation tick time",
+    "12-hour local host clock placeholder",
+    "ODO mode pages with unknown fields blank",
+    "unit switching in total ODO page",
+    "visual self-check with provisional timing"
   ],
   "not_modelled": [
     "persistent odometer",
-    "clock",
+    "clock adjustment",
     "fuel",
     "coolant",
     "battery",
@@ -72,13 +82,56 @@
     "turn signals",
     "high beam",
     "maintenance",
-    "startup sweep",
+    "real ignition integration",
     "speed sensor error/filtering"
   ],
   "layout_verified": false,
   "physical_dimensions_verified": false,
   "exact_replica_verified": false,
-  "status": "target_instrument_unresolved_owner_rejects_monochrome",
-  "owner_correction": "Owner states rendered monochrome dashboard is not target 2024 LCD. Exclude from target runtime. Do not select TFT variant without owner or exact-market evidence.",
-  "runtime_target_display_enabled": false
+  "status": "rectangular_monochrome_lcd_confirmed_by_owner_photo",
+  "owner_correction": "Owner photo establishes rectangular monochrome layout. Owner confirmed manual startup self-check after correcting earlier no-animation account. Owner reports bottom-right normally always time; TPMS exception in manual remains unconfirmed on exact unit.",
+  "runtime_target_display_enabled": true,
+  "layout_family_verified": true,
+  "photo_in_repository": false,
+  "manual_behavior": {
+    "source_pdf_pages": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "startup": "all LCD content, tachometer maximum then return",
+    "startup_timing_verified": false,
+    "clock_hours": 12,
+    "clock_tpms_override": "manual documented, owner target not confirmed",
+    "odo_page_order": [
+      "ODO",
+      "AVG",
+      "consumption",
+      "range",
+      "maintenance",
+      "front_pressure",
+      "rear_pressure"
+    ],
+    "short_mod": "ODO/TRIP",
+    "short_set": "next ODO page",
+    "long_set_trip": "reset trip",
+    "long_set_odo": "clock adjustment (not implemented)",
+    "long_mod_odo_total": "km/miles toggle",
+    "hold_threshold_s": 2,
+    "manual_abs_self_test_release_kmh": 5,
+    "manual_low_fuel_l": 3.1,
+    "manual_fuel_full_segments": 8,
+    "manual_coolant_warning_c": 110,
+    "manual_coolant_breaks_c": [
+      60,
+      70,
+      80,
+      90,
+      100,
+      110,
+      120
+    ],
+    "manual_coolant_eighth_threshold": "source translation overlaps seventh threshold; unresolved"
+  }
 }

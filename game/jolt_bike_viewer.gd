@@ -21,6 +21,7 @@ var last_position := Vector3.ZERO
 var trip_m := 0.0
 var presentation_ready := false
 var set_pressed_msec := -1
+var mod_pressed_msec := -1
 var external_hud := false
 var label: Label
 var speed := 0.0
@@ -385,7 +386,20 @@ func _unhandled_key_input(event: InputEvent) -> void:
         elif set_pressed_msec>=0:
             if Time.get_ticks_msec()-set_pressed_msec>=2000:
                 bike_visual.instrument_reset(trip_m)
+            else:
+                bike_visual.instrument_short_set()
             set_pressed_msec=-1
+            _mirror()
+        return
+    if presentation_ready and event.physical_keycode==KEY_M:
+        if event.pressed:
+            mod_pressed_msec=Time.get_ticks_msec()
+        elif mod_pressed_msec>=0:
+            if Time.get_ticks_msec()-mod_pressed_msec>=2000:
+                bike_visual.instrument_long_mod()
+            else:
+                bike_visual.instrument_mode()
+            mod_pressed_msec=-1
             _mirror()
         return
     if not event.pressed:
@@ -402,9 +416,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
         KEY_F4:
             if presentation_ready:
                 external_hud=not external_hud
-        KEY_M:
-            if presentation_ready:
-                bike_visual.instrument_mode()
+        KEY_I:
+            if presentation_ready and not running:
+                bike_visual.instrument_self_check()
         KEY_ESCAPE:
             if road_preview:
                 running=false
@@ -434,6 +448,7 @@ func _notification(what: int) -> void:
     if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
         focused=false
         set_pressed_msec=-1
+        mod_pressed_msec=-1
         running=false
         metrics.suspend_frames()
         if state.get("valid",false):

@@ -1,139 +1,254 @@
 # SPDX-License-Identifier: GPL-3.0-only
 extends Control
-## Original vector reconstruction of the 125U LCD family, based on the
-## distributor manual drawing (Portuguese manual, PDF page 9). Layout,
-## dimensions and exact 2024 revision remain provisional. Only known
-## simulation channels are active. Never claim an ABS/EFI/TPMS health state.
-const LCD := Color(.80,.84,.79)
-const INK := Color(.06,.085,.075)
-const GHOST := Color(.70,.74,.69)
-const OFF := Color(.12,.14,.14)
+# Owner photo and Zontes Portugal 125U LCD product image establish the
+# rectangular family. Original vector artwork, approximate normalized
+# positions, not a measured CAD face or exact segment mask.
+const LCD := Color(.70,.77,.71)
+const INK := Color(.055,.085,.09)
+const OFF := Color(.48,.52,.52)
 const SEGMENTS = ["abcdef","bc","abdeg","abcdg","bcfg","acdfg","acdefg","abc","abcdefg","abcdfg"]
-var speed_kmh := 0
+const PAGES = ["ODO","AVG","L/100km","RANGE","SERVICE","F kPa","R kPa"]
+var speed_kmh := 0.0
 var rpm := 0.0
 var gear := 0
 var trip_total := 0.0
 var trip_offset := 0.0
-var trip_mode := true
+var seconds := 0.0
+var seconds_offset := 0.0
+var trip_mode := false
+var page := 0
+var miles := false
 var valid := false
+var clock_text := "--:--"
+var startup_elapsed := -1.0
 
 func _ready() -> void:
     mouse_filter=Control.MOUSE_FILTER_IGNORE
+    begin_self_check()
+
+func begin_self_check() -> void:
+    # Visual development trigger; not a native ignition event. Durations
+    # are explicit placeholders pending observed timing.
+    startup_elapsed=0
     queue_redraw()
 
+func _process(delta: float) -> void:
+    if startup_elapsed>=0:
+        startup_elapsed+=delta
+        if startup_elapsed>=2.0:
+            startup_elapsed=-1
+        queue_redraw()
+    var t:=Time.get_time_dict_from_system()
+    var h:=int(t["hour"])%12
+    if h==0:
+        h=12
+    var next:="%d:%02d"%[h,int(t["minute"])]
+    if next!=clock_text:
+        clock_text=next
+        queue_redraw()
+
 func update_state(state: Dictionary,trip_m: float) -> void:
-    if not state.get("valid",false):
-        valid=false
+    valid=state.get("valid",false)
+    if not valid:
         queue_redraw()
         return
     var v: Vector3=state["velocity"]
-    var s:=clampi(roundi(Vector2(v.x,v.z).length()*3.6),0,999)
-    var r:=clampf(float(state["rpm"]),0,12000)
-    var g:=clampi(int(state["gear"]),0,6)
-    if not valid or s!=speed_kmh or int(r/250)!=int(rpm/250) or g!=gear or int(trip_m/100)!=int(trip_total/100):
-        queue_redraw()
-    speed_kmh=s
-    rpm=r
-    gear=g
+    speed_kmh=clampf(Vector2(v.x,v.z).length()*3.6,0,999)
+    rpm=clampf(float(state["rpm"]),0,12000)
+    gear=clampi(int(state["gear"]),0,6)
     trip_total=maxf(0,trip_m)
-    valid=true
+    seconds=float(state["tick"])/240.0
+    queue_redraw()
 
 func mode_button() -> void:
     trip_mode=not trip_mode
+    if not trip_mode:
+        page=0
+    queue_redraw()
+
+func short_set() -> void:
+    if not trip_mode:
+        page=(page+1)%PAGES.size()
+    queue_redraw()
+
+func long_mod() -> void:
+    if not trip_mode and page==0:
+        miles=not miles
     queue_redraw()
 
 func set_button(trip_m: float) -> void:
     if trip_mode:
         trip_offset=maxf(0,trip_m)
-        queue_redraw()
+        seconds_offset=seconds
+    # ODO long SET clock adjustment awaits actual control verification.
+    queue_redraw()
 
 func reset_trip() -> void:
     trip_total=0
     trip_offset=0
+    seconds=0
+    seconds_offset=0
     queue_redraw()
 
 func _text(at: Vector2,value: String,size_px: int,c: Color=INK) -> void:
     draw_string(ThemeDB.fallback_font,at,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size_px,c)
 
 func _digit(at: Vector2,height: float,digit: String) -> void:
-    # Generic seven-segment polygons, not copied bitmap art or fonts.
-    var w:=height*.56
-    var t:=height*.085
+    var w:=height*.65
+    var t:=height*.10
     var points=[Vector2(t,t),Vector2(w-t,t),Vector2(w-t,height*.5),Vector2(w-t,height-t),Vector2(t,height-t),Vector2(t,height*.5)]
     var pairs=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[5,2]]
     var active: String=SEGMENTS[int(digit)] if digit.is_valid_int() else "g" if digit=="-" else ""
+    if digit=="N":
+        active="bcef"
+        draw_line(at+points[0],at+points[3],INK,t,true)
     for i in range(7):
+        if not active.contains("abcdefg".substr(i,1)):
+            continue
         var a: Vector2=points[pairs[i][0]]
         var b: Vector2=points[pairs[i][1]]
         var dir: Vector2=(b-a).normalized()
         var normal:=Vector2(-dir.y,dir.x)*t*.5
         a+=dir*t*.22
         b-=dir*t*.22
-        var p:=PackedVector2Array([at+a-dir*t*.35,at+a+normal,at+b+normal,at+b+dir*t*.35,at+b-normal,at+a-normal])
-        var on:=active.contains("abcdefg".substr(i,1))
-        draw_colored_polygon(p,INK if on else GHOST)
+        draw_colored_polygon(PackedVector2Array([at+a-dir*t*.35,at+a+normal,at+b+normal,at+b+dir*t*.35,at+b-normal,at+a-normal]),INK)
 
-func _number(at: Vector2,h: float,value: String) -> void:
+func _advance(h: float,c: String) -> float:
+    return h*.20 if c=="." or c==":" else h*.74
+
+func _number(at: Vector2,h: float,value: String,right_align: bool=false) -> void:
     var cursor:=at
+    if right_align:
+        for c in value:
+            cursor.x-=_advance(h,c)
     for c in value:
-        if c==".":
-            draw_circle(cursor+Vector2(h*.05,h*.92),h*.045,INK)
-            cursor.x+=h*.18
+        if c=="." or c==":":
+            draw_circle(cursor+Vector2(h*.075,h*.86),h*.045,INK)
+            if c==":":
+                draw_circle(cursor+Vector2(h*.075,h*.38),h*.045,INK)
         else:
             _digit(cursor,h,c)
-            cursor.x+=h*.65
+        cursor.x+=_advance(h,c)
+
+func _stroke(p: Vector2,coords: Array,c: Color,closed: bool=false) -> void:
+    var line:=PackedVector2Array()
+    for q in coords:
+        line.append(p+Vector2(q[0],q[1]))
+    if closed:
+        line.append(line[0])
+    draw_polyline(line,c,2.2,true)
+
+func _lamp(index: int,p: Vector2,c: Color) -> void:
+    # Recreated line icons rather than text placeholders or copied photo.
+    match index:
+        0,5:
+            var s:=1.0 if index==5 else -1.0
+            _stroke(p,[[s*14,0],[s*3,-10],[s*3,-5],[-s*13,-5],[-s*13,5],[s*3,5],[s*3,10]],c,true)
+        1:
+            _text(p+Vector2(-10,12),"N",30,c)
+        2:
+            _stroke(p,[[-16,-3],[-11,-3],[-8,-10],[3,-10],[3,-6],[13,-6],[13,7],[7,7],[3,11],[-8,11],[-12,5],[-16,5]],c,true)
+            _stroke(p,[[-7,-13],[5,-13]],c)
+        3:
+            _stroke(p,[[0,-15],[0,2],[4,5],[4,10],[-4,10],[-4,5],[0,2]],c)
+            _stroke(p,[[2,-10],[7,-10]],c)
+            _stroke(p,[[2,-5],[7,-5]],c)
+            _stroke(p,[[-13,14],[-8,11],[-3,14],[2,11],[7,14],[12,11]],c)
+        4:
+            _stroke(p,[[-11,14],[-11,-12],[3,-12],[3,14]],c,true)
+            _stroke(p,[[-8,-8],[0,-8],[0,0],[-8,0]],c,true)
+            _stroke(p,[[3,3],[9,3],[9,10],[13,10],[13,-4],[8,-9]],c)
+        6:
+            draw_arc(p+Vector2(2,0),12,-PI/2,PI/2,20,c,2.2,true)
+            _stroke(p,[[2,-12],[2,12]],c)
+            for i in range(4):
+                _stroke(p,[[-15,-9+i*6],[-3,-9+i*6]],c)
+        7:
+            draw_arc(p,15,0,TAU,32,c,1.8,true)
+            draw_arc(p,19,-.9,.9,12,c,1.8,true)
+            draw_arc(p,19,PI-.9,PI+.9,12,c,1.8,true)
+            _text(p+Vector2(-11,4),"ABS",10,c)
+        8:
+            _stroke(p,[[-13,-11],[-16,0],[-11,12],[11,12],[16,0],[13,-11]],c)
+            _stroke(p,[[0,-8],[0,4]],c)
+            draw_circle(p+Vector2(0,9),1.7,c)
+        9:
+            draw_rect(Rect2(p-Vector2(15,9),Vector2(30,18)),c,false,2)
+            _stroke(p,[[-10,-12],[-4,-12]],c)
+            _stroke(p,[[4,-12],[10,-12]],c)
+            _stroke(p,[[-10,0],[-4,0]],c)
+            _stroke(p,[[4,0],[10,0]],c)
+            _stroke(p,[[7,-3],[7,3]],c)
+
+func _rpm_point(k: float) -> Vector2:
+    if k<=3.0:
+        return Vector2(129,192).lerp(Vector2(232,85),k/3.0)
+    return Vector2(232,85).lerp(Vector2(511,85),(k-3.0)/9.0)
+
+func _gauge(origin: Vector2) -> void:
+    # Eight segment positions are based on the matching diagram. Unknown
+    # fuel/coolant data must not be interpreted as a known level.
+    for i in range(8):
+        if startup_elapsed>=0:
+            var p:=origin+Vector2(i*12,-i*11)
+            draw_colored_polygon(PackedVector2Array([p,p+Vector2(9,-9),p+Vector2(9,-23),p+Vector2(0,-14)]),INK)
+    draw_line(origin+Vector2(-2,3),origin+Vector2(97,-90),INK,1.7,true)
 
 func _draw() -> void:
-    # Relative positions reconstructed from the manual's labelled diagram.
-    # This is not a measured screen, and uses no third-party image texture.
-    draw_rect(Rect2(0,0,640,400),Color(.035,.045,.045))
-    draw_rect(Rect2(118,44,404,292),LCD)
-    draw_rect(Rect2(118,44,404,292),Color(.28,.32,.28),false,3)
-    # Warning lamp rows. Only the neutral lamp is backed by a known state.
-    # Other systems have not been simulated; leave lamps dark, not "healthy".
-    var left=["←","N","EFI","TEMP","FUEL"]
-    var right=["→","HIGH","ABS","TPMS","BAT"]
-    for i in range(5):
-        _text(Vector2(24,78+i*70),left[i],21,Color(.12,.82,.33) if valid and i==1 and gear==0 else OFF)
-        _text(Vector2(539,78+i*70),right[i],19,OFF)
-    _number(Vector2(126,54),52,str(gear) if valid and gear>0 else "-" )
-    _text(Vector2(130,123),"GEAR",12)
-    # Angled low-RPM section and horizontal high-RPM scale from diagram.
+    var bg:=StyleBoxFlat.new()
+    bg.bg_color=Color(.025,.034,.04)
+    bg.border_color=Color(.16,.18,.19)
+    bg.set_border_width_all(4)
+    bg.set_corner_radius_all(18)
+    draw_style_box(bg,Rect2(0,0,640,400))
+    draw_rect(Rect2(114,52,406,292),LCD)
+    var check:=startup_elapsed>=0
+    var all_segments:=check and startup_elapsed<.30
+    var lights=[Color(.13,.85,.25),Color(.13,.85,.25),Color(.95,.50,.08),Color(.91,.16,.12),Color(.95,.50,.08),Color(.13,.85,.25),Color(.20,.55,1),Color(.95,.50,.08),Color(.95,.50,.08),Color(.91,.16,.12)]
+    for i in range(10):
+        var x:=51.0 if i<5 else 582.0
+        var y:=54.0+float(i%5)*69
+        var active:=all_segments or (i==1 and valid and gear==0 and not check)
+        _lamp(i,Vector2(x,y),lights[i] if active else OFF)
+    _number(Vector2(122,57),48,"8" if all_segments else ("N" if gear==0 else str(gear)) if valid else "-")
+    _text(Vector2(124,114),"GEAR",11)
+    draw_polyline(PackedVector2Array([_rpm_point(0),_rpm_point(3),_rpm_point(12)]),INK,2,true)
+    draw_line(_rpm_point(9.2),_rpm_point(12),Color(.67,.10,.10),3,true)
+    var shown:=rpm if valid else 0.0
+    if check:
+        shown=12000.0 if all_segments else 12000.0*clampf(1.0-absf((startup_elapsed-.30)/.85-1.0),0,1)
     for i in range(48):
-        var p: Vector2
-        var angle:=0.0
-        if i<12:
-            p=Vector2(130+i*7.7,172-i*8.6)
-            angle=deg_to_rad(42)
-        else:
-            p=Vector2(228+(i-12)*7.75,66)
-        var a:=Vector2(0,-10).rotated(angle)
-        var c:=INK if valid and rpm>=(i+1)*250 else GHOST
-        draw_line(p-a,p+a,c,5)
+        var k:=(float(i)+.5)/4
+        var p:=_rpm_point(k)
+        if shown>=(i+1)*250:
+            if k<=3:
+                draw_colored_polygon(PackedVector2Array([p+Vector2(1,-5),p+Vector2(6,-10),p+Vector2(6,-25),p+Vector2(1,-20)]),INK)
+            else:
+                draw_rect(Rect2(p.x-2,p.y-17,4.5,12),INK)
     for i in range(13):
-        if i<3:
-            _text(Vector2(131+i*30,194-i*35),str(i),11)
-        else:
-            _text(Vector2(226+(i-3)*31,94),str(i),11)
-    draw_line(Vector2(421,82),Vector2(508,82),Color(.73,.09,.08),3)
-    _text(Vector2(452,108),"x1000 rpm",10)
-    _number(Vector2(272,116),105,str(speed_kmh).pad_zeros(3) if valid else "---")
-    _text(Vector2(475,229),"km/h",15)
-    # Unmodelled gauges use no active segments. Missing data stays explicit
-    # in the development notice, rather than fabricated readings.
-    for row in range(2):
-        for i in range(8):
-            var p:=Vector2(130+i*13,256+row*56-i*10)
-            var a:=Vector2(0,-9).rotated(deg_to_rad(44))
-            draw_line(p-a,p+a,GHOST,7)
-        _text(Vector2(130,274+row*55),"C" if row==0 else "E",11)
-        _text(Vector2(224,195+row*56),"H" if row==0 else "F",11)
-    _text(Vector2(245,266),"TRIP" if trip_mode else "ODO",14)
-    var distance_text: String
-    if trip_mode and valid:
-        distance_text="%05.1f"%fmod(maxf(0,trip_total-trip_offset)/1000.0,1000.0)
-    else:
-        distance_text="-----"
-    _number(Vector2(240,277),40,distance_text)
-    _text(Vector2(391,325),"km",12)
-    _text(Vector2(451,266),"--:--",20)
+        var p:=_rpm_point(float(i))
+        _text(p+Vector2(-3,17),str(i),13)
+    _text(Vector2(455,120),"x1000rpm",10)
+    var conversion:=.621371 if miles else 1.0
+    _number(Vector2(465,135),100,"188" if all_segments else str(roundi(speed_kmh*conversion)) if valid else "---",true)
+    _text(Vector2(470,217),"mph" if miles else "km/h",13)
+    _gauge(Vector2(126,267))
+    _gauge(Vector2(126,315))
+    _text(Vector2(122,280),"C",11)
+    _text(Vector2(225,193),"H",11)
+    _text(Vector2(122,330),"E",11)
+    _text(Vector2(225,241),"F",11)
+    _lamp(3,Vector2(247,169),INK)
+    _lamp(4,Vector2(247,220),INK)
+    var name:= "TRIP" if trip_mode else str(PAGES[page])
+    var value:="------"
+    if all_segments:
+        name="AVG ODO TRIP"
+        value="88888.8"
+    elif valid and trip_mode:
+        value="%.1f"%minf(999.9,maxf(0,trip_total-trip_offset)*conversion/1000)
+    elif valid and page==1 and seconds>seconds_offset:
+        value=str(roundi(maxf(0,trip_total-trip_offset)/(seconds-seconds_offset)*3.6*conversion))
+    _text(Vector2(278,287),name,14)
+    _number(Vector2(210,294),32,value)
+    _number(Vector2(514,284),23,"18:88" if all_segments else clock_text,true)
