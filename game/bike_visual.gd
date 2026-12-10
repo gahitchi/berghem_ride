@@ -7,6 +7,7 @@ const Cluster = preload("res://zontes_lcd.gd")
 const BrakeAssets = preload("res://zontes_brake_assets.gd")
 const TyreMesh = preload("res://zontes_tyre_mesh.gd")
 const RimMesh = preload("res://zontes_rim_mesh.gd")
+const WheelDetails = preload("res://zontes_wheel_details.gd")
 var body: MeshInstance3D
 var cluster: Control
 var helmet: MeshInstance3D
@@ -126,7 +127,10 @@ func _wheel(root: MeshInstance3D,front: bool,model_radius: float,model_width: fl
     else:
         _torus(root,.215,model_radius,model_width,rubber)
         _torus(root,.198,.224,.074,metal)
-    _cylinder(root,Vector3.ZERO,.056,.105,black)
+    if zontes_candidate:
+        WheelDetails.populate(root,black,metal)
+    else:
+        _cylinder(root,Vector3.ZERO,.056,.105,black)
     for i in range(5):
         var a:=TAU*float(i)/5.0
         for sign_value in [-1.0,1.0]:
@@ -143,7 +147,8 @@ func _wheel(root: MeshInstance3D,front: bool,model_radius: float,model_width: fl
         root.add_child(mount)
         mount.position=Vector3(0,.045,0) # existing provisional fixture offset
         mount.add_child(disc)
-    _cylinder(root,Vector3(0,.051,0),.052,.008,black)
+    if not zontes_candidate:
+        _cylinder(root,Vector3(0,.051,0),.052,.008,black)
 
 func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D],zontes_candidate: bool=false,brake_folder: String="") -> bool:
     var discs: Array[Node3D]=[]

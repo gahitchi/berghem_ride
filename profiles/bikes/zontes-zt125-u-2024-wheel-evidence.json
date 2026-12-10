@@ -75,7 +75,8 @@
       "inner_radius_offset_m": 0.017,
       "bead_seat_length_m": 0.006,
       "profile_scope": "simplified visualization only, not a rim standard or measured part"
-    }
+    },
+    "hub_scope": "stepped visual envelope only; dimensions provisional; spoke pattern unchanged"
   },
   "production_admitted": false,
   "abs_ring_candidate": {
@@ -88,6 +89,22 @@
       "axial offset",
       "mounting pattern"
     ],
-    "geometry_admitted": false
+    "geometry_admitted": false,
+    "visual_geometry": {
+      "status": "implemented_unqualified",
+      "slots": 60,
+      "radial_bounds_m": [
+        0.055,
+        0.079
+      ],
+      "slot_radial_bounds_m": [
+        0.061,
+        0.073
+      ],
+      "thickness_m": 0.0015,
+      "axial_offset_m": 0.053,
+      "slot_fraction": 0.5,
+      "scope": "original slotted visual envelope; no measured OEM contour, placement or ECU speed signal"
+    }
   }
 }
