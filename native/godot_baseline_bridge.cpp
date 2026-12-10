@@ -79,6 +79,7 @@ Dictionary BRJoltBike::snapshot() const{
             chassis_candidate["abs_enabled"]=world_->candidate_abs_enabled();
             chassis_candidate["abs_armed"]=abs.armed;
             chassis_candidate["calibrated"]=false;
+            chassis_candidate["aero_drag_n"]=world_->candidate_aero_force();
             Array axles;
             for(unsigned axle=0;axle<2;++axle){
                 const auto& spring=axle==0?setup.front:setup.rear;
@@ -92,6 +93,11 @@ Dictionary BRJoltBike::snapshot() const{
                 a["brake_demand"]=axle==0?s.command.front:s.command.rear;
                 a["brake_applied"]=channel.applied;a["abs_evaluated"]=channel.evaluated;
                 a["braking_slip"]=channel.slip;a["abs_intervening"]=channel.intervening;
+                const auto& grip=world_->candidate_grip_limits()[axle];
+                a["grip_longitudinal_limit_nms"]=grip.longitudinal;
+                a["grip_lateral_limit_nms"]=grip.lateral;
+                a["grip_load_factor"]=grip.load_factor;
+                a["rolling_resistance_nm"]=world_->candidate_rolling_torque()[axle];
                 axles.append(a);
             }
             chassis_candidate["axles"]=axles;

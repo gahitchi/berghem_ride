@@ -23,6 +23,7 @@
 #include "zontes_thermal_candidate.hpp"
 #include "zontes_ignition_candidate.hpp"
 #include "zontes_chassis_candidate.hpp"
+#include "zontes_road_load_candidate.hpp"
 #include <algorithm>
 #include <cmath>
 #include <array>
@@ -113,6 +114,9 @@ class Baseline {
     br::zontes_candidate::ChassisSetup chassis_setup{};
     br::zontes_candidate::AbsController abs_controller;
     bool abs_enabled{};
+    double aero_force_n{};
+    std::array<double,2> rolling_torque_nm{};
+    std::array<br::zontes_candidate::GripBudget,2> grip_limits{};
     MotorcycleController* controller(){return static_cast<MotorcycleController*>(constraint->GetController());}
     void clear(){
         if(listening)system.RemoveStepListener(constraint.GetPtr());
@@ -264,6 +268,16 @@ public:
             cs->mDifferentials[0].mDifferentialRatio=static_cast<float>(p.final_ratio);
             constraint=new VehicleConstraint(*body,vs);
             constraint->SetVehicleCollisionTester(new VehicleCollisionTesterCastCylinder(bike_layer,1.f));
+            if(candidate_powertrain){
+                // Pinned upstream callback limits native constraints rather than
+                // applying another tyre force alongside the Jolt solver.
+                controller()->SetTireMaxImpulseCallback([this](uint axle,float& x,float& y,float normal,float mux,float muy,float sx,float sy,float step){
+                    const auto budget=br::zontes_candidate::grip_budget(normal,mux,muy,sx,sy,step);
+                    if(axle<grip_limits.size())grip_limits[axle]=budget;
+                    x=static_cast<float>(budget.longitudinal);
+                    y=static_cast<float>(budget.lateral);
+                });
+            }
             controller()->EnableLeanController(assist);
             controller()->EnableLeanSteeringLimit(assist);
             system.AddConstraint(constraint.GetPtr());attached=true;
@@ -314,7 +328,22 @@ public:
                 if(i==0)front=applied;else rear=applied;
             }
         }
-        // Jolt alone owns tyre forces, brake impulses and load transfer.
+        if(candidate_powertrain){
+            grip_limits={};
+            const auto v=system.GetBodyInterface().GetLinearVelocity(bike);
+            const float airspeed=v.Length();
+            aero_force_n=br::zontes_candidate::drag_force(airspeed);
+            if(airspeed>1.e-5f)system.GetBodyInterface().AddForce(bike,-v*(static_cast<float>(aero_force_n)/airspeed));
+            for(unsigned axle=0;axle<2;++axle){
+                auto* w=static_cast<WheelWV*>(constraint->GetWheel(axle));
+                const auto* settings=w->GetSettings();
+                // Previous-step support impulse is a load estimate, not a sensor.
+                const double load=tick>0&&w->HasContact()?std::max(0.,static_cast<double>(w->GetSuspensionLambda())/dt):0.;
+                rolling_torque_nm[axle]=br::zontes_candidate::rolling_torque(w->GetAngularVelocity(),load,settings->mRadius,settings->mInertia,dt);
+                w->ApplyTorque(static_cast<float>(rolling_torque_nm[axle]),dt);
+            }
+        }
+        // Jolt alone owns tyre contact forces, brake impulses and load transfer.
         controller()->SetDriverInput(static_cast<float>(acceleration),static_cast<float>(-in.steer),
             static_cast<float>(front),static_cast<float>(rear));
         controller()->GetTransmission().Set(static_cast<int>(in.gear),static_cast<float>(in.clutch));
@@ -339,6 +368,9 @@ public:
     const br::zontes_candidate::ChassisSetup& suspension_setup() const{return chassis_setup;}
     const br::zontes_candidate::AbsController& abs_state() const{return abs_controller;}
     bool candidate_abs_enabled() const{return abs_enabled;}
+    double candidate_aero_force() const{return aero_force_n;}
+    const auto& candidate_rolling_torque() const{return rolling_torque_nm;}
+    const auto& candidate_grip_limits() const{return grip_limits;}
     Snapshot snapshot(){
         const auto& bi=system.GetBodyInterface();
         const auto q=bi.GetRotation(bike);
