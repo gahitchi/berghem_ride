@@ -54,6 +54,7 @@ jobs:
           unzip -q godot.zip
           chmod +x Godot_v4.4.1-stable_linux.x86_64
       - name: Native bridge parity
+        id: parity
         if: always() && steps.godot.outcome == 'success'
         run: |
           set -o pipefail
@@ -61,6 +62,30 @@ jobs:
           timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --editor --import 2>&1 | tee receipts/import.log
           timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --script res://qualify_jolt_bike.gd -- "$PWD/output/engineering-ground" "$PWD/receipts/parity-godot.json" 2>&1 | tee receipts/bridge.log
           python3 tools/compare_jolt_bridge.py receipts/parity-native.jsonl receipts/parity-godot.json --output receipts/bridge-parity.json
+      - name: Package qualified C02 diagnostic
+        id: package
+        if: success() && steps.parity.outcome == 'success'
+        run: |
+          bash -n tools/package-c02.sh tools/launch-c02.sh
+          bash tools/package-c02.sh build output/engineering-ground receipts output/c02-package
+          mkdir -p output/c02-relocated
+          tar -xzf output/c02-package/bergamoride-c02-linux-x86_64.tar.gz -C output/c02-relocated
+          BR_GODOT_BIN="$PWD/Godot_v4.4.1-stable_linux.x86_64" bash output/c02-relocated/launch.sh --headless
+          cp -a output/c02-relocated/local-receipts receipts/relocated
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.package.outcome == 'success'
+        with:
+          name: c02-linux-x86_64-diagnostic
+          path: |
+            output/c02-package/bergamoride-c02-linux-x86_64.tar.gz
+            output/c02-package/SHA256SUMS
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.package.outcome == 'success'
+        with:
+          name: c02-corresponding-source
+          path: output/c02-package/source/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
