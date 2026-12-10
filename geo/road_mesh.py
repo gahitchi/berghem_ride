@@ -56,8 +56,12 @@ def source_rings(poly):
     for ring_id in range(poly.GetGeometryCount()):
         ring=poly.GetGeometryRef(ring_id)
         n=ring.GetPointCount()
-        if n<4 or n>MAX_RING_VERTICES+1 or not ogr.GT_HasZ(ring.GetGeometryType()):
-            raise ValueError("invalid or unbounded 3D ring")
+        if n<4:
+            raise ValueError(f"source ring {ring_id} has too few points ({n})")
+        if n>MAX_RING_VERTICES+1:
+            raise ValueError(f"source ring {ring_id} exceeds point budget ({n}; limit {MAX_RING_VERTICES+1})")
+        if not ogr.GT_HasZ(ring.GetGeometryType()):
+            raise ValueError(f"source ring {ring_id} lacks Z ({n} points)")
         raw=[tuple(ring.GetPoint(i)[:3]) for i in range(n)]
         if raw[0]!=raw[-1]:raise ValueError("unclosed XYZ ring")
         points=raw[:-1]
@@ -67,7 +71,7 @@ def source_rings(poly):
             if (x,y) in seen:raise ValueError("duplicate or touching boundary XY")
             seen.add((x,y))
         count+=len(points)
-        if count>MAX_RING_VERTICES:raise ValueError("polygon vertex budget exceeded")
+        if count>MAX_RING_VERTICES:raise ValueError(f"polygon vertex budget exceeded ({count}; limit {MAX_RING_VERTICES})")
         rings.append(points)
     if not rings:raise ValueError("missing exterior ring")
     return rings

@@ -4,6 +4,8 @@ on:
     paths:
       - 'geo/br01_corridor.py'
       - 'geo/road_mesh.py'
+      - 'native/collection_probe.cpp'
+      - 'tools/qualify-road-collision.py'
       - 'geo/road_seams.py'
       - 'geo/world_collection.py'
       - 'tests/test_road_rebase.py'
@@ -39,6 +41,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_dbgt_probe.py -v
           python3 -m geo.dbgt_probe --output cache/dbgt-probe --pinned
       - name: Bounded Mura road preview
+        id: preview
         if: steps.source.outcome == 'success'
         run: |
           set -o pipefail
@@ -56,6 +59,13 @@ jobs:
         run: |
           test -f output/br01-road/corridor.json
           .venv-geo/bin/python -m geo.br01_compile_receipt output/br01-road --output receipts/road-summary.json
+      - name: Native collision on real Mura preview
+        if: always() && steps.preview.outcome == 'success'
+        run: |
+          set -o pipefail
+          cmake -S . -B build-road -G Ninja -DCMAKE_BUILD_TYPE=Release -DBR_JOLT=ON -DBR_GODOT=OFF
+          cmake --build build-road --target br_collection_probe --parallel 2
+          python3 tools/qualify-road-collision.py output/mura-preview build-road/br_collection_probe --output receipts/road-collision.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
