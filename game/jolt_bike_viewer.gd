@@ -104,6 +104,8 @@ func _ready() -> void:
     road_bounds=ground.get_aabb()
     ground.material_override=_material(Color(0.24,0.25,0.26) if road_preview else Color(0.35,0.40,0.37))
     add_child(ground)
+    if road_preview:
+        _load_buildings(folder,checksum)
     chassis=MeshInstance3D.new()
     var box:=BoxMesh.new()
     box.size=Vector3(.30,.38,.76)
@@ -136,6 +138,58 @@ func _ready() -> void:
     light.rotation_degrees=Vector3(-50,-30,0)
     light.shadow_enabled=true
     _mirror()
+
+# The overlay is optional and visual-only. It shares the road origin but
+# is never registered in the motorcycle physics world.
+func _load_buildings(folder: String, road_sha: String) -> void:
+    var root := folder.path_join("buildings")
+    if not FileAccess.file_exists(root.path_join("buildings.json")):
+        return
+    var mf:=FileAccess.open(root.path_join("buildings.json"),FileAccess.READ)
+    if mf==null or mf.get_length()>4*1024*1024:
+        push_warning("Building overlay manifest rejected")
+        return
+    var m=JSON.parse_string(mf.get_as_text())
+    mf.close()
+    if not m is Dictionary or m.get("kind","")!="br01_volumetric_building_overlay" or m.get("road_payload_sha256","")!=road_sha or m.get("source_member_sha256","")!="48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e" or m.get("production_admitted",true)!=false or m.get("visual_only",false)!=true:
+        push_warning("Building overlay identity rejected")
+        return
+    var rows=m.get("parts",[])
+    if not rows is Array or rows.size()>64:
+        push_warning("Building overlay budget rejected")
+        return
+    var staged := Node3D.new()
+    var total:=0
+    var seen: Dictionary={}
+    for row in rows:
+        if not row is Dictionary:
+            staged.free()
+            return
+        var name:=str(row.get("id",""))
+        if not name.begins_with("buildings-") or not name.trim_prefix("buildings-").is_valid_int() or seen.has(name):
+            staged.free()
+            push_warning("Building part identity rejected")
+            return
+        seen[name]=true
+        var file:=FileAccess.open(root.path_join(name).path_join("mesh.brmesh"),FileAccess.READ)
+        if file==null or file.get_length()>MAX_PAYLOAD or file.get_length()!=int(row.get("payload_bytes",-1)):
+            staged.free()
+            push_warning("Building payload rejected")
+            return
+        total+=file.get_length()
+        if total>32*1024*1024:
+            staged.free()
+            return
+        var mesh: ArrayMesh=world.render_road_overlay(file.get_buffer(file.get_length()),str(row.get("payload_sha256","")))
+        file.close()
+        if mesh==null:
+            staged.free()
+            return
+        var instance:=MeshInstance3D.new()
+        instance.mesh=mesh
+        instance.material_override=_material(Color(.67,.61,.52))
+        staged.add_child(instance)
+    add_child(staged)
 
 func _material(color: Color) -> StandardMaterial3D:
     var mat:=StandardMaterial3D.new()

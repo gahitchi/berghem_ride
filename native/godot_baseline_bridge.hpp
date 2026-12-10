@@ -16,5 +16,6 @@ public:
     bool step_ticks(int64_t expected_tick,int count,double steer,double throttle,double front,double rear,int gear,double clutch);
     godot::Dictionary snapshot() const;
     godot::Ref<godot::ArrayMesh> render_ground() const;
+    godot::Ref<godot::ArrayMesh> render_road_overlay(const godot::PackedByteArray& data,const godot::String& sha) const;
 };
 }

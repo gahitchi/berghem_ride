@@ -19,6 +19,7 @@ void BRJoltBike::_bind_methods(){
     ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","throttle","front","rear","gear","clutch"),&BRJoltBike::step_ticks);
     ClassDB::bind_method(D_METHOD("snapshot"),&BRJoltBike::snapshot);
     ClassDB::bind_method(D_METHOD("render_ground"),&BRJoltBike::render_ground);
+    ClassDB::bind_method(D_METHOD("render_road_overlay","data","sha"),&BRJoltBike::render_road_overlay);
 }
 bool BRJoltBike::load_ground(const PackedByteArray& data,const String& sha,double speed,bool assist){
     world_.reset();faulted_=false;
@@ -72,5 +73,16 @@ Dictionary BRJoltBike::snapshot() const{
 }
 Ref<ArrayMesh> BRJoltBike::render_ground() const{
     return world_&&!faulted_?build_render_mesh(mesh_):Ref<ArrayMesh>();
+}
+Ref<ArrayMesh> BRJoltBike::render_road_overlay(const PackedByteArray& data,const String& sha) const{
+    if(!world_||faulted_||mesh_.version!=1)return {};
+    try{
+        const auto overlay=decode_checked_payload(data,sha);
+        if(overlay.version!=2||overlay.origin.east!=mesh_.origin.east||overlay.origin.north!=mesh_.origin.north||
+           overlay.origin.height!=mesh_.origin.height||overlay.triangles.empty())
+            throw std::invalid_argument("road overlay frame or topology mismatch");
+        for(double x:overlay.bounds)if(std::abs(x)>10000.)throw std::invalid_argument("overlay extent budget");
+        return build_render_mesh(overlay);
+    }catch(const std::exception& e){UtilityFunctions::push_error(String("Overlay rejected: ")+String(e.what()));return {};}
 }
 }
