@@ -179,6 +179,83 @@
         "mass_in_running_order_kg": 138
       },
       "status": "exclude_from_target_calibration_until_variant_reconciled"
+    },
+    {
+      "source": "https://www.faster96.com/it/prodotti/risultati.php?marca=ZONTES&modello=ZT+125+U",
+      "scope": "Italian aftermarket catalogue, U 2020–2024, DID replacement S101870 described as original-equivalent; not OEM factory build record",
+      "values": {
+        "front_sprocket_teeth": 14,
+        "rear_sprocket_teeth": 43,
+        "chain_links": 112,
+        "chain_pitch_designation": "520"
+      },
+      "status": "provisional_not_admitted"
+    },
+    {
+      "source": "https://zontes.co.uk/wp-content/uploads/2021/04/ZT125-U%20User%27s%20Manual%20Euro%205.pdf#page=44",
+      "scope": "Manufacturer-issued earlier UK U Euro 5 manual, printed page 42, 125cc table, text extraction checked; screenshot unavailable. Mass conventions and 2024 Italian applicability unresolved.",
+      "values": {
+        "length_m": 2,
+        "width_m": 0.845,
+        "height_m": 1.105,
+        "wheelbase_m": 1.355,
+        "ground_clearance_m": 0.185,
+        "seat_height_m": 0.79,
+        "reported_net_weight_kg": 140,
+        "reported_full_load_weight_kg": 150,
+        "peak_power_kw": 10.8,
+        "cylinder_bore_mm": 52,
+        "stroke_mm": 58.7,
+        "compression_ratio": 12.5,
+        "gear_count": 6,
+        "gear_1_ratio": 2.917,
+        "gear_2_ratio": 1.938,
+        "gear_3_ratio": 1.474,
+        "gear_4_ratio": 1.238,
+        "gear_5_ratio": 1.043,
+        "gear_6_ratio": 0.92,
+        "reported_forward_gear_ratio": 3.333,
+        "reported_mechanical_top_speed_km_h": 99,
+        "front_tire": "110/70-17",
+        "rear_tire": "130/70-17",
+        "tank_l": 12.5
+      },
+      "status": "exclude_from_target_calibration_until_variant_reconciled"
+    },
+    {
+      "source": "https://www.motor-x.com/oem/c23564v-u-125-2021-2025-125cc-4t",
+      "scope": "Reseller OEM diagram F49 U125 2021–2025; alternative part numbers at same location, no model-year mapping",
+      "values": {
+        "listed_rear_sprocket_part_a": "1080100-071000",
+        "listed_rear_sprocket_part_b": "1080100-116000",
+        "listed_chain_part": "1080200-086000",
+        "listed_alternative_chain_part": "1080200-100000"
+      },
+      "status": "provisional_not_admitted"
+    },
+    {
+      "source": "https://www.zontes.com/EN/Products/Part9Bom.aspx?Cid=85BC294A4F3964AA&Pid=A54D3764624D9FEB",
+      "scope": "Manufacturer parts description in different model BOM; confirms part identity and tooth count only, not U fitment",
+      "values": {
+        "part_1080100_071000_teeth": 43
+      },
+      "status": "exclude_from_target_calibration_until_variant_reconciled"
+    },
+    {
+      "source": "https://www.motor-x.com/oem/c23205v-u-125-2021-2025-125cc-4t",
+      "scope": "Reseller OEM diagram E18 U125 2021–2025, no teeth or exact year fitment supplied",
+      "values": {
+        "listed_output_sprocket_part": "1050356-002000"
+      },
+      "status": "provisional_not_admitted"
+    },
+    {
+      "source": "https://recambiooriginalzontes.com/pages/g1-125/pinon-de-salida",
+      "scope": "Spanish original-parts reseller diagram G1 125 with listed 125U compatibility; no year mapping or tooth count on page",
+      "values": {
+        "listed_replacement_output_sprocket_part": "1050656-018000"
+      },
+      "status": "provisional_not_admitted"
     }
   ],
   "unresolved": [
@@ -197,7 +274,9 @@
     "peak power rpm confirmation and full torque curve",
     "2024 U rear sprocket: JT model-specific 43 vs earlier U 46 and broad aftermarket fitment 46; 2024 front count not supplied by JT",
     "U1 manual gear ratios require target gearbox equivalence; ambiguous forward gear 3.333 must not be interpreted as primary reduction without corroboration",
-    "Swiss approval family spans several variants; obtain exact type/variant/version and extension from target certificate before mapping"
+    "Swiss approval family spans several variants; obtain exact type/variant/version and extension from target certificate before mapping",
+    "Match OEM part 1080100-071000 and output sprocket part to exact 2024 Italian build; alternative 1080100-116000 also listed in multi-year diagram",
+    "Earlier U manual confirms same published internal ratios as U1; primary ratio label and mass definitions unresolved"
   ],
   "notes": "Dry mass and running-order mass are different definitions, not a direct contradiction. No provisional observations are copied into runnable profile. Catalogue mass has no documented loading convention; do not relabel as curb mass. Nominal tire geometry is not loaded rolling radius. Peak torque and peak power do not define a torque curve.",
   "owner_hypothesis": {
@@ -207,5 +286,26 @@
     "method": "Owner believes 43 teeth; no physical count or OEM record supplied.",
     "corroborating_observation": "JT 2024–2026 U ABS application catalogue",
     "simulation_admitted": false
+  },
+  "candidate_final_drive": {
+    "front_teeth": 14,
+    "rear_teeth": 43,
+    "reduction": 3.0714285714285716,
+    "chain_pitch": "520",
+    "chain_links": 112,
+    "status": "preferred_provisional_original_equivalent",
+    "simulation_admitted": false,
+    "alternatives_retained": [
+      {
+        "front_teeth": 14,
+        "rear_teeth": 46
+      },
+      {
+        "front_teeth": 14,
+        "rear_teeth": 44
+      }
+    ],
+    "primary_reduction": null,
+    "notes": "Italian aftermarket original-equivalent listing plus JT year-specific rear count and owner recollection. OEM multi-year diagram lists alternatives without fitment chronology; not a verified factory build record."
   }
 }
