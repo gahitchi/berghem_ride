@@ -41,6 +41,9 @@ var ticks := 4
 var notice := ""
 var road_preview := false
 var powertrain_candidate := false
+var rear_preload_mm := 10.0
+var preload_override := false
+var candidate_abs := true
 var terrain_preview := false
 var terrain_visible := false
 var road_spawn: Array = []
@@ -67,9 +70,21 @@ func _ready() -> void:
             terrain_preview=true
         elif flag=="--powertrain-candidate" and not powertrain_candidate:
             powertrain_candidate=true
+        elif flag.begins_with("--rear-preload-mm=") and not preload_override:
+            var raw:=flag.trim_prefix("--rear-preload-mm=")
+            if not raw.is_valid_float():
+                _fail("Invalid rear preload")
+                return
+            rear_preload_mm=raw.to_float()
+            preload_override=true
+        elif flag=="--abs-off" and candidate_abs:
+            candidate_abs=false
         else:
             break
         args.remove_at(args.size()-1)
+    if not is_finite(rear_preload_mm) or rear_preload_mm<0 or rear_preload_mm>30 or ((preload_override or not candidate_abs) and not powertrain_candidate):
+        _fail("Rear preload 0–30 mm and ABS override require candidate mode")
+        return
     if powertrain_candidate and not road_preview:
         _fail("Candidate powertrain requires road-preview mode")
         return
@@ -288,7 +303,7 @@ func _reset() -> bool:
         bike_visual.reset_instruments()
     var loaded: bool
     if road_preview:
-        loaded=world.load_road_preview(payload,checksum,speed,assist,float(road_spawn[0]),float(road_spawn[1]),float(road_spawn[2]),float(road_spawn[3]),powertrain_candidate)
+        loaded=world.load_road_preview(payload,checksum,speed,assist,float(road_spawn[0]),float(road_spawn[1]),float(road_spawn[2]),float(road_spawn[3]),powertrain_candidate,rear_preload_mm/1000.0,candidate_abs)
     else:
         loaded=world.load_ground(payload,checksum,speed,assist)
     if not loaded:

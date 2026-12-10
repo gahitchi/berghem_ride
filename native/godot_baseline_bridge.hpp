@@ -12,7 +12,7 @@ protected:
     static void _bind_methods();
 public:
     bool load_ground(const godot::PackedByteArray& data,const godot::String& sha,double speed,bool assist);
-    bool load_road_preview(const godot::PackedByteArray& data,const godot::String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate=false);
+    bool load_road_preview(const godot::PackedByteArray& data,const godot::String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true);
     bool step_ticks(int64_t expected_tick,int count,double steer,double throttle,double front,double rear,int gear,double clutch,bool powered=true,bool kill_enabled=true,bool starter=false,bool stand_down=false);
     godot::Dictionary snapshot() const;
     godot::Ref<godot::ArrayMesh> render_ground() const;

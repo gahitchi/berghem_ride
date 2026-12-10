@@ -22,6 +22,7 @@
 #include "zontes_powertrain_candidate.hpp"
 #include "zontes_thermal_candidate.hpp"
 #include "zontes_ignition_candidate.hpp"
+#include "zontes_chassis_candidate.hpp"
 #include <algorithm>
 #include <cmath>
 #include <array>
@@ -109,6 +110,9 @@ class Baseline {
     unsigned gear_command{};
     br::zontes_candidate::ThermalState thermal;
     br::zontes_candidate::IgnitionState ignition;
+    br::zontes_candidate::ChassisSetup chassis_setup{};
+    br::zontes_candidate::AbsController abs_controller;
+    bool abs_enabled{};
     MotorcycleController* controller(){return static_cast<MotorcycleController*>(constraint->GetController());}
     void clear(){
         if(listening)system.RemoveStepListener(constraint.GetPtr());
@@ -118,7 +122,7 @@ class Baseline {
         for(const auto body:{bike,ground})if(!body.IsInvalid()){bi.RemoveBody(body);bi.DestroyBody(body);}
     }
 public:
-    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false):lean_assist(assist),candidate_powertrain(powertrain_candidate){
+    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true):lean_assist(assist),candidate_powertrain(powertrain_candidate),abs_enabled(powertrain_candidate&&use_abs){
         if(candidate_powertrain&&!road)throw std::invalid_argument("candidate powertrain requires road preview");
         if(!std::isfinite(speed)||speed<0||speed>20)throw std::invalid_argument("invalid initial speed");
         br::validate_diagnostic_mesh(mesh);
@@ -130,6 +134,7 @@ public:
             for(auto b:mesh.bounds)if(std::abs(b)>10000.)throw std::invalid_argument("road preview extent budget");
         }else if(mesh.version!=2||mesh.origin.east!=0||mesh.origin.north!=0||mesh.origin.height!=0)
             throw std::invalid_argument("synthetic v2 local mesh required");
+        if(candidate_powertrain)chassis_setup=br::zontes_candidate::chassis_setup(zontes_running_mass+zontes_rider_mass,zontes_front_radius,zontes_rear_radius,rear_preload_m);
         const float model_wheelbase=candidate_powertrain?zontes_wheelbase:wheelbase;
         const float front_radius=candidate_powertrain?zontes_front_radius:radius;
         const float rear_radius=candidate_powertrain?zontes_rear_radius:radius;
@@ -209,6 +214,16 @@ public:
                 w->mMaxSteerAngle=is_front?35.f*JPH_PI/180.f:0.f;
                 w->mMaxBrakeTorque=is_front?100.f:0.f;
                 w->mMaxHandBrakeTorque=is_front?0.f:60.f;
+                if(candidate_powertrain){
+                    const auto& s=is_front?chassis_setup.front:chassis_setup.rear;
+                    w->mSuspensionMinLength=static_cast<float>(s.min_m);
+                    w->mSuspensionMaxLength=static_cast<float>(s.max_m);
+                    w->mSuspensionPreloadLength=static_cast<float>(s.preload_m);
+                    w->mSuspensionSpring=SpringSettings(ESpringMode::StiffnessAndDamping,
+                        static_cast<float>(s.rate_n_m),static_cast<float>(s.damping_ns_m));
+                    w->mMaxBrakeTorque=is_front?static_cast<float>(chassis_setup.front_brake_nm):0.f;
+                    w->mMaxHandBrakeTorque=is_front?0.f:static_cast<float>(chassis_setup.rear_brake_nm);
+                }
                 w->mInertia=.5f*(is_front?10.f:12.f)*w->mRadius*w->mRadius;
                 w->mAngularDamping=0;
             };
@@ -282,8 +297,26 @@ public:
             // Starter supplies mechanical torque directly to Jolt's crank.
             if(action.starter_nm>0.)engine.ApplyTorque(static_cast<float>(action.starter_nm),dt);
         }
+        double front=in.front,rear=in.rear;
+        if(candidate_powertrain){
+            const auto v=system.GetBodyInterface().GetLinearVelocity(bike);
+            abs_controller.arm(in.powered,abs_enabled,std::hypot(v.GetX(),v.GetZ()));
+            for(unsigned i=0;i<2;++i){
+                const auto* w=constraint->GetWheel(i);
+                const bool contact=tick>0&&w->HasContact();
+                double speed_at_wheel=0.;
+                if(contact){
+                    const auto rel=constraint->GetVehicleBody()->GetPointVelocity(w->GetContactPosition())-w->GetContactPointVelocity();
+                    speed_at_wheel=rel.Dot(w->GetContactLongitudinal());
+                }
+                const double wheel_speed=w->GetAngularVelocity()*w->GetSettings()->mRadius;
+                const auto applied=abs_controller.modulate(i,contact,speed_at_wheel,wheel_speed,i==0?in.front:in.rear,dt);
+                if(i==0)front=applied;else rear=applied;
+            }
+        }
+        // Jolt alone owns tyre forces, brake impulses and load transfer.
         controller()->SetDriverInput(static_cast<float>(acceleration),static_cast<float>(-in.steer),
-            static_cast<float>(in.front),static_cast<float>(in.rear));
+            static_cast<float>(front),static_cast<float>(rear));
         controller()->GetTransmission().Set(static_cast<int>(in.gear),static_cast<float>(in.clutch));
         const auto e=system.Update(dt,1,&temp,&jobs);
         if(e!=EPhysicsUpdateError::None)throw std::runtime_error("baseline Jolt update failed");
@@ -303,6 +336,9 @@ public:
     bool uses_candidate_powertrain() const{return candidate_powertrain;}
     const br::zontes_candidate::ThermalState& thermal_state() const{return thermal;}
     const br::zontes_candidate::IgnitionState& ignition_state() const{return ignition;}
+    const br::zontes_candidate::ChassisSetup& suspension_setup() const{return chassis_setup;}
+    const br::zontes_candidate::AbsController& abs_state() const{return abs_controller;}
+    bool candidate_abs_enabled() const{return abs_enabled;}
     Snapshot snapshot(){
         const auto& bi=system.GetBodyInterface();
         const auto q=bi.GetRotation(bike);

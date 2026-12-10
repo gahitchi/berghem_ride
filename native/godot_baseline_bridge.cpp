@@ -15,7 +15,7 @@ Dictionary pose(const br_baseline::Pose& p){
 namespace br {
 void BRJoltBike::_bind_methods(){
     ClassDB::bind_method(D_METHOD("load_ground","data","sha","speed","assist"),&BRJoltBike::load_ground);
-    ClassDB::bind_method(D_METHOD("load_road_preview","data","sha","speed","assist","rear_x","rear_z","forward_x","forward_z","powertrain_candidate"),&BRJoltBike::load_road_preview,DEFVAL(false));
+    ClassDB::bind_method(D_METHOD("load_road_preview","data","sha","speed","assist","rear_x","rear_z","forward_x","forward_z","powertrain_candidate","rear_preload_m","use_abs"),&BRJoltBike::load_road_preview,DEFVAL(false),DEFVAL(.010),DEFVAL(true));
     ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","throttle","front","rear","gear","clutch","powered","kill_enabled","starter","stand_down"),&BRJoltBike::step_ticks,DEFVAL(true),DEFVAL(true),DEFVAL(false),DEFVAL(false));
     ClassDB::bind_method(D_METHOD("snapshot"),&BRJoltBike::snapshot);
     ClassDB::bind_method(D_METHOD("render_ground"),&BRJoltBike::render_ground);
@@ -30,13 +30,13 @@ bool BRJoltBike::load_ground(const PackedByteArray& data,const String& sha,doubl
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Baseline load rejected: ")+String(e.what()));return false;}
 }
-bool BRJoltBike::load_road_preview(const PackedByteArray& data,const String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate){
+bool BRJoltBike::load_road_preview(const PackedByteArray& data,const String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate,double rear_preload_m,bool use_abs){
     world_.reset();faulted_=false;
     try{
         mesh_=decode_checked_payload(data,sha);
         const br_baseline::RoadSpawn spawn{rear_x,rear_z,forward_x,forward_z};
         ensure_jolt_runtime();
-        world_=std::make_unique<br_baseline::Baseline>(mesh_,speed,assist,&spawn,powertrain_candidate);
+        world_=std::make_unique<br_baseline::Baseline>(mesh_,speed,assist,&spawn,powertrain_candidate,rear_preload_m,use_abs);
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Road preview load rejected: ")+String(e.what()));return false;}
 }
@@ -73,6 +73,29 @@ Dictionary BRJoltBike::snapshot() const{
             geometry["loaded_radius_measured"]=false;
             geometry["production_admitted"]=false;
             d["geometry_candidate"]=geometry;
+            const auto& setup=world_->suspension_setup();
+            const auto& abs=world_->abs_state();
+            Dictionary chassis_candidate;
+            chassis_candidate["abs_enabled"]=world_->candidate_abs_enabled();
+            chassis_candidate["abs_armed"]=abs.armed;
+            chassis_candidate["calibrated"]=false;
+            Array axles;
+            for(unsigned axle=0;axle<2;++axle){
+                const auto& spring=axle==0?setup.front:setup.rear;
+                const auto& channel=abs.channel[axle];
+                Dictionary a;
+                a["min_m"]=spring.min_m;a["max_m"]=spring.max_m;
+                a["preload_m"]=spring.preload_m;a["rate_n_m"]=spring.rate_n_m;
+                a["damping_ns_m"]=spring.damping_ns_m;
+                a["compression_from_droop_m"]=spring.max_m-s.wheels[axle].suspension;
+                a["brake_capacity_nm"]=axle==0?setup.front_brake_nm:setup.rear_brake_nm;
+                a["brake_demand"]=axle==0?s.command.front:s.command.rear;
+                a["brake_applied"]=channel.applied;a["abs_evaluated"]=channel.evaluated;
+                a["braking_slip"]=channel.slip;a["abs_intervening"]=channel.intervening;
+                axles.append(a);
+            }
+            chassis_candidate["axles"]=axles;
+            d["chassis_candidate"]=chassis_candidate;
             const auto& i=world_->ignition_state();
             Dictionary electrical;
             electrical["engine_running"]=i.firing;electrical["powered"]=i.powered;

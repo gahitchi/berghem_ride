@@ -124,7 +124,7 @@ func _wheel(root: MeshInstance3D,front: bool,model_radius: float,model_width: fl
             var outer:=Vector3(cos(a+side*.12)*.207,side*.025,sin(a+side*.12)*.207)
             var inner:=Vector3(cos(a)*.045,side*.025,sin(a)*.045)
             _fixed_link(root,inner,outer,.012,black)
-    var disc_radius:=.15 if front else .11
+    var disc_radius:=.15 if front else (.115 if model_width>.12 else .11)
     _cylinder(root,Vector3(0,.045,0),disc_radius,.006,metal)
     _cylinder(root,Vector3(0,.051,0),.052,.008,black)
 

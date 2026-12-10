@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "target": "2024 Italian ZT125-U",
+  "primary_documentary_reference": "profiles/bikes/zontes-zt125-u-2024-italian-manual.json",
+  "corroborating_sources": [
+    {
+      "url": "https://zontesmotos.es/modelo/u125-lcd/",
+      "scope": "Spanish LCD model; corroboration, not Italian year-specific BOM",
+      "front_disc_m": 0.3,
+      "rear_disc_m": 0.23,
+      "front_caliper_pistons": 2,
+      "front_suspension": "inverted fork",
+      "rear_suspension": "monoshock",
+      "abs": "dual channel"
+    },
+    {
+      "url": "https://clicmotor.it/index.php/telaio/zontes-zt125-u-125-mono-ammortizzatore-posteriore-interasse-320-mm-2020-2025-ld3pdj6a9r-MT-ZT125-0125",
+      "scope": "used component listing 2020–2025; unverified exact fitment",
+      "reported_eye_to_eye_m": 0.32
+    },
+    {
+      "url": "https://www.manualslib.com/manual/2149168/Zontes-Zt125-U.html?page=29",
+      "scope": "earlier U service parts",
+      "rear_disc_m": 0.23,
+      "rear_abs_ring_teeth": 60
+    }
+  ],
+  "candidate": {
+    "travel_m": [
+      0.12,
+      0.11
+    ],
+    "reference_sag_m": [
+      0.04,
+      0.035
+    ],
+    "base_preload_m": [
+      0.005,
+      0.01
+    ],
+    "rear_preload_range_m": [
+      0,
+      0.03
+    ],
+    "reference_axle_mass_fraction": [
+      0.5,
+      0.5
+    ],
+    "damping_ratio": [
+      0.55,
+      0.65
+    ],
+    "brake_capacity_formula": "mass*g*nominal_radius*[.80,.45]",
+    "abs_release_slip": 0.15,
+    "abs_recover_slip": 0.08,
+    "release_scale_per_s": 12,
+    "recover_scale_per_s": 4,
+    "activation_speed_kmh": 5,
+    "status": "engineering assumptions; no OEM calibration"
+  },
+  "unresolved": [
+    "actual fork travel and shock stroke",
+    "shock motion ratio and spring rates",
+    "rake/trail and static load distribution",
+    "hydraulic leverage and pad friction",
+    "ABS tone ring mapping and ECU control law",
+    "tyre loaded radius and combined slip"
+  ],
+  "production_admitted": false
+}
