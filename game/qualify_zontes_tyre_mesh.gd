@@ -49,7 +49,9 @@ func _check_tyre(front: bool) -> void:
         good=good and face.length_squared()>1.e-16
         signed_volume-=vertices[a].dot(vertices[b].cross(vertices[c]))/6.0
         var unit_face:=face.normalized()
-        min_corner_dot=minf(min_corner_dot,minf(unit_face.dot(normals[a]),minf(unit_face.dot(normals[b]),unit_face.dot(normals[c])))
+        min_corner_dot=minf(min_corner_dot,unit_face.dot(normals[a]))
+        min_corner_dot=minf(min_corner_dot,unit_face.dot(normals[b]))
+        min_corner_dot=minf(min_corner_dot,unit_face.dot(normals[c]))
         for pair in [[a,b],[b,c],[c,a]]:
             var key:=Vector2i(mini(pair[0],pair[1]),maxi(pair[0],pair[1]))
             edges[key]=int(edges.get(key,0))+1
