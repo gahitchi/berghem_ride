@@ -90,6 +90,95 @@
         "front_abs_ring": "1274200-058000",
         "u_front_rim": "1091200-032000"
       }
+    },
+    {
+      "source": "https://www.dauto.ch/en/typenscheine/6zb118-zontes-zt125",
+      "scope": "Swiss ASTRA type-approval record reproduced by third-party site, 6ZB118; aggregates U, U1, G and other variants; not primary certificate",
+      "values": {
+        "engine_type": "ZT152MI-A",
+        "eu_type_approval_family": "e9*168/2013-2020/1694*11631",
+        "gear_count": 6,
+        "peak_power_kw": 10.8,
+        "peak_power_rpm": 9000,
+        "peak_torque_nm": 13,
+        "peak_torque_rpm": 7000,
+        "reported_final_drive_ratio": 3.29,
+        "wheelbase_family_min_m": 1.355,
+        "wheelbase_family_max_m": 1.373,
+        "reported_mechanical_top_speed_km_h": 99,
+        "abs_present": true
+      },
+      "status": "exclude_from_target_calibration_until_variant_reconciled"
+    },
+    {
+      "source": "https://zontes.co.uk/wp-content/uploads/2021/04/ZT125-U1%20User%27s%20Manual%20Euro%205.pdf#page=45",
+      "scope": "Earlier UK U1 Euro 5 manual, printed page 43, 125cc table; extracted text only, PDF screenshot unavailable; unclear translation of forward gear",
+      "values": {
+        "gear_count": 6,
+        "gear_1_ratio": 2.917,
+        "gear_2_ratio": 1.938,
+        "gear_3_ratio": 1.474,
+        "gear_4_ratio": 1.238,
+        "gear_5_ratio": 1.043,
+        "gear_6_ratio": 0.92,
+        "reported_forward_gear_ratio": 3.333,
+        "peak_power_kw": 10.8,
+        "front_tire": "110/70-17",
+        "rear_tire": "130/70-17",
+        "cylinder_bore_mm": 52,
+        "stroke_mm": 58.7,
+        "compression_ratio": 12.5
+      },
+      "status": "exclude_from_target_calibration_until_variant_reconciled"
+    },
+    {
+      "source": "https://www.jtsprockets.com/catalogue/model/s6536/",
+      "scope": "JT aftermarket application catalogue 2024–2026 U ABS Euro 5; lists 43 teeth, replacement available size 46; front unspecified; not OEM confirmation",
+      "values": {
+        "rear_sprocket_teeth": 43,
+        "chain_pitch_designation": "520"
+      },
+      "status": "provisional_not_admitted"
+    },
+    {
+      "source": "https://www.jtsprockets.com/catalogue/model/s6535/",
+      "scope": "JT aftermarket application catalogue 2021–2023 U ABS; older model years",
+      "values": {
+        "front_sprocket_teeth": 14,
+        "rear_sprocket_teeth": 46,
+        "chain_pitch_designation": "520",
+        "chain_links": 112,
+        "reported_final_drive_ratio": 3.29
+      },
+      "status": "exclude_from_target_calibration_until_variant_reconciled"
+    },
+    {
+      "source": "https://www.jtsprockets.com/catalogue/model/s6537/",
+      "scope": "JT aftermarket application catalogue 2020–2026 U1 ABS; not U variant, front unspecified",
+      "values": {
+        "rear_sprocket_teeth": 44,
+        "chain_pitch_designation": "520"
+      },
+      "status": "exclude_from_target_calibration_until_variant_reconciled"
+    },
+    {
+      "source": "https://www.genialmotor.it/en/pbr-chain-kit-with-rear-and-front-sprockets-14-46-520-pbr-zontes-zt-125-u-2021-2025-464008.html",
+      "scope": "Retail aftermarket kit application 2021–2025 U; fitment only, not stock gearing",
+      "values": {
+        "front_sprocket_teeth": 14,
+        "rear_sprocket_teeth": 46,
+        "chain_pitch_designation": "520"
+      },
+      "status": "exclude_from_target_calibration_until_variant_reconciled"
+    },
+    {
+      "source": "https://www.moto.it/listino/zontes/zt125-u/zt125-u-2020-26/nlxr4N",
+      "scope": "Italian secondary multi-year 2020–2026 listing; not exact 2024 variant",
+      "values": {
+        "wheelbase_m": 1.38,
+        "mass_in_running_order_kg": 138
+      },
+      "status": "exclude_from_target_calibration_until_variant_reconciled"
     }
   ],
   "unresolved": [
@@ -105,7 +194,10 @@
     "rear brake disc diameter: older service manual 230 mm vs Swiss 2024 catalogue 220 mm",
     "seat height and tank capacity: different market specifications",
     "target homologation/model variant and exact part revision",
-    "peak power rpm confirmation and full torque curve"
+    "peak power rpm confirmation and full torque curve",
+    "2024 U rear sprocket: JT model-specific 43 vs earlier U 46 and broad aftermarket fitment 46; 2024 front count not supplied by JT",
+    "U1 manual gear ratios require target gearbox equivalence; ambiguous forward gear 3.333 must not be interpreted as primary reduction without corroboration",
+    "Swiss approval family spans several variants; obtain exact type/variant/version and extension from target certificate before mapping"
   ],
   "notes": "Dry mass and running-order mass are different definitions, not a direct contradiction. No provisional observations are copied into runnable profile. Catalogue mass has no documented loading convention; do not relabel as curb mass. Nominal tire geometry is not loaded rolling radius. Peak torque and peak power do not define a torque curve."
 }
