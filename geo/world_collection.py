@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 import shutil
 import re
+import struct
 from geo.world_mesh import Mesh,encode,decode,sha256,publish,MAX_PAYLOAD
 MAX_MESHES=128
 MAX_VERTICES=750000
@@ -55,9 +56,40 @@ def xyz(mesh,v):
     e,n,h=mesh.origin
     return (e+v[0],h+v[1],-n+v[2])
 
-def rebase(mesh,origin):
+def f32(value):
+    return struct.unpack("<f",struct.pack("<f",value))[0]
+
+def road_source_vertices(mesh,manifest):
+    # Reconstruct from the original f64 survey coordinates, not already
+    # quantized per-feature coordinates. Verify every original vertex first.
+    rows=manifest["source_vertex_table"]
+    table={}
+    for row in rows:
+        key=row["source_key"];p=row["source_xyz"]
+        if type(key) is not int or key in table or len(p)!=3 or not all(math.isfinite(x) for x in p):
+            raise ValueError("invalid original road vertex table")
+        table[key]=tuple(p)
+    seen=set()
+    e,n,h=mesh.origin
+    for v in mesh.vertices:
+        key=v[3]
+        if key in seen or key not in table:
+            raise ValueError("invalid original road vertex key")
+        seen.add(key)
+        x,y,z=table[key]
+        if tuple(v[:3])!=(f32(x-e),f32(z-h),f32(n-y)):
+            raise ValueError("original road vertex encoding mismatch")
+    if seen!=set(table):
+        raise ValueError("original road vertex table incomplete")
+    return table
+
+def rebase(mesh,origin,road_manifest=None):
     e,n,h=origin
-    vertices=tuple((p[0]-e,p[1]-h,p[2]+n,v[3]) for v in mesh.vertices for p in (xyz(mesh,v),))
+    if road_manifest is None:
+        vertices=tuple((p[0]-e,p[1]-h,p[2]+n,v[3]) for v in mesh.vertices for p in (xyz(mesh,v),))
+    else:
+        source=road_source_vertices(mesh,road_manifest)
+        vertices=tuple((x-e,z-h,n-y,v[3]) for v in mesh.vertices for x,y,z in (source[v[3]],))
     if any(abs(x)>MAX_EXTENT for v in vertices for x in v[:3]):
         raise ValueError("collection extent budget exceeded")
     data=encode(Mesh(origin,vertices,mesh.triangles,mesh.version))
@@ -140,7 +172,7 @@ def road_check(parts):
             j=int(j0)
             if j<=i:continue
             intersection=g.intersection(footprints[j])
-            if intersection.area>0:raise ValueError("unresolved road overlap: "+parts[i]["name"]+" / "+parts[j]["name"])
+            if intersection.area>0:raise ValueError("unresolved quantized road overlap: "+parts[i]["name"]+" / "+parts[j]["name"]+f" ({intersection.area:.12g} m2)")
             if not intersection.is_empty:touching+=1
     return dict(positive_area_overlaps=0,touching_part_pairs=touching,road_seams_verified=False,
         vertical_relationship_verified=False)
@@ -162,7 +194,7 @@ def assemble(directories,output):
     # Integer local origin, one quantization shared by both consumers.
     origin=(math.floor(parts[0]["mesh"].origin[0]),math.floor(parts[0]["mesh"].origin[1]),0.)
     for p in parts:
-        p["rebased_payload"],p["rebased"],p["error"]=rebase(p["mesh"],origin)
+        p["rebased_payload"],p["rebased"],p["error"]=rebase(p["mesh"],origin,p["manifest"] if family[0]=="road" else None)
     checks=terrain_check(parts) if family[0]=="terrain" else road_check(parts)
     output=Path(output);output.parent.mkdir(parents=True,exist_ok=True);output.mkdir()
     rows=[]

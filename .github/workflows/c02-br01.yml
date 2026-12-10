@@ -5,6 +5,8 @@ on:
       - 'geo/br01_corridor.py'
       - 'geo/road_mesh.py'
       - 'geo/road_seams.py'
+      - 'geo/world_collection.py'
+      - 'tests/test_road_rebase.py'
       - 'geo/br01_compile_receipt.py'
       - 'geo/br01_preview.py'
       - 'geo/dbgt_probe.py'
@@ -40,6 +42,7 @@ jobs:
         if: steps.source.outcome == 'success'
         run: |
           set -o pipefail
+          .venv-geo/bin/python -m unittest discover -s tests -p test_road_rebase.py -v
           .venv-geo/bin/python -m geo.br01_preview --self-test
           .venv-geo/bin/python -m geo.br01_preview --named cache/san-vigilio/streets.json --junction cache/route-topology/junction.json --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --output output/mura-preview 2>&1 | tee receipts/preview.log
       - name: Compile selected source polygons

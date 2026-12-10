@@ -14,7 +14,7 @@ import struct
 import shapely
 from shapely.geometry import LineString,Polygon
 from shapely.strtree import STRtree
-from geo.world_collection import read_bounded,read_part,DBGT,sha256
+from geo.world_collection import read_bounded,read_part,DBGT,sha256,road_source_vertices
 
 MAX_PARTS=512
 MAX_EDGES=100000
@@ -47,23 +47,10 @@ def metadata(m):
 
 def edges(part,origin):
     mesh=part["mesh"];m=part["manifest"]
-    table=m["source_vertex_table"]
     rings=m["ring_source_keys"]
-    by_key={}
-    for row in table:
-        key=row["source_key"];p=row["source_xyz"]
-        if type(key) is not int or key in by_key or len(p)!=3 or not all(math.isfinite(x) for x in p):
-            raise ValueError("invalid source vertex table")
-        by_key[key]=tuple(p)
-    canonical={}
-    for v in mesh.vertices:
-        key=v[3]
-        if key not in by_key or key in canonical:raise ValueError("invalid canonical source key")
-        p=by_key[key]
-        expected=(f32(p[0]-mesh.origin[0]),f32(p[2]-mesh.origin[2]),f32(mesh.origin[1]-p[1]))
-        if tuple(v[:3])!=expected:raise ValueError("source vertex differs from canonical encoding")
-        canonical[key]=local_xyz(mesh,v,origin)
-    if set(canonical)!=set(by_key):raise ValueError("incomplete source vertex table")
+    by_key=road_source_vertices(mesh,m)
+    # Match the collection's single quantization from f64 source coordinates.
+    canonical={k:(p[0]-origin[0],p[2]-origin[2],origin[1]-p[1]) for k,p in by_key.items()}
     counts=Counter(tuple(sorted((mesh.vertices[t[i]][3],mesh.vertices[t[(i+1)%3]][3]))) for t in mesh.triangles for i in range(3))
     expected=set();result=[]
     for ri,ring in enumerate(rings):
@@ -99,7 +86,7 @@ def interpolate(a,b,p):
     return t,a[1]+t*(b[1]-a[1])
 
 def candidate_coordinates(edge,t):
-    # Matches world_collection.rebase arithmetic followed by float32 encoding.
+    # Matches world_collection.rebase's source-coordinate float32 encoding.
     a,b=edge["ca"],edge["cb"]
     qa=tuple(f32(v) for v in a);qb=tuple(f32(v) for v in b)
     return tuple(qa[i]+t*(qb[i]-qa[i]) for i in range(3))
