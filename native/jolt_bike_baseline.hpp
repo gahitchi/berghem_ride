@@ -173,7 +173,11 @@ public:
             cs->mEngine.mAngularDamping=static_cast<float>(p.viscous_drag_nm_s/p.inertia_kg_m2);
             cs->mTransmission.mMode=ETransmissionMode::Manual;
             cs->mTransmission.mGearRatios.clear();
-            for(const auto ratio:p.gear_ratios)cs->mTransmission.mGearRatios.push_back(static_cast<float>(ratio));
+            // Jolt has no separate primary stage in its transmission settings.
+            // Fold it into the gearbox ratios here, leaving the chain ratio
+            // in the rear differential exactly once.
+            for(unsigned gear=1;gear<=p.gear_ratios.size();++gear)
+                cs->mTransmission.mGearRatios.push_back(static_cast<float>(p.crank_to_gearbox_output(gear)));
             cs->mTransmission.mReverseGearRatios.clear();
             cs->mTransmission.mClutchStrength=static_cast<float>(p.clutch_damping_nm_s);
             cs->mDifferentials.resize(1);

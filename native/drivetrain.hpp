@@ -11,17 +11,27 @@ struct DriveParameters {
     double idle_rad_s{160}, redline_rad_s{1050}, idle_gain_nm_s{.12}, idle_limit_nm{3};
     double clutch_capacity_nm{13}, clutch_damping_nm_s{.5};
     double stall_rad_s{40}, restart_rad_s{65}, starter_cutoff_rad_s{120}, starter_torque_nm{5};
-    double final_ratio{3.0};
+    // Separate crank-to-gearbox primary reduction from the final chain drive.
+    // Unity preserves the existing synthetic rig. The real Zontes primary
+    // reduction is unknown and must not be inferred from this default.
+    double primary_ratio{1.0}, final_ratio{3.0};
     std::array<double,6> gear_ratios{3.0,2.1,1.55,1.25,1.05,.90};
     void validate() const {
         auto positive=[](double x){return std::isfinite(x)&&x>0;};
         for(double x:{inertia_kg_m2,peak_torque_nm,viscous_drag_nm_s,idle_rad_s,
             redline_rad_s,idle_gain_nm_s,idle_limit_nm,clutch_capacity_nm,clutch_damping_nm_s,
-            stall_rad_s,restart_rad_s,starter_cutoff_rad_s,starter_torque_nm,final_ratio})
+            stall_rad_s,restart_rad_s,starter_cutoff_rad_s,starter_torque_nm,primary_ratio,final_ratio})
             if(!positive(x))throw std::invalid_argument("invalid drivetrain parameter");
         if(!(stall_rad_s<restart_rad_s&&restart_rad_s<starter_cutoff_rad_s&&starter_cutoff_rad_s<idle_rad_s&&idle_rad_s<redline_rad_s))throw std::invalid_argument("invalid engine speed range");
-        for(double x:gear_ratios)if(!positive(x)||!positive(x*final_ratio))
+        for(double x:gear_ratios)if(!positive(x)||!positive(primary_ratio*x)||!positive(primary_ratio*x*final_ratio))
             throw std::invalid_argument("invalid gear ratio");
+    }
+    double crank_to_gearbox_output(unsigned gear) const {
+        if(gear>gear_ratios.size())throw std::invalid_argument("invalid gear");
+        return gear?primary_ratio*gear_ratios[gear-1]:0.;
+    }
+    double crank_to_wheel(unsigned gear) const {
+        return crank_to_gearbox_output(gear)*final_ratio;
     }
 };
 struct DriveState {double engine_rad_s{160}; unsigned gear{0}; bool firing{true},ignition{true};};
@@ -54,7 +64,7 @@ inline DriveResult evaluate_drive(const DriveParameters& p,const DriveState& s,c
     o.next.gear=in.gear;o.next.ignition=in.ignition;
     o.starter_requested=in.starter;
     o.throttle=in.throttle;o.clutch_engagement=in.clutch_engagement;o.wheel_forward_rad_s=in.wheel_forward_rad_s;
-    o.ratio=in.gear?p.final_ratio*p.gear_ratios[in.gear-1]:0;
+    o.ratio=p.crank_to_wheel(in.gear);
     const double w=s.engine_rad_s;
     const bool firing=in.ignition&&s.firing&&w>=p.stall_rad_s;
     const double shape=std::max(0.,1.-std::pow((w/p.redline_rad_s-.55)/.65,2));
