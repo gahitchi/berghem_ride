@@ -136,34 +136,39 @@ def capture(output, name, command, evaluator, timeout):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--build",type=Path,required=True)
-    p.add_argument("--mesh",type=Path,required=True)
+    p.add_argument("--mesh",type=Path)
+    p.add_argument("--scope",choices=("all","standalone","vehicle"),default="all")
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--timeout",type=int,default=60)
     a=p.parse_args()
     require(1<=a.timeout<=600,"invalid timeout")
-    build=a.build.resolve();mesh=a.mesh.resolve();out=a.output.resolve()
-    require(mesh.is_file(),"mesh missing")
+    build=a.build.resolve();mesh=a.mesh.resolve() if a.mesh else None;out=a.output.resolve()
+    if a.scope!="standalone":
+        require(mesh is not None and mesh.is_file(),"mesh missing")
     out.mkdir(parents=True,exist_ok=False)
     report={"schema":1,"scope":"synthetic_comparison", "platform":platform.platform(),
-            "machine":platform.machine(),"python":sys.version,"mesh_sha256":sha(mesh),
+            "machine":platform.machine(),"python":sys.version,"mesh_sha256":sha(mesh) if mesh else None,
+            "requested_scope":a.scope,
             "gameplay_verified":False,"zontes_admitted":False,
             "phone_performance_verified":False,"runs":{}}
     def run(name,exe,args,fn):
         report["runs"][name]=capture(out,name,[build/exe,*args],fn,a.timeout)
-    run("tire_240","br_chrono_tire_probe",[],lambda r:tire(r,False))
-    run("tire_480","br_chrono_tire_probe",["--fine"],lambda r:tire(r,True))
-    run("drive","br_drive_probe",[],drive)
-    run("balance","br_balance_probe",[],balance)
-    for name,steer,front,rear in [("coast",0,0,0),("turn",.1,0,0),("brake",0,.4,.4)]:
-        common=[mesh,"240","8",str(steer),"0",str(front),str(rear)]
-        for assisted in (False,True):
-            run("jolt_"+name+("_assist" if assisted else "_raw"),"br_jolt_bike_runner",
-                [*common,"0","0",*(["--lean-assist"] if assisted else [])],
-                lambda r:bike(r,"jolt_vehicle_comparison",240))
-        run("rig_"+name,"br_rig_runner",
-            [*common,"--rounded-tread","--drivetrain","--rider-body","--rider-feet","--rider-balance"],
-            lambda r:bike(r,"synthetic_mechanical_rig",240))
-    report["all_trace_checks_pass"]=all(r["status"]=="trace_checks_pass" for r in report["runs"].values())
+    if a.scope!="vehicle":
+        run("tire_240","br_chrono_tire_probe",[],lambda r:tire(r,False))
+        run("tire_480","br_chrono_tire_probe",["--fine"],lambda r:tire(r,True))
+        run("drive","br_drive_probe",[],drive)
+        run("balance","br_balance_probe",[],balance)
+    if a.scope!="standalone":
+        for name,steer,front,rear in [("coast",0,0,0),("turn",.1,0,0),("brake",0,.4,.4)]:
+            common=[mesh,"240","8",str(steer),"0",str(front),str(rear)]
+            for assisted in (False,True):
+                run("jolt_"+name+("_assist" if assisted else "_raw"),"br_jolt_bike_runner",
+                    [*common,"0","0",*(["--lean-assist"] if assisted else [])],
+                    lambda r:bike(r,"jolt_vehicle_comparison",240))
+            run("rig_"+name,"br_rig_runner",
+                [*common,"--rounded-tread","--drivetrain","--rider-body","--rider-feet","--rider-balance"],
+                lambda r:bike(r,"synthetic_mechanical_rig",240))
+    report["all_trace_checks_pass"]=bool(report["runs"]) and all(r["status"]=="trace_checks_pass" for r in report["runs"].values())
     (out/"report.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n",encoding="utf-8")
     print(json.dumps({"report":str(out/"report.json"),"all_trace_checks_pass":report["all_trace_checks_pass"]}))
     return 0 if report["all_trace_checks_pass"] else 1

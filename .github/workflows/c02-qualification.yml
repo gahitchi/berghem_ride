@@ -1,0 +1,68 @@
+name: C02 candidate qualification
+on:
+  push:
+    branches: [c02/metric-world-foundation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  standalone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p receipts && git rev-parse HEAD > receipts/commit.txt
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBR_JOLT=OFF -DBR_GODOT=OFF
+      - run: cmake --build build --parallel 2
+      - run: ctest --test-dir build --output-on-failure
+      - run: python3 tools/upstream_audit.py self-test
+      - run: python3 tools/compare_physics.py --scope standalone --build build --output receipts/standalone
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c02-standalone
+          path: receipts/
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p receipts && git rev-parse HEAD > receipts/commit.txt
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBR_JOLT=ON -DBR_GODOT=ON
+      - name: Native comparison executables
+        id: native_build
+        run: cmake --build build --target br_jolt_bike_runner br_rig_runner --parallel 2
+      - name: Generate engineering ground
+        id: ground
+        if: always() && steps.native_build.outcome == 'success'
+        run: python3 -m geo.engineering_ground --output output/engineering-ground > receipts/ground.json
+      - name: Vehicle traces
+        if: always() && steps.ground.outcome == 'success'
+        run: python3 tools/compare_physics.py --scope vehicle --build build --mesh output/engineering-ground/mesh.brmesh --output receipts/vehicle
+      - name: Build native Godot bridge
+        id: bridge
+        if: always() && steps.native_build.outcome == 'success'
+        run: cmake --build build --target br_extension --parallel 2
+      - name: Fetch and verify Godot 4.4.1
+        id: godot
+        if: always() && steps.bridge.outcome == 'success' && steps.ground.outcome == 'success'
+        run: |
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o godot.zip
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/SHA512-SUMS.txt -o SHA512-SUMS.txt
+          python3 -c 'from pathlib import Path; n="Godot_v4.4.1-stable_linux.x86_64.zip"; rows=[x.split() for x in Path("SHA512-SUMS.txt").read_text().splitlines() if x.strip()]; hits=[r[0] for r in rows if len(r)==2 and r[1].lstrip("*")==n]; assert len(hits)==1 and len(hits[0])==128; print(hits[0]+"  godot.zip")' > receipts/godot-checksum.txt
+          sha512sum -c receipts/godot-checksum.txt
+          unzip -q godot.zip
+          chmod +x Godot_v4.4.1-stable_linux.x86_64
+      - name: Native bridge parity
+        if: always() && steps.godot.outcome == 'success'
+        run: |
+          set -o pipefail
+          ./build/br_jolt_bike_runner output/engineering-ground/mesh.brmesh 240 8 .1 0 0 0 0 0 --lean-assist > receipts/parity-native.jsonl
+          timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --editor --import 2>&1 | tee receipts/import.log
+          timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --script res://qualify_jolt_bike.gd -- "$PWD/output/engineering-ground" "$PWD/receipts/parity-godot.json" 2>&1 | tee receipts/bridge.log
+          python3 tools/compare_jolt_bridge.py receipts/parity-native.jsonl receipts/parity-godot.json --output receipts/bridge-parity.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c02-runtime
+          path: receipts/
