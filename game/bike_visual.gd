@@ -5,6 +5,7 @@ extends RefCounted
 ## Chassis local +Z forward, +X left, +Y up; wheel local +Y axle.
 const Cluster = preload("res://zontes_lcd.gd")
 const BrakeAssets = preload("res://zontes_brake_assets.gd")
+const TyreMesh = preload("res://zontes_tyre_mesh.gd")
 var body: MeshInstance3D
 var cluster: Control
 var helmet: MeshInstance3D
@@ -108,15 +109,21 @@ func _torus(parent: Node3D,inner: float,outer: float,width: float,m: Material) -
     node.scale.y=width/(outer-inner)
     return node
 
-func _wheel(root: MeshInstance3D,front: bool,model_radius: float,model_width: float,disc: Node3D=null) -> void:
+func _wheel(root: MeshInstance3D,front: bool,model_radius: float,model_width: float,disc: Node3D=null,zontes_candidate: bool=false) -> void:
     root.mesh=null
     # Remove the old diagnostic spin marker, leaving the pose root intact.
     for child in root.get_children():
         root.remove_child(child)
         child.queue_free()
     # Use the same nominal tyre envelope as the selected native physics mode.
-    _torus(root,.215,model_radius,model_width,rubber)
-    _torus(root,.198,.224,.074,metal)
+    if zontes_candidate:
+        var bead_width:=TyreMesh.bead_width(front)
+        _instance(root,TyreMesh.make(model_radius,model_width,bead_width),rubber)
+        # External flange width and rim cross-section are still provisional.
+        _torus(root,.198,.224,bead_width+.010,metal)
+    else:
+        _torus(root,.215,model_radius,model_width,rubber)
+        _torus(root,.198,.224,.074,metal)
     _cylinder(root,Vector3.ZERO,.056,.105,black)
     for i in range(5):
         var a:=TAU*float(i)/5.0
@@ -171,7 +178,7 @@ func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D],zontes_can
     for i in range(2):
         var width: float = (.110 if i==0 else .130) if zontes_candidate else .11
         var radius: float = (17.0*.0254/2.0+.70*width) if zontes_candidate else .30
-        _wheel(wheels[i],i==0,radius,width,discs[i] if discs.size()==2 else null)
+        _wheel(wheels[i],i==0,radius,width,discs[i] if discs.size()==2 else null,zontes_candidate)
     # Original stylized naked-bike geometry, fitted to the synthetic rig.
     _oval(body,Vector3(0,.11,.15),Vector3(.34,.32,.49),orange)
     _box(body,Vector3(0,.19,-.30),Vector3(.26,.09,.48),black)

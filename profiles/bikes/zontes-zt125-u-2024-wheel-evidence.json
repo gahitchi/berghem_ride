@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "target": "2024 Italian ZT125-U",
+  "source": "profiles/bikes/zontes-zt125-u-2024-italian-manual.json",
+  "nominal": {
+    "front": {
+      "tyre": "110/70-17 54S",
+      "rim": "3.00x17",
+      "rim_part": "1091200-032000",
+      "section_width_m": 0.11,
+      "nominal_diameter_m": 0.5858,
+      "bead_width_m": 0.0762
+    },
+    "rear": {
+      "tyre": "130/70-17 62S",
+      "rim": "3.50x17",
+      "rim_part": "1091200-023000",
+      "section_width_m": 0.13,
+      "nominal_diameter_m": 0.6138,
+      "bead_width_m": 0.0889
+    }
+  },
+  "corroborating_sources": [
+    {
+      "url": "https://www.manualslib.com/manual/2149168/Zontes-Zt125-U.html",
+      "scope": "earlier U service parts, rear rim and tyre sizes"
+    },
+    {
+      "url": "https://www.motor-x.com/p/front-wheel-300x17-aluminum-zontes-125",
+      "scope": "front OEM part number and rim size; U fitment listing"
+    },
+    {
+      "url": "https://clicmotor.it/index.php/shop/27-telaio?marca=ZONTES&stato=USATO",
+      "scope": "2020–2025 ZT125-U used part descriptions, both rim widths"
+    },
+    {
+      "url": "https://www.dauto.ch/it/typenscheine/6zb103-zontes-zt125",
+      "scope": "Swiss homologation family, both rim widths"
+    }
+  ],
+  "visual_candidate": {
+    "construction": "elliptic crown/sidewall through bead seats, closed underside, 128 circumference x 33 section vertices",
+    "rim_outer_width_assumption_m": "bead width + .010",
+    "not_measured": [
+      "mounted tyre diameter",
+      "loaded radius",
+      "OEM tread pattern",
+      "carcass and sidewall contour",
+      "rim flange profile",
+      "spoke and hub geometry",
+      "rim axial offsets"
+    ]
+  },
+  "production_admitted": false
+}

@@ -28,3 +28,11 @@ Owner run on 1a8c5cf failed before geometry attachment: zontes_lcd.gd:260 inferr
     python3 tools/qualify_zontes_presentation.py output/zontes-brakes-01
 
 It checks parsing of the LCD, visual and viewer dependency trees, runs warnings and preview fixtures only after clean parses, and rejects engine errors even if exit code is zero. It retains a fresh timestamped receipt inside the existing output directory. New runner and corrected GDScript not yet executed on owner hardware. No new dependencies or physics changes.
+
+## Local qualification checkpoint
+
+Owner terminal at 5c9a6ad on pinned Godot 4.4.1 on 2026-12-10: six parse checks, warning logic, and actual BikeVisual brake attachment passed. PRESENTATION_GATE pass; raw receipt retained locally at output/zontes-brakes-01/presentation-20261210T205542929127Z.json. Raw file not independently received here. No road or physics qualification implied.
+
+## Tyre envelope candidate
+
+New candidate-only indexed Godot SurfaceTool tyre geometry uses documented 110/70-17 and 130/70-17 nominal widths and radii, corroborated 3.00 and 3.50 inch bead-seat widths; see wheel evidence profile. A closed elliptic section through bead seats replaces generic toruses. Rim outer width is a provisional bead width plus 10 mm, not an OEM spec. No tread, true rim profile or tyre deformation inferred. Synthetic comparison unchanged; physics untouched. Reuse built-in MIT Godot SurfaceTool (https://docs.godotengine.org/en/4.4/classes/class_surfacetool.html); no third-party mesh dependency. Existing Sculta remains appropriate for detailed rims. New standalone geometry gate checks metric AABB, indexed edge incidence/winding, unit normals, crown orientation and bead locations and is included in consolidated presentation runner. New implementation not yet executed.
