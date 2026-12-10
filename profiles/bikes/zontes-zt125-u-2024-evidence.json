@@ -256,6 +256,37 @@
         "listed_replacement_output_sprocket_part": "1050656-018000"
       },
       "status": "provisional_not_admitted"
+    },
+    {
+      "source": "https://www.subito.it/accessori-moto/ricambi-usati-zontes-zt-125-u-2024-arezzo-648387946.htm",
+      "scope": "Italian dismantler advertisement identifies 2024 ZT 125 U donor; listing part identifiers, not inspected markings or verified stock condition",
+      "values": {
+        "listed_rear_brake_disc_part": "1100100-600000",
+        "listed_abs_ring_part": "1274200-058000",
+        "listed_rear_axle_part": "1091200-025000",
+        "listed_swingarm_pivot_part": "1252200-068000"
+      },
+      "status": "provisional_not_admitted"
+    },
+    {
+      "source": "https://mts-bike.de/produkt/1100100-600000-zontes-bremsscheibe-hinten-fuer-zt125-g1-gk-u-2020-2024/",
+      "scope": "OEM replacement reseller, 2020–2024 U fitment and matching part identifier",
+      "values": {
+        "rear_disc_diameter_m": 0.23
+      },
+      "status": "provisional_not_admitted"
+    },
+    {
+      "source": "https://www.motoshopitalia.com/en/brake-disk-zontes-g1-gk-u-125-rear.html",
+      "scope": "NG 1963 aftermarket equivalent cross-references OEM 1100100-600000; not original contour or exact hole diameter proof",
+      "values": {
+        "replacement_rear_disc_diameter_m": 0.23,
+        "replacement_rear_disc_inner_diameter_m": 0.09,
+        "replacement_rear_disc_thickness_m": 0.0045,
+        "replacement_rear_disc_mount_holes": 5,
+        "replacement_rear_disc_mount_hole_diameter_m": 0.01025
+      },
+      "status": "provisional_not_admitted"
     }
   ],
   "unresolved": [
@@ -307,5 +338,14 @@
     ],
     "primary_reduction": null,
     "notes": "Italian aftermarket original-equivalent listing plus JT year-specific rear count and owner recollection. OEM multi-year diagram lists alternatives without fitment chronology; not a verified factory build record."
+  },
+  "rear_disc_candidate": {
+    "part": "1100100-600000",
+    "outer_diameter_m": 0.23,
+    "thickness_m": 0.0045,
+    "status": "preferred_provisional_part_number_corroboration",
+    "alternative_diameter_m": 0.22,
+    "notes": "2024 donor listing matches older U service-manual part number; OEM reseller confirms 230 mm. Replacement inner diameter and mounting holes are aftermarket reference only. Actual part, stock status, outline, holes, axial offset and year variant need verification.",
+    "simulation_admitted": false
   }
 }

@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "target": "2024 Italian ZT125-U blue/orange factory stock",
+  "source": "https://www.gigsmc.com/it/catalogo-ricambi/zontes/zt-125/zt-125-u-2024/products.1.2.2696.sp.uw",
+  "scope": "Italian used-parts catalogue labelled 2024 U; 99 listings observed, donor VIN/variant/condition not independently established",
+  "references": [
+    {
+      "component": "tank_right_panel",
+      "listing_code": 19862,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "tank_left_panel",
+      "listing_code": 19858,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "lower_right_panel",
+      "listing_code": 19863,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "lower_left_panel",
+      "listing_code": 19859,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "underseat_right_panel",
+      "listing_code": 19864,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "underseat_left_panel",
+      "listing_code": 19860,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "tail_subframe_panel",
+      "listing_code": 19848,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "front_rim",
+      "listing_code": 19960,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "rear_rim",
+      "listing_code": 19962,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "front_disc",
+      "listing_code": 19844,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "rear_disc",
+      "listing_code": 19825,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "headlamp",
+      "listing_code": 19851,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "tail_lamp",
+      "listing_code": 19785,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "swingarm",
+      "listing_code": 19819,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "rear_shock",
+      "listing_code": 19831,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "clutch_controls",
+      "listing_code": 19794,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "right_controls",
+      "listing_code": 19804,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "left_controls",
+      "listing_code": 19796,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "clutch_cover",
+      "listing_code": 19870,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    },
+    {
+      "component": "stator_cover",
+      "listing_code": 19842,
+      "source_photo_acquired": false,
+      "metric_geometry_available": false
+    }
+  ],
+  "rights": "catalogue references only; no photographs copied, licence not established",
+  "exact_replica_verified": false
+}
