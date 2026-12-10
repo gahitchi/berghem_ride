@@ -4,11 +4,87 @@ No inferred zip URL or unbounded province download.
 """
 import argparse
 import json
+import hashlib
+import os
 from pathlib import Path
 import re
+import subprocess
+import tempfile
+import zipfile
 from urllib.parse import urlencode, urlsplit, unquote, urlunsplit, parse_qsl
 from geo.source_probe import fetch
-from geo.archive import inventory
+from geo.archive import inventory, validate_member
+
+PINNED_MEMBER_SHA256="48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e"
+ARCHIVE_LIMIT=512*1024*1024
+MEMBER_LIMIT=768*1024*1024
+# A full prior transfer was 201892879 bytes; the failed run received
+# 190170739 bytes in 240 seconds. Bound two fresh attempts, no range assumption.
+TRANSFER_SECONDS=480
+TRANSIENT_CURL_CODES={5,6,7,18,28,52,55,56,92}
+
+def verify_pinned_archive(path,expected=PINNED_MEMBER_SHA256):
+    path=Path(path)
+    if path.is_symlink() or not path.is_file() or not 0<path.stat().st_size<=ARCHIVE_LIMIT:
+        raise ValueError("invalid pinned archive file or size")
+    with zipfile.ZipFile(path) as z:
+        matches=[i for i in z.infolist() if i.filename=="dbgt.gpkg"]
+        if len(matches)!=1:
+            raise ValueError("pinned member must exist uniquely")
+        info=matches[0]
+        validate_member(info)
+        if not 0<info.file_size<=MEMBER_LIMIT:
+            raise ValueError("pinned member size outside budget")
+        h=hashlib.sha256();total=0
+        with z.open(info) as src:
+            for chunk in iter(lambda:src.read(1024*1024),b""):
+                total+=len(chunk)
+                if total>MEMBER_LIMIT or total>info.file_size:
+                    raise ValueError("pinned member exceeds budget")
+                h.update(chunk)
+        if total!=info.file_size or h.hexdigest()!=expected:
+            raise ValueError("pinned DBGT member checksum mismatch")
+    result=inventory(path)
+    result.update(source_member="dbgt.gpkg",source_member_sha256=h.hexdigest(),
+                  source_member_bytes=total,downloaded_bytes=path.stat().st_size,
+                  pinned_member_verified=True)
+    return result
+
+def acquire_pinned(url,archive,attempts,expected=PINNED_MEMBER_SHA256,transfer=fetch):
+    """Reuse a verified local archive or atomically publish a verified download.
+    A corrupt cache or changed source is a hard failure, not a retry.
+    """
+    archive=Path(archive)
+    if archive.exists() or archive.is_symlink():
+        result=verify_pinned_archive(archive,expected)
+        result["archive_reused"]=True
+        return result
+    for attempt in range(1,3):
+        with tempfile.TemporaryDirectory(prefix=".dbgt-transfer-",dir=archive.parent) as temp:
+            path=Path(temp)/"download.zip"
+            row={"attempt":attempt,"timeout_seconds":TRANSFER_SECONDS}
+            attempts.append(row)
+            try:
+                transfer(url,path,ARCHIVE_LIMIT,TRANSFER_SECONDS)
+            except subprocess.CalledProcessError as e:
+                row.update(status="transfer_failed",curl_exit=e.returncode,
+                           bytes_received=path.stat().st_size if path.is_file() else 0)
+                if attempt==1 and e.returncode in TRANSIENT_CURL_CODES:
+                    continue
+                raise
+            row["bytes_received"]=path.stat().st_size if path.is_file() else 0
+            try:
+                result=verify_pinned_archive(path,expected)
+            except (ValueError,OSError,zipfile.BadZipFile,RuntimeError):
+                row["status"]="verification_failed"
+                raise
+            # A completed archive appears only after full member verification.
+            # Do not replace an archive concurrently written by another process.
+            os.link(path,archive)
+            row["status"]="verified"
+            result["archive_reused"]=False
+            return result
+    raise RuntimeError("unreachable acquisition state")
 
 INDEX="https://www.cartografia.servizirl.it/arcgis1/rest/services/territorio/DBGT_Download_Vettoriali/MapServer/2/query"
 FIELDS=("COD_ISTATN","NOME_COM","COD_PRO","NOME_PRO","ANNO","ANNO_RIL_AGG","DOWNLOAD","BELFIORE")
@@ -64,6 +140,7 @@ def download_url(raw):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--pinned",action="store_true",help="Require exact existing compiler member hash; reuse verified local archive")
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=True)
     r={"query":QUERY,"index_retrieved":False,"archive_acquired":False,
@@ -77,12 +154,17 @@ def main():
         r["municipality"]=select(data)
         r["source_url"]=download_url(r["municipality"]["DOWNLOAD"])
         archive=a.output/"bergamo-dbgt.zip"
-        fetch(r["source_url"],archive,512*1024*1024,240)
-        inv=inventory(archive)
-        if not any(x["name"].rsplit("/",1)[-1].casefold()=="dbgt.gpkg" for x in inv["members"]):
-            raise ValueError("archive has no dbgt.gpkg")
-        r.update(inv)
-        r["downloaded_bytes"]=archive.stat().st_size
+        if a.pinned:
+            r["pinned_member_required"]=PINNED_MEMBER_SHA256
+            r["transfer_attempts"]=[]
+            r.update(acquire_pinned(r["source_url"],archive,r["transfer_attempts"]))
+        else:
+            fetch(r["source_url"],archive,ARCHIVE_LIMIT,240)
+            inv=inventory(archive)
+            if not any(x["name"].rsplit("/",1)[-1].casefold()=="dbgt.gpkg" for x in inv["members"]):
+                raise ValueError("archive has no dbgt.gpkg")
+            r.update(inv)
+            r["downloaded_bytes"]=archive.stat().st_size
         r["archive_acquired"]=True
     except Exception as e:
         r["error"]=f"{type(e).__name__}: {e}"
