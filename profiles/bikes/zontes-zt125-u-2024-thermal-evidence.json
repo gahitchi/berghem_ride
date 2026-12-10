@@ -84,5 +84,13 @@
     "fuel starvation and heat damage",
     "actual fuel consumption validation"
   ],
-  "production_admitted": false
+  "production_admitted": false,
+  "primary_documentary_reference": "profiles/bikes/zontes-zt125-u-2024-italian-manual.json",
+  "italian_manual_conflict": {
+    "printed_page": 8,
+    "one_bar_l": 5,
+    "warning_l": 3.1,
+    "last_flash_l": 3.1,
+    "resolution": "retain owner's explicit Portuguese calibration until owner revises or measured evidence resolves"
+  }
 }

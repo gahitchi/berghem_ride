@@ -132,6 +132,8 @@
       110,
       120
     ],
-    "manual_coolant_eighth_threshold": "source translation overlaps seventh threshold; unresolved"
-  }
+    "manual_coolant_eighth_threshold": "source translation overlaps seventh threshold; unresolved",
+    "target_documentary_confirmation": "Italian manual pp7–10, dashboard illustration on p7 visually inspected; supports startup sweep, normal clock and TPMS exception, button modes, 9200–12000 red print. Exact timing still not measured"
+  },
+  "primary_documentary_reference": "profiles/bikes/zontes-zt125-u-2024-italian-manual.json"
 }

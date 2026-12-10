@@ -31,8 +31,8 @@ inline DriveParameters parameters(){
     DriveParameters p;
     p.peak_torque_nm=max_crank_torque_nm;
     p.idle_rad_s=idle_rpm*2*pi/60.;
-    // Spanish U125 v1.9 printed p91 explicitly identifies primary 3.333.
-    // Italian 2024 fitment still provisional.
+    // Owner-supplied Italian U manual p44 confirms nominal primary 3.333.
+    // Tooth counts and physical target drivetrain are not measured.
     p.primary_ratio=3.333;
     p.final_ratio=43./14.;
     p.gear_ratios={2.917,1.938,1.474,1.238,1.043,.920};

@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "target": "2024 Italian ZT125-U rectangular LCD",
+  "source": {
+    "kind": "owner_supplied_manufacturer_manual",
+    "file_title": "ZT125-U ('24 -) MANUALE USO E MANUTENZIONE.pdf",
+    "sha256": "1917c5eaa0787916c9e76811d4c0bbfc6dc5d455b41b29965e28b5d45720c390",
+    "pdf_pages": 53,
+    "pdf_metadata_created": "2023-04-14",
+    "publisher": "Guangdong Tayo Motorcycle Technology Co. Ltd",
+    "scope": "Italian language, owner-supplied for target model; file includes separate U/U1 and displacement tables; filename identifies 2024 onward, no VIN/revision verification",
+    "raw_pdf_redistributed": false
+  },
+  "priority": "primary documentary target reference; owner-confirmed actual observations take precedence for variant-specific conflicts; no measured geometry or physics admission",
+  "page_index": {
+    "pke": {
+      "printed": [
+        5,
+        6
+      ],
+      "pdf": [
+        7,
+        8
+      ]
+    },
+    "instrument": {
+      "printed": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "pdf": [
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "controls": {
+      "printed": [
+        11,
+        12
+      ],
+      "pdf": [
+        13,
+        14
+      ]
+    },
+    "suspension": {
+      "printed": 13,
+      "pdf": 15
+    },
+    "stand": {
+      "printed": 14,
+      "pdf": 16
+    },
+    "brakes": {
+      "printed": [
+        30,
+        31
+      ],
+      "pdf": [
+        32,
+        33
+      ]
+    },
+    "tires": {
+      "printed": 32,
+      "pdf": 34
+    },
+    "idle": {
+      "printed": 36,
+      "pdf": 38
+    },
+    "specification_125u": {
+      "printed": 44,
+      "pdf": 46
+    },
+    "wiring": {
+      "printed": 51,
+      "pdf": 53
+    }
+  },
+  "visually_inspected_pdf_pages": [
+    9,
+    10,
+    46
+  ],
+  "other_pages": "text extracted; diagram-specific geometry must be visually inspected before use",
+  "specifications": {
+    "length_m": 2,
+    "width_m": 0.845,
+    "height_m": 1.105,
+    "wheelbase_m": 1.355,
+    "clearance_m": 0.185,
+    "seat_height_m": 0.79,
+    "dry_mass_kg": 140,
+    "running_mass_kg": 150,
+    "engine": {
+      "bore_mm": 52,
+      "stroke_mm": 58.7,
+      "displacement_cc": 125,
+      "compression_ratio": 12.5,
+      "rated_power_kw": 10.8,
+      "cylinders": 1,
+      "stroke_cycle": 4,
+      "cooling": "liquid",
+      "starter": "electric",
+      "lubrication": "pressure jet",
+      "ignition": "inductive discharge",
+      "spark_plug": "NGK CPR8EA-9"
+    },
+    "transmission": {
+      "clutch": "wet multi-plate",
+      "primary_ratio": 3.333,
+      "gear_ratios": [
+        2.917,
+        1.938,
+        1.474,
+        1.238,
+        1.043,
+        0.92
+      ],
+      "final_drive": "roller chain",
+      "final_ratio": null
+    },
+    "performance": {
+      "declared_consumption_l_per_100km": 1.8,
+      "declared_max_speed_kmh": 99,
+      "declared_braking_distance_m": 7,
+      "braking_test_conditions": null,
+      "minimum_turning_diameter_m": 5
+    },
+    "tires": {
+      "front": "110/70-17 54S tubeless",
+      "rear": "130/70-17 62S tubeless",
+      "recommended_pressure_kpa": 250,
+      "loaded_radius_m": null
+    },
+    "electrical": {
+      "battery_v": 12,
+      "battery_ah": 10,
+      "fuse_a": 15,
+      "headlamp_w": [
+        14.4,
+        28
+      ],
+      "front_position_w": 1,
+      "turn_indicator_w": 0.48,
+      "tail_brake_w": [
+        0.4,
+        3.8
+      ],
+      "plate_w": 0.4
+    },
+    "capacities": {
+      "tank_l": 12.5,
+      "engine_oil_ml": 1100,
+      "service_oil_ml": 1000
+    }
+  },
+  "operating_evidence": {
+    "pke": "two flashes, unlock and one beep; separate LCD self-check",
+    "lcd_red_printed_rpm": [
+      9200,
+      12000
+    ],
+    "abs_lamp_release_above_kmh": 5,
+    "efi_lamp": "on with ignition before engine starts, fault indication if on during running",
+    "clock_hours": 12,
+    "clock_tpms_fault_override_documented": true,
+    "low_battery_engine_off_on_below_v": 11.9,
+    "low_battery_engine_off_reset_above_v": 12.1,
+    "low_battery_engine_running_on_below_v": 12.6,
+    "low_battery_engine_running_reset_above_v": 12.8,
+    "overvoltage_warning_above_v": 16,
+    "overvoltage_duration_s": 60,
+    "low_voltage_flash_hz": 1,
+    "low_fuel_warning_below_l": 3.1,
+    "fuel_one_segment_l": 5,
+    "fuel_last_flash_l": 3.1,
+    "fuel_gauge_note": "manual advises upright ignition-on observation for 2 minutes; sender delay not established",
+    "coolant_warning_c": 110,
+    "warm_idle_troubleshooting_rpm": [
+      1400,
+      1600
+    ],
+    "disc_min_thickness_mm": 4,
+    "disc_rear_paragraph": "repeats front wording; confirm rear threshold separately",
+    "rear_shock": "threaded collar preload adjustment; do not infer spring rate change"
+  },
+  "conflicts": {
+    "fuel": {
+      "manual": {
+        "one_bar_l": 5,
+        "warning_l": 3.1,
+        "last_flash_l": 3.1
+      },
+      "owner_confirmed_portuguese_runtime": {
+        "one_bar_l": 3.4,
+        "warning_l": 3.1,
+        "last_flash_l": 2.2
+      },
+      "resolution": "retain runtime owner values; no independent sender measurement"
+    },
+    "mass": "Italian manual 140/150 kg vs Dueruote 128 kg dry; use manual nominal reference for future geometry/mass calibration, actual mass distribution unknown",
+    "dimensions": "manual 2000 mm length and 790 mm seat supersede secondary 1985 and 795 for exporter nominal comparison",
+    "coolant": "Italian translation repeats erroneous inequality notation; Spanish source supports monotonic intervals"
+  },
+  "simulation_admitted": false
+}

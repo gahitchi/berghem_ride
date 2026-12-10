@@ -116,8 +116,9 @@ def export(output,source_path):
     measured.update(length_m=hi[2]-lo[2],width_m=hi[0]-lo[0],height_m=hi[1]-lo[1])
     if not .8<=measured["wheelbase_m"]<=2.0 or not 1.3<=measured["length_m"]<=3 or not .4<=measured["width_m"]<=1.5:
         raise ValueError("implausible metric envelope")
-    # Document candidate deviation without treating a listing as ground truth.
-    candidate={"wheelbase_m":1.355,"length_m":1.985,"width_m":.845,"seat_reference_height_m":.795}
+    # Compare against owner-supplied Italian U manual p44 nominal values.
+    # This is not a measured physical-bike tolerance certificate.
+    candidate={"wheelbase_m":1.355,"length_m":2.0,"width_m":.845,"seat_reference_height_m":.790}
     differences={k:measured[k]-v for k,v in candidate.items()}
     if output.exists():raise ValueError("output exists")
     output.parent.mkdir(parents=True,exist_ok=True)
@@ -141,7 +142,7 @@ def export(output,source_path):
             "authoring_blend_sha256":digest(Path(bpy.data.filepath)),
             "blender_version":bpy.app.version_string,"parts":list(PARTS),"landmarks":anchors,
             "model_measurements":measured,"model_bounds_min":lo,"model_bounds_max":hi,
-            "candidate_reference":candidate,"candidate_reference_url":"https://www.dueruote.it/moto-scooter/zontes/zontes-zt-125-u-7827-2/",
+            "candidate_reference":candidate,"candidate_reference_document":"profiles/bikes/zontes-zt125-u-2024-italian-manual.json","candidate_reference_sha256":"1917c5eaa0787916c9e76811d4c0bbfc6dc5d455b41b29965e28b5d45720c390",
             "model_minus_reference_m":differences,"evaluated_authoring_vertices":vertices,
             "evaluated_authoring_triangles":triangles}
         (stage/"manifest.json").write_text(json.dumps(manifest,indent=2,sort_keys=True,allow_nan=False)+"\n")

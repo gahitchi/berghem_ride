@@ -159,7 +159,7 @@
   "candidate": {
     "idle_rpm": 1550,
     "primary_ratio": 3.333,
-    "primary_status": "Spanish U125 v1.9 printed p91 explicitly confirms 3.333 primary; exact Italian fitment remains provisional",
+    "primary_status": "confirmed documentary nominal 3.333 in supplied Italian U manual printed p44; physical tooth counts and exact bike not measured",
     "final_ratio": 3.0714285714285716,
     "final_status": "previous provisional 14/43 evidence",
     "peak_torque_nm": 13,
@@ -177,7 +177,8 @@
       "suspension",
       "Jolt idle clamp"
     ],
-    "runtime": "explicit --powertrain-candidate only; not admitted"
+    "runtime": "explicit --powertrain-candidate only; not admitted",
+    "idle_status": "Italian manual p36 1400–1600 RPM; 1550 remains candidate, not measured"
   },
   "unresolved": [
     "raw dyno data for exact Italian 2024 stock unit",
@@ -190,5 +191,6 @@
     "coolant capacity and flow",
     "fuel map and consumption duty cycle",
     "ABS/EFI calibration"
-  ]
+  ],
+  "primary_documentary_reference": "profiles/bikes/zontes-zt125-u-2024-italian-manual.json"
 }

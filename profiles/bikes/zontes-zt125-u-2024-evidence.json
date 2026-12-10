@@ -347,5 +347,6 @@
     "alternative_diameter_m": 0.22,
     "notes": "2024 donor listing matches older U service-manual part number; OEM reseller confirms 230 mm. Replacement inner diameter and mounting holes are aftermarket reference only. Actual part, stock status, outline, holes, axial offset and year variant need verification.",
     "simulation_admitted": false
-  }
+  },
+  "primary_documentary_reference": "profiles/bikes/zontes-zt125-u-2024-italian-manual.json"
 }
