@@ -1,0 +1,10 @@
+# C02 — Local road/terrain comparison before integration
+
+The first 200 m Mura diagnostic collection has passed source triangulation and shared-origin assembly; native collision qualification is running. It is not sufficient to drape the terrain or force road height to match: DTM horizontal frame and both vertical references remain unresolved. Implement a bounded local comparison using the actual collection and original road survey vertex table, plus the independently pinned lossless municipal DTM mosaic. Verify source hashes, topology identity and original versus rebased payload linkage. Sample every unique original boundary XYZ and every canonical road triangle centroid; keep these populations separate (survey vs derived planar surface). Test EPSG:7791, 32632 and 25832 as numerical horizontal hypotheses via existing no-ballpark transformations. Read only the bounded terrain window (<=1,000,000 cells), with exact pixel-center convention and the same NE–SW diagonal as the canonical terrain compiler. Compare road minus canonical TIN height and road minus bilinear source height; report interpolation difference separately, missing/transform-failed samples, median/p95/RMSE and threshold counts. No fit, no automatic best-frame selection, no coordinate publication, no terrain fusion. Residuals are source disagreement, not independent truth.
+
+Local invocation after actual preview and mosaic acquisition:
+```sh
+/usr/bin/python3 -m unittest discover -s tests -p test_br01_terrain_residuals.py -v
+/usr/bin/python3 -m geo.br01_terrain_residuals output/mura-preview cache/dtm-probe/source-mosaic.tif cache/dtm-probe/mosaic-audit.json --output output/mura-terrain-residuals.json
+```
+Both inputs are diagnostic and must retain verified hashes. Synthetic tests include nonplanar diagonal, plane agreement, NoData/outside and residual accounting. Actual source comparison requires a future acquisition run; no source or output bytes published. Existing Android, native road and desktop CI jobs remain independent. This commit is CI-skipped to avoid adding overlapping native builds. No new tests executed at authoring.
