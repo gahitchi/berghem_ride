@@ -20,30 +20,42 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Install Android SDK tools and NDK
+      - name: Initialize build receipts
         run: |
-          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;35.0.0" "ndk;28.1.13356709"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.1.13356709" >> "$GITHUB_ENV"
           mkdir -p receipts output
           git rev-parse HEAD > receipts/commit.txt
+      - name: Provision Android SDK command-line tools
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: platform-tools
+      - name: Install pinned Android SDK and NDK packages
+        run: |
+          set -o pipefail
+          sdkmanager --version | tee receipts/sdkmanager-version.txt
+          sdkmanager --sdk_root="$ANDROID_HOME" --install "platforms;android-35" "build-tools;35.0.0" "ndk;28.1.13356709" 2>&1 | tee receipts/sdk-install.log
+          test -f "$ANDROID_HOME/ndk/28.1.13356709/build/cmake/android.toolchain.cmake"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/zipalign"
+          cp "$ANDROID_HOME/ndk/28.1.13356709/source.properties" receipts/ndk-version.txt
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.1.13356709" >> "$GITHUB_ENV"
       - name: Cross-build native arm64 extension
         run: |
           set -o pipefail
           bash tools/build-android.sh 2>&1 | tee receipts/arm64-build.log
       - name: Acquire checksum-verified Godot editor and templates
         run: |
-          base=https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable
+          base=https://github.com/godotengine/godot-builds/releases/download/4.5.2-stable
           curl -fL --retry 2 "$base/SHA512-SUMS.txt" -o SHA512-SUMS.txt
-          for n in Godot_v4.4.1-stable_linux.x86_64.zip Godot_v4.4.1-stable_export_templates.tpz; do
+          for n in Godot_v4.5.2-stable_linux.x86_64.zip Godot_v4.5.2-stable_export_templates.tpz; do
             curl -fL --retry 2 "$base/$n" -o "$n"
             python3 -c 'from pathlib import Path; import sys; n=sys.argv[1]; rows=[r.split() for r in Path("SHA512-SUMS.txt").read_text().splitlines()]; hits=[r[0] for r in rows if len(r)==2 and r[1].lstrip("*")==n]; assert len(hits)==1 and len(hits[0])==128; print(hits[0]+"  "+n)' "$n" | sha512sum -c
           done
-          unzip -q Godot_v4.4.1-stable_linux.x86_64.zip
-          chmod +x Godot_v4.4.1-stable_linux.x86_64
-          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable" "$HOME/.config/godot"
-          unzip -p Godot_v4.4.1-stable_export_templates.tpz templates/android_debug.apk > "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
-          unzip -p Godot_v4.4.1-stable_export_templates.tpz templates/android_release.apk > "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_release.apk"
-          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME" > "$HOME/.config/godot/editor_settings-4.4.tres"
+          unzip -q Godot_v4.5.2-stable_linux.x86_64.zip
+          chmod +x Godot_v4.5.2-stable_linux.x86_64
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.5.2.stable" "$HOME/.config/godot"
+          unzip -p Godot_v4.5.2-stable_export_templates.tpz templates/android_debug.apk > "$HOME/.local/share/godot/export_templates/4.5.2.stable/android_debug.apk"
+          unzip -p Godot_v4.5.2-stable_export_templates.tpz templates/android_release.apk > "$HOME/.local/share/godot/export_templates/4.5.2.stable/android_release.apk"
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME" > "$HOME/.config/godot/editor_settings-4.5.tres"
       - name: Stage isolated diagnostic export
         run: |
           stage="$PWD/output/phone-project"
@@ -66,7 +78,7 @@ jobs:
       - name: Export signed debug APK
         run: |
           set -o pipefail
-          godot="$PWD/Godot_v4.4.1-stable_linux.x86_64"
+          godot="$PWD/Godot_v4.5.2-stable_linux.x86_64"
           stage="$PWD/output/phone-project"
           timeout 90s "$godot" --headless --path "$stage" --editor --import 2>&1 | tee receipts/import.log
           timeout 180s "$godot" --headless --path "$stage" --export-debug "Android Diagnostic" "$PWD/output/bergamoride-android-diagnostic.apk" 2>&1 | tee receipts/export.log
@@ -88,7 +100,7 @@ jobs:
           git archive --format=tar.gz --prefix=BergamoRide/ --output="$PWD/output/source/BergamoRide-source.tar.gz" HEAD
           git -C build-android-arm64/_deps/jolt-src archive --format=tar.gz --prefix=JoltPhysics/ --output="$PWD/output/source/Jolt-source.tar.gz" HEAD
           git -C build-android-arm64/_deps/godotcpp-src archive --format=tar.gz --prefix=godot-cpp/ --output="$PWD/output/source/godot-cpp-source.tar.gz" HEAD
-          printf 'Godot official 4.4.1 source: https://github.com/godotengine/godot/tree/4.4.1-stable\n' > output/source/Godot-source.txt
+          printf 'Godot official 4.5.2 source: https://github.com/godotengine/godot/tree/4.5.2-stable\n' > output/source/Godot-source.txt
           cp receipts/commit.txt output/source/
           (cd output/source && sha256sum ./*.tar.gz Godot-source.txt commit.txt > SHA256SUMS)
       - uses: actions/upload-artifact@v4
