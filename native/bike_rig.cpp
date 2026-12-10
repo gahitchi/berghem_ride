@@ -70,6 +70,9 @@ struct SyntheticBikeRig::Impl{
     JPH::HingeConstraint* front_hinge{};
     JPH::HingeConstraint* rear_hinge{};
     RigActuation actuation{};
+    bool balance_enabled{},balance_evaluated{};
+    BalanceParameters balance_parameters;
+    BalanceResult balance_last;
     bool drivetrain_enabled{},drivetrain_evaluated{};
     DriveParameters drivetrain_parameters;
     DriveState drivetrain_state;
@@ -84,6 +87,9 @@ struct SyntheticBikeRig::Impl{
     bool faulted{};
     explicit Impl(WorldMesh m,RigInit init):ground(std::move(m)),mode(init.contact_mode),station(init.station){
         drivetrain_enabled=init.drivetrain_enabled;
+        balance_enabled=init.rider_balance;
+        if(balance_enabled&&mode!=RigContactMode::rounded_tread)
+            throw std::invalid_argument("rider balance requires rounded tread contact telemetry");
         if(init.cold_start&&!drivetrain_enabled)throw std::invalid_argument("cold start requires drivetrain");
         drivetrain_state.engine_rad_s=init.cold_start?0:drivetrain_parameters.idle_rad_s;
         drivetrain_state.firing=!init.cold_start;
@@ -260,7 +266,32 @@ struct SyntheticBikeRig::Impl{
         auto& bi=system.GetBodyInterface();
         bi.AddForce(s.a,-e.force_b,e.a);bi.AddForce(s.b,e.force_b,e.b);
     }
-    void actuate(const RigControl& input,double drive_nm){
+    BalanceResult rider_command(const RigControl& input,const std::array<RigTireTelemetry,2>& contact) const{
+        const auto& bi=system.GetBodyInterface();
+        const auto chassis=bodies[id(RigPart::chassis)]->GetID(),head=bodies[id(RigPart::steering_head)]->GetID();
+        const auto q=bi.GetRotation(chassis),qh=bi.GetRotation(head);
+        const auto forward=q*JPH::Vec3::sAxisX(),up=q*JPH::Vec3::sAxisY(),right=q*JPH::Vec3::sAxisZ();
+        const auto axis=q*JPH::Vec3(-std::sin(rake),std::cos(rake),0);
+        const auto neutral=q*JPH::Vec3(std::cos(rake),std::sin(rake),0);
+        // Head local +X is the normal reference at zero steer. Compute
+        // physical signed angle independently of the hinge reporting convention.
+        const auto head_normal=qh*JPH::Vec3::sAxisX();
+        const double angle=std::atan2(-head_normal.Dot(right),head_normal.Dot(neutral));
+        const auto omega=bi.GetAngularVelocity(chassis);
+        const auto velocity=bi.GetLinearVelocity(chassis);
+        const double horizontal=std::hypot(forward.GetX(),forward.GetZ());
+        BalanceInput observation;
+        observation.turn=input.steer;
+        observation.speed_m_s=horizontal>.1?(velocity.GetX()*forward.GetX()+velocity.GetZ()*forward.GetZ())/horizontal:0;
+        observation.lean_rad=std::atan2(right.GetY(),up.GetY());
+        observation.roll_rate_rad_s=-omega.Dot(forward);
+        observation.steer_rad=angle;
+        observation.steer_rate_rad_s=(bi.GetAngularVelocity(head)-omega).Dot(axis);
+        observation.upright_frame=horizontal>.5&&up.GetY()>0;
+        observation.both_loaded=contact[0].evaluated&&contact[1].evaluated&&contact[0].result.contact&&contact[1].result.contact;
+        return evaluate_balance(balance_parameters,observation);
+    }
+    void actuate(const RigControl& input,double drive_nm,double steer_nm){
         using namespace JPH;
         auto& bi=system.GetBodyInterface();
         const auto chassis=bodies[id(RigPart::chassis)]->GetID();
@@ -270,7 +301,7 @@ struct SyntheticBikeRig::Impl{
         const auto steer_axis=bi.GetRotation(chassis)*JPH::Vec3(-std::sin(rake),std::cos(rake),0);
         const auto axle=bi.GetRotation(rear_id)*JPH::Vec3::sAxisY();
         actuation={};
-        actuation.steer_torque_nm=input.steer*rig_max_steer_torque_nm;
+        actuation.steer_torque_nm=steer_nm;
         actuation.drive_torque_nm=drive_nm;
         actuation.front_brake_limit_nm=input.front_brake*rig_max_front_brake_nm;
         actuation.rear_brake_limit_nm=input.rear_brake*rig_max_rear_brake_nm;
@@ -337,7 +368,10 @@ struct SyntheticBikeRig::Impl{
             }else if(input.gear!=0||input.clutch_engagement!=0||!input.ignition||input.starter){
                 throw std::invalid_argument("gear/clutch requires drivetrain mode");
             }
-            actuate(input,drive_nm);
+            BalanceResult next_balance;
+            double steer_nm=input.steer*rig_max_steer_torque_nm;
+            if(balance_enabled){next_balance=rider_command(input,next_tires);steer_nm=next_balance.torque_nm;}
+            actuate(input,drive_nm,steer_nm);
             apply(front,f);apply(rear,r);apply_tires(next_tires);
             const auto error=system.Update(static_cast<float>(clock.dt()),1,&temp,&jobs);
             if(error!=JPH::EPhysicsUpdateError::None)throw std::runtime_error("rig update failed");
@@ -346,6 +380,7 @@ struct SyntheticBikeRig::Impl{
             if(!std::isfinite(actuation.front_brake_impulse_nms)||!std::isfinite(actuation.rear_brake_impulse_nms))
                 throw std::runtime_error("nonfinite brake impulse");
             if(drivetrain_enabled){drivetrain_state=next_drive.next;drivetrain_last=next_drive;drivetrain_evaluated=true;}
+            if(balance_enabled){balance_last=next_balance;balance_evaluated=true;}
             tires=next_tires;
             for(std::size_t i=0;i<2;++i)tire_memory[i]=tires[i].result.next;
             clock.advance();
@@ -356,6 +391,7 @@ struct SyntheticBikeRig::Impl{
     RigSnapshot snapshot() const{
         const auto& bi=system.GetBodyInterface();
         RigSnapshot s;s.tick=clock.tick();s.actuation=actuation;s.contact_mode=mode;s.station=station;s.tires=tires;
+        s.balance_enabled=balance_enabled;s.balance_evaluated=balance_evaluated;s.balance=balance_last;
         s.drivetrain_enabled=drivetrain_enabled;s.drivetrain_evaluated=drivetrain_evaluated;
         s.drivetrain_state=drivetrain_state;s.drivetrain_last=drivetrain_last;
         for(std::size_t i=0;i<bodies.size();++i){

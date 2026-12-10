@@ -3,6 +3,7 @@
 #include "world_mesh.hpp"
 #include "tire_contact.hpp"
 #include "drivetrain.hpp"
+#include "rider_balance.hpp"
 #include <memory>
 #include <string_view>
 namespace br {
@@ -58,6 +59,8 @@ struct RigSnapshot{
     double front_spin_rad_s{},rear_spin_rad_s{};
     Vec3 center_of_mass;
     RigActuation actuation;
+    bool balance_enabled{},balance_evaluated{};
+    BalanceResult balance;
     bool drivetrain_enabled{};
     bool drivetrain_evaluated{};
     DriveState drivetrain_state;
@@ -76,6 +79,7 @@ struct RigInit{
     std::uint32_t station{1};
     bool drivetrain_enabled{};
     bool cold_start{};
+    bool rider_balance{};
 };
 // Synthetic mechanical rig, NOT the Zontes or production bike. Fixed
 // parameters have no conversion path from the incomplete Zontes profile.

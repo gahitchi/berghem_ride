@@ -11,6 +11,7 @@ var initial_speed := 0.0
 var rounded_tread := false
 var station := 1
 var drivetrain := false
+var rider_balance := false
 # Player setting: binary manual clutch unless explicitly opted in.
 var progressive_clutch := false
 var clutch_engagement := 0.0
@@ -37,7 +38,9 @@ func _ready() -> void:
     var seen_station := false
     while args.size() > 0:
         var flag: String = args[args.size()-1]
-        if flag == "--progressive-clutch" and not progressive_clutch:
+        if flag == "--rider-balance" and not rider_balance:
+            rider_balance = true
+        elif flag == "--progressive-clutch" and not progressive_clutch:
             progressive_clutch = true
         elif flag == "--drivetrain" and not drivetrain:
             drivetrain = true
@@ -53,6 +56,9 @@ func _ready() -> void:
         else:
             break
         args.remove_at(args.size()-1)
+    if rider_balance and not rounded_tread:
+        _fail("Rider balance requires rounded tread mode")
+        return
     if progressive_clutch and not drivetrain:
         _fail("Progressive clutch requires drivetrain mode")
         return
@@ -146,7 +152,7 @@ func _load_rig() -> bool:
     clutch_engagement = 0.0
     requested_gear = 0
     shift_notice = ""
-    return rig.load_station_mode(data,checksum,initial_speed,rounded_tread,station,drivetrain)
+    return rig.load_station_rider(data,checksum,initial_speed,rounded_tread,station,drivetrain,rider_balance)
 
 func material(color: Color) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -179,12 +185,18 @@ func _mirror() -> void:
         "W drive | A/D steer torque | S front brake | X rear brake | P pause | R reset\n" +
         "Speed %.2f km/h | steer %.2f deg | fork %.1f mm\n" +
         "Spring forces %.0f / %.0f N | drive %.1f Nm | brake limits %.1f / %.1f Nm\n" +
-        "No balance assist or calibrated tires. Not the Zontes.") % [
+        "Synthetic rig, uncalibrated tires. Not the Zontes.") % [
         "RUNNING" if running else "PAUSED",state["tick"],velocity.length()*3.6,
         rad_to_deg(state["steering_rad"]),state["fork_displacement_m"]*1000,
         state["front"]["force_n"],state["rear"]["force_n"],a["drive_torque_nm"],
         a["front_brake_limit_nm"],a["rear_brake_limit_nm"]]
     status.text += "\nStation %d | contact mode: %s" % [state["station"],state["contact_mode"]]
+    if rider_balance:
+        var z: Dictionary = state["balance"]
+        status.text += "\nA/D turn request | balance: %s | lean %.1f / %.1f deg | steer target %.1f deg" % [z["gate"],rad_to_deg(float(z["lean_rad"])),rad_to_deg(float(z["target_lean_rad"])),rad_to_deg(float(z["target_steer_rad"]))]
+        status.text += "\nHandlebar %.2f Nm | no standstill support or fall recovery" % z["torque_nm"]
+    else:
+        status.text += "\nRaw steering torque; balance disabled"
     if drivetrain:
         var d: Dictionary = state["drivetrain"]
         var actual_gear := int(d["gear"])
@@ -199,7 +211,7 @@ func _mirror() -> void:
         status.text += "\nI ignition | hold K starter | %s | ignition %s" % [engine_status,"ON" if ignition else "OFF"]
         if bool(d["starter_interlocked"]):
             status.text += " | starter blocked: neutral or disengage clutch"
-        status.text += "\nSynthetic drivetrain; no auto clutch or balance."
+        status.text += "\nSynthetic drivetrain; no auto clutch."
     else:
         status.text += "\nDirect torque diagnostic (no drivetrain)"
     if rounded_tread:

@@ -15,6 +15,7 @@ Dictionary spring(const br::RigSpringState& s){
 namespace br {
 void BRSyntheticRig::_bind_methods(){
     ClassDB::bind_method(D_METHOD("load_ground","data","sha","speed"),&BRSyntheticRig::load_ground);
+    ClassDB::bind_method(D_METHOD("load_station_rider","data","sha","speed","rounded","station","drivetrain","balance"),&BRSyntheticRig::load_station_rider);
     ClassDB::bind_method(D_METHOD("load_station_mode","data","sha","speed","rounded","station","drivetrain"),&BRSyntheticRig::load_station_mode);
     ClassDB::bind_method(D_METHOD("load_station","data","sha","speed","rounded","station"),&BRSyntheticRig::load_station);
     ClassDB::bind_method(D_METHOD("load_ground_mode","data","sha","speed","rounded"),&BRSyntheticRig::load_ground_mode);
@@ -35,10 +36,13 @@ bool BRSyntheticRig::load_station(const PackedByteArray& data,const String& sha,
     return load_station_mode(data,sha,speed,rounded,station,false);
 }
 bool BRSyntheticRig::load_station_mode(const PackedByteArray& data,const String& sha,double speed,bool rounded,int station,bool drivetrain){
+    return load_station_rider(data,sha,speed,rounded,station,drivetrain,false);
+}
+bool BRSyntheticRig::load_station_rider(const PackedByteArray& data,const String& sha,double speed,bool rounded,int station,bool drivetrain,bool balance){
     rig_.reset();faulted_=false;
     try{
         if(station<1||station>10)throw std::invalid_argument("invalid station");
-        rig_=std::make_unique<SyntheticBikeRig>(decode_checked_payload(data,sha),RigInit{.initial_speed_m_s=speed,.contact_mode=rounded?RigContactMode::rounded_tread:RigContactMode::primitive,.station=static_cast<std::uint32_t>(station),.drivetrain_enabled=drivetrain});
+        rig_=std::make_unique<SyntheticBikeRig>(decode_checked_payload(data,sha),RigInit{.initial_speed_m_s=speed,.contact_mode=rounded?RigContactMode::rounded_tread:RigContactMode::primitive,.station=static_cast<std::uint32_t>(station),.drivetrain_enabled=drivetrain,.rider_balance=balance});
         return true;
     }catch(const std::exception& e){
         faulted_=true;UtilityFunctions::push_error(String("Synthetic rig rejected: ")+String(e.what()));return false;
@@ -101,6 +105,27 @@ Dictionary BRSyntheticRig::snapshot() const{
         a["steer_torque_nm"]=s.actuation.steer_torque_nm;a["drive_torque_nm"]=s.actuation.drive_torque_nm;
         a["front_brake_limit_nm"]=s.actuation.front_brake_limit_nm;a["rear_brake_limit_nm"]=s.actuation.rear_brake_limit_nm;
         a["front_brake_impulse_nms"]=s.actuation.front_brake_impulse_nms;a["rear_brake_impulse_nms"]=s.actuation.rear_brake_impulse_nms;
+        Dictionary balance;
+        const auto& z=s.balance;
+        balance["enabled"]=s.balance_enabled;balance["evaluated"]=s.balance_evaluated;
+        balance["gate"]=String(balance_gate_name(z.gate));
+        balance["blend"]=z.blend;
+        balance["target_lean_rad"]=z.target_lean_rad;
+        balance["feedforward_steer_rad"]=z.feedforward_steer_rad;
+        balance["target_steer_rad"]=z.target_steer_rad;
+        balance["torque_nm"]=z.torque_nm;
+        balance["unsaturated_torque_nm"]=z.unsaturated_torque_nm;
+        balance["instantaneous_work_w"]=z.instantaneous_work_w;
+        balance["torque_limited"]=z.torque_limited;
+        balance["turn"]=z.input.turn;
+        balance["speed_m_s"]=z.input.speed_m_s;
+        balance["lean_rad"]=z.input.lean_rad;
+        balance["roll_rate_rad_s"]=z.input.roll_rate_rad_s;
+        balance["steer_rad"]=z.input.steer_rad;
+        balance["steer_rate_rad_s"]=z.input.steer_rate_rad_s;
+        balance["both_loaded"]=z.input.both_loaded;
+        balance["upright_frame"]=z.input.upright_frame;
+        d["balance"]=balance;
         d["drivetrain_enabled"]=s.drivetrain_enabled;
         Dictionary drive;
         const auto& q=s.drivetrain_last;

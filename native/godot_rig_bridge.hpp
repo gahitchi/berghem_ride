@@ -12,6 +12,7 @@ class BRSyntheticRig : public godot::RefCounted{
 protected:
     static void _bind_methods();
 public:
+    bool load_station_rider(const godot::PackedByteArray& data,const godot::String& sha,double speed,bool rounded,int station,bool drivetrain,bool balance);
     bool load_station_mode(const godot::PackedByteArray& data,const godot::String& sha,double speed,bool rounded,int station,bool drivetrain);
     bool load_station(const godot::PackedByteArray& data,const godot::String& sha,double speed,bool rounded,int station);
     bool load_ground_mode(const godot::PackedByteArray& data,const godot::String& sha,double speed,bool rounded);
