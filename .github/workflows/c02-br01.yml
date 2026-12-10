@@ -6,6 +6,7 @@ on:
       - 'geo/road_mesh.py'
       - 'geo/road_seams.py'
       - 'geo/br01_compile_receipt.py'
+      - 'geo/br01_preview.py'
       - 'geo/requirements-road-mesh.txt'
       - '.github/workflows/c02-br01.yml'
   workflow_dispatch:
@@ -29,8 +30,16 @@ jobs:
           python3 -m geo.san_vigilio --output cache/san-vigilio
           python3 -m geo.route_topology cache/san-vigilio/streets.json --output cache/route-topology
       - name: Acquire pinned regional road source
+        id: source
         run: python3 -m geo.dbgt_probe --output cache/dbgt-probe
+      - name: Bounded Mura road preview
+        if: steps.source.outcome == 'success'
+        run: |
+          set -o pipefail
+          .venv-geo/bin/python -m geo.br01_preview --self-test
+          .venv-geo/bin/python -m geo.br01_preview --named cache/san-vigilio/streets.json --junction cache/route-topology/junction.json --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --output output/mura-preview 2>&1 | tee receipts/preview.log
       - name: Compile selected source polygons
+        if: always() && steps.source.outcome == 'success'
         id: compile
         run: |
           set -o pipefail
@@ -48,4 +57,5 @@ jobs:
             receipts/
             cache/dbgt-probe/receipt.json
             cache/san-vigilio/receipt.json
+            output/mura-preview/preview-receipt.json
           if-no-files-found: warn
