@@ -73,7 +73,7 @@ if(BR_GODOT)
   FetchContent_Declare(godotcpp GIT_REPOSITORY https://github.com/godotengine/godot-cpp.git
     GIT_TAG e4b7c25e721ce3435a029087e3917a30aa73f06b)
   FetchContent_MakeAvailable(godotcpp)
-  add_library(br_extension SHARED native/godot_bridge.cpp native/godot_mesh_bridge.cpp native/godot_rig_bridge.cpp native/godot_collection_bridge.cpp)
+  add_library(br_extension SHARED native/godot_bridge.cpp native/godot_mesh_bridge.cpp native/godot_rig_bridge.cpp native/godot_collection_bridge.cpp native/godot_baseline_bridge.cpp)
   target_link_libraries(br_extension PRIVATE godot::cpp br_jolt br_world_mesh)
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_options(br_extension PRIVATE "-Wl,--exclude-libs,ALL")

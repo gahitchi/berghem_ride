@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#include "godot_baseline_bridge.hpp"
+#include <godot_cpp/core/class_db.hpp>
+#include <godot_cpp/variant/array.hpp>
+#include <godot_cpp/variant/quaternion.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
+using namespace godot;
+namespace {
+Vector3 v3(br::Vec3 v){return Vector3(v.x,v.y,v.z);}
+Dictionary pose(const br_baseline::Pose& p){
+    Dictionary d;d["position"]=v3(p.position);
+    d["rotation"]=Quaternion(p.rotation[0],p.rotation[1],p.rotation[2],p.rotation[3]);return d;
+}
+}
+namespace br {
+void BRJoltBike::_bind_methods(){
+    ClassDB::bind_method(D_METHOD("load_ground","data","sha","speed","assist"),&BRJoltBike::load_ground);
+    ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","throttle","front","rear","gear","clutch"),&BRJoltBike::step_ticks);
+    ClassDB::bind_method(D_METHOD("snapshot"),&BRJoltBike::snapshot);
+    ClassDB::bind_method(D_METHOD("render_ground"),&BRJoltBike::render_ground);
+}
+bool BRJoltBike::load_ground(const PackedByteArray& data,const String& sha,double speed,bool assist){
+    world_.reset();faulted_=false;
+    try{
+        mesh_=decode_checked_payload(data,sha);
+        ensure_jolt_runtime();
+        world_=std::make_unique<br_baseline::Baseline>(mesh_,speed,assist);
+        return true;
+    }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Baseline load rejected: ")+String(e.what()));return false;}
+}
+bool BRJoltBike::step_ticks(int64_t expected_tick,int count,double steer,double throttle,double front,double rear,int gear,double clutch){
+    if(!world_||faulted_||expected_tick<0||count<1||count>240||gear<0||gear>6||
+       expected_tick>std::numeric_limits<int64_t>::max()-count)return false;
+    const br_baseline::Control input{steer,throttle,front,rear,clutch,static_cast<unsigned>(gear)};
+    try{input.validate();}catch(const std::invalid_argument&){return false;}
+    if(world_->current_tick()!=static_cast<std::uint64_t>(expected_tick))return false;
+    try{
+        if(gear!=world_->snapshot().gear&&clutch!=0)return false;
+        for(int i=0;i<count;++i)world_->step(input);
+        return true;
+    }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Baseline step failed: ")+String(e.what()));return false;}
+}
+Dictionary BRJoltBike::snapshot() const{
+    Dictionary d;d["valid"]=false;d["faulted"]=faulted_;d["gameplay_verified"]=false;d["zontes_admitted"]=false;
+    if(!world_||faulted_)return d;
+    try{
+        const auto s=world_->snapshot();
+        d["tick"]=static_cast<int64_t>(s.tick);d["lean_assist"]=s.assist;
+        d["chassis"]=pose(s.chassis);d["velocity"]=v3(s.velocity);d["lean_rad"]=s.lean;d["rpm"]=s.rpm;
+        d["gear"]=s.gear;d["clutch"]=s.clutch;
+        Array wheels;
+        for(const auto& w:s.wheels){
+            auto a=pose(w.pose);
+            a["contact"]=w.contact;a["evaluated"]=w.evaluated;a["spin_rad_s"]=w.spin;a["steer_rad"]=w.steer;
+            a["suspension_m"]=w.suspension;a["normal_lambda_nms"]=w.normal_lambda;
+            wheels.append(a);
+        }
+        d["wheels"]=wheels;d["valid"]=true;
+    }catch(const std::exception& e){UtilityFunctions::push_error(String("Baseline snapshot rejected: ")+String(e.what()));}
+    return d;
+}
+Ref<ArrayMesh> BRJoltBike::render_ground() const{
+    return world_&&!faulted_?build_render_mesh(mesh_):Ref<ArrayMesh>();
+}
+}

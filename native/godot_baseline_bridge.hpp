@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#pragma once
+#include "godot_mesh_bridge.hpp"
+#include "jolt_bike_baseline.hpp"
+namespace br {
+class BRJoltBike : public godot::RefCounted {
+    GDCLASS(BRJoltBike,godot::RefCounted)
+    std::unique_ptr<br_baseline::Baseline> world_;
+    WorldMesh mesh_;
+    bool faulted_{};
+protected:
+    static void _bind_methods();
+public:
+    bool load_ground(const godot::PackedByteArray& data,const godot::String& sha,double speed,bool assist);
+    bool step_ticks(int64_t expected_tick,int count,double steer,double throttle,double front,double rear,int gear,double clutch);
+    godot::Dictionary snapshot() const;
+    godot::Ref<godot::ArrayMesh> render_ground() const;
+};
+}

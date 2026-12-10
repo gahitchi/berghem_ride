@@ -1,0 +1,245 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#pragma once
+// Adapter to pinned Jolt MIT vehicle API. No upstream implementation copied.
+// See docs/C02-jolt-bike-baseline.md and upstream/reference-lock.json.
+#include <Jolt/Jolt.h>
+#include <Jolt/Core/TempAllocator.h>
+#include <Jolt/Core/JobSystemThreadPool.h>
+#include <Jolt/Physics/PhysicsSystem.h>
+#include <Jolt/Physics/Body/BodyCreationSettings.h>
+#include <Jolt/Physics/Body/Body.h>
+#include <Jolt/Physics/Collision/Shape/BoxShape.h>
+#include <Jolt/Physics/Collision/RayCast.h>
+#include <Jolt/Physics/Collision/CastResult.h>
+#include <Jolt/Physics/Collision/NarrowPhaseQuery.h>
+#include <Jolt/Physics/Vehicle/VehicleConstraint.h>
+#include <Jolt/Physics/Vehicle/VehicleCollisionTester.h>
+#include <Jolt/Physics/Vehicle/MotorcycleController.h>
+#include "jolt_runtime.hpp"
+#include "jolt_mesh_shape.hpp"
+#include "tire_mesh_support.hpp"
+#include "drivetrain.hpp"
+#include <algorithm>
+#include <cmath>
+#include <array>
+#include <cstdint>
+#include <limits>
+#include <stdexcept>
+#include <string>
+namespace br_baseline {
+using namespace JPH;
+constexpr ObjectLayer ground_layer=0,bike_layer=1;
+constexpr float dt=1.f/240.f, mass=241.f, wheelbase=1.4f, radius=.30f, rake=25.f*JPH_PI/180.f;
+class Broad final:public BroadPhaseLayerInterface {
+public:
+    uint GetNumBroadPhaseLayers() const override{return 2;}
+    BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer l) const override{return BroadPhaseLayer(static_cast<uint8>(l));}
+#if defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
+    const char* GetBroadPhaseLayerName(BroadPhaseLayer l) const override{return l==BroadPhaseLayer(0)?"ground":"bike";}
+#endif
+};
+class Pair final:public ObjectLayerPairFilter {
+public:bool ShouldCollide(ObjectLayer a,ObjectLayer b) const override{return a!=b;}
+};
+class ObjectBroad final:public ObjectVsBroadPhaseLayerFilter {
+public:bool ShouldCollide(ObjectLayer a,BroadPhaseLayer b) const override{return (a==ground_layer&&b==BroadPhaseLayer(1))||(a==bike_layer&&b==BroadPhaseLayer(0));}
+};
+struct Control {
+    double steer{},throttle{},front{},rear{},clutch{};
+    unsigned gear{};
+    void validate() const{
+        const auto unit=[](double x){return std::isfinite(x)&&x>=0&&x<=1;};
+        if(!std::isfinite(steer)||std::abs(steer)>1||!unit(throttle)||!unit(front)||!unit(rear)||!unit(clutch)||gear>6)
+            throw std::invalid_argument("invalid baseline controls");
+    }
+};
+struct Pose {br::Vec3 position;std::array<double,4> rotation{};};
+struct WheelState {
+    Pose pose;bool contact{},evaluated{};
+    double spin{},steer{},suspension{},normal_lambda{},longitudinal_lambda{},lateral_lambda{};
+    br::Vec3 point,normal;
+};
+struct Snapshot {
+    std::uint64_t tick{};
+    bool assist{};
+    Pose chassis;
+    br::Vec3 velocity,angular_velocity;
+    double lean{},rpm{},clutch{};
+    int gear{};
+    Control command;
+    std::array<WheelState,2> wheels{};
+};
+template<class V> inline br::Vec3 vector(const V& v){
+    br::Vec3 p{v.GetX(),v.GetY(),v.GetZ()};
+    if(!p.finite())throw std::runtime_error("nonfinite baseline vector");
+    return p;
+}
+inline std::array<double,4> rotation(QuatArg q){
+    std::array<double,4> out{q.GetX(),q.GetY(),q.GetZ(),q.GetW()};
+    for(double x:out)if(!std::isfinite(x))throw std::runtime_error("nonfinite baseline rotation");
+    return out;
+}
+class Baseline {
+    Broad broad;
+    Pair pair;
+    ObjectBroad object_broad;
+    TempAllocatorImpl temp{16*1024*1024};
+    JobSystemThreadPool jobs{cMaxPhysicsJobs,cMaxPhysicsBarriers,1};
+    PhysicsSystem system;
+    BodyID ground, bike;
+    Ref<VehicleConstraint> constraint;
+    bool attached{},listening{},lean_assist{};
+    std::uint64_t tick{};
+    double steer_command{},throttle_command{},front_command{},rear_command{},clutch_command{};
+    unsigned gear_command{};
+    MotorcycleController* controller(){return static_cast<MotorcycleController*>(constraint->GetController());}
+    void clear(){
+        if(listening)system.RemoveStepListener(constraint.GetPtr());
+        if(attached)system.RemoveConstraint(constraint.GetPtr());
+        constraint=nullptr;
+        auto& bi=system.GetBodyInterface();
+        for(const auto body:{bike,ground})if(!body.IsInvalid()){bi.RemoveBody(body);bi.DestroyBody(body);}
+    }
+public:
+    Baseline(const br::WorldMesh& mesh,double speed,bool assist):lean_assist(assist){
+        if(!std::isfinite(speed)||speed<0||speed>20)throw std::invalid_argument("invalid initial speed");
+        br::validate_diagnostic_mesh(mesh);
+        if(mesh.version!=2||mesh.origin.east!=0||mesh.origin.north!=0||mesh.origin.height!=0)
+            throw std::invalid_argument("synthetic v2 local mesh required");
+        system.Init(64,0,512,512,broad,object_broad,pair);
+        system.SetGravity(Vec3(0,-9.81f,0));
+        auto& bi=system.GetBodyInterface();
+        try{
+            const auto shape=br::make_canonical_static_shape(mesh);
+            BodyCreationSettings gs(shape.GetPtr(),RVec3::sZero(),Quat::sIdentity(),EMotionType::Static,ground_layer);
+            gs.mFriction=.65f;gs.mRestitution=0;
+            ground=bi.CreateAndAddBody(gs,EActivation::DontActivate);
+            if(ground.IsInvalid())throw std::runtime_error("ground allocation failed");
+            system.OptimizeBroadPhase();
+            // The same flat station wheel reference positions as br_rig_runner.
+            for(double x:{10.,11.4}){
+                const RVec3 p(x,0,0);
+                const RRayCast ray(p+RVec3(0,1,0),Vec3(0,-2,0));
+                RayCastResult hit;
+                if(!system.GetNarrowPhaseQuery().CastRay(ray,hit)||hit.mBodyID!=ground||
+                   (ray.GetPointOnRay(hit.mFraction)-p).Length()>.001)
+                    throw std::invalid_argument("flat station support missing");
+                const auto triangle=static_cast<const MeshShape*>(shape.GetPtr())->GetTriangleUserData(hit.mSubShapeID2);
+                if(triangle>=mesh.triangles.size()||!br::station_contains(1,mesh.triangles[triangle].source_key))
+                    throw std::invalid_argument("spawn outside flat station");
+            }
+            // Jolt vehicle local +Z forward; yaw +90 maps forward to world +X.
+            const auto orientation=Quat::sRotation(Vec3::sAxisY(),JPH_PI/2);
+            BodyCreationSettings bs(new BoxShape(Vec3(.15f,.19f,.38f)),RVec3(10.7,.80,0),orientation,EMotionType::Dynamic,bike_layer);
+            bs.mOverrideMassProperties=EOverrideMassProperties::CalculateInertia;
+            bs.mMassPropertiesOverride.mMass=mass;
+            bs.mLinearDamping=0;bs.mAngularDamping=0;
+            bs.mFriction=.65f;bs.mRestitution=0;bs.mAllowSleeping=false;
+            bs.mMotionQuality=EMotionQuality::LinearCast;
+            auto* body=bi.CreateBody(bs);
+            if(!body)throw std::runtime_error("bike allocation failed");
+            bike=body->GetID();bi.AddBody(bike,EActivation::Activate);
+            VehicleConstraintSettings vs;
+            // Deliberately disable hard pitch/roll cone limit. Lean assist
+            // remains explicitly selectable, as does its steering limit.
+            vs.mMaxPitchRollAngle=JPH_PI;
+            auto* front=new WheelSettingsWV;
+            auto* rear=new WheelSettingsWV;
+            vs.mWheels={front,rear};
+            const auto setup=[](WheelSettingsWV* w,bool is_front){
+                constexpr float nominal=.40f;
+                w->mRadius=radius;w->mWidth=.11f;
+                w->mSuspensionDirection=is_front?Vec3(0,-std::cos(rake),std::sin(rake)):Vec3(0,-1,0);
+                w->mSteeringAxis=-w->mSuspensionDirection;
+                w->mPosition=Vec3(0,-.49f,is_front?wheelbase/2:-wheelbase/2)-nominal*w->mSuspensionDirection;
+                w->mSuspensionMinLength=.30f;w->mSuspensionMaxLength=.50f;
+                w->mSuspensionSpring.mFrequency=is_front?1.5f:2.f;
+                w->mSuspensionSpring.mDamping=.5f;
+                w->mMaxSteerAngle=is_front?35.f*JPH_PI/180.f:0.f;
+                w->mMaxBrakeTorque=is_front?100.f:0.f;
+                w->mMaxHandBrakeTorque=is_front?0.f:60.f;
+                w->mInertia=.5f*(is_front?10.f:12.f)*radius*radius;
+                w->mAngularDamping=0;
+            };
+            setup(front,true);setup(rear,false);
+            auto* cs=new MotorcycleControllerSettings;
+            vs.mController=cs;
+            const br::DriveParameters p;
+            cs->mMaxLeanAngle=.48f;
+            cs->mEngine.mMaxTorque=static_cast<float>(p.peak_torque_nm);
+            cs->mEngine.mMinRPM=static_cast<float>(p.idle_rad_s*VehicleEngine::cAngularVelocityToRPM);
+            cs->mEngine.mMaxRPM=static_cast<float>(p.redline_rad_s*VehicleEngine::cAngularVelocityToRPM);
+            cs->mEngine.mInertia=static_cast<float>(p.inertia_kg_m2);
+            cs->mEngine.mAngularDamping=static_cast<float>(p.viscous_drag_nm_s/p.inertia_kg_m2);
+            cs->mTransmission.mMode=ETransmissionMode::Manual;
+            cs->mTransmission.mGearRatios.clear();
+            for(const auto ratio:p.gear_ratios)cs->mTransmission.mGearRatios.push_back(static_cast<float>(ratio));
+            cs->mTransmission.mReverseGearRatios.clear();
+            cs->mTransmission.mClutchStrength=static_cast<float>(p.clutch_damping_nm_s);
+            cs->mDifferentials.resize(1);
+            cs->mDifferentials[0].mLeftWheel=-1;cs->mDifferentials[0].mRightWheel=1;
+            cs->mDifferentials[0].mDifferentialRatio=static_cast<float>(p.final_ratio);
+            constraint=new VehicleConstraint(*body,vs);
+            constraint->SetVehicleCollisionTester(new VehicleCollisionTesterCastCylinder(bike_layer,1.f));
+            controller()->EnableLeanController(assist);
+            controller()->EnableLeanSteeringLimit(assist);
+            system.AddConstraint(constraint.GetPtr());attached=true;
+            system.AddStepListener(constraint.GetPtr());listening=true;
+            bi.SetLinearAndAngularVelocity(bike,Vec3(static_cast<float>(speed),0,0),Vec3::sZero());
+            for(unsigned i=0;i<2;++i)constraint->GetWheel(i)->SetAngularVelocity(static_cast<float>(speed)/radius);
+            controller()->GetEngine().SetCurrentRPM(cs->mEngine.mMinRPM);
+            controller()->GetTransmission().Set(0,0);
+            system.OptimizeBroadPhase();
+        }catch(...){clear();throw;}
+    }
+    ~Baseline(){clear();}
+    Baseline(const Baseline&)=delete;
+    Baseline& operator=(const Baseline&)=delete;
+    void step(const Control& in){
+        in.validate();
+        if(tick==std::numeric_limits<std::uint64_t>::max())throw std::overflow_error("baseline tick overflow");
+        // Positive BergamoRide command = left; Jolt input is named right.
+        // Confirm sign on the common ground before admission.
+        controller()->SetDriverInput(static_cast<float>(in.throttle),static_cast<float>(-in.steer),
+            static_cast<float>(in.front),static_cast<float>(in.rear));
+        controller()->GetTransmission().Set(static_cast<int>(in.gear),static_cast<float>(in.clutch));
+        const auto e=system.Update(dt,1,&temp,&jobs);
+        if(e!=EPhysicsUpdateError::None)throw std::runtime_error("baseline Jolt update failed");
+        ++tick;
+        steer_command=in.steer;throttle_command=in.throttle;front_command=in.front;rear_command=in.rear;
+        gear_command=in.gear;clutch_command=in.clutch;
+    }
+    std::uint64_t current_tick() const{return tick;}
+    Snapshot snapshot(){
+        const auto& bi=system.GetBodyInterface();
+        const auto q=bi.GetRotation(bike);
+        const auto up=q*Vec3::sAxisY(),left=q*Vec3::sAxisX();
+        Snapshot s;
+        s.tick=tick;s.assist=lean_assist;s.chassis={vector(bi.GetPosition(bike)),rotation(q)};
+        s.velocity=vector(bi.GetLinearVelocity(bike));s.angular_velocity=vector(bi.GetAngularVelocity(bike));
+        s.lean=std::atan2(-left.GetY(),up.GetY());
+        s.rpm=controller()->GetEngine().GetCurrentRPM();
+        s.gear=controller()->GetTransmission().GetCurrentGear();
+        s.clutch=controller()->GetTransmission().GetClutchFriction();
+        s.command={steer_command,throttle_command,front_command,rear_command,clutch_command,gear_command};
+        for(double x:{s.lean,s.rpm,s.clutch})if(!std::isfinite(x))throw std::runtime_error("nonfinite baseline state");
+        for(unsigned i=0;i<2;++i){
+            const auto* w=constraint->GetWheel(i);
+            auto& out=s.wheels[i];
+            // Godot cylinder has its axle along local Y; use local Z as
+            // the reference up direction for Jolt's wheel-model transform.
+            const auto transform=constraint->GetWheelWorldTransform(i,Vec3::sAxisY(),Vec3::sAxisZ());
+            out.pose={vector(transform.GetTranslation()),rotation(transform.GetQuaternion())};
+            out.evaluated=tick>0;out.contact=out.evaluated&&w->HasContact();
+            out.spin=w->GetAngularVelocity();out.steer=w->GetSteerAngle();out.suspension=w->GetSuspensionLength();
+            if(out.contact){
+                out.normal_lambda=w->GetSuspensionLambda();out.longitudinal_lambda=w->GetLongitudinalLambda();out.lateral_lambda=w->GetLateralLambda();
+                out.point=vector(w->GetContactPosition());out.normal=vector(w->GetContactNormal());
+            }
+            for(double x:{out.spin,out.steer,out.suspension,out.normal_lambda,out.longitudinal_lambda,out.lateral_lambda})
+                if(!std::isfinite(x))throw std::runtime_error("nonfinite baseline wheel state");
+        }
+        return s;
+    }
+};
+}
