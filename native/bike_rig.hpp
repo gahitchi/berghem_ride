@@ -5,19 +5,22 @@
 #include "drivetrain.hpp"
 #include "rider_balance.hpp"
 #include "rider_posture.hpp"
+#include "rider_feet.hpp"
 #include <vector>
 #include <memory>
 #include <string_view>
 namespace br {
-enum class RigPart:std::size_t {chassis,steering_head,fork_lower,swingarm,front_wheel,rear_wheel,pelvis,torso,count};
+enum class RigPart:std::size_t {chassis,steering_head,fork_lower,swingarm,front_wheel,rear_wheel,pelvis,torso,left_hip,left_thigh,left_shin,left_boot,right_hip,right_thigh,right_shin,right_boot,count};
 inline constexpr std::size_t rig_body_count=6; // legacy riderless count
+inline constexpr std::size_t rig_rider_body_count=8;
 inline constexpr std::size_t rig_max_body_count=static_cast<std::size_t>(RigPart::count);
 inline constexpr std::array<std::string_view,rig_max_body_count> rig_part_names{
-    "chassis","steering_head","fork_lower","swingarm","front_wheel","rear_wheel","pelvis","torso"};
+    "chassis","steering_head","fork_lower","swingarm","front_wheel","rear_wheel","pelvis","torso","left_hip","left_thigh","left_shin","left_boot","right_hip","right_thigh","right_shin","right_boot"};
 // Geometry constants describe the synthetic collision primitives, in body-local axes.
 inline constexpr std::array<Vec3,4> rig_box_half_extents{{
     {.38,.19,.15},{.065,.21,.09},{.06,.19,.08},{.23,.045,.09}}};
 inline constexpr std::array<Vec3,2> rider_box_half_extents{{{.16,.09,.16},{.13,.24,.18}}};
+inline constexpr std::array<Vec3,4> leg_box_half_extents{{{.055,.055,.055},{.065,.23,.065},{.055,.24,.055},{.13,.045,.055}}};
 inline constexpr double rig_wheel_radius=.30,rig_wheel_half_width=.055;
 inline constexpr double rig_max_steer_torque_nm=12,rig_max_drive_torque_nm=60;
 inline constexpr double rig_max_front_brake_nm=100,rig_max_rear_brake_nm=60;
@@ -28,10 +31,11 @@ struct RigControl{
     double clutch_engagement{};
     bool ignition{true},starter{};
     double rider_left{},rider_forward{};
+    unsigned foot_mask{}; // bit 0 left, bit 1 right
     void validate() const{
         const auto unit=[](double x){return std::isfinite(x)&&x>=0&&x<=1;};
         if(!std::isfinite(steer)||steer<-1||steer>1||!unit(drive)||!unit(front_brake)||!unit(rear_brake)||gear>6||!unit(clutch_engagement)||!std::isfinite(rider_left)||std::abs(rider_left)>1||
-           !std::isfinite(rider_forward)||std::abs(rider_forward)>1)
+           !std::isfinite(rider_forward)||std::abs(rider_forward)>1||foot_mask>3)
             throw std::invalid_argument("invalid synthetic rig control");
     }
 };
@@ -69,6 +73,8 @@ struct RigSnapshot{
     BalanceResult balance;
     bool rider_body_enabled{},posture_evaluated{};
     RiderPosture posture;
+    bool rider_feet_enabled{},feet_evaluated{};
+    std::array<FootState,2> feet{};
     Vec3 rider_center_of_mass, combined_com_chassis_local;
     double rider_mass_kg{};
     bool drivetrain_enabled{};
@@ -91,6 +97,7 @@ struct RigInit{
     bool cold_start{};
     bool rider_balance{};
     bool rider_body{};
+    bool rider_feet{};
 };
 // Synthetic mechanical rig, NOT the Zontes or production bike. Fixed
 // parameters have no conversion path from the incomplete Zontes profile.

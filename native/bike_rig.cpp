@@ -12,6 +12,8 @@
 #include <Jolt/Physics/Constraints/SliderConstraint.h>
 #include <Jolt/Physics/Collision/RayCast.h>
 #include <Jolt/Physics/Collision/CastResult.h>
+#include <Jolt/Physics/Collision/ContactListener.h>
+#include <atomic>
 #include "jolt_runtime.hpp"
 #include "jolt_mesh_shape.hpp"
 #include "bike_rig.hpp"
@@ -21,7 +23,7 @@
 namespace {
 using namespace JPH;
 constexpr ObjectLayer ground_layer=0,rig_layer=1,custom_wheel_layer=2;
-constexpr std::array<float,br::rig_max_body_count> masses{120,8,7,9,10,12,25,50};
+constexpr std::array<float,br::rig_max_body_count> masses{120,8,7,9,10,12,25,50,1,6,2,1,1,6,2,1};
 constexpr float wheel_radius=static_cast<float>(br::rig_wheel_radius),wheel_half_width=static_cast<float>(br::rig_wheel_half_width);
 constexpr float rake=25.f*std::numbers::pi_v<float>/180.f;
 constexpr float steer_limit=35.f*std::numbers::pi_v<float>/180.f;
@@ -45,6 +47,22 @@ public:bool ShouldCollide(ObjectLayer a,BroadPhaseLayer b) const override{return
 };
 br::Vec3 vector(Vec3Arg v){return {v.GetX(),v.GetY(),v.GetZ()};}
 br::Vec3 position(RVec3Arg v){return {v.GetX(),v.GetY(),v.GetZ()};}
+// Record solver contact candidates during Update only. Speculative contacts
+// and zero-impulse manifolds may be reported; this is not a load measurement.
+class BootContacts final:public ContactListener{
+public:
+    BodyID ground;
+    std::array<BodyID,2> boots{};
+    std::array<std::atomic<bool>,2> found{};
+    void reset(){for(auto& x:found)x.store(false,std::memory_order_relaxed);}
+    void note(const Body& a,const Body& b){
+        for(std::size_t i=0;i<boots.size();++i)
+            if((a.GetID()==ground&&b.GetID()==boots[i])||(b.GetID()==ground&&a.GetID()==boots[i]))
+                found[i].store(true,std::memory_order_relaxed);
+    }
+    void OnContactAdded(const Body& a,const Body& b,const ContactManifold&,ContactSettings&) override{note(a,b);}
+    void OnContactPersisted(const Body& a,const Body& b,const ContactManifold&,ContactSettings&) override{note(a,b);}
+};
 struct Spring{
     BodyID a,b;
     Vec3 local_a,local_b;
@@ -60,6 +78,7 @@ struct SyntheticBikeRig::Impl{
     ObjectBroad object_broad;
     JPH::TempAllocatorImpl temp{16*1024*1024};
     JPH::JobSystemThreadPool jobs{JPH::cMaxPhysicsJobs,JPH::cMaxPhysicsBarriers,1};
+    BootContacts boot_contacts;
     JPH::PhysicsSystem system;
     std::vector<JPH::BodyID> owned;
     std::array<JPH::Body*,rig_max_body_count> bodies{};
@@ -72,6 +91,15 @@ struct SyntheticBikeRig::Impl{
     JPH::HingeConstraint* rear_hinge{};
     bool rider_body_enabled{},posture_evaluated{};
     RiderPosture posture_last;
+    bool rider_feet_enabled{},feet_evaluated{};
+    std::array<FootState,2> feet_last{};
+    struct LegJoint {RigPart parent{},child{};JPH::Vec3 axis_local,ref_parent,ref_child;double initial{};};
+    std::array<std::array<LegJoint,4>,2> leg_joints{};
+    float part_mass(std::size_t i) const{
+        if(rider_feet_enabled&&i==id(RigPart::pelvis))return 15;
+        if(rider_feet_enabled&&i==id(RigPart::torso))return 40;
+        return masses[i];
+    }
     RigActuation actuation{};
     bool balance_enabled{},balance_evaluated{};
     BalanceParameters balance_parameters;
@@ -92,7 +120,9 @@ struct SyntheticBikeRig::Impl{
         drivetrain_enabled=init.drivetrain_enabled;
         balance_enabled=init.rider_balance;
         rider_body_enabled=init.rider_body;
-        body_count=rider_body_enabled?rig_max_body_count:rig_body_count;
+        rider_feet_enabled=init.rider_feet;
+        if(rider_feet_enabled&&!rider_body_enabled)throw std::invalid_argument("feet require rider body");
+        body_count=rider_feet_enabled?rig_max_body_count:(rider_body_enabled?rig_rider_body_count:rig_body_count);
         if(balance_enabled&&mode!=RigContactMode::rounded_tread)
             throw std::invalid_argument("rider balance requires rounded tread contact telemetry");
         if(init.cold_start&&!drivetrain_enabled)throw std::invalid_argument("cold start requires drivetrain");
@@ -118,7 +148,7 @@ struct SyntheticBikeRig::Impl{
             tire_parameters=synthetic_tire_parameters();
             tire_support=std::make_unique<FiniteTireSupport>(ground,station);
         }
-        owned.reserve(body_count+1);joints.reserve(rider_body_enabled?7:5);
+        owned.reserve(body_count+1);joints.reserve(rider_feet_enabled?15:(rider_body_enabled?7:5));
         system.Init(64,0,512,512,broad,object_broad,pair);
         system.SetGravity(JPH::Vec3(0,-gravity,0));
         auto& bi=system.GetBodyInterface();
@@ -211,6 +241,49 @@ struct SyntheticBikeRig::Impl{
                 hinge(RigPart::pelvis,RigPart::torso,wp(.62,1.13),-right,up,
                     -static_cast<float>(rider_pitch_axis.joint_limit_rad),static_cast<float>(rider_pitch_axis.joint_limit_rad));
             }
+            if(rider_feet_enabled){
+                const bool down=init.initial_speed_m_s<=.1;
+                for(std::size_t side=0;side<2;++side){
+                    const auto first=id(RigPart::left_hip)+side*4;
+                    const auto hip=static_cast<RigPart>(first),thigh=static_cast<RigPart>(first+1);
+                    const auto shin=static_cast<RigPart>(first+2),boot=static_cast<RigPart>(first+3);
+                    const auto initial=[&](std::size_t j){return static_cast<float>(down?foot_joint_specs[j].down:foot_joint_specs[j].stowed);};
+                    const float outward=side==0?1.f:-1.f;
+                    const auto roll_local=JPH::Vec3::sAxisX()*outward;
+                    const auto pitch_local=JPH::Vec3::sAxisZ();
+                    const auto hip_q=frame*Quat::sRotation(roll_local,initial(0));
+                    const auto thigh_q=hip_q*Quat::sRotation(pitch_local,initial(1));
+                    const auto shin_q=thigh_q*Quat::sRotation(pitch_local,initial(2));
+                    const auto boot_q=shin_q*Quat::sRotation(pitch_local,initial(3));
+                    const auto hip_p=wp(.62,1.015,side==0?-.16:.16);
+                    const auto knee_p=hip_p+RVec3(thigh_q*JPH::Vec3(0,-.46f,0));
+                    const auto ankle_p=knee_p+RVec3(shin_q*JPH::Vec3(0,-.48f,0));
+                    const auto shape_leg=[](std::size_t j){
+                        const auto e=leg_box_half_extents[j];
+                        return new BoxShape(JPH::Vec3(static_cast<float>(e.x),static_cast<float>(e.y),static_cast<float>(e.z)));
+                    };
+                    add(hip,shape_leg(0),hip_p,hip_q);
+                    add(thigh,shape_leg(1),hip_p+RVec3(thigh_q*JPH::Vec3(0,-.23f,0)),thigh_q);
+                    add(shin,shape_leg(2),knee_p+RVec3(shin_q*JPH::Vec3(0,-.24f,0)),shin_q);
+                    add(boot,shape_leg(3),ankle_p+RVec3(boot_q*JPH::Vec3(.055f,-.035f,0)),boot_q);
+                    const auto link=[&](std::size_t j,RigPart parent,RigPart child,RVec3Arg pivot,Vec3Arg axis,Vec3Arg normal){
+                        const auto& spec=foot_joint_specs[j];
+                        const double init_angle=initial(j);
+                        hinge(parent,child,pivot,axis,normal,static_cast<float>(spec.minimum-init_angle),static_cast<float>(spec.maximum-init_angle));
+                        const auto qp=bi.GetRotation(bodies[id(parent)]->GetID()),qc=bi.GetRotation(bodies[id(child)]->GetID());
+                        leg_joints[side][j]={parent,child,qp.Conjugated()*axis,qp.Conjugated()*normal,qc.Conjugated()*normal,init_angle};
+                    };
+                    link(0,RigPart::pelvis,hip,hip_p,frame*roll_local,up);
+                    link(1,hip,thigh,hip_p,hip_q*pitch_local,hip_q*JPH::Vec3::sAxisY());
+                    link(2,thigh,shin,knee_p,thigh_q*pitch_local,thigh_q*JPH::Vec3::sAxisY());
+                    link(3,shin,boot,ankle_p,shin_q*pitch_local,shin_q*JPH::Vec3::sAxisY());
+                    feet_last[side].gate.deployment=down?1.:0.;
+                    boot_contacts.boots[side]=bodies[id(boot)]->GetID();
+                }
+                boot_contacts.ground=gid;
+                boot_contacts.reset();
+                system.SetContactListener(&boot_contacts);
+            }
             for(std::size_t i=0;i<body_count;++i){
                 const bool wheel=i==id(RigPart::front_wheel)||i==id(RigPart::rear_wheel);
                 bi.SetLinearAndAngularVelocity(bodies[i]->GetID(),forward*static_cast<float>(init.initial_speed_m_s),
@@ -221,6 +294,7 @@ struct SyntheticBikeRig::Impl{
     }
     ~Impl(){clear();}
     void clear(){
+        if(rider_feet_enabled)system.SetContactListener(nullptr);
         for(auto it=joints.rbegin();it!=joints.rend();++it)system.RemoveConstraint(it->GetPtr());
         joints.clear();
         auto& bi=system.GetBodyInterface();
@@ -235,7 +309,7 @@ struct SyntheticBikeRig::Impl{
         const auto layer=wheel&&mode==RigContactMode::rounded_tread?custom_wheel_layer:rig_layer;
         BodyCreationSettings settings(owned_shape.GetPtr(),p,q,EMotionType::Dynamic,layer);
         settings.mOverrideMassProperties=EOverrideMassProperties::CalculateInertia;
-        settings.mMassPropertiesOverride.mMass=masses[i];
+        settings.mMassPropertiesOverride.mMass=part_mass(i);
         settings.mLinearDamping=0;settings.mAngularDamping=0;
         settings.mFriction=layer==custom_wheel_layer?0:friction;settings.mRestitution=0;
         settings.mMotionQuality=EMotionQuality::LinearCast;
@@ -335,6 +409,43 @@ struct SyntheticBikeRig::Impl{
         // Internal joint couples only; no external upright torque.
         bi.AddTorque(chassis,-roll);bi.AddTorque(pelvis,roll-pitch);bi.AddTorque(torso,pitch);
     }
+    struct FeetCommand{
+        std::array<FootState,2> telemetry{};
+        std::array<std::array<JPH::Vec3,4>,2> axes{};
+    };
+    FeetCommand observe_feet(const RigControl& input) const{
+        const auto& bi=system.GetBodyInterface();
+        const auto chassis=bodies[id(RigPart::chassis)]->GetID();
+        const auto q=bi.GetRotation(chassis);
+        const auto v=bi.GetLinearVelocity(chassis);
+        const double speed=v.Length();
+        const bool upright=(q*JPH::Vec3::sAxisY()).GetY()>.65f;
+        FeetCommand out;
+        for(std::size_t side=0;side<2;++side){
+            auto& foot=out.telemetry[side];
+            foot.gate=advance_foot(feet_last[side].gate.deployment,(input.foot_mask&(1u<<side))!=0,speed,upright,clock.dt());
+            for(std::size_t j=0;j<4;++j){
+                const auto& link=leg_joints[side][j];
+                const auto a=bodies[id(link.parent)]->GetID(),b=bodies[id(link.child)]->GetID();
+                const auto qa=bi.GetRotation(a),qb=bi.GetRotation(b);
+                const auto axis=qa*link.axis_local,ref_a=qa*link.ref_parent,ref_b=qb*link.ref_child;
+                const double angle=link.initial+std::atan2(axis.Dot(ref_a.Cross(ref_b)),ref_a.Dot(ref_b));
+                const double rate=(bi.GetAngularVelocity(b)-bi.GetAngularVelocity(a)).Dot(axis);
+                foot.joints[j]=evaluate_foot_joint(foot_joint_specs[j],foot.gate.deployment,angle,rate);
+                out.axes[side][j]=axis;
+            }
+        }
+        return out;
+    }
+    void apply_feet(const FeetCommand& cmd){
+        auto& bi=system.GetBodyInterface();
+        for(std::size_t side=0;side<2;++side)for(std::size_t j=0;j<4;++j){
+            const auto& link=leg_joints[side][j];
+            const auto torque=cmd.axes[side][j]*static_cast<float>(cmd.telemetry[side].joints[j].torque_nm);
+            bi.AddTorque(bodies[id(link.parent)]->GetID(),-torque);
+            bi.AddTorque(bodies[id(link.child)]->GetID(),torque);
+        }
+    }
     void actuate(const RigControl& input,double drive_nm,double steer_nm){
         using namespace JPH;
         auto& bi=system.GetBodyInterface();
@@ -398,6 +509,7 @@ struct SyntheticBikeRig::Impl{
         if(input.tick!=clock.tick())throw std::invalid_argument("out-of-order rig control");
         if(!rider_body_enabled&&(input.rider_left!=0||input.rider_forward!=0))
             throw std::invalid_argument("posture commands require rider body");
+        if(!rider_feet_enabled&&input.foot_mask!=0)throw std::invalid_argument("foot command requires articulated legs");
         try{
             const auto f=evaluate(front),r=evaluate(rear);
             const auto next_tires=evaluate_tires();
@@ -419,7 +531,10 @@ struct SyntheticBikeRig::Impl{
             if(balance_enabled){next_balance=rider_command(input,next_tires);steer_nm=next_balance.torque_nm;}
             PostureCommand next_posture{};
             if(rider_body_enabled)next_posture=observe_posture(input);
+            FeetCommand next_feet{};
+            if(rider_feet_enabled)next_feet=observe_feet(input);
             actuate(input,drive_nm,steer_nm);
+            if(rider_feet_enabled){apply_feet(next_feet);boot_contacts.reset();}
             if(rider_body_enabled)apply_posture(next_posture);
             apply(front,f);apply(rear,r);apply_tires(next_tires);
             const auto error=system.Update(static_cast<float>(clock.dt()),1,&temp,&jobs);
@@ -431,6 +546,11 @@ struct SyntheticBikeRig::Impl{
             if(drivetrain_enabled){drivetrain_state=next_drive.next;drivetrain_last=next_drive;drivetrain_evaluated=true;}
             if(balance_enabled){balance_last=next_balance;balance_evaluated=true;}
             if(rider_body_enabled){posture_last=next_posture.telemetry;posture_evaluated=true;}
+            if(rider_feet_enabled){
+                feet_last=next_feet.telemetry;feet_evaluated=true;
+                for(std::size_t side=0;side<2;++side)
+                    feet_last[side].ground_contact_candidate=boot_contacts.found[side].load(std::memory_order_relaxed);
+            }
             tires=next_tires;
             for(std::size_t i=0;i<2;++i)tire_memory[i]=tires[i].result.next;
             clock.advance();
@@ -445,6 +565,7 @@ struct SyntheticBikeRig::Impl{
         s.drivetrain_enabled=drivetrain_enabled;s.drivetrain_evaluated=drivetrain_evaluated;
         s.drivetrain_state=drivetrain_state;s.drivetrain_last=drivetrain_last;
         s.rider_body_enabled=rider_body_enabled;s.posture_evaluated=posture_evaluated;s.posture=posture_last;
+        s.rider_feet_enabled=rider_feet_enabled;s.feet_evaluated=feet_evaluated;s.feet=feet_last;
         s.bodies.resize(body_count);
         for(std::size_t i=0;i<body_count;++i){
             const auto body=bodies[i]->GetID();
@@ -454,7 +575,7 @@ struct SyntheticBikeRig::Impl{
             out.angular_velocity=vector(bi.GetAngularVelocity(body));
             const auto q=bi.GetRotation(body);
             out.rotation_xyzw={q.GetX(),q.GetY(),q.GetZ(),q.GetW()};
-            out.mass_kg=masses[i];
+            out.mass_kg=part_mass(i);
             if(!out.position.finite()||!out.linear_velocity.finite()||!out.angular_velocity.finite())
                 throw std::runtime_error("nonfinite rig state");
             for(double x:out.rotation_xyzw)if(!std::isfinite(x))throw std::runtime_error("nonfinite rig rotation");

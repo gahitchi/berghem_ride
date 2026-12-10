@@ -13,6 +13,7 @@ var station := 1
 var drivetrain := false
 var rider_balance := false
 var rider_body := false
+var rider_feet := false
 # Player setting: binary manual clutch unless explicitly opted in.
 var progressive_clutch := false
 var clutch_engagement := 0.0
@@ -39,7 +40,9 @@ func _ready() -> void:
     var seen_station := false
     while args.size() > 0:
         var flag: String = args[args.size()-1]
-        if flag == "--rider-body" and not rider_body:
+        if flag == "--rider-feet" and not rider_feet:
+            rider_feet = true
+        elif flag == "--rider-body" and not rider_body:
             rider_body = true
         elif flag == "--rider-balance" and not rider_balance:
             rider_balance = true
@@ -59,6 +62,9 @@ func _ready() -> void:
         else:
             break
         args.remove_at(args.size()-1)
+    if rider_feet and not rider_body:
+        _fail("Feet mode requires rider body")
+        return
     if rider_balance and not rounded_tread:
         _fail("Rider balance requires rounded tread mode")
         return
@@ -122,7 +128,7 @@ func _ready() -> void:
             shape.size = desc["size"]
             node.mesh = shape
             var color := Color(0.93,0.39,0.10) if desc["name"] == "chassis" else Color(0.30,0.47,0.70)
-            if desc["name"] == "pelvis" or desc["name"] == "torso":
+            if desc["name"] == "pelvis" or desc["name"] == "torso" or str(desc["name"]).begins_with("left_") or str(desc["name"]).begins_with("right_"):
                 color = Color(0.60,0.57,0.48)
             node.material_override = material(color)
         else:
@@ -158,7 +164,7 @@ func _load_rig() -> bool:
     clutch_engagement = 0.0
     requested_gear = 0
     shift_notice = ""
-    return rig.load_station_full(data,checksum,initial_speed,rounded_tread,station,drivetrain,rider_balance,rider_body)
+    return rig.load_station_feet(data,checksum,initial_speed,rounded_tread,station,drivetrain,rider_balance,rider_body,rider_feet)
 
 func material(color: Color) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -200,7 +206,7 @@ func _mirror() -> void:
     if rider_balance:
         var z: Dictionary = state["balance"]
         status.text += "\nA/D turn request | balance: %s | lean %.1f / %.1f deg | steer target %.1f deg" % [z["gate"],rad_to_deg(float(z["lean_rad"])),rad_to_deg(float(z["target_lean_rad"])),rad_to_deg(float(z["target_steer_rad"]))]
-        status.text += "\nHandlebar %.2f Nm | no standstill support or fall recovery" % z["torque_nm"]
+        status.text += "\nHandlebar %.2f Nm | steering-only balance" % z["torque_nm"]
     else:
         status.text += "\nRaw steering torque; balance disabled"
     if rider_body:
@@ -208,6 +214,10 @@ func _mirror() -> void:
         status.text += "\nArrow keys: rider shift | rider %.0f kg | total %.0f kg" % [posture["mass_kg"],state["mass_kg"]]
         if posture["evaluated"]:
             status.text += "\nRelative roll %.1f / %.1f deg | pitch %.1f / %.1f deg" % [rad_to_deg(float(posture["roll"]["angle_rad"])),rad_to_deg(float(posture["roll"]["target_rad"])),rad_to_deg(float(posture["pitch"]["angle_rad"])),rad_to_deg(float(posture["pitch"]["target_rad"]))]
+    if rider_feet:
+        var feet: Array = state["rider"]["feet"]
+        status.text += "\nHold F/G: left/right foot down | deployment %.0f / %.0f%%" % [100.0*float(feet[0]["deployment"]),100.0*float(feet[1]["deployment"])]
+        status.text += "\nBoot contact candidates L/R: %s / %s (not load)" % [str(feet[0]["ground_contact_candidate"]),str(feet[1]["ground_contact_candidate"])]
     if drivetrain:
         var d: Dictionary = state["drivetrain"]
         var actual_gear := int(d["gear"])
@@ -244,6 +254,9 @@ func _physics_process(_delta: float) -> void:
     if rider_body:
         rider_left = float(Input.is_physical_key_pressed(KEY_LEFT))-float(Input.is_physical_key_pressed(KEY_RIGHT))
         rider_forward = float(Input.is_physical_key_pressed(KEY_UP))-float(Input.is_physical_key_pressed(KEY_DOWN))
+    var foot_mask := 0
+    if rider_feet:
+        foot_mask = int(Input.is_physical_key_pressed(KEY_F)) + 2*int(Input.is_physical_key_pressed(KEY_G))
     var next_clutch := clutch_engagement
     if drivetrain:
         var actual_gear := int(state["drivetrain"]["gear"])
@@ -261,9 +274,9 @@ func _physics_process(_delta: float) -> void:
                 next_clutch = 0.0
             elif engage:
                 next_clutch = 1.0
-        accepted = rig.step_rider_ticks(expected,ticks_per_callback,steer,drive,front,rear,requested_gear,next_clutch,true,ignition,Input.is_physical_key_pressed(KEY_K),rider_left,rider_forward)
+        accepted = rig.step_feet_ticks(expected,ticks_per_callback,steer,drive,front,rear,requested_gear,next_clutch,true,ignition,Input.is_physical_key_pressed(KEY_K),rider_left,rider_forward,foot_mask)
     else:
-        accepted = rig.step_rider_ticks(expected,ticks_per_callback,steer,drive,front,rear,0,0.0,false,true,false,rider_left,rider_forward)
+        accepted = rig.step_feet_ticks(expected,ticks_per_callback,steer,drive,front,rear,0,0.0,false,true,false,rider_left,rider_forward,foot_mask)
     if not accepted:
         _fail("Native step rejected")
         return
