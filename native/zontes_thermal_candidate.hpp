@@ -58,11 +58,15 @@ inline int coolant_bars(double c){
     // Spanish MSE8.0 manual resolves Portuguese eighth-segment typo.
     return c<=60.?1:std::clamp(1+static_cast<int>(std::ceil((c-60.)/10.)),1,8);
 }
+// Owner confirmed Portuguese fuel thresholds apply to Italian target.
+// Separate warning lamp and last-segment flashing; not a single threshold.
+inline constexpr double fuel_one_bar_l=3.4,fuel_warning_l=3.1,fuel_last_flash_l=2.2;
+inline bool fuel_warning(double l){return l<fuel_warning_l;}
+inline bool fuel_last_flash(double l){return l>0.&&l<fuel_last_flash_l;}
 inline int fuel_bars(double l){
-    // Spanish sender candidate: one segment ~4 L, full 12.5 L.
-    // Intermediate thresholds are interpolation, NOT OEM sender map.
+    // Intermediate thresholds remain interpolation, NOT measured sender map.
     if(l<=0.)return 0;
-    if(l<=4.)return 1;
-    return std::clamp(1+static_cast<int>(std::ceil(7.*(l-4.)/(tank_l-4.))),1,8);
+    if(l<=fuel_one_bar_l)return 1;
+    return std::clamp(1+static_cast<int>(std::ceil(7.*(l-fuel_one_bar_l)/(tank_l-fuel_one_bar_l))),1,8);
 }
 }

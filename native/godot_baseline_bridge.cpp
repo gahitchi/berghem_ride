@@ -67,7 +67,9 @@ Dictionary BRJoltBike::snapshot() const{
             therm["distance_m"]=t.distance_m;therm["engine_c"]=t.engine_c;therm["coolant_c"]=t.coolant_c;
             therm["fan"]=t.fan;therm["coolant_bars"]=zontes_candidate::coolant_bars(t.coolant_c);
             therm["fuel_bars"]=zontes_candidate::fuel_bars(t.fuel_l);
-            therm["reserve"]=t.fuel_l<2.4;therm["overheat"]=t.coolant_c>=110.;
+            therm["reserve"]=zontes_candidate::fuel_warning(t.fuel_l);
+            therm["fuel_last_flash"]=zontes_candidate::fuel_last_flash(t.fuel_l);
+            therm["overheat"]=t.coolant_c>=110.;
             therm["chemical_j"]=t.chemical_j;therm["shaft_j"]=t.shaft_j;therm["exhaust_j"]=t.exhaust_j;
             therm["ambient_loss_j"]=t.ambient_loss_j;therm["thermal_residual_j"]=t.thermal_residual_j;
             therm["calibrated"]=false;

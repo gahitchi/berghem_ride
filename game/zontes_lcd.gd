@@ -51,7 +51,7 @@ func begin_self_check() -> void:
         queue_redraw()
 
 func _process(delta: float) -> void:
-    if not thermal.is_empty() and (thermal.get("reserve",false) or thermal.get("overheat",false)):
+    if not thermal.is_empty() and (thermal.get("reserve",false) or thermal.get("fuel_last_flash",false) or thermal.get("overheat",false)):
         flash_elapsed=fposmod(flash_elapsed+delta,1.0)
         var next_flash:=flash_elapsed<.5
         if next_flash!=fuel_flash:
@@ -266,7 +266,7 @@ func _draw() -> void:
     _text(Vector2(470,217),"mph" if miles else "km/h",13)
     var coolant_count:=int(thermal.get("coolant_bars",0))
     var fuel_count:=int(thermal.get("fuel_bars",0))
-    if thermal.get("reserve",false) and not fuel_flash:
+    if thermal.get("fuel_last_flash",false) and not fuel_flash:
         fuel_count=0
     _gauge(Vector2(126,267),coolant_count)
     _gauge(Vector2(126,315),fuel_count)

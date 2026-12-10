@@ -16,7 +16,8 @@
       ],
       "coolant_overheat_c": 110,
       "fuel_one_bar_l": 4,
-      "fuel_reserve_l": 2.4
+      "fuel_reserve_l": 2.4,
+      "fuel_target_status": "alternate_market_excluded_by_owner"
     },
     {
       "url": "https://zontes.motor7.pt/wp-content/uploads/2023/08/manual-125u-lcd-pt.pdf",
@@ -25,7 +26,8 @@
       "fuel_last_bar_flash_l": 2.2,
       "reported_warning_l": 3.1,
       "tank_l": 12.5,
-      "coolant_last_bar": "translation error"
+      "coolant_last_bar": "translation error",
+      "fuel_target_status": "owner_confirmed_portuguese_values_apply_to_italian_target"
     },
     {
       "url": "https://www.manualslib.com/manual/4126369/Zontes-Zt125.html",
@@ -61,10 +63,14 @@
     "fan_on_c": 100,
     "fan_off_c": 95,
     "status": "engineering placeholders; not sourced target thermal properties",
-    "sender": "Spanish provisional anchors; intermediate bars interpolated, no lean/sender delay",
+    "sender": "Portuguese anchors confirmed applicable by owner; intermediate bars interpolated, no lean/sender delay",
     "warning_flash_hz": 1,
     "warning_flash_status": "provisional",
-    "scope": "explicit powertrain candidate, load-based fuel/thermal observation; not full EFI/thermal dynamics feedback"
+    "scope": "explicit powertrain candidate, load-based fuel/thermal observation; not full EFI/thermal dynamics feedback",
+    "fuel_one_bar_l": 3.4,
+    "fuel_warning_l": 3.1,
+    "fuel_last_flash_l": 2.2,
+    "fuel_threshold_comparison": "strict below for warning and last-bar flash; approximate documented levels; no independent sender measurement"
   },
   "unresolved": [
     "exact ECU label/firmware",
@@ -72,7 +78,7 @@
     "thermostat and fan actual opening thresholds",
     "coolant quantity and flow",
     "radiator heat transfer and air speed",
-    "fuel sender calibration",
+    "intermediate fuel sender thresholds, hysteresis, slope and delay",
     "gasoline properties and efficiency map",
     "cold-start enrichment",
     "fuel starvation and heat damage",
