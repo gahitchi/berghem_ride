@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "scope": "reference-only; no runtime admission",
+  "sources": [
+    {
+      "id": "jolt",
+      "repository": "jrouwe/JoltPhysics",
+      "commit": "0373ec0dd762e4bc2f6acdb08371ee84fa23c6db",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "LICENSE",
+          "git_blob_sha1": "4f0976848529e8243687918193e0742032aef7dc",
+          "bytes": 1052
+        },
+        {
+          "path": "Jolt/Physics/Vehicle/MotorcycleController.cpp",
+          "git_blob_sha1": "1bfa564f76fb3d7f604ee659cd0af40e55f89adc",
+          "bytes": 11087
+        },
+        {
+          "path": "Jolt/Physics/Vehicle/VehicleEngine.cpp",
+          "git_blob_sha1": "1352cc0d51ff6b2a4ea8aa8e8e4bbdda0eddc8ea",
+          "bytes": 3556
+        },
+        {
+          "path": "Jolt/Physics/Vehicle/VehicleEngine.h",
+          "git_blob_sha1": "29212ffdab67a9ebddeb9776d0436034b9b586d4",
+          "bytes": 3844
+        },
+        {
+          "path": "Jolt/Physics/Vehicle/VehicleTransmission.h",
+          "git_blob_sha1": "3360217abb1f01ab63f6b57137a50f454878b068",
+          "bytes": 5038
+        },
+        {
+          "path": "Samples/Tests/Vehicle/MotorcycleTest.cpp",
+          "git_blob_sha1": "70982f00807dc75f57b07a0be63bfea8fb2e0a64",
+          "bytes": 11459
+        }
+      ]
+    },
+    {
+      "id": "tum",
+      "repository": "TUMFTM/motorcycle_model",
+      "commit": "a50221430185fcf61ed58d88f26a0d0c9648f1d3",
+      "license": "LGPL-3.0 (repository license; file-level audit pending)",
+      "files": [
+        {
+          "path": "LICENSE",
+          "git_blob_sha1": "0a041280bd00a9d068f503b8ee7ce35214bd24a1",
+          "bytes": 7652
+        },
+        {
+          "path": "README.md",
+          "git_blob_sha1": "d1a3f241d311f77bae8bfccdd5509b171e7f5e2b",
+          "bytes": 7181
+        },
+        {
+          "path": "Motorcycle.mbsx",
+          "git_blob_sha1": "d5e909ea3d39c4cd7f7bdc332aaa12c0b30d5b86",
+          "bytes": 313631
+        },
+        {
+          "path": "Data/Data.xlsx",
+          "git_blob_sha1": "59062a1b3976d2cf45a248c67fd95a130d9e1fdf",
+          "bytes": 22511
+        },
+        {
+          "path": "Data/Group_Frame.xml",
+          "git_blob_sha1": "174a57407f4fc5432d3d736fb35f16bf52658c2a",
+          "bytes": 6667
+        },
+        {
+          "path": "Data/Group_Front_fork.xml",
+          "git_blob_sha1": "3f5b7a6662d57349752fd72898ba7fe99ae9aeb3",
+          "bytes": 3181
+        },
+        {
+          "path": "Data/Group_Front_wheel.xml",
+          "git_blob_sha1": "ca77b1095cd74ba039197dab7f2e1aef92d35016",
+          "bytes": 4791
+        },
+        {
+          "path": "Data/Group_Rear_wheel.xml",
+          "git_blob_sha1": "ef018555bf29ef04da3f442a173bbe14eeb899c2",
+          "bytes": 4538
+        },
+        {
+          "path": "Data/Group_swingarm.xml",
+          "git_blob_sha1": "83d24c74f096685559681bdcf910d70b00123cce",
+          "bytes": 2265
+        },
+        {
+          "path": "Data/P_par.txt",
+          "git_blob_sha1": "2435af59e162895e8f679140a7a169c15cd489ae",
+          "bytes": 1372
+        },
+        {
+          "path": "Data/roll_des.txt",
+          "git_blob_sha1": "46be039fdb96168ad30ab733b0872fe75acec743",
+          "bytes": 252
+        },
+        {
+          "path": "Data/steer_mom_stat.txt",
+          "git_blob_sha1": "e8446ab44ab0f0eb10ddd90189306b8df0f559da",
+          "bytes": 1372
+        },
+        {
+          "path": "Data/vel.txt",
+          "git_blob_sha1": "9b6566bd02721ec47111f04d11cf9bf03667c403",
+          "bytes": 108
+        },
+        {
+          "path": "Data/read_excel.m",
+          "git_blob_sha1": "bab246b406b9af631cc624424f0995899660e0e8",
+          "bytes": 5839
+        }
+      ]
+    },
+    {
+      "id": "chrono",
+      "repository": "projectchrono/chrono",
+      "commit": "795dff3cc702996b03ac7bac1fa8042d1eb2c81f",
+      "license": "BSD-3-Clause (repository license; file-level audit pending)",
+      "files": [
+        {
+          "path": "LICENSE",
+          "git_blob_sha1": "a9dd341e46bccf8283488b3769fb150dfa7d130d",
+          "bytes": 1485
+        },
+        {
+          "path": "src/chrono_vehicle/wheeled_vehicle/tire/ChPac02Tire.cpp",
+          "git_blob_sha1": "d293a44b98ff58f9cf3784513cfaae1588f61eb6",
+          "bytes": 70121
+        },
+        {
+          "path": "src/chrono_vehicle/wheeled_vehicle/tire/ChPac02Tire.h",
+          "git_blob_sha1": "b4770887203a3bac008d25a3e5827c8fd0efb2d8",
+          "bytes": 21042
+        },
+        {
+          "path": "src/chrono_vehicle/wheeled_vehicle/tire/ChTMeasyTire.cpp",
+          "git_blob_sha1": "bdd11706ef60cd20bf19036d36da0b80c08875b9",
+          "bytes": 25238
+        },
+        {
+          "path": "src/chrono_vehicle/wheeled_vehicle/tire/ChTMeasyTire.h",
+          "git_blob_sha1": "13ec616a6c68aa549b14b954643aa6836ac679d0",
+          "bytes": 14374
+        }
+      ]
+    }
+  ]
+}
