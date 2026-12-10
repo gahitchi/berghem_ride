@@ -4,3 +4,4 @@ compatibility_minimum = "4.4"
 reloadable = false
 [libraries]
 linux.x86_64 = "res://bin/libbr_extension.so"
+android.arm64 = "res://bin/android/arm64-v8a/libbr_extension.so"

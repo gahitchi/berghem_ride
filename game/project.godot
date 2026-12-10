@@ -10,3 +10,4 @@ window/size/viewport_height=540
 common/physics_ticks_per_second=60
 [rendering]
 renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
