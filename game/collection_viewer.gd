@@ -5,6 +5,18 @@ const MAX_PART_BYTES := 96 + 65536 * 16 + 131072 * 20
 var world: RefCounted
 var camera: Camera3D
 var status: Label
+@export var ambient_mode := false
+const Metrics = preload("res://diagnostic_metrics.gd")
+var metrics = Metrics.new()
+var metrics_label: Label
+var orbit_center := Vector3.ZERO
+var orbit_radius := 1.0
+var orbit_angle := 0.0
+var orbit_running := true
+var focused := true
+var refresh_elapsed := 0.0
+var source_hash := ""
+var part_count := 0
 
 func _ready() -> void:
     var hud := CanvasLayer.new()
@@ -13,6 +25,8 @@ func _ready() -> void:
     status.position = Vector2(16,16)
     hud.add_child(status)
     var args := OS.get_cmdline_user_args()
+    if args.is_empty() and ambient_mode:
+        args = PackedStringArray(["res://ambient-collection"])
     if args.size() != 1:
         _fail("Provide one collection directory")
         return
@@ -21,7 +35,9 @@ func _ready() -> void:
     if f == null or f.get_length() > 2*1024*1024:
         _fail("Collection manifest missing or oversized")
         return
-    var manifest = JSON.parse_string(f.get_as_text())
+    var manifest_text := f.get_as_text()
+    source_hash = manifest_text.sha256_text()
+    var manifest = JSON.parse_string(manifest_text)
     f.close()
     if not manifest is Dictionary or manifest.get("kind","") != "same_source_diagnostic_collection" or manifest.get("production_admitted",true) != false or manifest.get("terrain_road_fusion",true) != false:
         _fail("Only same-source diagnostic collection accepted")
@@ -30,6 +46,7 @@ func _ready() -> void:
     if not parts is Array or parts.size() < 1 or parts.size() > 128:
         _fail("Invalid part count")
         return
+    part_count = parts.size()
     var pattern := RegEx.new()
     pattern.compile("^[A-Za-z0-9_-]{1,100}$")
     var inputs: Array = []
@@ -88,6 +105,74 @@ func _ready() -> void:
     add_child(light)
     light.rotation_degrees = Vector3(-50,-30,0)
     status.text = "Same-source diagnostic collection | %d parts\nClick a surface for native collision provenance\nNot a fused or rideable world" % parts.size()
+    if ambient_mode:
+        orbit_center = center
+        orbit_radius = maxf(extent*1.35,2.0)
+        status.text = "Ambient environment inspection | %d parts\nDiagnostic geometry only; no riding simulation" % part_count
+        metrics_label = Label.new()
+        metrics_label.position = Vector2(16,78)
+        hud.add_child(metrics_label)
+        var panel := HBoxContainer.new()
+        hud.add_child(panel)
+        panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+        panel.position.y = get_viewport().get_visible_rect().size.y-64
+        get_viewport().size_changed.connect(func(): panel.position.y = get_viewport().get_visible_rect().size.y-64)
+        var toggle := Button.new()
+        toggle.text = "Pause orbit"
+        toggle.custom_minimum_size = Vector2(120,54)
+        panel.add_child(toggle)
+        toggle.pressed.connect(func():
+            orbit_running = not orbit_running
+            toggle.text = "Pause orbit" if orbit_running else "Resume orbit")
+        var save := Button.new()
+        save.text = "Save receipt"
+        save.custom_minimum_size = Vector2(120,54)
+        panel.add_child(save)
+        save.pressed.connect(_save_ambient)
+        _orbit_pose()
+
+func _orbit_pose() -> void:
+    camera.position = orbit_center+Vector3(cos(orbit_angle)*orbit_radius,orbit_radius*0.55,sin(orbit_angle)*orbit_radius)
+    camera.look_at(orbit_center)
+
+func _process(delta: float) -> void:
+    if not ambient_mode or camera == null or metrics_label == null or not focused:
+        return
+    metrics.frame()
+    if orbit_running:
+        orbit_angle = fposmod(orbit_angle+delta*TAU/60.0,TAU)
+        _orbit_pose()
+    refresh_elapsed += delta
+    if refresh_elapsed >= 0.5:
+        refresh_elapsed = 0
+        var r: Dictionary = metrics.report("ambient_environment")
+        metrics_label.text = "Frame p95 %.2f ms | Draw calls %d | Primitives %d" % [r["frame"]["p95_ms"],r["draw_calls"],r["rendered_primitives"]]
+
+func _save_ambient() -> void:
+    var r: Dictionary = metrics.report("ambient_environment")
+    r["manifest_sha256_text"] = source_hash
+    r["parts"] = part_count
+    r["orbit_angle_rad"] = orbit_angle
+    r["orbit_running"] = orbit_running
+    var size := get_viewport().get_visible_rect().size
+    r["viewport_pixels"] = [int(size.x),int(size.y)]
+    r["production_admitted"] = false
+    var path := "user://ambient-%d-%d.json" % [int(Time.get_unix_time_from_system()),Time.get_ticks_usec()]
+    var file := FileAccess.open(path,FileAccess.WRITE)
+    if file == null:
+        status.text = "Receipt write failed"
+        return
+    file.store_string(JSON.stringify(r,"  ")+"\n")
+    file.close()
+    status.text = "Ambient receipt saved: "+path
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+        focused = false
+        metrics.suspend_frames()
+    elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_RESUMED:
+        focused = true
+        metrics.suspend_frames()
 
 func _fail(reason: String) -> void:
     status.text = reason

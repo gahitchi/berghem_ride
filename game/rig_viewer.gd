@@ -29,6 +29,10 @@ var status: Label
 var camera: Camera3D
 var focused := true
 var ticks_per_callback := 0
+const Metrics = preload("res://diagnostic_metrics.gd")
+var metrics = Metrics.new()
+var metrics_elapsed := 0.0
+var timing_text := ""
 
 func _ready() -> void:
     var hud := CanvasLayer.new()
@@ -161,6 +165,8 @@ func _ready() -> void:
 
 func _load_rig() -> bool:
     ignition = true
+    metrics.reset()
+    timing_text = ""
     clutch_engagement = 0.0
     requested_gear = 0
     shift_notice = ""
@@ -240,6 +246,20 @@ func _mirror() -> void:
         if tires[0]["evaluated"] and tires[1]["evaluated"]:
             status.text += "\nLast step tire loads %.0f / %.0f N | slip %.3f / %.3f | grip %.0f / %.0f%%" % [tires[0]["load_n"],tires[1]["load_n"],tires[0]["slip_ratio"],tires[1]["slip_ratio"],100*tires[0]["friction_utilization"],100*tires[1]["friction_utilization"]]
 
+    if not timing_text.is_empty():
+        status.text += "\n"+timing_text
+
+func _process(delta: float) -> void:
+    if failed or not focused or not running:
+        metrics.suspend_frames()
+        return
+    metrics.frame()
+    metrics_elapsed += delta
+    if metrics_elapsed >= 0.5:
+        metrics_elapsed = 0
+        var r: Dictionary = metrics.report("rig_diagnostic")
+        timing_text = "Frame p95 %.2f ms | native batch p95 %.2f ms | snapshot p95 %.2f ms" % [r["frame"]["p95_ms"],r["native_batch"]["p95_ms"],r["snapshot"]["p95_ms"]]
+
 func _physics_process(_delta: float) -> void:
     if not running or failed or not focused:
         return
@@ -258,6 +278,7 @@ func _physics_process(_delta: float) -> void:
     if rider_feet:
         foot_mask = int(Input.is_physical_key_pressed(KEY_F)) + 2*int(Input.is_physical_key_pressed(KEY_G))
     var next_clutch := clutch_engagement
+    var step_started := Time.get_ticks_usec()
     if drivetrain:
         var actual_gear := int(state["drivetrain"]["gear"])
         # A queued shift gets one fully disengaged native batch. Engagement
@@ -277,10 +298,12 @@ func _physics_process(_delta: float) -> void:
         accepted = rig.step_feet_ticks(expected,ticks_per_callback,steer,drive,front,rear,requested_gear,next_clutch,true,ignition,Input.is_physical_key_pressed(KEY_K),rider_left,rider_forward,foot_mask)
     else:
         accepted = rig.step_feet_ticks(expected,ticks_per_callback,steer,drive,front,rear,0,0.0,false,true,false,rider_left,rider_forward,foot_mask)
+    var step_ended := Time.get_ticks_usec()
     if not accepted:
         _fail("Native step rejected")
         return
     state = rig.snapshot()
+    var snapshot_ended := Time.get_ticks_usec()
     if not state.get("valid",false) or int(state["tick"]) != expected+ticks_per_callback:
         _fail("Native tick continuity failure")
         return
@@ -289,6 +312,7 @@ func _physics_process(_delta: float) -> void:
             _fail("Drivetrain input acceptance mismatch")
             return
         clutch_engagement = next_clutch
+    metrics.batch(step_ended-step_started,snapshot_ended-step_ended,ticks_per_callback)
     var p: Vector3 = state["bodies"][0]["position"]
     if not rounded_tread and (p.x < 0 or p.x > 120 or absf(p.z)>6 or p.y < -1):
         running = false
@@ -301,7 +325,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
     if failed or rig == null or not focused:
         return
     if event is InputEventKey and event.pressed and not event.echo:
-        if event.physical_keycode == KEY_P:
+        if event.physical_keycode == KEY_F3:
+            var path := "user://rig-%d-%d.json" % [int(Time.get_unix_time_from_system()),Time.get_ticks_usec()]
+            status.text += "\nSaved: "+path if metrics.save("rig_diagnostic",path) else "\nReceipt write failed"
+        elif event.physical_keycode == KEY_P:
             running = not running
             _mirror()
         elif event.physical_keycode == KEY_R:
@@ -334,6 +361,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
     if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
         focused = false
+        metrics.suspend_frames()
         running = false
         if drivetrain and state.get("valid",false):
             requested_gear = int(state["drivetrain"]["gear"])

@@ -1,19 +1,21 @@
-# Primary platform decision — Arch Linux and Android
+# Platform decision — Arch Linux primary, Android secondary
 
-Arch Linux x86-64 and Android arm64-v8a are equal primary product targets. Windows and iOS are secondary; no release or parity claim. Arch benchmark is 1080p/60 FPS on the established laptop; Android initial target is sustained 30 FPS with optional 60 FPS on capable devices at scalable render resolution. Android handset and minimum supported device tier remain undecided. Android API 26 is a provisional native build floor, not a Play Store target-SDK policy.
+Supersedes equal-primary designation in commit 0142a31. Arch Linux x86-64 is the primary gameplay and performance qualification target (1080p/60 FPS on the established laptop). Android arm64-v8a is secondary: initial role is ambient/environment testing, visual inspection and resource/performance observations, not motorcycle gameplay release. Windows and iOS remain secondary and not scheduled. Android full riding, controller/touch gameplay UI and 30/60 FPS game targets are deferred. No need for desktop development to wait for Android parity.
 
-One source tree, canonical metric map and native motorcycle physics; no separate mobile physics law. Keep 240 Hz as the provisional qualification tick for both, and do not silently drop simulation ticks on slow devices. Render independently at 30/60 FPS, interpolate snapshots, vary draw distance, LOD, shadow/reflection quality, traffic/visual density and texture budgets, and stream spatial tiles. Control input is device-specific; Android must support touch steering/throttle/brakes, configurable sensitivity and optional external controller, with progressive clutch off by default. Accessibility and UI scaling require separate testing. Do not equate render FPS with physics tick throughput.
+Retain the existing pinned shared C++ dependencies, Android cross-build script, separate ABI library directory and Godot mobile renderer configuration. These are unqualified paths; an APK, export templates, loader/page-size verification, actual phone testing and corresponding-source packaging remain pending. No new Android native dependency or physics fork. Canonical 1:1 geography remains shared. Desktop input and 240 Hz physics remain unchanged; progressive clutch off by default.
 
-## First build path
-The pinned godot-cpp CMake files include Android support and the pinned Jolt build accepts a toolchain-driven build. Added Android arm64 library entry, distinct library output directory, mobile renderer override and a cross-build script. Run from a clean checkout after installing an Android NDK, CMake and Ninja:
+## Ambient diagnostics
+
+New game/ambient_viewer.tscn reuses the native same-source collection loader, checksum/manifest validation and presentation geometry. No motorcycle, native riding tick, or rideability claim. Automatic 60-second nominal camera orbit, pause/resume, touch-capable Godot buttons, desktop mouse collision provenance inherited from collection viewer. Uses supplied same-source diagnostic collection, not a fused city. No real-world sensor capture, traffic, weather, audio, lighting cycle or terrain streaming is introduced here. Existing collection viewer behavior unchanged unless ambient_mode is enabled.
+
+Arch example (unexecuted):
 ```sh
-ANDROID_NDK_HOME=/path/to/ndk bash tools/build-android.sh
+godot --path game res://ambient_viewer.tscn -- /absolute/path/to/diagnostic-collection
 ```
-Uses NDK arm64-v8a toolchain, static C++ runtime, Release CMake configuration and existing pinned dependencies; retains existing godot-cpp template_debug setting. This is an untested native library build path, NOT an APK build. Need align godot-cpp template configuration with export templates, inspect ELF dependencies and 16 KiB page alignment, select pinned SDK/NDK/export templates, configure Android export preset, package native libraries and GPL corresponding source, implement touch controls, verify on actual Android devices. No ABI or Android build success claimed. Existing Arch output path unchanged.
+For a future Android diagnostic export, package the collection under res://ambient-collection with its nonresource manifest/mesh files explicitly included, and use ambient_viewer.tscn as the main scene of that export (do not change desktop default). No preset or APK has been generated. This mode still requires native BRDiagnosticCollection on Android. No personal location or phone sensors are read.
 
-## Comparison framework
-`tools/compare_physics.py` captures the standalone tire, engine and steering probes and three matched one-second bike maneuvers (coast, turn, braking) across raw Jolt, assisted Jolt and multibody with rider/feet/balance. Checks trace integrity, numerical invariants and lifecycle events; records binary and mesh digests, host architecture and elapsed process time. Report is not model parity, real-device frame timing or game admission. TUM acquisition/reference evaluator remains separate; no MBSim run or sign mapping yet. Current tolerances are provisional diagnostic thresholds. Failure retained in report, no silent pass for missing binaries. Run after building the diagnostic targets and generating the engineering mesh:
-```sh
-python3 tools/compare_physics.py --build build --mesh output/engineering-ground/mesh.brmesh --output output/compare-01
-```
-No build, comparison execution, CI, APK, device testing or measured performance in this pass. Next: qualify Arch first and Android cross-build/device smoke in parallel; add shared in-engine profiler (physics tick latency, render frametimes, memory, thermal stability) and input abstraction.
+## Shared measurements
+
+game/diagnostic_metrics.gd records a bounded 240-sample window of monotonic frame callback intervals and separate rig native batch and snapshot durations; p50/p95/max, total accepted batches and ticks, Godot static memory counter, last render draw/primitive counters. Not GPU timing, process RSS, thermal measurement or long-run frame qualification. Ambient receipt additionally records manifest text hash, part count, viewport and orbit state; Save receipt writes user:// JSON. Rig F3 writes a separate timing receipt. Paused/unfocused rig frames and background ambient frames are excluded by resetting the interval origin; results depend on actual run, and the diagnostic overlay adds overhead. No frame interpolation or rendering quality tuning in this pass.
+
+Existing tools/compare_physics.py remains the desktop synthetic numerical comparison framework; TUM reference separate. Next focus: desktop build and qualification, then playable upstream backend and environment integration. Android ambient export/device smoke can follow independently. No compilation, CI, export or execution in this pass.
