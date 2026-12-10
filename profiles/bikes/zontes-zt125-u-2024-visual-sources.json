@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "target": "2024 Italian ZT125-U blue/orange factory stock",
+  "status": "references_only_no_geometry_acquired",
+  "sources": [
+    {
+      "url": "https://bike-4-you.de/de/neufahrzeug-zontes-zt-125-u-3056879",
+      "scope": "2024 blue/orange U; optional modified rear end described, individual photos require stock verification",
+      "use": "appearance reference",
+      "rights": "not cleared for copying textures or redistribution"
+    },
+    {
+      "url": "https://www.dueruote.it/moto-scooter/zontes/zontes-zt-125-u-7827-2/",
+      "scope": "Italian 2024 secondary specifications",
+      "use": "provisional envelope and wheelbase",
+      "rights": "reference only"
+    },
+    {
+      "url": "https://www.manualslib.com/manual/2149168/Zontes-Zt125-U.html",
+      "scope": "earlier U/U1 service manual; exact part revision needs reconciliation",
+      "use": "assembly, part topology and mounting references",
+      "rights": "reference only"
+    },
+    {
+      "url": "https://zontes.eu/it-it/moto/125u/",
+      "scope": "current official Italian U listing, 2024 equivalence not assumed",
+      "use": "manufacturer reference",
+      "rights": "reference only"
+    },
+    {
+      "url": "https://cults3d.com/es/modelo-3d/variado/zontes-u125-naked-street-motorcycle-detailed-miniature-model-for-display-eas",
+      "scope": "commercial miniature listing, scale/accuracy/license not verified; full listing unavailable",
+      "use": "candidate not acquired",
+      "rights": "not cleared"
+    }
+  ],
+  "toolchain": [
+    {
+      "url": "https://github.com/alicevision/Meshroom",
+      "scope": "open source photo reconstruction candidate; no capture or installation performed"
+    },
+    {
+      "url": "https://docs.blender.org/api/4.0/bpy.ops.export_scene.html",
+      "scope": "Blender glTF export API"
+    },
+    {
+      "url": "https://docs.godotengine.org/en/4.4/classes/class_gltfdocument.html",
+      "scope": "Godot runtime GLB import API"
+    }
+  ],
+  "unresolved": [
+    "original factory CAD or permission",
+    "2024 Italian part revision and color placement",
+    "measured bodywork geometry and decals",
+    "metric independent reference dimensions",
+    "actual suspension and steering pivots",
+    "loaded tire radii, mass and inertia",
+    "manufacturer trademark and asset redistribution review"
+  ]
+}
