@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "target": "2024 Italian ZT125-U rectangular LCD",
+  "sources": [
+    {
+      "url": "https://zontesvalencia.es/backend-files/cb7ccb1225535086e459a0a03f66e417d8da454f07e9a292d415530ab7857c66/zontes-u125-manual-de-propietario-v1.9-min.pdf",
+      "scope": "MSE8.0 family printed pp22–24 screenshots",
+      "coolant_bars_threshold_c": [
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120
+      ],
+      "coolant_overheat_c": 110,
+      "fuel_one_bar_l": 4,
+      "fuel_reserve_l": 2.4
+    },
+    {
+      "url": "https://zontes.motor7.pt/wp-content/uploads/2023/08/manual-125u-lcd-pt.pdf",
+      "scope": "printed pp8–9 screenshots",
+      "fuel_one_bar_l": 3.4,
+      "fuel_last_bar_flash_l": 2.2,
+      "reported_warning_l": 3.1,
+      "tank_l": 12.5,
+      "coolant_last_bar": "translation error"
+    },
+    {
+      "url": "https://www.manualslib.com/manual/4126369/Zontes-Zt125.html",
+      "scope": "service family intake MSE6.0 and MSE8.0 separate variants, pump and thermostat diagrams",
+      "mse6_injector": "1050968-003000",
+      "mse8_throttle_body": "1050956-021000"
+    },
+    {
+      "url": "https://recambiooriginalzontes.com/pages/125u/ecu",
+      "mse8_ecu": "1050955-012000"
+    },
+    {
+      "url": "https://recambiooriginalzontes.com/pages/125u/termostato",
+      "thermostat": "1051956-001000",
+      "lambda_candidate": "1050952-001000"
+    }
+  ],
+  "candidate": {
+    "tank_l": 12.5,
+    "initial_fuel_l": 12.5,
+    "ambient_c": 20,
+    "initial_engine_c": 20,
+    "initial_coolant_c": 20,
+    "fuel_energy_j_per_l": 32000000,
+    "efficiency": 0.27,
+    "idle_lph": 0.18,
+    "heat_fraction_of_nonshaft_energy": 0.45,
+    "engine_capacity_j_k": 12000,
+    "coolant_capacity_j_k": 4500,
+    "engine_coolant_conductance_w_k": 100,
+    "thermostat_open_start_c": 82,
+    "thermostat_open_full_c": 95,
+    "fan_on_c": 100,
+    "fan_off_c": 95,
+    "status": "engineering placeholders; not sourced target thermal properties",
+    "sender": "Spanish provisional anchors; intermediate bars interpolated, no lean/sender delay",
+    "warning_flash_hz": 1,
+    "warning_flash_status": "provisional",
+    "scope": "explicit powertrain candidate, load-based fuel/thermal observation; not full EFI/thermal dynamics feedback"
+  },
+  "unresolved": [
+    "exact ECU label/firmware",
+    "injector pressure/flow and maps",
+    "thermostat and fan actual opening thresholds",
+    "coolant quantity and flow",
+    "radiator heat transfer and air speed",
+    "fuel sender calibration",
+    "gasoline properties and efficiency map",
+    "cold-start enrichment",
+    "fuel starvation and heat damage",
+    "actual fuel consumption validation"
+  ],
+  "production_admitted": false
+}

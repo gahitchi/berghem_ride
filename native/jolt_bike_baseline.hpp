@@ -20,6 +20,7 @@
 #include "tire_mesh_support.hpp"
 #include "drivetrain.hpp"
 #include "zontes_powertrain_candidate.hpp"
+#include "zontes_thermal_candidate.hpp"
 #include <algorithm>
 #include <cmath>
 #include <array>
@@ -96,6 +97,7 @@ class Baseline {
     std::uint64_t tick{};
     double steer_command{},throttle_command{},front_command{},rear_command{},clutch_command{};
     unsigned gear_command{};
+    br::zontes_candidate::ThermalState thermal;
     MotorcycleController* controller(){return static_cast<MotorcycleController*>(constraint->GetController());}
     void clear(){
         if(listening)system.RemoveStepListener(constraint.GetPtr());
@@ -249,17 +251,24 @@ public:
         if(tick==std::numeric_limits<std::uint64_t>::max())throw std::overflow_error("baseline tick overflow");
         // Positive BergamoRide command = left; Jolt input is named right.
         // Confirm sign on the common ground before admission.
+        const auto& engine=controller()->GetEngine();
+        const double shaft_w=candidate_powertrain?std::max(0.,static_cast<double>(engine.GetTorque(static_cast<float>(in.throttle)))*engine.GetAngularVelocity()):0.;
         controller()->SetDriverInput(static_cast<float>(in.throttle),static_cast<float>(-in.steer),
             static_cast<float>(in.front),static_cast<float>(in.rear));
         controller()->GetTransmission().Set(static_cast<int>(in.gear),static_cast<float>(in.clutch));
         const auto e=system.Update(dt,1,&temp,&jobs);
         if(e!=EPhysicsUpdateError::None)throw std::runtime_error("baseline Jolt update failed");
+        if(candidate_powertrain){
+            const auto v=system.GetBodyInterface().GetLinearVelocity(bike);
+            thermal=br::zontes_candidate::thermal_step(thermal,shaft_w,std::hypot(v.GetX(),v.GetZ()),dt);
+        }
         ++tick;
         steer_command=in.steer;throttle_command=in.throttle;front_command=in.front;rear_command=in.rear;
         gear_command=in.gear;clutch_command=in.clutch;
     }
     std::uint64_t current_tick() const{return tick;}
     bool uses_candidate_powertrain() const{return candidate_powertrain;}
+    const br::zontes_candidate::ThermalState& thermal_state() const{return thermal;}
     Snapshot snapshot(){
         const auto& bi=system.GetBodyInterface();
         const auto q=bi.GetRotation(bike);

@@ -143,12 +143,23 @@
       "url": "https://www.moto.it/prove/zontes-125-u-test-anteprima.html",
       "scope": "2021 Italian test reports 13 Nm at 7000 and 15 CV at 8500; prior sources report different power rpm; not target verification",
       "status": "provisional"
+    },
+    {
+      "url": "https://zontesvalencia.es/backend-files/cb7ccb1225535086e459a0a03f66e417d8da454f07e9a292d415530ab7857c66/zontes-u125-manual-de-propietario-v1.9-min.pdf",
+      "scope": "Spanish U125 v1.9 printed p91 screenshot confirms explicit primary ratio; dimensions differ from Italian listing, not admitted",
+      "values": {
+        "primary_ratio": 3.333,
+        "wheelbase_m": 1.38,
+        "dry_kg": 128,
+        "running_kg": 138
+      },
+      "status": "corroborated_family_not_target_measured"
     }
   ],
   "candidate": {
     "idle_rpm": 1550,
     "primary_ratio": 3.333,
-    "primary_status": "hypothesis only; label and tooth counts unresolved",
+    "primary_status": "Spanish U125 v1.9 printed p91 explicitly confirms 3.333 primary; exact Italian fitment remains provisional",
     "final_ratio": 3.0714285714285716,
     "final_status": "previous provisional 14/43 evidence",
     "peak_torque_nm": 13,

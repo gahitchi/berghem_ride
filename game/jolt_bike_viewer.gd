@@ -367,6 +367,9 @@ func _physics_process(_delta: float) -> void:
     var p: Vector3=state["chassis"]["position"]
     trip_m+=p.distance_to(last_position)
     last_position=p
+    if powertrain_candidate and float(state.get("thermal_candidate",{}).get("fuel_l",1.0))<=0.0:
+        running=false
+        notice="Candidate fuel budget exhausted; reset to restart. Native stall not implemented."
     if road_preview:
         if p.x<road_bounds.position.x-2 or p.x>road_bounds.end.x+2 or p.z<road_bounds.position.z-2 or p.z>road_bounds.end.z+2 or p.y<road_bounds.position.y-2:
             running=false
@@ -421,7 +424,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
         return
     match event.physical_keycode:
         KEY_P:
-            running=not running
+            if powertrain_candidate and float(state.get("thermal_candidate",{}).get("fuel_l",1.0))<=0.0:
+                running=false
+                notice="Candidate fuel budget exhausted; reset required."
+            else:
+                running=not running
         KEY_TAB:
             if presentation_ready:
                 ride_camera.cycle()

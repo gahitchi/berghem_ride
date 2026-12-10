@@ -25,6 +25,9 @@ var powered := false
 var left_signal := false
 var right_signal := false
 var high_beam := false
+var thermal: Dictionary={}
+var fuel_flash := true
+var flash_elapsed := 0.0
 
 func _ready() -> void:
     mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -48,6 +51,15 @@ func begin_self_check() -> void:
         queue_redraw()
 
 func _process(delta: float) -> void:
+    if not thermal.is_empty() and (thermal.get("reserve",false) or thermal.get("overheat",false)):
+        flash_elapsed=fposmod(flash_elapsed+delta,1.0)
+        var next_flash:=flash_elapsed<.5
+        if next_flash!=fuel_flash:
+            fuel_flash=next_flash
+            queue_redraw()
+    else:
+        fuel_flash=true
+        flash_elapsed=0
     if startup_elapsed>=0:
         startup_elapsed+=delta
         if startup_elapsed>=2.0:
@@ -64,6 +76,7 @@ func _process(delta: float) -> void:
 
 func update_state(state: Dictionary,trip_m: float) -> void:
     valid=state.get("valid",false)
+    thermal=state.get("thermal_candidate",{}) if valid else {}
     if not valid:
         queue_redraw()
         return
@@ -200,11 +213,11 @@ func _rpm_point(k: float) -> Vector2:
         return Vector2(129,192).lerp(Vector2(232,85),k/3.0)
     return Vector2(232,85).lerp(Vector2(511,85),(k-3.0)/9.0)
 
-func _gauge(origin: Vector2) -> void:
+func _gauge(origin: Vector2,bars: int) -> void:
     # Eight segment positions are based on the matching diagram. Unknown
     # fuel/coolant data must not be interpreted as a known level.
     for i in range(8):
-        if startup_elapsed>=0:
+        if startup_elapsed>=0 or i<bars:
             var p:=origin+Vector2(i*12,-i*11)
             draw_colored_polygon(PackedVector2Array([p,p+Vector2(9,-9),p+Vector2(9,-23),p+Vector2(0,-14)]),INK)
     draw_line(origin+Vector2(-2,3),origin+Vector2(97,-90),INK,1.7,true)
@@ -227,7 +240,7 @@ func _draw() -> void:
     for i in range(10):
         var x:=51.0 if i<5 else 582.0
         var y:=54.0+float(i%5)*69
-        var active:=all_segments or (i==1 and valid and gear==0 and not check) or (i==0 and left_signal) or (i==5 and right_signal) or (i==6 and high_beam)
+        var active:=all_segments or (i==1 and valid and gear==0 and not check) or (i==0 and left_signal) or (i==5 and right_signal) or (i==6 and high_beam) or (i==3 and thermal.get("overheat",false) and fuel_flash) or (i==4 and thermal.get("reserve",false) and fuel_flash)
         _lamp(i,Vector2(x,y),lights[i] if active else OFF)
     _number(Vector2(122,57),48,"8" if all_segments else ("N" if gear==0 else str(gear)) if valid else "-")
     _text(Vector2(124,114),"GEAR",11)
@@ -251,8 +264,12 @@ func _draw() -> void:
     var conversion:=.621371 if miles else 1.0
     _number(Vector2(465,135),100,"188" if all_segments else str(roundi(speed_kmh*conversion)) if valid else "---",true)
     _text(Vector2(470,217),"mph" if miles else "km/h",13)
-    _gauge(Vector2(126,267))
-    _gauge(Vector2(126,315))
+    var coolant_count:=int(thermal.get("coolant_bars",0))
+    var fuel_count:=int(thermal.get("fuel_bars",0))
+    if thermal.get("reserve",false) and not fuel_flash:
+        fuel_count=0
+    _gauge(Vector2(126,267),coolant_count)
+    _gauge(Vector2(126,315),fuel_count)
     _text(Vector2(122,280),"C",11)
     _text(Vector2(225,193),"H",11)
     _text(Vector2(122,330),"E",11)
@@ -260,6 +277,8 @@ func _draw() -> void:
     _lamp(3,Vector2(247,169),INK)
     _lamp(4,Vector2(247,220),INK)
     var name:= "TRIP" if trip_mode else str(PAGES[page])
+    if not trip_mode and page==2 and miles:
+        name="mpg" # gallon convention unresolved; value unavailable
     var value:="------"
     if all_segments:
         name="AVG ODO TRIP"
@@ -268,6 +287,20 @@ func _draw() -> void:
         value="%.1f"%minf(999.9,maxf(0,trip_total-trip_offset)*conversion/1000)
     elif valid and page==1 and seconds>seconds_offset:
         value=str(roundi(maxf(0,trip_total-trip_offset)/(seconds-seconds_offset)*3.6*conversion))
+    elif valid and not thermal.is_empty() and page==2 and not miles:
+        # Manual: instantaneous while moving, average at standstill.
+        # Near-zero speed cutoff is provisional; suppress undefined readings.
+        var distance:=float(thermal.get("distance_m",0))
+        var consumed:=float(thermal.get("fuel_used_l",0))
+        if speed_kmh>=3.6:
+            value="%.1f"%minf(999.9,360000.0*float(thermal["fuel_rate_lps"])/speed_kmh)
+        elif distance>=10:
+            value="%.1f"%minf(999.9,100000.0*consumed/distance)
+    elif valid and not thermal.is_empty() and page==3:
+        var distance:=float(thermal.get("distance_m",0))
+        var consumed:=float(thermal.get("fuel_used_l",0))
+        if not thermal.get("reserve",false) and distance>=100 and consumed>0.0001:
+            value=str(clampi(roundi(float(thermal["fuel_l"])*distance/consumed*conversion/1000.0),0,9999))
     _text(Vector2(278,287),name,14)
     _number(Vector2(210,294),32,value)
     _number(Vector2(514,284),23,"18:88" if all_segments else clock_text,true)

@@ -60,6 +60,19 @@ Dictionary BRJoltBike::snapshot() const{
         d["tick"]=static_cast<int64_t>(s.tick);d["lean_assist"]=s.assist;
         d["chassis"]=pose(s.chassis);d["velocity"]=v3(s.velocity);d["lean_rad"]=s.lean;d["rpm"]=s.rpm;
         d["gear"]=s.gear;d["clutch"]=s.clutch;d["powertrain_candidate"]=world_->uses_candidate_powertrain();
+        if(world_->uses_candidate_powertrain()){
+            const auto& t=world_->thermal_state();
+            Dictionary therm;
+            therm["fuel_l"]=t.fuel_l;therm["fuel_used_l"]=t.fuel_used_l;therm["fuel_rate_lps"]=t.fuel_rate_lps;
+            therm["distance_m"]=t.distance_m;therm["engine_c"]=t.engine_c;therm["coolant_c"]=t.coolant_c;
+            therm["fan"]=t.fan;therm["coolant_bars"]=zontes_candidate::coolant_bars(t.coolant_c);
+            therm["fuel_bars"]=zontes_candidate::fuel_bars(t.fuel_l);
+            therm["reserve"]=t.fuel_l<2.4;therm["overheat"]=t.coolant_c>=110.;
+            therm["chemical_j"]=t.chemical_j;therm["shaft_j"]=t.shaft_j;therm["exhaust_j"]=t.exhaust_j;
+            therm["ambient_loss_j"]=t.ambient_loss_j;therm["thermal_residual_j"]=t.thermal_residual_j;
+            therm["calibrated"]=false;
+            d["thermal_candidate"]=therm;
+        }
         Array wheels;
         for(const auto& w:s.wheels){
             auto a=pose(w.pose);

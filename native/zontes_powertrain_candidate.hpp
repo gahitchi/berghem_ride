@@ -31,7 +31,8 @@ inline DriveParameters parameters(){
     DriveParameters p;
     p.peak_torque_nm=max_crank_torque_nm;
     p.idle_rad_s=idle_rpm*2*pi/60.;
-    // Ambiguous "Engrenagem frente": hypothesis, not verified primary ratio.
+    // Spanish U125 v1.9 printed p91 explicitly identifies primary 3.333.
+    // Italian 2024 fitment still provisional.
     p.primary_ratio=3.333;
     p.final_ratio=43./14.;
     p.gear_ratios={2.917,1.938,1.474,1.238,1.043,.920};
