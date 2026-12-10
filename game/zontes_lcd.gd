@@ -21,16 +21,31 @@ var miles := false
 var valid := false
 var clock_text := "--:--"
 var startup_elapsed := -1.0
+var powered := false
+var left_signal := false
+var right_signal := false
+var high_beam := false
 
 func _ready() -> void:
     mouse_filter=Control.MOUSE_FILTER_IGNORE
-    begin_self_check()
+    queue_redraw()
+
+func set_electrical_state(on: bool,left: bool,right: bool,high: bool) -> void:
+    if not on:
+        startup_elapsed=-1.0
+    if powered!=on or left_signal!=left or right_signal!=right or high_beam!=high:
+        powered=on
+        left_signal=left
+        right_signal=right
+        high_beam=high
+        queue_redraw()
 
 func begin_self_check() -> void:
     # Visual development trigger; not a native ignition event. Durations
     # are explicit placeholders pending observed timing.
-    startup_elapsed=0
-    queue_redraw()
+    if powered:
+        startup_elapsed=0
+        queue_redraw()
 
 func _process(delta: float) -> void:
     if startup_elapsed>=0:
@@ -201,14 +216,18 @@ func _draw() -> void:
     bg.set_border_width_all(4)
     bg.set_corner_radius_all(18)
     draw_style_box(bg,Rect2(0,0,640,400))
-    draw_rect(Rect2(114,52,406,292),LCD)
+    draw_rect(Rect2(114,52,406,292),LCD if powered else Color(.23,.27,.25))
+    if not powered:
+        for i in range(10):
+            _lamp(i,Vector2(51.0 if i<5 else 582.0,54.0+float(i%5)*69),OFF)
+        return
     var check:=startup_elapsed>=0
     var all_segments:=check and startup_elapsed<.30
     var lights=[Color(.13,.85,.25),Color(.13,.85,.25),Color(.95,.50,.08),Color(.91,.16,.12),Color(.95,.50,.08),Color(.13,.85,.25),Color(.20,.55,1),Color(.95,.50,.08),Color(.95,.50,.08),Color(.91,.16,.12)]
     for i in range(10):
         var x:=51.0 if i<5 else 582.0
         var y:=54.0+float(i%5)*69
-        var active:=all_segments or (i==1 and valid and gear==0 and not check)
+        var active:=all_segments or (i==1 and valid and gear==0 and not check) or (i==0 and left_signal) or (i==5 and right_signal) or (i==6 and high_beam)
         _lamp(i,Vector2(x,y),lights[i] if active else OFF)
     _number(Vector2(122,57),48,"8" if all_segments else ("N" if gear==0 else str(gear)) if valid else "-")
     _text(Vector2(124,114),"GEAR",11)
@@ -216,7 +235,7 @@ func _draw() -> void:
     draw_line(_rpm_point(9.2),_rpm_point(12),Color(.67,.10,.10),3,true)
     var shown:=rpm if valid else 0.0
     if check:
-        shown=12000.0 if all_segments else 12000.0*clampf(1.0-absf((startup_elapsed-.30)/.85-1.0),0,1)
+        shown=12000.0 if all_segments else lerpf(12000.0,rpm if valid else 0.0,clampf((startup_elapsed-.30)/1.70,0,1))
     for i in range(48):
         var k:=(float(i)+.5)/4
         var p:=_rpm_point(k)

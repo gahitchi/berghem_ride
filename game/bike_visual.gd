@@ -28,6 +28,15 @@ var fabric: StandardMaterial3D
 var visor: StandardMaterial3D
 var headlamp: StandardMaterial3D
 var tail: StandardMaterial3D
+var indicators: Array[MeshInstance3D]=[]
+var indicator_off: StandardMaterial3D
+var indicator_on: StandardMaterial3D
+var head_off: StandardMaterial3D
+var head_high: StandardMaterial3D
+var tail_off: StandardMaterial3D
+var tail_brake: StandardMaterial3D
+var head_face: MeshInstance3D
+var tail_face: MeshInstance3D
 
 func _mat(c: Color, roughness: float=.65, metallic: float=0.0, glow: bool=false) -> StandardMaterial3D:
     var m:=StandardMaterial3D.new()
@@ -132,7 +141,17 @@ func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D]) -> void:
     fabric=_mat(Color(.16,.19,.23),.92)
     visor=_mat(Color(.035,.06,.09),.16,.22)
     headlamp=_mat(Color(.90,.95,1),.23,0,true)
-    tail=_mat(Color(.78,.035,.025),.24,0,true)
+    tail=_mat(Color(.40,.025,.02),.24,0,true)
+    tail.emission_energy_multiplier=.25
+    tail_brake=_mat(Color(.95,.025,.012),.24,0,true)
+    tail_brake.emission_energy_multiplier=1.5
+    tail_off=_mat(Color(.20,.015,.015),.35)
+    head_off=_mat(Color(.29,.32,.34),.28)
+    head_high=_mat(Color(.90,.95,1),.23,0,true)
+    head_high.emission_energy_multiplier=1.5
+    indicator_off=_mat(Color(.22,.13,.035),.35)
+    indicator_on=_mat(Color(1,.43,.025),.28,0,true)
+    indicator_on.emission_energy_multiplier=2.0
     for i in range(2):
         _wheel(wheels[i],i==0)
     # Original stylized naked-bike geometry, fitted to the synthetic rig.
@@ -140,7 +159,7 @@ func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D]) -> void:
     _box(body,Vector3(0,.19,-.30),Vector3(.26,.09,.48),black)
     var tail_panel:=_box(body,Vector3(0,.125,-.56),Vector3(.25,.105,.32),blue)
     tail_panel.rotation.x=-.12
-    _box(body,Vector3(0,.16,-.735),Vector3(.16,.052,.045),tail)
+    tail_face=_box(body,Vector3(0,.16,-.735),Vector3(.16,.052,.045),tail_off)
     _box(body,Vector3(0,-.045,.04),Vector3(.24,.34,.30),metal)
     _box(body,Vector3(0,-.10,.26),Vector3(.25,.22,.07),black)
     for i in range(7):
@@ -159,7 +178,14 @@ func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D]) -> void:
     body.add_child(steering)
     steering.position=Vector3(0,.14,.40)
     _box(steering,Vector3(0,.095,.15),Vector3(.19,.19,.12),black)
-    _box(steering,Vector3(0,.095,.217),Vector3(.148,.118,.016),headlamp)
+    head_face=_box(steering,Vector3(0,.095,.217),Vector3(.148,.118,.016),head_off)
+    # Provisional physical positions. Left is local +X in this rig.
+    for side in [1.0,-1.0]:
+        var x:=float(side)
+        _fixed_link(steering,Vector3(x*.095,.04,.14),Vector3(x*.19,.04,.14),.009,black)
+        indicators.append(_box(steering,Vector3(x*.21,.04,.14),Vector3(.055,.023,.032),indicator_off))
+        _fixed_link(body,Vector3(x*.11,.10,-.62),Vector3(x*.19,.10,-.68),.009,black)
+        indicators.append(_box(body,Vector3(x*.21,.10,-.69),Vector3(.055,.023,.032),indicator_off))
     # Rectangular LCD confirmed by owner photograph and distributor image.
     # Housing size and bracket pose remain provisional, not measured.
     var mount:=Node3D.new()
@@ -283,4 +309,15 @@ func instrument_long_mod() -> void:
 
 func instrument_self_check() -> void:
     if cluster!=null:
+        cluster.begin_self_check()
+
+func update_electrics(e: Dictionary) -> void:
+    if indicators.size()!=4 or cluster==null:
+        return
+    for i in range(4):
+        indicators[i].material_override=indicator_on if bool(e["left" if i<2 else "right"]) else indicator_off
+    head_face.material_override=head_high if e["high"] else headlamp if e["headlamp"] else head_off
+    tail_face.material_override=tail_brake if e["brake"] else tail if e["position"] else tail_off
+    cluster.set_electrical_state(not bool(e["acknowledging"]),bool(e["left"]),bool(e["right"]),bool(e["high"]))
+    if e["begin_lcd_check"]:
         cluster.begin_self_check()

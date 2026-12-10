@@ -3,6 +3,7 @@ extends Node3D
 # Separate upstream comparison scene. No production or Zontes admission.
 const Metrics = preload("res://diagnostic_metrics.gd")
 const BikeVisual = preload("res://bike_visual.gd")
+const Electrics = preload("res://ride_electrics.gd")
 const RideCamera = preload("res://ride_camera.gd")
 const RideHUD = preload("res://ride_hud.gd")
 const MAX_PAYLOAD := 96 + 65536*16 + 131072*20
@@ -15,6 +16,8 @@ var chassis: MeshInstance3D
 var wheels: Array[MeshInstance3D] = []
 var camera: Camera3D
 var bike_visual: RefCounted
+var electrics = Electrics.new()
+var accepted_braking := false
 var ride_camera: RefCounted
 var ride_hud: Control
 var last_position := Vector3.ZERO
@@ -269,6 +272,8 @@ func _reset() -> bool:
     perf_text=""
     metrics.reset()
     trip_m=0.0
+    accepted_braking=false
+    electrics.restart_preview()
     if bike_visual!=null:
         bike_visual.reset_instruments()
     var loaded: bool
@@ -351,6 +356,7 @@ func _physics_process(_delta: float) -> void:
         _fail("Native acceptance mismatch")
         return
     clutch=next_clutch
+    accepted_braking=front>0 or rear>0
     metrics.batch(after-before,done-after,ticks)
     var p: Vector3=state["chassis"]["position"]
     trip_m+=p.distance_to(last_position)
@@ -367,6 +373,9 @@ func _physics_process(_delta: float) -> void:
 func _process(delta: float) -> void:
     if presentation_ready and not failed and ride_camera!=null:
         ride_camera.present(camera,chassis,wheels,delta)
+        if focused:
+            var e: Dictionary=electrics.advance(delta,running and accepted_braking,Input.is_physical_key_pressed(KEY_L))
+            bike_visual.update_electrics(e)
     if not running or failed or not focused:
         metrics.suspend_frames()
         return
@@ -418,7 +427,19 @@ func _unhandled_key_input(event: InputEvent) -> void:
                 external_hud=not external_hud
         KEY_I:
             if presentation_ready and not running:
-                bike_visual.instrument_self_check()
+                electrics.restart_preview()
+        KEY_Z:
+            if presentation_ready:
+                electrics.select_direction(-1)
+        KEY_B:
+            if presentation_ready:
+                electrics.select_direction(1)
+        KEY_J:
+            if presentation_ready:
+                electrics.toggle_hazard()
+        KEY_U:
+            if presentation_ready and not electrics.ack:
+                electrics.high_beam=not electrics.high_beam
         KEY_ESCAPE:
             if road_preview:
                 running=false

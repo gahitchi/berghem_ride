@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "target": "2024 Italian ZT125-U rectangular LCD",
+  "sources": [
+    {
+      "url": "https://zontes.motor7.pt/wp-content/uploads/2023/08/manual-125u-lcd-pt.pdf",
+      "pdf_zero_based_pages": [
+        6,
+        12,
+        13,
+        18
+      ],
+      "scope": "matching instrument family; page screenshots inspected; translation contains control-number and front/rear wording errors"
+    },
+    {
+      "url": "https://zontes.co.uk/wp-content/uploads/2021/04/ZT125-U%20User%27s%20Manual%20Euro%205.pdf#page=7",
+      "scope": "earlier U corroboration of two flashes, unlocking and buzzer; not target calibration"
+    }
+  ],
+  "documented": {
+    "pke_on": [
+      "red right-hand power button",
+      "two simultaneous turn-signal flashes",
+      "steering unlock",
+      "single audible acknowledgment",
+      "electrical circuit on"
+    ],
+    "lcd": "separate segment self-check and tachometer return",
+    "starter": "separate right-hand switch, neutral or gear with clutch disengaged and stand retracted; neutral wording differs across passages",
+    "left_controls": [
+      "clutch",
+      "passing flash",
+      "dimmer",
+      "hazard",
+      "horn",
+      "turn signals",
+      "MOD",
+      "SET"
+    ],
+    "right_controls": [
+      "fuel lid",
+      "engine stop",
+      "throttle",
+      "front brake",
+      "starter",
+      "lighting selector",
+      "red PKE button",
+      "seat release"
+    ],
+    "fuel_and_seat": "stationary, engine stopped",
+    "brake_light": "brake input",
+    "turn_arrows": "synchronized with exterior direction signals"
+  },
+  "implemented": {
+    "scope": "presentation only",
+    "pke_flash_count": 2,
+    "half_period_s": 0.35,
+    "half_period_status": "provisional",
+    "lcd_after_ack": true,
+    "starter_model": false,
+    "steering_lock_model": false,
+    "buzzer_audio": false,
+    "brake_light": "accepted brake input; not hydraulic pressure",
+    "beam": "emissive geometry only; no photometric model",
+    "turn_signal_cancel": "game toggle; actual switch operation not verified",
+    "position_light": "simplified rear running lamp; front/plate pending"
+  },
+  "unresolved": [
+    "actual blink frequency and duty cycle",
+    "PKE precise timing and buzzer recording",
+    "starter and kill integration with native engine lifecycle",
+    "stand and fall cutoff physics",
+    "lighting switch position and actual beam pattern",
+    "exact controls, lamp shapes and locations",
+    "battery, wiring and load characteristics"
+  ],
+  "production_admitted": false
+}
