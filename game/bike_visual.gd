@@ -3,7 +3,6 @@ extends RefCounted
 ## Procedural presentation-only motorcycle and rider. No collision shapes,
 ## force application, imported third-party assets or calibration changes.
 ## Chassis local +Z forward, +X left, +Y up; wheel local +Y axle.
-const Cluster = preload("res://zontes_lcd.gd")
 var body: MeshInstance3D
 var cluster: Control
 var helmet: MeshInstance3D
@@ -160,27 +159,9 @@ func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D]) -> void:
     steering.position=Vector3(0,.14,.40)
     _box(steering,Vector3(0,.095,.15),Vector3(.19,.19,.12),black)
     _box(steering,Vector3(0,.095,.217),Vector3(.148,.118,.016),headlamp)
-    # Provisional physical mounting. The original cluster's exact dimensions
-    # and attachment to the final replica still require measurement.
-    var mount:=Node3D.new()
-    body.add_child(mount)
-    mount.position=Vector3(0,.39,.45)
-    mount.rotation.x=deg_to_rad(-125.0)
-    _box(mount,Vector3(0,0,-.013),Vector3(.19,.12,.026),black)
-    var vp:=SubViewport.new()
-    vp.size=Vector2i(640,400)
-    vp.disable_3d=true
-    vp.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
-    mount.add_child(vp)
-    cluster=Cluster.new()
-    vp.add_child(cluster)
-    cluster.size=Vector2(640,400)
-    var face:=QuadMesh.new()
-    face.size=Vector2(.186,.11625)
-    var display:=StandardMaterial3D.new()
-    display.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-    display.albedo_texture=vp.get_texture()
-    _instance(mount,face,display,Vector3(0,0,.001))
+    # Owner rejected the monochrome LCD as the target 2024 instrument.
+    # Do not instantiate that layout or guessed housing on the target bike.
+    # Keep generic development telemetry available until target evidence resolves.
     _fixed_link(steering,Vector3(-.32,.19,-.055),Vector3(.32,.19,-.055),.016,metal)
     for sign_value in [-1.0,1.0]:
         var s:=float(sign_value)

@@ -17,21 +17,41 @@
         9200,
         12000
       ],
-      "trip_reset_hold_s": 2
+      "trip_reset_hold_s": 2,
+      "target_status": "excluded_owner_correction"
     },
     {
       "url": "https://www.manualslib.com/manual/2149168/Zontes-Zt125-U.html",
       "scope": "earlier U service manual",
       "instrument_part": "1166100-001000",
-      "mount_part": "4021200-025000"
+      "mount_part": "4021200-025000",
+      "target_status": "earlier_variant_not_admitted"
     },
     {
       "url": "https://www.ebay.co.uk/itm/407257916088",
-      "scope": "2024 ZT125 used instrument listing, part 1166100001000; exact U/Italian variant not established"
+      "scope": "2024 ZT125 used instrument listing, part 1166100001000; exact U/Italian variant not established",
+      "target_status": "ambiguous_not_admitted"
     },
     {
       "url": "https://zontes.eu/it-it/moto/125u/",
       "scope": "manufacturer current U LCD listing; exact 2024 revision unresolved"
+    },
+    {
+      "url": "https://www.dueruote.it/advertorial/bacheca/2024/ZONTES1.amp/",
+      "scope": "Italian summer 2024 promotional material specifically includes blue/orange U; describes colour TFT LCD and Carbit Ride for range; not independent proof of target unit",
+      "target_status": "candidate"
+    },
+    {
+      "url": "https://recambiooriginalzontes.com/pages/125u/panel-tft",
+      "scope": "U/U1 TFT assembly catalogue",
+      "instrument_part": "1161200-049000",
+      "mount_part": "1274200-355051",
+      "target_status": "candidate_not_confirmed"
+    },
+    {
+      "url": "https://www.motor-x.com/p/speedometer-2023-version-zuntes-u-125-u1-125",
+      "scope": "2023 version U/U1 replacement with same 1161200-049000 number",
+      "target_status": "candidate_not_confirmed"
     }
   ],
   "modelled": [
@@ -57,5 +77,8 @@
   ],
   "layout_verified": false,
   "physical_dimensions_verified": false,
-  "exact_replica_verified": false
+  "exact_replica_verified": false,
+  "status": "target_instrument_unresolved_owner_rejects_monochrome",
+  "owner_correction": "Owner states rendered monochrome dashboard is not target 2024 LCD. Exclude from target runtime. Do not select TFT variant without owner or exact-market evidence.",
+  "runtime_target_display_enabled": false
 }
