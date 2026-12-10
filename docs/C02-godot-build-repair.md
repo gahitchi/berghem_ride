@@ -1,0 +1,7 @@
+# C02 — Godot dependency warning boundary
+
+Evidence: C02 run 48566255921, job 149221717781, commit 84764804c0b81663825b6ff4a22b50bb7b6abac0. Standalone checks, native comparison builds, engineering ground and all vehicle trace checks succeeded. Native extension failed to compile: godot-cpp generated and public headers were passed as ordinary -I include paths while br_core propagated -Wall -Wextra -Wpedantic -Werror. Reported fatal diagnostics include anonymous structs in vector/quaternion/color headers and unused parameters in generated binding callbacks. No non-warning compiler diagnostic was found in the completed job's error lines.
+
+Inspected the pinned godot-cpp CMake implementation at e4b7c25e721ce3435a029087e3917a30aa73f06b. Its existing GODOTCPP_SYSTEM_HEADERS option marks its public, generated and GDExtension include paths SYSTEM. Enable that option before FetchContent_MakeAvailable, instead of suppressing warning classes globally or patching upstream headers. Existing strict project warnings and dependency revisions retained. Requalification required; no assertion that subsequent compiler/runtime failures are absent. Packaging remains gated on parity and vehicle checks.
+
+Re-run CI on this commit, including the C02 portable diagnostic packaging path. The earlier runtime artifacts contain native trace receipts, not an interactive package. No production bike or gameplay admission.

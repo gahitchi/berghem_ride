@@ -67,6 +67,9 @@ if(BR_GODOT)
   # The native boundary handles validation errors with C++ exceptions.
   # godot-cpp otherwise propagates -fno-exceptions to consumers.
   set(GODOTCPP_DISABLE_EXCEPTIONS OFF CACHE BOOL "" FORCE)
+  # Pinned godot-cpp supports SYSTEM headers. Preserve br_core's strict
+  # warnings on project sources while excluding dependency-header warnings.
+  set(GODOTCPP_SYSTEM_HEADERS ON CACHE BOOL "" FORCE)
   # Full upstream API: internal godot-cpp sources also require generated classes.
   # Clear previous restricted profiles even in an existing build directory.
   set(GODOTCPP_BUILD_PROFILE "" CACHE PATH "" FORCE)
@@ -80,7 +83,7 @@ if(BR_GODOT)
   endif()
   if(ANDROID)
     if(NOT ANDROID_ABI STREQUAL "arm64-v8a")
-      message(FATAL_ERROR "Primary Android target requires arm64-v8a")
+      message(FATAL_ERROR "Android ambient target requires arm64-v8a")
     endif()
     set_target_properties(br_extension PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/game/bin/android/arm64-v8a")
   else()

@@ -199,5 +199,13 @@
     "U1 manual gear ratios require target gearbox equivalence; ambiguous forward gear 3.333 must not be interpreted as primary reduction without corroboration",
     "Swiss approval family spans several variants; obtain exact type/variant/version and extension from target certificate before mapping"
   ],
-  "notes": "Dry mass and running-order mass are different definitions, not a direct contradiction. No provisional observations are copied into runnable profile. Catalogue mass has no documented loading convention; do not relabel as curb mass. Nominal tire geometry is not loaded rolling radius. Peak torque and peak power do not define a torque curve."
+  "notes": "Dry mass and running-order mass are different definitions, not a direct contradiction. No provisional observations are copied into runnable profile. Catalogue mass has no documented loading convention; do not relabel as curb mass. Nominal tire geometry is not loaded rolling radius. Peak torque and peak power do not define a torque curve.",
+  "owner_hypothesis": {
+    "rear_sprocket_teeth": 43,
+    "status": "unverified_owner_recollection",
+    "date": "2026-12-10",
+    "method": "Owner believes 43 teeth; no physical count or OEM record supplied.",
+    "corroborating_observation": "JT 2024–2026 U ABS application catalogue",
+    "simulation_admitted": false
+  }
 }
