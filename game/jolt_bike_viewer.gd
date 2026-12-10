@@ -180,7 +180,7 @@ func _ready() -> void:
         wheels.append(wheel)
     if road_preview:
         bike_visual=BikeVisual.new()
-        bike_visual.build(chassis,wheels)
+        bike_visual.build(chassis,wheels,powertrain_candidate)
     camera=Camera3D.new()
     add_child(camera)
     camera.current=true

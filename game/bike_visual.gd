@@ -107,15 +107,14 @@ func _torus(parent: Node3D,inner: float,outer: float,width: float,m: Material) -
     node.scale.y=width/(outer-inner)
     return node
 
-func _wheel(root: MeshInstance3D,front: bool) -> void:
+func _wheel(root: MeshInstance3D,front: bool,model_radius: float,model_width: float) -> void:
     root.mesh=null
     # Remove the old diagnostic spin marker, leaving the pose root intact.
     for child in root.get_children():
         root.remove_child(child)
         child.queue_free()
-    # Synthetic physics uses 0.30 m radius and 0.11 m width for both wheels.
-    # Preserve that envelope rather than introduce visual contact mismatch.
-    _torus(root,.215,.30,.11,rubber)
+    # Use the same nominal tyre envelope as the selected native physics mode.
+    _torus(root,.215,model_radius,model_width,rubber)
     _torus(root,.198,.224,.074,metal)
     _cylinder(root,Vector3.ZERO,.056,.105,black)
     for i in range(5):
@@ -129,7 +128,7 @@ func _wheel(root: MeshInstance3D,front: bool) -> void:
     _cylinder(root,Vector3(0,.045,0),disc_radius,.006,metal)
     _cylinder(root,Vector3(0,.051,0),.052,.008,black)
 
-func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D]) -> void:
+func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D],zontes_candidate: bool=false) -> void:
     body=chassis
     wheels=wheel_nodes
     body.mesh=null
@@ -153,7 +152,9 @@ func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D]) -> void:
     indicator_on=_mat(Color(1,.43,.025),.28,0,true)
     indicator_on.emission_energy_multiplier=2.0
     for i in range(2):
-        _wheel(wheels[i],i==0)
+        var width: float = (.110 if i==0 else .130) if zontes_candidate else .11
+        var radius: float = (17.0*.0254/2.0+.70*width) if zontes_candidate else .30
+        _wheel(wheels[i],i==0,radius,width)
     # Original stylized naked-bike geometry, fitted to the synthetic rig.
     _oval(body,Vector3(0,.11,.15),Vector3(.34,.32,.49),orange)
     _box(body,Vector3(0,.19,-.30),Vector3(.26,.09,.48),black)

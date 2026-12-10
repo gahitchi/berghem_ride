@@ -32,6 +32,14 @@ namespace br_baseline {
 using namespace JPH;
 constexpr ObjectLayer ground_layer=0,bike_layer=1;
 constexpr float dt=1.f/240.f, mass=241.f, wheelbase=1.4f, radius=.30f, rake=25.f*JPH_PI/180.f;
+// Italian manual p44 documentary nominal; tyre radii derived from size codes,
+// not measured loaded rolling radii. Rider mass is the existing rig assumption.
+constexpr float zontes_running_mass=150.f,zontes_rider_mass=75.f;
+constexpr float zontes_wheelbase=1.355f;
+constexpr float zontes_front_width=.110f,zontes_rear_width=.130f;
+constexpr float zontes_rim_radius=17.f*.0254f/2.f;
+constexpr float zontes_front_radius=zontes_rim_radius+.70f*zontes_front_width;
+constexpr float zontes_rear_radius=zontes_rim_radius+.70f*zontes_rear_width;
 class Broad final:public BroadPhaseLayerInterface {
 public:
     uint GetNumBroadPhaseLayers() const override{return 2;}
@@ -119,6 +127,9 @@ public:
             for(auto b:mesh.bounds)if(std::abs(b)>10000.)throw std::invalid_argument("road preview extent budget");
         }else if(mesh.version!=2||mesh.origin.east!=0||mesh.origin.north!=0||mesh.origin.height!=0)
             throw std::invalid_argument("synthetic v2 local mesh required");
+        const float model_wheelbase=candidate_powertrain?zontes_wheelbase:wheelbase;
+        const float front_radius=candidate_powertrain?zontes_front_radius:radius;
+        const float rear_radius=candidate_powertrain?zontes_rear_radius:radius;
         system.Init(64,0,512,512,broad,object_broad,pair);
         system.SetGravity(Vec3(0,-9.81f,0));
         auto& bi=system.GetBodyInterface();
@@ -141,11 +152,11 @@ public:
                     return static_cast<double>(ray.GetPointOnRay(hit.mFraction).GetY());
                 };
                 const auto yr=height(road->rear_x,road->rear_z);
-                const auto yf=height(road->rear_x+wheelbase*dx,road->rear_z+wheelbase*dz);
-                const auto grade=(yf-yr)/wheelbase;
+                const auto yf=height(road->rear_x+model_wheelbase*dx,road->rear_z+model_wheelbase*dz);
+                const auto grade=(yf-yr)/model_wheelbase;
                 if(!std::isfinite(grade)||std::abs(grade)>.25)throw std::invalid_argument("road spawn longitudinal grade exceeds diagnostic bound");
                 pitch=static_cast<float>(std::atan(grade));
-                cx=road->rear_x+.5*wheelbase*dx;cz=road->rear_z+.5*wheelbase*dz;
+                cx=road->rear_x+.5*model_wheelbase*dx;cz=road->rear_z+.5*model_wheelbase*dz;
                 cy=(yr+yf)*.5+.80;
             }else{
             // The same flat station wheel reference positions as br_rig_runner.
@@ -166,7 +177,7 @@ public:
             const auto orientation=Quat::sRotation(Vec3::sAxisY(),yaw)*Quat::sRotation(Vec3::sAxisX(),-pitch);
             BodyCreationSettings bs(new BoxShape(Vec3(.15f,.19f,.38f)),RVec3(cx,cy,cz),orientation,EMotionType::Dynamic,bike_layer);
             bs.mOverrideMassProperties=EOverrideMassProperties::CalculateInertia;
-            bs.mMassPropertiesOverride.mMass=mass;
+            bs.mMassPropertiesOverride.mMass=candidate_powertrain?zontes_running_mass+zontes_rider_mass:mass;
             bs.mLinearDamping=0;bs.mAngularDamping=0;
             bs.mFriction=.65f;bs.mRestitution=0;bs.mAllowSleeping=false;
             bs.mMotionQuality=EMotionQuality::LinearCast;
@@ -180,19 +191,22 @@ public:
             auto* front=new WheelSettingsWV;
             auto* rear=new WheelSettingsWV;
             vs.mWheels={front,rear};
-            const auto setup=[](WheelSettingsWV* w,bool is_front){
+            const auto setup=[&](WheelSettingsWV* w,bool is_front){
                 constexpr float nominal=.40f;
-                w->mRadius=radius;w->mWidth=.11f;
+                w->mRadius=is_front?front_radius:rear_radius;
+                w->mWidth=candidate_powertrain?(is_front?zontes_front_width:zontes_rear_width):.11f;
                 w->mSuspensionDirection=is_front?Vec3(0,-std::cos(rake),std::sin(rake)):Vec3(0,-1,0);
                 w->mSteeringAxis=-w->mSuspensionDirection;
-                w->mPosition=Vec3(0,-.49f,is_front?wheelbase/2:-wheelbase/2)-nominal*w->mSuspensionDirection;
+                // Keep the old 10 mm nominal spawn gap, adjusting axle heights
+                // for unequal unloaded tyre radii. Suspension tuning is unchanged.
+                w->mPosition=Vec3(0,-.49f+(w->mRadius-radius),is_front?model_wheelbase/2:-model_wheelbase/2)-nominal*w->mSuspensionDirection;
                 w->mSuspensionMinLength=.30f;w->mSuspensionMaxLength=.50f;
                 w->mSuspensionSpring.mFrequency=is_front?1.5f:2.f;
                 w->mSuspensionSpring.mDamping=.5f;
                 w->mMaxSteerAngle=is_front?35.f*JPH_PI/180.f:0.f;
                 w->mMaxBrakeTorque=is_front?100.f:0.f;
                 w->mMaxHandBrakeTorque=is_front?0.f:60.f;
-                w->mInertia=.5f*(is_front?10.f:12.f)*radius*radius;
+                w->mInertia=.5f*(is_front?10.f:12.f)*w->mRadius*w->mRadius;
                 w->mAngularDamping=0;
             };
             setup(front,true);setup(rear,false);
@@ -237,7 +251,7 @@ public:
             system.AddConstraint(constraint.GetPtr());attached=true;
             system.AddStepListener(constraint.GetPtr());listening=true;
             bi.SetLinearAndAngularVelocity(bike,road?orientation*Vec3(0,0,static_cast<float>(speed)):Vec3(static_cast<float>(speed),0,0),Vec3::sZero());
-            for(unsigned i=0;i<2;++i)constraint->GetWheel(i)->SetAngularVelocity(static_cast<float>(speed)/radius);
+            for(unsigned i=0;i<2;++i)constraint->GetWheel(i)->SetAngularVelocity(static_cast<float>(speed)/(i==0?front_radius:rear_radius));
             controller()->GetEngine().SetCurrentRPM(cs->mEngine.mMinRPM);
             controller()->GetTransmission().Set(0,0);
             system.OptimizeBroadPhase();
