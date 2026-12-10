@@ -22,6 +22,7 @@
 #include "zontes_powertrain_candidate.hpp"
 #include "zontes_thermal_candidate.hpp"
 #include "zontes_ignition_candidate.hpp"
+#include "zontes_electrical_candidate.hpp"
 #include "zontes_chassis_candidate.hpp"
 #include "zontes_road_load_candidate.hpp"
 #include <algorithm>
@@ -61,9 +62,10 @@ struct Control {
     double steer{},throttle{},front{},rear{},clutch{};
     unsigned gear{};
     bool powered{true},kill_enabled{true},starter{},stand_down{};
+    unsigned lamps{};
     void validate() const{
         const auto unit=[](double x){return std::isfinite(x)&&x>=0&&x<=1;};
-        if(!std::isfinite(steer)||std::abs(steer)>1||!unit(throttle)||!unit(front)||!unit(rear)||!unit(clutch)||gear>6)
+        if(!std::isfinite(steer)||std::abs(steer)>1||!unit(throttle)||!unit(front)||!unit(rear)||!unit(clutch)||gear>6||(lamps&~br::zontes_candidate::lamp_mask))
             throw std::invalid_argument("invalid baseline controls");
     }
 };
@@ -111,6 +113,7 @@ class Baseline {
     unsigned gear_command{};
     br::zontes_candidate::ThermalState thermal;
     br::zontes_candidate::IgnitionState ignition;
+    br::zontes_candidate::ElectricalState electrical;
     br::zontes_candidate::ChassisSetup chassis_setup{};
     br::zontes_candidate::AbsController abs_controller;
     bool abs_enabled{};
@@ -305,11 +308,21 @@ public:
         const auto params=br::zontes_candidate::parameters();
         if(candidate_powertrain){
             action=br::zontes_candidate::ignition_before(ignition,command,params,engine.GetAngularVelocity(),engine.GetTorque(1.f));
+            const br::zontes_candidate::ElectricalInput loads{
+                in.powered,ignition.starter_active,in.front>0.||in.rear>0.,thermal.fan,in.lamps,engine.GetAngularVelocity()};
+            electrical=br::zontes_candidate::electrical_step(electrical,loads,params,dt);
+            ignition.starter_active=ignition.starter_active&&electrical.starter_a>0.01;
+            if(electrical.brownout){
+                ignition.firing=false;ignition.cutoff=true;
+                action.enabled=false;action.acceleration=0.;
+            }
             acceleration=action.acceleration;
             burned_fuel=ignition.firing;
             shaft_w=std::clamp(static_cast<double>(engine.GetTorque(static_cast<float>(acceleration)))*engine.GetAngularVelocity(),0.,br::zontes_candidate::max_crank_power_w);
-            // Starter supplies mechanical torque directly to Jolt's crank.
-            if(action.starter_nm>0.)engine.ApplyTorque(static_cast<float>(action.starter_nm),dt);
+            // One crank: electrical starter torque and alternator drag are
+            // applied to Jolt, replacing the former ideal starter torque.
+            const double electrical_nm=electrical.starter_nm-electrical.generator_nm;
+            if(electrical_nm!=0.)engine.ApplyTorque(static_cast<float>(electrical_nm),dt);
         }
         double front=in.front,rear=in.rear;
         if(candidate_powertrain){
@@ -365,6 +378,7 @@ public:
     bool uses_candidate_powertrain() const{return candidate_powertrain;}
     const br::zontes_candidate::ThermalState& thermal_state() const{return thermal;}
     const br::zontes_candidate::IgnitionState& ignition_state() const{return ignition;}
+    const br::zontes_candidate::ElectricalState& electrical_state() const{return electrical;}
     const br::zontes_candidate::ChassisSetup& suspension_setup() const{return chassis_setup;}
     const br::zontes_candidate::AbsController& abs_state() const{return abs_controller;}
     bool candidate_abs_enabled() const{return abs_enabled;}

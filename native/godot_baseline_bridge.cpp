@@ -16,7 +16,7 @@ namespace br {
 void BRJoltBike::_bind_methods(){
     ClassDB::bind_method(D_METHOD("load_ground","data","sha","speed","assist"),&BRJoltBike::load_ground);
     ClassDB::bind_method(D_METHOD("load_road_preview","data","sha","speed","assist","rear_x","rear_z","forward_x","forward_z","powertrain_candidate","rear_preload_m","use_abs"),&BRJoltBike::load_road_preview,DEFVAL(false),DEFVAL(.010),DEFVAL(true));
-    ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","throttle","front","rear","gear","clutch","powered","kill_enabled","starter","stand_down"),&BRJoltBike::step_ticks,DEFVAL(true),DEFVAL(true),DEFVAL(false),DEFVAL(false));
+    ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","throttle","front","rear","gear","clutch","powered","kill_enabled","starter","stand_down","lamps"),&BRJoltBike::step_ticks,DEFVAL(true),DEFVAL(true),DEFVAL(false),DEFVAL(false),DEFVAL(0));
     ClassDB::bind_method(D_METHOD("snapshot"),&BRJoltBike::snapshot);
     ClassDB::bind_method(D_METHOD("render_ground"),&BRJoltBike::render_ground);
     ClassDB::bind_method(D_METHOD("render_road_overlay","data","sha"),&BRJoltBike::render_road_overlay);
@@ -40,10 +40,10 @@ bool BRJoltBike::load_road_preview(const PackedByteArray& data,const String& sha
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Road preview load rejected: ")+String(e.what()));return false;}
 }
-bool BRJoltBike::step_ticks(int64_t expected_tick,int count,double steer,double throttle,double front,double rear,int gear,double clutch,bool powered,bool kill_enabled,bool starter,bool stand_down){
-    if(!world_||faulted_||expected_tick<0||count<1||count>240||gear<0||gear>6||
+bool BRJoltBike::step_ticks(int64_t expected_tick,int count,double steer,double throttle,double front,double rear,int gear,double clutch,bool powered,bool kill_enabled,bool starter,bool stand_down,int lamps){
+    if(!world_||faulted_||expected_tick<0||count<1||count>240||gear<0||gear>6||lamps<0||lamps>7||
        expected_tick>std::numeric_limits<int64_t>::max()-count)return false;
-    const br_baseline::Control input{steer,throttle,front,rear,clutch,static_cast<unsigned>(gear),powered,kill_enabled,starter,stand_down};
+    const br_baseline::Control input{steer,throttle,front,rear,clutch,static_cast<unsigned>(gear),powered,kill_enabled,starter,stand_down,static_cast<unsigned>(lamps)};
     try{input.validate();}catch(const std::invalid_argument&){return false;}
     if(world_->current_tick()!=static_cast<std::uint64_t>(expected_tick))return false;
     try{
@@ -108,7 +108,16 @@ Dictionary BRJoltBike::snapshot() const{
             electrical["kill_enabled"]=i.kill_enabled;electrical["stand_down"]=i.stand_down;
             electrical["starter_active"]=i.starter_active;electrical["starter_interlocked"]=i.starter_interlocked;
             electrical["combustion_cutoff"]=i.cutoff;
-            electrical["battery_modelled"]=false;electrical["production_admitted"]=false;
+            const auto& e=world_->electrical_state();
+            electrical["battery_modelled"]=true;electrical["calibrated"]=false;
+            electrical["battery_v"]=e.bus_v;electrical["battery_ocv_v"]=e.ocv_v;
+            electrical["battery_soc"]=e.soc;electrical["battery_a"]=e.battery_a;
+            electrical["starter_a"]=e.starter_a;electrical["generator_a"]=e.generator_a;
+            electrical["accessory_a"]=e.accessory_a;electrical["starter_nm"]=e.starter_nm;
+            electrical["generator_nm"]=e.generator_nm;electrical["starter_w"]=e.starter_w;
+            electrical["generator_w"]=e.generator_w;electrical["accessory_w"]=e.accessory_w;
+            electrical["brownout"]=e.brownout;electrical["bus_residual_a"]=e.bus_residual_a;
+            electrical["production_admitted"]=false;
             d["electrical_candidate"]=electrical;
             const auto& t=world_->thermal_state();
             Dictionary therm;

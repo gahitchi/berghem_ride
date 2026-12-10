@@ -18,6 +18,7 @@ var camera: Camera3D
 var bike_visual: RefCounted
 var electrics = Electrics.new()
 var accepted_braking := false
+var electrical_lamps := 0
 var kill_enabled := true
 var stand_down := false
 var ride_camera: RefCounted
@@ -384,7 +385,7 @@ func _physics_process(_delta: float) -> void:
     var before:=Time.get_ticks_usec()
     var accepted: bool
     if powertrain_candidate:
-        accepted=world.step_ticks(expected,ticks,steer,throttle,front,rear,gear,next_clutch,not electrics.ack,kill_enabled,Input.is_physical_key_pressed(KEY_Y),stand_down)
+        accepted=world.step_ticks(expected,ticks,steer,throttle,front,rear,gear,next_clutch,not electrics.ack,kill_enabled,Input.is_physical_key_pressed(KEY_Y),stand_down,electrical_lamps)
     else:
         accepted=world.step_ticks(expected,ticks,steer,throttle,front,rear,gear,next_clutch)
     if not accepted:
@@ -418,6 +419,13 @@ func _process(delta: float) -> void:
         ride_camera.present(camera,chassis,wheels,delta)
         if focused:
             var e: Dictionary=electrics.advance(delta,running and accepted_braking,Input.is_physical_key_pressed(KEY_L))
+            electrical_lamps=0
+            if e.get("high",false)==true:
+                electrical_lamps|=1
+            if e.get("left",false)==true:
+                electrical_lamps|=2
+            if e.get("right",false)==true:
+                electrical_lamps|=4
             bike_visual.update_electrics(e)
     if not running or failed or not focused:
         metrics.suspend_frames()

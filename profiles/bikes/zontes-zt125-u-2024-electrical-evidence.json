@@ -52,12 +52,12 @@
     "turn_arrows": "synchronized with exterior direction signals"
   },
   "implemented": {
-    "scope": "presentation only",
+    "scope": "presentation and candidate native electrical/ignition lifecycle",
     "pke_flash_count": 2,
     "half_period_s": 0.35,
     "half_period_status": "provisional",
     "lcd_after_ack": true,
-    "starter_model": false,
+    "starter_model": "candidate native crank torque, supplied by equivalent circuit",
     "steering_lock_model": false,
     "buzzer_audio": false,
     "brake_light": "accepted brake input; not hydraulic pressure",
@@ -68,7 +68,7 @@
       "abs": "ignition-cycle latched indicator until valid ground speed >5 km/h; display proxy only; optional explicit fault",
       "efi": "explicit engine stopped or fault telemetry; unknown lifecycle not inferred from RPM",
       "battery": "explicit numeric voltage and engine state; strict hysteresis; >16 V for 60 s; 1 Hz low voltage flash; steady overvoltage indication provisional",
-      "missing_inputs": "no native engine lifecycle or voltage currently supplied; no invented readings",
+      "missing_inputs": "engine lifecycle and candidate bus voltage now supplied by native candidate bridge; synthetic mode has no battery telemetry",
       "timing": "presentation clocks freeze on focus loss; real clock independent"
     }
   },
@@ -82,5 +82,41 @@
     "battery, wiring and load characteristics"
   ],
   "production_admitted": false,
-  "primary_documentary_reference": "profiles/bikes/zontes-zt125-u-2024-italian-manual.json"
+  "primary_documentary_reference": "profiles/bikes/zontes-zt125-u-2024-italian-manual.json",
+  "native_electrical_candidate": {
+    "status": "implemented_unqualified",
+    "capacity_ah": 10,
+    "nominal_v": 12,
+    "documentary_reference": "profiles/bikes/zontes-zt125-u-2024-italian-manual.json",
+    "assumptions": {
+      "ocv_v_at_soc_0_1": [
+        11.6,
+        12.7
+      ],
+      "initial_soc": 0.9,
+      "internal_resistance_ohm": 0.035,
+      "regulator_v": 14.2,
+      "regulator_resistance_ohm": 0.08,
+      "generator_max_a": 10,
+      "generator_ramp_rad_s": [
+        100,
+        450
+      ],
+      "generator_efficiency": 0.65,
+      "charge_limit_a": 2,
+      "starter_resistance_ohm": 0.2,
+      "ecu_brownout_v": 8,
+      "ecu_pump_cluster_w": 18,
+      "fan_w": 30,
+      "standby_w": 0.05
+    },
+    "limitations": [
+      "battery chemistry/temperature/aging and real capacity under load unknown",
+      "no measured OCV curve, starter current or alternator output",
+      "lamp loads resistive approximations at 12 V, phase sampled at presentation rate",
+      "no fuse failure or starter relay transient model",
+      "battery advances only during native simulation ticks; no offline drain",
+      "no OEM ECU claim"
+    ]
+  }
 }
