@@ -16,15 +16,16 @@ struct ThermalState {
 inline constexpr double tank_l=12.5,ambient_c=20.,fuel_energy_j_l=32.e6;
 inline constexpr double efficiency=.27,idle_lps=.18/3600.;
 inline constexpr double engine_capacity=12000.,coolant_capacity=4500.;
-inline ThermalState thermal_step(ThermalState s,double shaft_w,double speed_mps,double dt){
+inline ThermalState thermal_step(ThermalState s,double shaft_w,double speed_mps,double dt,bool firing=true){
     if(!std::isfinite(shaft_w)||shaft_w<0||shaft_w>11000||
        !std::isfinite(speed_mps)||speed_mps<0||!std::isfinite(dt)||dt<=0||dt>.02||
        !std::isfinite(s.fuel_l)||s.fuel_l<0||s.fuel_l>tank_l||
        !std::isfinite(s.engine_c)||!std::isfinite(s.coolant_c))
         throw std::invalid_argument("invalid thermal step");
-    // Baseline motor is always spinning; idle consumption is a placeholder.
-    // Chemical energy allocated to shaft, coolant/metal, and exhaust.
-    const double requested=(idle_lps+shaft_w/(efficiency*fuel_energy_j_l))*dt;
+    // Idle consumption remains a placeholder. No combustion when stopped;
+    // mechanical starter energy is not billed as fuel. Cooling continues.
+    if(!firing&&shaft_w!=0.)throw std::invalid_argument("nonfiring combustion work");
+    const double requested=firing?(idle_lps+shaft_w/(efficiency*fuel_energy_j_l))*dt:0.;
     const double used=std::min(s.fuel_l,requested);
     const double chemical=used*fuel_energy_j_l;
     const double work=std::min(shaft_w*dt,chemical);

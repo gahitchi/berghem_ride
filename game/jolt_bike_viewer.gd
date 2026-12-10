@@ -18,6 +18,8 @@ var camera: Camera3D
 var bike_visual: RefCounted
 var electrics = Electrics.new()
 var accepted_braking := false
+var kill_enabled := true
+var stand_down := false
 var ride_camera: RefCounted
 var ride_hud: Control
 var last_position := Vector3.ZERO
@@ -279,6 +281,8 @@ func _reset() -> bool:
     metrics.reset()
     trip_m=0.0
     accepted_braking=false
+    kill_enabled=true
+    stand_down=false
     electrics.restart_preview()
     if bike_visual!=null:
         bike_visual.reset_instruments()
@@ -352,7 +356,12 @@ func _physics_process(_delta: float) -> void:
             next_clutch=1
     var expected: int=state["tick"]
     var before:=Time.get_ticks_usec()
-    if not world.step_ticks(expected,ticks,steer,throttle,front,rear,gear,next_clutch):
+    var accepted: bool
+    if powertrain_candidate:
+        accepted=world.step_ticks(expected,ticks,steer,throttle,front,rear,gear,next_clutch,not electrics.ack,kill_enabled,Input.is_physical_key_pressed(KEY_Y),stand_down)
+    else:
+        accepted=world.step_ticks(expected,ticks,steer,throttle,front,rear,gear,next_clutch)
+    if not accepted:
         _fail("Native step rejected")
         return
     var after:=Time.get_ticks_usec()
@@ -368,8 +377,7 @@ func _physics_process(_delta: float) -> void:
     trip_m+=p.distance_to(last_position)
     last_position=p
     if powertrain_candidate and float(state.get("thermal_candidate",{}).get("fuel_l",1.0))<=0.0:
-        running=false
-        notice="Candidate fuel budget exhausted; reset to restart. Native stall not implemented."
+        notice="Fuel exhausted; combustion disabled. Reset to refuel."
     if road_preview:
         if p.x<road_bounds.position.x-2 or p.x>road_bounds.end.x+2 or p.z<road_bounds.position.z-2 or p.z>road_bounds.end.z+2 or p.y<road_bounds.position.y-2:
             running=false
@@ -424,11 +432,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
         return
     match event.physical_keycode:
         KEY_P:
-            if powertrain_candidate and float(state.get("thermal_candidate",{}).get("fuel_l",1.0))<=0.0:
-                running=false
-                notice="Candidate fuel budget exhausted; reset required."
-            else:
-                running=not running
+            running=not running
         KEY_TAB:
             if presentation_ready:
                 ride_camera.cycle()
@@ -441,6 +445,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
         KEY_I:
             if presentation_ready and not running:
                 electrics.restart_preview()
+        KEY_O:
+            if powertrain_candidate:
+                kill_enabled=not kill_enabled
+                notice="Engine stop switch: RUN" if kill_enabled else "Engine stop switch: OFF"
+        KEY_T:
+            if powertrain_candidate:
+                var velocity: Vector3=state["velocity"]
+                if stand_down or velocity.length()<0.5:
+                    stand_down=not stand_down
+                    notice="Side stand down" if stand_down else "Side stand up"
+                else:
+                    notice="Stop before lowering side stand."
         KEY_Z:
             if presentation_ready:
                 electrics.select_direction(-1)

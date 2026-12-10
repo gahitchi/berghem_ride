@@ -21,6 +21,7 @@
 #include "drivetrain.hpp"
 #include "zontes_powertrain_candidate.hpp"
 #include "zontes_thermal_candidate.hpp"
+#include "zontes_ignition_candidate.hpp"
 #include <algorithm>
 #include <cmath>
 #include <array>
@@ -57,6 +58,7 @@ public:bool ShouldCollide(ObjectLayer a,BroadPhaseLayer b) const override{return
 struct Control {
     double steer{},throttle{},front{},rear{},clutch{};
     unsigned gear{};
+    bool powered{true},kill_enabled{true},starter{},stand_down{};
     void validate() const{
         const auto unit=[](double x){return std::isfinite(x)&&x>=0&&x<=1;};
         if(!std::isfinite(steer)||std::abs(steer)>1||!unit(throttle)||!unit(front)||!unit(rear)||!unit(clutch)||gear>6)
@@ -106,6 +108,7 @@ class Baseline {
     double steer_command{},throttle_command{},front_command{},rear_command{},clutch_command{};
     unsigned gear_command{};
     br::zontes_candidate::ThermalState thermal;
+    br::zontes_candidate::IgnitionState ignition;
     MotorcycleController* controller(){return static_cast<MotorcycleController*>(constraint->GetController());}
     void clear(){
         if(listening)system.RemoveStepListener(constraint.GetPtr());
@@ -215,7 +218,7 @@ public:
             const br::DriveParameters p=candidate_powertrain?br::zontes_candidate::parameters():br::DriveParameters{};
             cs->mMaxLeanAngle=.48f;
             cs->mEngine.mMaxTorque=static_cast<float>(p.peak_torque_nm);
-            cs->mEngine.mMinRPM=static_cast<float>(p.idle_rad_s*VehicleEngine::cAngularVelocityToRPM);
+            cs->mEngine.mMinRPM=candidate_powertrain?0.f:static_cast<float>(p.idle_rad_s*VehicleEngine::cAngularVelocityToRPM);
             cs->mEngine.mMaxRPM=static_cast<float>(p.redline_rad_s*VehicleEngine::cAngularVelocityToRPM);
             if(candidate_powertrain){
                 // Pinned Jolt GetTorque samples X=currentRPM/maxRPM, despite
@@ -265,16 +268,32 @@ public:
         if(tick==std::numeric_limits<std::uint64_t>::max())throw std::overflow_error("baseline tick overflow");
         // Positive BergamoRide command = left; Jolt input is named right.
         // Confirm sign on the common ground before admission.
-        const auto& engine=controller()->GetEngine();
-        const double shaft_w=candidate_powertrain?std::max(0.,static_cast<double>(engine.GetTorque(static_cast<float>(in.throttle)))*engine.GetAngularVelocity()):0.;
-        controller()->SetDriverInput(static_cast<float>(in.throttle),static_cast<float>(-in.steer),
+        auto& engine=controller()->GetEngine();
+        double acceleration=in.throttle,shaft_w=0.;
+        bool burned_fuel=false;
+        br::zontes_candidate::IgnitionAction action;
+        const br::zontes_candidate::IgnitionInput command{in.powered,in.kill_enabled,in.starter,in.stand_down,in.gear,in.clutch,in.throttle,thermal.fuel_l};
+        const auto params=br::zontes_candidate::parameters();
+        if(candidate_powertrain){
+            action=br::zontes_candidate::ignition_before(ignition,command,params,engine.GetAngularVelocity(),engine.GetTorque(1.f));
+            acceleration=action.acceleration;
+            burned_fuel=ignition.firing;
+            shaft_w=std::clamp(static_cast<double>(engine.GetTorque(static_cast<float>(acceleration)))*engine.GetAngularVelocity(),0.,br::zontes_candidate::max_crank_power_w);
+            // Starter supplies mechanical torque directly to Jolt's crank.
+            if(action.starter_nm>0.)engine.ApplyTorque(static_cast<float>(action.starter_nm),dt);
+        }
+        controller()->SetDriverInput(static_cast<float>(acceleration),static_cast<float>(-in.steer),
             static_cast<float>(in.front),static_cast<float>(in.rear));
         controller()->GetTransmission().Set(static_cast<int>(in.gear),static_cast<float>(in.clutch));
         const auto e=system.Update(dt,1,&temp,&jobs);
         if(e!=EPhysicsUpdateError::None)throw std::runtime_error("baseline Jolt update failed");
         if(candidate_powertrain){
             const auto v=system.GetBodyInterface().GetLinearVelocity(bike);
-            thermal=br::zontes_candidate::thermal_step(thermal,shaft_w,std::hypot(v.GetX(),v.GetZ()),dt);
+            const auto q=system.GetBodyInterface().GetRotation(bike);
+            const bool forward=v.Dot(q*Vec3::sAxisZ())>0.f&&constraint->GetWheel(1)->GetAngularVelocity()>0.f;
+            br::zontes_candidate::ignition_after(ignition,command,action,params,engine.GetAngularVelocity(),forward);
+            thermal=br::zontes_candidate::thermal_step(thermal,shaft_w,std::hypot(v.GetX(),v.GetZ()),dt,burned_fuel);
+            if(thermal.fuel_l<=0.)ignition.firing=false;
         }
         ++tick;
         steer_command=in.steer;throttle_command=in.throttle;front_command=in.front;rear_command=in.rear;
@@ -283,6 +302,7 @@ public:
     std::uint64_t current_tick() const{return tick;}
     bool uses_candidate_powertrain() const{return candidate_powertrain;}
     const br::zontes_candidate::ThermalState& thermal_state() const{return thermal;}
+    const br::zontes_candidate::IgnitionState& ignition_state() const{return ignition;}
     Snapshot snapshot(){
         const auto& bi=system.GetBodyInterface();
         const auto q=bi.GetRotation(bike);
