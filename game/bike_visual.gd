@@ -4,6 +4,7 @@ extends RefCounted
 ## force application, imported third-party assets or calibration changes.
 ## Chassis local +Z forward, +X left, +Y up; wheel local +Y axle.
 const Cluster = preload("res://zontes_lcd.gd")
+const BrakeAssets = preload("res://zontes_brake_assets.gd")
 var body: MeshInstance3D
 var cluster: Control
 var helmet: MeshInstance3D
@@ -107,7 +108,7 @@ func _torus(parent: Node3D,inner: float,outer: float,width: float,m: Material) -
     node.scale.y=width/(outer-inner)
     return node
 
-func _wheel(root: MeshInstance3D,front: bool,model_radius: float,model_width: float) -> void:
+func _wheel(root: MeshInstance3D,front: bool,model_radius: float,model_width: float,disc: Node3D=null) -> void:
     root.mesh=null
     # Remove the old diagnostic spin marker, leaving the pose root intact.
     for child in root.get_children():
@@ -125,10 +126,26 @@ func _wheel(root: MeshInstance3D,front: bool,model_radius: float,model_width: fl
             var inner:=Vector3(cos(a)*.045,side*.025,sin(a)*.045)
             _fixed_link(root,inner,outer,.012,black)
     var disc_radius:=.15 if front else (.115 if model_width>.12 else .11)
-    _cylinder(root,Vector3(0,.045,0),disc_radius,.006,metal)
+    if disc==null:
+        _cylinder(root,Vector3(0,.045,0),disc_radius,.006,metal)
+    else:
+        var mount:=Node3D.new()
+        mount.name="QualifiedBrakeEnvelope"
+        root.add_child(mount)
+        mount.position=Vector3(0,.045,0) # existing provisional fixture offset
+        mount.add_child(disc)
     _cylinder(root,Vector3(0,.051,0),.052,.008,black)
 
-func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D],zontes_candidate: bool=false) -> void:
+func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D],zontes_candidate: bool=false,brake_folder: String="") -> bool:
+    var discs: Array[Node3D]=[]
+    if not brake_folder.is_empty():
+        if not zontes_candidate:
+            return false
+        var loaded:=BrakeAssets.new().load_pair(brake_folder)
+        if loaded.has("error"):
+            push_error(str(loaded["error"]))
+            return false
+        discs.assign(loaded["nodes"])
     body=chassis
     wheels=wheel_nodes
     body.mesh=null
@@ -154,7 +171,7 @@ func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D],zontes_can
     for i in range(2):
         var width: float = (.110 if i==0 else .130) if zontes_candidate else .11
         var radius: float = (17.0*.0254/2.0+.70*width) if zontes_candidate else .30
-        _wheel(wheels[i],i==0,radius,width)
+        _wheel(wheels[i],i==0,radius,width,discs[i] if discs.size()==2 else null)
     # Original stylized naked-bike geometry, fitted to the synthetic rig.
     _oval(body,Vector3(0,.11,.15),Vector3(.34,.32,.49),orange)
     _box(body,Vector3(0,.19,-.30),Vector3(.26,.09,.48),black)
@@ -229,6 +246,7 @@ func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D],zontes_can
         shins.append(_link(body,.060,fabric))
         hands.append(_oval(body,Vector3.ZERO,Vector3(.09,.08,.105),black))
         boots.append(_box(body,Vector3.ZERO,Vector3(.105,.09,.19),black))
+    return true
 
 func _bend(a: Vector3,b: Vector3,bias: Vector3,l1: float,l2: float) -> Vector3:
     # Analytic two-link bend where reachable; visual fallback for unreachable

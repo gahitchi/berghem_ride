@@ -1,8 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 extends SceneTree
 # Independent Godot runtime importer qualification, no native extension required.
-const LIMIT := 8*1024*1024
-const TOL := 0.0001
 var report: Dictionary = {"status":"failed","scope":"brake envelope runtime import only","production_admitted":false,"parts":[]}
 var receipt_path := ""
 
@@ -26,75 +24,13 @@ func _finish(reason: String="") -> void:
     print("GODOT_BRAKE_ASSETS "+str(report["status"]))
     quit(0 if reason.is_empty() else 1)
 
-func _read_bounded(path: String) -> PackedByteArray:
-    var f:=FileAccess.open(path,FileAccess.READ)
-    if f==null or f.get_length()<=0 or f.get_length()>LIMIT:
-        return PackedByteArray()
-    return f.get_buffer(f.get_length())
-
-func _self_contained(data: PackedByteArray) -> bool:
-    if data.size()<20 or data.decode_u32(0)!=0x46546c67 or data.decode_u32(4)!=2 or data.decode_u32(8)!=data.size():
-        return false
-    var json_len:=data.decode_u32(12)
-    if json_len<=0 or json_len>data.size()-20 or data.decode_u32(16)!=0x4e4f534a:
-        return false
-    var doc=JSON.parse_string(data.slice(20,20+json_len).get_string_from_utf8())
-    if not doc is Dictionary:
-        return false
-    for key in ["buffers","images"]:
-        for item in doc.get(key,[]):
-            if not item is Dictionary or item.has("uri"):
-                return false
-    return true
-
-func _visit(node: Node, parent_xf: Transform3D, stats: Dictionary) -> bool:
-    # Only plain visual nodes; reject cameras, lights, physics, scripts, etc.
-    if node.get_script()!=null or (node.get_class()!="Node3D" and node.get_class()!="MeshInstance3D"):
-        return false
-    var n:=node as Node3D
-    var xf:=parent_xf*n.transform
-    if not xf.is_finite():
-        return false
-    if n is MeshInstance3D:
-        var mesh: Mesh=n.mesh
-        if mesh==null or mesh.get_surface_count()<1:
-            return false
-        var bounds:=xf*mesh.get_aabb()
-        if not bounds.position.is_finite() or not bounds.size.is_finite():
-            return false
-        if int(stats["meshes"])==0:
-            stats["bounds"]=bounds
-        else:
-            var previous: AABB=stats["bounds"]
-            stats["bounds"]=previous.merge(bounds)
-        stats["meshes"]+=1
-    for child in node.get_children():
-        if not _visit(child,xf,stats):
-            return false
-    return true
+const Assets = preload("res://zontes_brake_assets.gd")
 
 func _inspect(folder: String, filename: String, expected: Vector3, expected_hash: String) -> Dictionary:
-    var data:=_read_bounded(folder.path_join(filename))
-    var ctx:=HashingContext.new()
-    if data.is_empty() or expected_hash.length()!=64 or ctx.start(HashingContext.HASH_SHA256)!=OK or ctx.update(data)!=OK:
-        return {"error":"Missing asset or hash: "+filename}
-    if ctx.finish().hex_encode()!=expected_hash or not _self_contained(data):
-        return {"error":"Invalid hash or non-self-contained GLB: "+filename}
-    var doc:=GLTFDocument.new()
-    var state:=GLTFState.new()
-    if doc.append_from_buffer(data,folder,state)!=OK:
-        return {"error":"GLTFDocument import rejected: "+filename}
-    var imported:=doc.generate_scene(state)
-    if imported==null:
-        return {"error":"Scene generation failed: "+filename}
-    var stats: Dictionary={"meshes":0,"bounds":AABB()}
-    if not _visit(imported,Transform3D.IDENTITY,stats) or stats["meshes"]!=1:
-        imported.free()
-        return {"error":"Expected exactly one visual mesh: "+filename}
-    var bounds: AABB=stats["bounds"]
-    if (bounds.size-expected).abs().length()>TOL or bounds.get_center().length()>TOL:
-        imported.free()
-        return {"error":"Metric bounds or axle orientation mismatch: "+filename}
+    var info:=Assets.new().inspect(folder,filename,expected,expected_hash)
+    if info.has("error"):
+        return info
+    var imported: Node3D=info["node"]
     # Local +Y is the wheel axle in the native pose contract. Mount offset
     # here is just a fixture, not a measured Zontes axial offset.
     var wheel:=Node3D.new()
@@ -111,7 +47,9 @@ func _inspect(folder: String, filename: String, expected: Vector3, expected_hash
     wheel.free()
     if not attached:
         return {"error":"Rigid wheel attachment failed: "+filename}
-    return {"file":filename,"sha256":expected_hash,"dimensions_xyz_m":[bounds.size.x,bounds.size.y,bounds.size.z],"center_xyz_m":[bounds.get_center().x,bounds.get_center().y,bounds.get_center().z],"mesh_count":1,"wheel_attachment":true}
+    info.erase("node")
+    info["wheel_attachment"]=true
+    return info
 
 func _qualify() -> void:
     var args:=OS.get_cmdline_user_args()
@@ -123,7 +61,7 @@ func _qualify() -> void:
     if FileAccess.file_exists(dest):
         _finish("Godot receipt already exists; preserve original and use a new generation directory for retest")
         return
-    var data:=_read_bounded(folder.path_join("qualification.json"))
+    var data:=Assets.new()._read_bounded(folder.path_join("qualification.json"))
     if data.is_empty():
         _finish("Missing Blender qualification receipt")
         return

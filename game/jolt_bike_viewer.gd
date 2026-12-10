@@ -41,6 +41,7 @@ var ticks := 4
 var notice := ""
 var road_preview := false
 var powertrain_candidate := false
+var brake_asset_folder := ""
 var rear_preload_mm := 10.0
 var preload_override := false
 var candidate_abs := true
@@ -70,6 +71,11 @@ func _ready() -> void:
             terrain_preview=true
         elif flag=="--powertrain-candidate" and not powertrain_candidate:
             powertrain_candidate=true
+        elif flag.begins_with("--brake-assets=") and brake_asset_folder.is_empty():
+            brake_asset_folder=flag.trim_prefix("--brake-assets=")
+            if not brake_asset_folder.is_absolute_path():
+                _fail("Brake assets require an absolute folder")
+                return
         elif flag.begins_with("--rear-preload-mm=") and not preload_override:
             var raw:=flag.trim_prefix("--rear-preload-mm=")
             if not raw.is_valid_float():
@@ -84,6 +90,9 @@ func _ready() -> void:
         args.remove_at(args.size()-1)
     if not is_finite(rear_preload_mm) or rear_preload_mm<0 or rear_preload_mm>30 or ((preload_override or not candidate_abs) and not powertrain_candidate):
         _fail("Rear preload 0–30 mm and ABS override require candidate mode")
+        return
+    if not brake_asset_folder.is_empty() and not (road_preview and powertrain_candidate):
+        _fail("Brake assets require road-preview and powertrain-candidate modes")
         return
     if powertrain_candidate and not road_preview:
         _fail("Candidate powertrain requires road-preview mode")
@@ -197,7 +206,9 @@ func _ready() -> void:
         wheels.append(wheel)
     if road_preview:
         bike_visual=BikeVisual.new()
-        bike_visual.build(chassis,wheels,powertrain_candidate)
+        if not bike_visual.build(chassis,wheels,powertrain_candidate,brake_asset_folder):
+            _fail("Requested brake asset set rejected; see asset error")
+            return
     camera=Camera3D.new()
     add_child(camera)
     camera.current=true
