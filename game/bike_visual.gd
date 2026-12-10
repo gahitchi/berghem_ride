@@ -3,7 +3,11 @@ extends RefCounted
 ## Procedural presentation-only motorcycle and rider. No collision shapes,
 ## force application, imported third-party assets or calibration changes.
 ## Chassis local +Z forward, +X left, +Y up; wheel local +Y axle.
+const Cluster = preload("res://zontes_lcd.gd")
 var body: MeshInstance3D
+var cluster: Control
+var helmet: MeshInstance3D
+var helmet_visor: MeshInstance3D
 var wheels: Array[MeshInstance3D]
 var steering: Node3D
 var forks: Array[MeshInstance3D]=[]
@@ -156,7 +160,27 @@ func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D]) -> void:
     steering.position=Vector3(0,.14,.40)
     _box(steering,Vector3(0,.095,.15),Vector3(.19,.19,.12),black)
     _box(steering,Vector3(0,.095,.217),Vector3(.148,.118,.016),headlamp)
-    _box(steering,Vector3(0,.23,.015),Vector3(.13,.045,.10),black)
+    # Provisional physical mounting. The original cluster's exact dimensions
+    # and attachment to the final replica still require measurement.
+    var mount:=Node3D.new()
+    body.add_child(mount)
+    mount.position=Vector3(0,.39,.45)
+    mount.rotation.x=deg_to_rad(-125.0)
+    _box(mount,Vector3(0,0,-.013),Vector3(.19,.12,.026),black)
+    var vp:=SubViewport.new()
+    vp.size=Vector2i(640,400)
+    vp.disable_3d=true
+    vp.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
+    mount.add_child(vp)
+    cluster=Cluster.new()
+    vp.add_child(cluster)
+    cluster.size=Vector2(640,400)
+    var face:=QuadMesh.new()
+    face.size=Vector2(.186,.11625)
+    var display:=StandardMaterial3D.new()
+    display.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+    display.albedo_texture=vp.get_texture()
+    _instance(mount,face,display,Vector3(0,0,.001))
     _fixed_link(steering,Vector3(-.32,.19,-.055),Vector3(.32,.19,-.055),.016,metal)
     for sign_value in [-1.0,1.0]:
         var s:=float(sign_value)
@@ -169,8 +193,8 @@ func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D]) -> void:
     _oval(body,Vector3(0,.29,-.26),Vector3(.32,.24,.25),fabric)
     var torso:=_oval(body,Vector3(0,.53,-.18),Vector3(.38,.47,.25),fabric)
     torso.rotation.x=.24
-    _oval(body,Vector3(0,.835,-.095),Vector3(.235,.255,.28),black)
-    _oval(body,Vector3(0,.845,.009),Vector3(.202,.112,.105),visor)
+    helmet=_oval(body,Vector3(0,.835,-.095),Vector3(.235,.255,.28),black)
+    helmet_visor=_oval(body,Vector3(0,.845,.009),Vector3(.202,.112,.105),visor)
     for i in range(2):
         upper_arms.append(_link(body,.052,fabric))
         forearms.append(_link(body,.046,fabric))
@@ -227,3 +251,24 @@ func update_pose(state: Dictionary) -> void:
         _place_link(thighs[i],hip,knee)
         _place_link(shins[i],knee,foot)
         boots[i].position=foot+Vector3(0,-.025,.055)
+
+func set_cockpit(enabled: bool) -> void:
+    if helmet!=null:
+        helmet.visible=not enabled
+        helmet_visor.visible=not enabled
+
+func update_instruments(state: Dictionary, trip_m: float) -> void:
+    if cluster!=null:
+        cluster.update_state(state,trip_m)
+
+func instrument_mode() -> void:
+    if cluster!=null:
+        cluster.mode_button()
+
+func instrument_reset(trip_m: float) -> void:
+    if cluster!=null:
+        cluster.set_button(trip_m)
+
+func reset_instruments() -> void:
+    if cluster!=null:
+        cluster.reset_trip()

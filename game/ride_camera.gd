@@ -33,14 +33,14 @@ func update_target(chassis: Node3D,state: Dictionary,spawn: Array) -> void:
 
 func present(camera: Camera3D,chassis: Node3D,wheels: Array[MeshInstance3D],delta: float) -> void:
     var cockpit:=mode==2
-    # Prevent the placeholder helmet from obstructing cockpit view. The whole
-    # placeholder body is hidden; a measured cockpit asset will replace this.
-    chassis.visible=not cockpit
+    # The viewer hides only the local helmet in cockpit view, preserving
+    # bodywork, handlebars, rider arms, wheels and the physical LCD.
+    chassis.visible=true
     for w in wheels:
-        w.visible=not cockpit
+        w.visible=true
     if cockpit:
         camera.position=target_position+target_rotation*Vector3(0,.84,-.015)
-        camera.quaternion=(target_rotation*Quaternion(Vector3.UP,PI)).normalized()
+        camera.quaternion=(target_rotation*Quaternion(Vector3.UP,PI)*Quaternion(Vector3.RIGHT,deg_to_rad(-14.0))).normalized()
         camera.fov=78
         initialized=false
         return

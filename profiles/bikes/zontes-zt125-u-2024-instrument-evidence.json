@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "target": "2024 Italian ZT125-U blue/orange factory stock",
+  "benchmark": {
+    "game": "RIDE 4",
+    "source": "https://store.steampowered.com/app/1259980/RIDE_4/",
+    "method": "original CAD and scans; real-time physical cockpit",
+    "asset_reused": false,
+    "second_reference": "https://www.operationsports.com/ride-4-trailer-recreating-every-detail-in-the-bikes-sounds-physics/"
+  },
+  "sources": [
+    {
+      "url": "https://zontes.motor7.pt/wp-content/uploads/2023/08/manual-125u-lcd-pt.pdf#page=9",
+      "scope": "Portuguese distributor 125U LCD manual uploaded 2023, PDF page 9 screenshot inspected; printed pages 7–10 explain behavior",
+      "layout": "rectangular black surround, left and right indicator columns, angular RPM bar, central segmented speed, gear, sloping fuel and coolant bars, lower mileage and clock",
+      "rpm_red_region_candidate": [
+        9200,
+        12000
+      ],
+      "trip_reset_hold_s": 2
+    },
+    {
+      "url": "https://www.manualslib.com/manual/2149168/Zontes-Zt125-U.html",
+      "scope": "earlier U service manual",
+      "instrument_part": "1166100-001000",
+      "mount_part": "4021200-025000"
+    },
+    {
+      "url": "https://www.ebay.co.uk/itm/407257916088",
+      "scope": "2024 ZT125 used instrument listing, part 1166100001000; exact U/Italian variant not established"
+    },
+    {
+      "url": "https://zontes.eu/it-it/moto/125u/",
+      "scope": "manufacturer current U LCD listing; exact 2024 revision unresolved"
+    }
+  ],
+  "modelled": [
+    "speed from chassis horizontal velocity (not OEM sensor calibration)",
+    "RPM from native engine",
+    "gear and neutral",
+    "session trip distance and reset"
+  ],
+  "not_modelled": [
+    "persistent odometer",
+    "clock",
+    "fuel",
+    "coolant",
+    "battery",
+    "ABS",
+    "EFI",
+    "TPMS",
+    "turn signals",
+    "high beam",
+    "maintenance",
+    "startup sweep",
+    "speed sensor error/filtering"
+  ],
+  "layout_verified": false,
+  "physical_dimensions_verified": false,
+  "exact_replica_verified": false
+}

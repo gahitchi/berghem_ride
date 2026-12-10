@@ -2,6 +2,7 @@
 extends Control
 # Generic game-facing instruments, not a replica of the factory LCD.
 # Values come only from the accepted native snapshot.
+var instruments: PanelContainer
 var speed_label: Label
 var gear_label: Label
 var rpm_label: Label
@@ -36,6 +37,7 @@ func _label(parent: Control,size: int,color: Color,text_value: String="") -> Lab
 func _ready() -> void:
     mouse_filter=Control.MOUSE_FILTER_IGNORE
     var panel:=PanelContainer.new()
+    instruments=panel
     add_child(panel)
     panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
     panel.offset_left=18
@@ -82,7 +84,7 @@ func _ready() -> void:
     help_panel.offset_top=18
     help_panel.add_theme_stylebox_override("panel",_style(Color(.045,.055,.07,.92)))
     help_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
-    _label(help_panel,14,Color(.92,.94,.97),"RIDING CONTROLS\nW  Throttle      A/D  Steer\nS  Front brake   X  Rear brake\nQ/E  Shift       C/V  Clutch\nP  Ride/pause    R  Reset\nTab  Camera      H  Help\nF2  Clutch mode (paused)\nEsc  Pause/help")
+    _label(help_panel,14,Color(.92,.94,.97),"RIDING CONTROLS\nW  Throttle      A/D  Steer\nS  Front brake   X  Rear brake\nQ/E  Shift       C/V  Clutch\nP  Ride/pause    R  Reset\nTab  Camera      H  Help\nM  LCD MOD      Hold K  SET\nF4  External telemetry\nF2  Clutch mode (paused)\nEsc  Pause/help")
     show_help(true)
 
 func show_help(value: bool) -> void:
@@ -107,3 +109,7 @@ func update_state(state: Dictionary,running: bool,assist: bool,progressive: bool
     detail.text="Trip %.2f km  |  clutch %.0f%%"%[trip_m/1000,100*float(state["clutch"])]
     status.text=("%s · %s · %s"%["RIDE" if running else "PAUSED","assist" if assist else "raw","progressive" if progressive else "binary"])
     warning.text="BR-01 DEVELOPMENT PREVIEW\n%s | %s\nTemporary bike • synthetic physics%s"%[camera_mode,"visual terrain (unverified)" if terrain else "road only","\n"+notice if not notice.is_empty() else ""]
+
+func set_instruments_visible(value: bool) -> void:
+    if instruments!=null:
+        instruments.visible=value

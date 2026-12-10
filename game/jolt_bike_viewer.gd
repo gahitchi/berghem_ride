@@ -20,6 +20,8 @@ var ride_hud: Control
 var last_position := Vector3.ZERO
 var trip_m := 0.0
 var presentation_ready := false
+var set_pressed_msec := -1
+var external_hud := false
 var label: Label
 var speed := 0.0
 var assist := false
@@ -266,6 +268,8 @@ func _reset() -> bool:
     perf_text=""
     metrics.reset()
     trip_m=0.0
+    if bike_visual!=null:
+        bike_visual.reset_instruments()
     var loaded: bool
     if road_preview:
         loaded=world.load_road_preview(payload,checksum,speed,assist,float(road_spawn[0]),float(road_spawn[1]),float(road_spawn[2]),float(road_spawn[3]))
@@ -295,6 +299,9 @@ func _mirror() -> void:
         bike_visual.update_pose(state)
     if road_preview and presentation_ready:
         ride_camera.update_target(chassis,state,road_spawn)
+        bike_visual.set_cockpit(ride_camera.mode_name()=="Cockpit")
+        bike_visual.update_instruments(state,trip_m)
+        ride_hud.set_instruments_visible(external_hud and ride_camera.mode_name()!="Cockpit")
         ride_hud.update_state(state,running,assist,progressive,trip_m,notice,terrain_visible,ride_camera.mode_name())
         return
     camera.position=chassis.position+Vector3(-2.8,1.8,3.8)
@@ -370,7 +377,18 @@ func _process(delta: float) -> void:
         perf_text="Frame p95 %.2f ms | native batch p95 %.2f ms | snapshot p95 %.2f ms" % [r["frame"]["p95_ms"],r["native_batch"]["p95_ms"],r["snapshot"]["p95_ms"]]
 
 func _unhandled_key_input(event: InputEvent) -> void:
-    if failed or world==null or not focused or not (event is InputEventKey) or not event.pressed or event.echo:
+    if failed or world==null or not focused or not (event is InputEventKey) or event.echo:
+        return
+    if presentation_ready and event.physical_keycode==KEY_K:
+        if event.pressed:
+            set_pressed_msec=Time.get_ticks_msec()
+        elif set_pressed_msec>=0:
+            if Time.get_ticks_msec()-set_pressed_msec>=2000:
+                bike_visual.instrument_reset(trip_m)
+            set_pressed_msec=-1
+            _mirror()
+        return
+    if not event.pressed:
         return
     match event.physical_keycode:
         KEY_P:
@@ -381,6 +399,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
         KEY_H:
             if presentation_ready:
                 ride_hud.toggle_help()
+        KEY_F4:
+            if presentation_ready:
+                external_hud=not external_hud
+        KEY_M:
+            if presentation_ready:
+                bike_visual.instrument_mode()
         KEY_ESCAPE:
             if road_preview:
                 running=false
@@ -409,6 +433,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
     if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
         focused=false
+        set_pressed_msec=-1
         running=false
         metrics.suspend_frames()
         if state.get("valid",false):
