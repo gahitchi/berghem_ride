@@ -62,9 +62,16 @@ jobs:
           timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --editor --import 2>&1 | tee receipts/import.log
           timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --script res://qualify_jolt_bike.gd -- "$PWD/output/engineering-ground" "$PWD/receipts/parity-godot.json" 2>&1 | tee receipts/bridge.log
           python3 tools/compare_jolt_bridge.py receipts/parity-native.jsonl receipts/parity-godot.json --output receipts/bridge-parity.json
+      - name: Interactive scene smoke
+        id: scene
+        if: always() && steps.parity.outcome == 'success'
+        run: |
+          set -o pipefail
+          timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --fixed-fps 60 --path game --script res://qualify_jolt_scene.gd -- "$PWD/output/engineering-ground" 8 --lean-assist 2>&1 | tee receipts/scene.log
+          python3 -c 'import json; from pathlib import Path; rows=[json.loads(l) for l in Path("receipts/scene.log").read_text().splitlines() if l.startswith("{")]; hits=[r for r in rows if r.get("scope")=="godot_jolt_scene_smoke"]; assert len(hits)==1 and hits[0]["passed"] is True; Path("receipts/scene.json").write_text(json.dumps(hits[0],indent=2)+"\n")'
       - name: Package qualified C02 diagnostic
         id: package
-        if: success() && steps.parity.outcome == 'success'
+        if: success() && steps.scene.outcome == 'success'
         run: |
           bash -n tools/package-c02.sh tools/launch-c02.sh
           bash tools/package-c02.sh build output/engineering-ground receipts output/c02-package

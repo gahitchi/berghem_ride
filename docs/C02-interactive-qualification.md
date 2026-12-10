@@ -1,0 +1,7 @@
+# C02 — Interactive scene qualification gate
+
+Bridge parity alone does not instantiate the actual motorcycle scene, exercise its control state machine, or check its automatic callback. Added headless smoke for the real Jolt viewer (assisted, 8 m/s, synthetic engineering ground). Checks paused startup and mesh mirrors, valid neutral-to-first shift, binary clutch engage/hold, refusal of engaged shift, C priority over V, focus loss and queued shift cancellation, opt-in progressive slew, refusal to toggle while running, reset preserving session preference, restored binary default and twelve real automatic 60 Hz callbacks of four native ticks each. Discrete handlers and focus notifications are injected directly, continuous held keys via Godot Input.parse_input_event/flush_buffered_events. This is not OS keyboard/focus qualification, rendering, actual rider control, performance or a calibrated model. Deliberately short rolling test rather than a standstill launch.
+
+C02 workflow now requires the scene receipt before packaging; relocated local launcher repeats it and refuses launch on missing/failed receipt. Preserve original parity and vehicle gates. No physics or viewer behavior modified. Tests remain unexecuted at commit time; if headless input simulation differs from expected behavior, investigate rather than bypass the gate.
+
+Current earlier repair run 48568463026 has passed native and standalone stages; Godot bridge build still in progress at authoring. No new overlapping build triggered by this commit. No package claimed available.

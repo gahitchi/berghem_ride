@@ -26,6 +26,8 @@ report=json.loads((r/"vehicle/report.json").read_text())
 parity=json.loads((r/"bridge-parity.json").read_text())
 require(report["requested_scope"]=="vehicle" and report["all_trace_checks_pass"] is True,"vehicle checks not passed")
 require(parity["scope"]=="jolt_bike_bridge_parity" and parity["passed"] is True,"parity not passed")
+scene=json.loads((r/"scene.json").read_text())
+require(scene["scope"]=="godot_jolt_scene_smoke" and scene["passed"] is True and scene["gameplay_verified"] is False,"scene checks not passed")
 require(report["mesh_sha256"]==sha(g/"mesh.brmesh"),"mesh digest mismatch")
 manifest=json.loads((g/"manifest.json").read_text())
 require(manifest["synthetic_geometry"] is True and manifest["production_admitted"] is False,"not diagnostic geometry")
@@ -59,7 +61,7 @@ install -m644 LICENSE "$stage/licenses/BergamoRide-GPL-3.0-only.txt"
 install -m644 "$jolt/LICENSE" "$stage/licenses/Jolt-LICENSE.txt"
 install -m644 "$godotcpp/LICENSE.md" "$stage/licenses/godot-cpp-LICENSE.md"
 install -m644 third_party/chrono/LICENSE "$stage/licenses/Chrono-LICENSE.txt"
-install -m644 "$receipts/commit.txt" "$receipts/bridge-parity.json" "$receipts/parity-native.jsonl" "$receipts/parity-godot.json" "$stage/ci-receipts/"
+install -m644 "$receipts/commit.txt" "$receipts/bridge-parity.json" "$receipts/parity-native.jsonl" "$receipts/parity-godot.json" "$receipts/scene.json" "$stage/ci-receipts/"
 install -m644 "$receipts/vehicle/report.json" "$stage/ci-receipts/vehicle-report.json"
 {
   printf 'commit=%s\n' "$commit"

@@ -34,7 +34,17 @@ bin/br_jolt_bike_runner "$ground/mesh.brmesh" 240 8 .1 0 0 0 0 0 --lean-assist >
 timeout 90s "$godot_bin" --headless --path game --editor --import 2>&1 | tee "$receipt/import.log"
 timeout 60s "$godot_bin" --headless --path game --script res://qualify_jolt_bike.gd -- "$ground" "$receipt/godot.json" 2>&1 | tee "$receipt/bridge.log"
 python3 tools/compare_jolt_bridge.py "$receipt/native.jsonl" "$receipt/godot.json" --output "$receipt/parity.json"
-printf '%s\n' headless_trace_checks_pass > "$receipt/runtime-status.txt"
+timeout 60s "$godot_bin" --headless --fixed-fps 60 --path game --script res://qualify_jolt_scene.gd -- "$ground" 8 --lean-assist 2>&1 | tee "$receipt/scene.log"
+python3 - "$receipt/scene.log" "$receipt/scene.json" <<'PY'
+import json,sys
+from pathlib import Path
+rows=[json.loads(l) for l in Path(sys.argv[1]).read_text().splitlines() if l.startswith("{")]
+hits=[r for r in rows if r.get("scope")=="godot_jolt_scene_smoke"]
+if len(hits)!=1 or hits[0]["passed"] is not True:
+    raise SystemExit("Scene smoke receipt missing or failed")
+Path(sys.argv[2]).write_text(json.dumps(hits[0],indent=2)+"\n")
+PY
+printf '%s\n' headless_trace_and_scene_checks_pass > "$receipt/runtime-status.txt"
 case "$mode" in
   --headless) ;;
   --assisted) "$godot_bin" --path game res://jolt_bike_viewer.tscn -- "$ground" 8 --lean-assist 2>&1 | tee "$receipt/graphical.log" ;;

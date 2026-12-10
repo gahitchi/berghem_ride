@@ -1,0 +1,140 @@
+# SPDX-License-Identifier: GPL-3.0-only
+extends SceneTree
+# Test the actual interactive scene, not a second implementation of its logic.
+# Discrete key handlers and focus notifications are injected directly;
+# held physical keys use Godot's synthetic input event API.
+var scene
+var checks: Array[String] = []
+
+func _initialize() -> void:
+    call_deferred("_qualify")
+
+func _key(code: Key, pressed: bool = true) -> InputEventKey:
+    var event := InputEventKey.new()
+    event.keycode = code
+    event.physical_keycode = code
+    event.pressed = pressed
+    return event
+
+func _hold(code: Key, pressed: bool) -> void:
+    Input.parse_input_event(_key(code, pressed))
+    Input.flush_buffered_events()
+
+func _tap(code: Key) -> void:
+    scene._unhandled_key_input(_key(code))
+
+func _check(condition: bool, label: String) -> bool:
+    if condition:
+        checks.append(label)
+        return true
+    push_error("Jolt scene qualification failed: "+label)
+    if is_instance_valid(scene):
+        scene.set_physics_process(false)
+        scene.running=false
+    for code in [KEY_A,KEY_D,KEY_W,KEY_S,KEY_X,KEY_C,KEY_V]:
+        _hold(code,false)
+    quit(1)
+    return false
+
+func _mirror_ok() -> bool:
+    if not scene.state.get("valid",false) or scene.chassis==null or scene.camera==null or scene.wheels.size()!=2:
+        return false
+    if not scene.chassis.position.is_finite() or scene.chassis.position!=scene.state["chassis"]["position"]:
+        return false
+    var q: Quaternion=scene.state["chassis"]["rotation"]
+    if absf(scene.chassis.quaternion.dot(q))<0.99999:
+        return false
+    for i in range(2):
+        var w: Dictionary=scene.state["wheels"][i]
+        var rotation: Quaternion=w["rotation"]
+        if not scene.wheels[i].position.is_finite() or scene.wheels[i].position!=w["position"] or absf(scene.wheels[i].quaternion.dot(rotation))<0.99999:
+            return false
+    return scene.camera.position.is_finite()
+
+func _step() -> bool:
+    var before: int=scene.state["tick"]
+    scene._physics_process(1.0/60.0)
+    return not scene.failed and int(scene.state["tick"])==before+4 and _mirror_ok()
+
+func _qualify() -> void:
+    # Same command-line contract as normal viewer: GROUND 8 --lean-assist.
+    var args := OS.get_cmdline_user_args()
+    if not _check(args.size()==3 and args[1]=="8" and args[2]=="--lean-assist","diagnostic_invocation"):
+        return
+    var packed := load("res://jolt_bike_viewer.tscn") as PackedScene
+    if not _check(packed!=null,"scene_resource_load"):
+        return
+    scene=packed.instantiate()
+    root.add_child(scene)
+    scene.set_physics_process(false)
+    scene.set_process(false)
+    scene.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+    if not _check(not scene.failed and scene.state.get("valid",false) and int(scene.state["tick"])==0 and scene.ticks==4 and not scene.running and scene.assist and not scene.progressive and scene.gear==0 and scene.clutch==0 and _mirror_ok(),"paused_initial_state_and_mirror"):
+        return
+    scene._physics_process(1.0/60.0)
+    if not _check(int(scene.state["tick"])==0,"paused_no_tick"):
+        return
+    _tap(KEY_E)
+    if not _check(scene.gear==0,"paused_shift_rejected"):
+        return
+    _tap(KEY_P)
+    _tap(KEY_E)
+    if not _check(scene.running and scene.gear==1 and scene.clutch==0 and _step() and int(scene.state["gear"])==1,"disengaged_first_gear"):
+        return
+    _hold(KEY_V,true)
+    if not _check(Input.is_physical_key_pressed(KEY_V) and _step() and scene.clutch==1,"binary_clutch_engages"):
+        return
+    _hold(KEY_V,false)
+    _tap(KEY_E)
+    if not _check(scene.gear==1 and _step() and scene.clutch==1,"engaged_shift_rejected_and_clutch_holds"):
+        return
+    _hold(KEY_V,true)
+    _hold(KEY_C,true)
+    if not _check(Input.is_physical_key_pressed(KEY_C) and Input.is_physical_key_pressed(KEY_V) and _step() and scene.clutch==0,"disengagement_has_priority"):
+        return
+    _hold(KEY_C,false)
+    _hold(KEY_V,false)
+    _tap(KEY_E)
+    if not _check(scene.gear==2 and int(scene.state["gear"])==1,"pending_shift"):
+        return
+    scene.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+    if not _check(not scene.running and not scene.focused and scene.gear==1,"focus_loss_pauses_and_cancels_shift"):
+        return
+    scene.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+    _tap(KEY_F2)
+    if not _check(scene.progressive and not scene.running,"progressive_opt_in_while_paused"):
+        return
+    _tap(KEY_P)
+    _hold(KEY_V,true)
+    if not _check(_step() and absf(scene.clutch-2.0*4.0/240.0)<0.000001,"progressive_clutch_slew"):
+        return
+    _hold(KEY_V,false)
+    _tap(KEY_F2)
+    if not _check(scene.progressive,"running_mode_change_rejected"):
+        return
+    _tap(KEY_R)
+    if not _check(not scene.running and int(scene.state["tick"])==0 and scene.gear==0 and scene.clutch==0 and scene.progressive and _mirror_ok(),"reset_preserves_session_setting"):
+        return
+    _tap(KEY_F2)
+    if not _check(not scene.progressive,"binary_restored"):
+        return
+    _tap(KEY_P)
+    scene.set_physics_process(true)
+    await physics_frame
+    var previous: int=scene.state["tick"]
+    for i in range(12):
+        await physics_frame
+        var now: int=scene.state["tick"]
+        if not _check(not scene.failed and scene.running and now==previous+4 and _mirror_ok(),"automatic_callback_%02d"%i):
+            return
+        previous=now
+    scene.set_physics_process(false)
+    _tap(KEY_P)
+    if not _check(not scene.running and scene.metrics.accepted_ticks==int(scene.state["tick"]),"metrics_tick_accounting"):
+        return
+    print(JSON.stringify({"scope":"godot_jolt_scene_smoke","checks":checks,"passed":true,
+        "automatic_callbacks":12,"native_hz":240,"physics_callback_hz":60,
+        "input_method":"direct_discrete_handlers_and_synthetic_held_key_events",
+        "real_keyboard_verified":false,"graphical_verified":false,"gameplay_verified":false}))
+    scene.free()
+    quit(0)
