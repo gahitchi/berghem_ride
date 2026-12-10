@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "target": "2024 Italian ZT125-U blue/orange factory stock",
+  "source": "https://www.motor-x.com/oem/v-u-125-2021-2025-125cc-4t",
+  "source_scope": "U 125 Euro 5 2021–2025 reseller exploded diagram index; not a dimensioned drawing or exact model-year BOM",
+  "assemblies": [
+    {
+      "group": "BR_CHASSIS",
+      "diagram_ids": [
+        "F11",
+        "F12",
+        "F13",
+        "F14",
+        "F15",
+        "F16",
+        "F18",
+        "F19",
+        "F20",
+        "F22",
+        "F24",
+        "F25",
+        "F26",
+        "F28",
+        "F29",
+        "F58",
+        "F64",
+        "F82"
+      ],
+      "scope": "tank, panels, seats, frame, engine mounting and cooling",
+      "geometry_status": "not_reconstructed",
+      "year_fitment_verified": false
+    },
+    {
+      "group": "BR_FRONT_WHEEL",
+      "diagram_ids": [
+        "F42",
+        "F43"
+      ],
+      "scope": "cast wheel, tire and front disc",
+      "geometry_status": "not_reconstructed",
+      "year_fitment_verified": false
+    },
+    {
+      "group": "BR_REAR_WHEEL",
+      "diagram_ids": [
+        "F49",
+        "F50",
+        "F51"
+      ],
+      "scope": "rear wheel, drive and disc",
+      "geometry_status": "not_reconstructed",
+      "year_fitment_verified": false
+    },
+    {
+      "group": "BR_STEERING",
+      "diagram_ids": [
+        "F31",
+        "F32",
+        "F33",
+        "F35",
+        "F40"
+      ],
+      "scope": "handlebar, levers and steering assembly",
+      "geometry_status": "not_reconstructed",
+      "year_fitment_verified": false
+    },
+    {
+      "group": "BR_FORK_UPPER",
+      "diagram_ids": [
+        "F41"
+      ],
+      "scope": "upper fork and triple-clamp attachment",
+      "geometry_status": "not_reconstructed",
+      "year_fitment_verified": false
+    },
+    {
+      "group": "BR_FORK_LOWER",
+      "diagram_ids": [
+        "F10",
+        "F41"
+      ],
+      "scope": "sliding fork and fender",
+      "geometry_status": "not_reconstructed",
+      "year_fitment_verified": false
+    },
+    {
+      "group": "BR_SWINGARM",
+      "diagram_ids": [
+        "F44",
+        "F47",
+        "F48"
+      ],
+      "scope": "rear arm, fender and chain adjusters",
+      "geometry_status": "not_reconstructed",
+      "year_fitment_verified": false
+    },
+    {
+      "group": "BR_REAR_SHOCK",
+      "diagram_ids": [
+        "F45",
+        "F46"
+      ],
+      "scope": "rear damper",
+      "geometry_status": "not_reconstructed",
+      "year_fitment_verified": false
+    },
+    {
+      "group": "BR_INSTRUMENTS",
+      "diagram_ids": [
+        "F01"
+      ],
+      "scope": "instrument cluster",
+      "geometry_status": "not_reconstructed",
+      "year_fitment_verified": false
+    },
+    {
+      "group": "BR_MIRRORS",
+      "diagram_ids": [
+        "F32",
+        "F33"
+      ],
+      "scope": "control assembly reference; exact mirror part unresolved",
+      "geometry_status": "not_reconstructed",
+      "year_fitment_verified": false
+    },
+    {
+      "group": "BR_LIGHTS",
+      "diagram_ids": [
+        "F03",
+        "F04",
+        "F05",
+        "F07",
+        "F08",
+        "F55",
+        "F56"
+      ],
+      "scope": "headlamp, covers and rear indicator assemblies",
+      "geometry_status": "not_reconstructed",
+      "year_fitment_verified": false
+    },
+    {
+      "group": "BR_EXHAUST",
+      "diagram_ids": [
+        "F71",
+        "F72"
+      ],
+      "scope": "exhaust and tip",
+      "geometry_status": "not_reconstructed",
+      "year_fitment_verified": false
+    }
+  ],
+  "reference_dimensions": {
+    "wheelbase_m": 1.355,
+    "front_tire": {
+      "nominal_width_m": 0.11,
+      "nominal_aspect_ratio": 0.7,
+      "rim_diameter_m": 0.4318,
+      "nominal_unloaded_radius_m": 0.2929
+    },
+    "rear_tire": {
+      "nominal_width_m": 0.13,
+      "nominal_aspect_ratio": 0.7,
+      "rim_diameter_m": 0.4318,
+      "nominal_unloaded_radius_m": 0.3069
+    },
+    "front_disc_outer_diameter_m": 0.3,
+    "rear_disc_outer_diameter_candidates_m": [
+      0.22,
+      0.23
+    ]
+  },
+  "dimension_status": "provisional; tire dimensions calculated from nominal designation, not physical tread or rolling radius; no physics admission",
+  "source_images_in_repo": false,
+  "exact_replica_verified": false
+}
