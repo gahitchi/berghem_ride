@@ -1,0 +1,9 @@
+# Italian manual electrical reconciliation
+
+Primary registered evidence: profiles/bikes/zontes-zt125-u-2024-italian-manual.json, printed pp5–10, no fresh PDF audit. Preserve owner-confirmed fuel gauge thresholds. Existing two-flash PKE acknowledgment and separate LCD segment/tachometer self-check retained; timing provisional. No real PKE security, steering lock, buzzer or starter implemented.
+
+Warning logic is now a separate deterministic state machine, wired into the visible LCD. ABS lamp latches on at power cycle and clears only after valid ground speed strictly above 5 km/h, stays off when stopping, and responds to explicit fault telemetry. Ground speed is a diagnostic proxy, not OEM wheel sensor/self-test; no actual ABS braking controller. EFI responds to known engine-off or explicit fault, not the Jolt minimum RPM. Battery thresholds: engine off <11.9 V / >12.1 V reset; engine running <12.6 V / >12.8 V reset; equality preserves latch. Low voltage flashes 1 Hz with assumed 50% duty. Continuous voltage >16 V for 60 s triggers a warning; steady overvoltage appearance is provisional. No native electrical_candidate data is currently supplied: missing voltage/lifecycle are not fabricated; EFI and battery logic remains dormant except the existing segment check until real telemetry arrives. Optional future snapshot keys: electrical_candidate.engine_running (bool), battery_v (number), efi_fault (bool), abs_fault (bool).
+
+Presentation self-check, warning and fuel-flash clocks now advance with focused preview frames; actual time stays wall clock. TPMS clock override remains unimplemented pending evidence reconciliation; keep ordinary clock display.
+
+Qualification script game/qualify_zontes_warnings.gd covers boundary cases and ignition reset. Not executed per MVP-first direction. No builds, CI or production admission. Next: native ignition/engine lifecycle and documented suspension/braking candidate parameters.

@@ -322,3 +322,4 @@ func update_electrics(e: Dictionary) -> void:
     cluster.set_electrical_state(not bool(e["acknowledging"]),bool(e["left"]),bool(e["right"]),bool(e["high"]))
     if e["begin_lcd_check"]:
         cluster.begin_self_check()
+    cluster.advance_presentation(float(e["presentation_dt"]))

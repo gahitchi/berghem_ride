@@ -47,7 +47,7 @@ func advance(delta: float,braking: bool,passing: bool) -> Dictionary:
     var phase:=int(elapsed/HALF_PERIOD)%2==0 if ack else signal_phase<HALF_PERIOD
     var left:=phase and (ack or hazard or direction==-1)
     var right:=phase and (ack or hazard or direction==1)
-    var out:={"acknowledging":ack,"begin_lcd_check":check_requested,
+    var out:={"acknowledging":ack,"begin_lcd_check":check_requested,"presentation_dt":step,
         "left":left,"right":right,"position":not ack,
         "headlamp":not ack,"high":not ack and (high_beam or passing),
         "brake":not ack and braking}

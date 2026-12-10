@@ -3,6 +3,7 @@ extends Control
 # Owner photo and Zontes Portugal 125U LCD product image establish the
 # rectangular family. Original vector artwork, approximate normalized
 # positions, not a measured CAD face or exact segment mask.
+const WarningLogic = preload("res://zontes_warning_logic.gd")
 const LCD := Color(.70,.77,.71)
 const INK := Color(.055,.085,.09)
 const OFF := Color(.48,.52,.52)
@@ -28,6 +29,10 @@ var high_beam := false
 var thermal: Dictionary={}
 var fuel_flash := true
 var flash_elapsed := 0.0
+var warning_logic = WarningLogic.new()
+var warning_state: Dictionary={}
+var electrical_evidence: Dictionary={}
+
 
 func _ready() -> void:
     mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -36,6 +41,8 @@ func _ready() -> void:
 func set_electrical_state(on: bool,left: bool,right: bool,high: bool) -> void:
     if not on:
         startup_elapsed=-1.0
+        warning_logic.reset()
+        warning_state={}
     if powered!=on or left_signal!=left or right_signal!=right or high_beam!=high:
         powered=on
         left_signal=left
@@ -48,9 +55,15 @@ func begin_self_check() -> void:
     # are explicit placeholders pending observed timing.
     if powered:
         startup_elapsed=0
+        warning_logic.reset()
         queue_redraw()
 
-func _process(delta: float) -> void:
+func advance_presentation(delta: float) -> void:
+    # Called by the focused preview, not by an independent render clock.
+    var next_warnings: Dictionary=warning_logic.advance(powered,delta,valid,speed_kmh,electrical_evidence)
+    if next_warnings!=warning_state:
+        warning_state=next_warnings
+        queue_redraw()
     if not thermal.is_empty() and (thermal.get("reserve",false) or thermal.get("fuel_last_flash",false) or thermal.get("overheat",false)):
         flash_elapsed=fposmod(flash_elapsed+delta,1.0)
         var next_flash:=flash_elapsed<.5
@@ -65,6 +78,9 @@ func _process(delta: float) -> void:
         if startup_elapsed>=2.0:
             startup_elapsed=-1
         queue_redraw()
+
+func _process(_delta: float) -> void:
+    # Real-time clock remains independent of simulation pause.
     var t:=Time.get_time_dict_from_system()
     var h:=int(t["hour"])%12
     if h==0:
@@ -77,6 +93,7 @@ func _process(delta: float) -> void:
 func update_state(state: Dictionary,trip_m: float) -> void:
     valid=state.get("valid",false)
     thermal=state.get("thermal_candidate",{}) if valid else {}
+    electrical_evidence=state.get("electrical_candidate",{}) if valid else {}
     if not valid:
         queue_redraw()
         return
@@ -240,7 +257,7 @@ func _draw() -> void:
     for i in range(10):
         var x:=51.0 if i<5 else 582.0
         var y:=54.0+float(i%5)*69
-        var active:=all_segments or (i==1 and valid and gear==0 and not check) or (i==0 and left_signal) or (i==5 and right_signal) or (i==6 and high_beam) or (i==3 and thermal.get("overheat",false) and fuel_flash) or (i==4 and thermal.get("reserve",false) and fuel_flash)
+        var active:=all_segments or (i==1 and valid and gear==0 and not check) or (i==0 and left_signal) or (i==5 and right_signal) or (i==6 and high_beam) or (i==2 and warning_state.get("efi",false)) or (i==7 and warning_state.get("abs",false)) or (i==9 and warning_state.get("battery",false)) or (i==3 and thermal.get("overheat",false) and fuel_flash) or (i==4 and thermal.get("reserve",false) and fuel_flash)
         _lamp(i,Vector2(x,y),lights[i] if active else OFF)
     _number(Vector2(122,57),48,"8" if all_segments else ("N" if gear==0 else str(gear)) if valid else "-")
     _text(Vector2(124,114),"GEAR",11)

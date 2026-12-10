@@ -63,7 +63,14 @@
     "brake_light": "accepted brake input; not hydraulic pressure",
     "beam": "emissive geometry only; no photometric model",
     "turn_signal_cancel": "game toggle; actual switch operation not verified",
-    "position_light": "simplified rear running lamp; front/plate pending"
+    "position_light": "simplified rear running lamp; front/plate pending",
+    "warning_logic": {
+      "abs": "ignition-cycle latched indicator until valid ground speed >5 km/h; display proxy only; optional explicit fault",
+      "efi": "explicit engine stopped or fault telemetry; unknown lifecycle not inferred from RPM",
+      "battery": "explicit numeric voltage and engine state; strict hysteresis; >16 V for 60 s; 1 Hz low voltage flash; steady overvoltage indication provisional",
+      "missing_inputs": "no native engine lifecycle or voltage currently supplied; no invented readings",
+      "timing": "presentation clocks freeze on focus loss; real clock independent"
+    }
   },
   "unresolved": [
     "actual blink frequency and duty cycle",
@@ -74,5 +81,6 @@
     "exact controls, lamp shapes and locations",
     "battery, wiring and load characteristics"
   ],
-  "production_admitted": false
+  "production_admitted": false,
+  "primary_documentary_reference": "profiles/bikes/zontes-zt125-u-2024-italian-manual.json"
 }
