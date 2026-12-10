@@ -3,6 +3,8 @@ extends Node3D
 # Separate upstream comparison scene. No production or Zontes admission.
 const Metrics = preload("res://diagnostic_metrics.gd")
 const BikeVisual = preload("res://bike_visual.gd")
+const RideCamera = preload("res://ride_camera.gd")
+const RideHUD = preload("res://ride_hud.gd")
 const MAX_PAYLOAD := 96 + 65536*16 + 131072*20
 var metrics = Metrics.new()
 var world: RefCounted
@@ -13,6 +15,11 @@ var chassis: MeshInstance3D
 var wheels: Array[MeshInstance3D] = []
 var camera: Camera3D
 var bike_visual: RefCounted
+var ride_camera: RefCounted
+var ride_hud: Control
+var last_position := Vector3.ZERO
+var trip_m := 0.0
+var presentation_ready := false
 var label: Label
 var speed := 0.0
 var assist := false
@@ -166,6 +173,13 @@ func _ready() -> void:
     add_child(camera)
     camera.current=true
     camera.far=400
+    if road_preview:
+        ride_camera=RideCamera.new()
+        ride_hud=RideHUD.new()
+        hud.add_child(ride_hud)
+        ride_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        label.hide()
+        presentation_ready=true
     var light:=DirectionalLight3D.new()
     add_child(light)
     light.rotation_degrees=Vector3(-50,-30,0)
@@ -239,6 +253,9 @@ func _fail(reason: String) -> void:
     running=false
     set_physics_process(false)
     push_error(reason)
+    label.show()
+    if ride_hud!=null:
+        ride_hud.hide()
     label.text="BASELINE FAULT: "+reason
 
 func _reset() -> bool:
@@ -248,6 +265,7 @@ func _reset() -> bool:
     notice=""
     perf_text=""
     metrics.reset()
+    trip_m=0.0
     var loaded: bool
     if road_preview:
         loaded=world.load_road_preview(payload,checksum,speed,assist,float(road_spawn[0]),float(road_spawn[1]),float(road_spawn[2]),float(road_spawn[3]))
@@ -260,6 +278,9 @@ func _reset() -> bool:
     if not state.get("valid",false):
         _fail("Invalid initial snapshot")
         return false
+    last_position=state["chassis"]["position"]
+    if ride_camera!=null:
+        ride_camera.reset()
     return true
 
 func _mirror() -> void:
@@ -272,15 +293,11 @@ func _mirror() -> void:
         wheels[i].quaternion=state["wheels"][i]["rotation"]
     if bike_visual!=null:
         bike_visual.update_pose(state)
-    if road_preview:
-        var forward: Vector3=chassis.quaternion*Vector3(0,0,1)
-        forward.y=0
-        if forward.length_squared()<.001:
-            forward=Vector3(float(road_spawn[2]),0,float(road_spawn[3]))
-        forward=forward.normalized()
-        camera.position=chassis.position-forward*4.8+Vector3.UP*2.2
-    else:
-        camera.position=chassis.position+Vector3(-2.8,1.8,3.8)
+    if road_preview and presentation_ready:
+        ride_camera.update_target(chassis,state,road_spawn)
+        ride_hud.update_state(state,running,assist,progressive,trip_m,notice,terrain_visible,ride_camera.mode_name())
+        return
+    camera.position=chassis.position+Vector3(-2.8,1.8,3.8)
     camera.look_at(chassis.position)
     var v: Vector3=state["velocity"]
     label.text=((("BR-01 road + unverified visual terrain | " if terrain_visible else "BR-01 road-only prototype | ") if road_preview else "Jolt motorcycle comparison | ")+"%s | tick %d\n"+
@@ -328,6 +345,8 @@ func _physics_process(_delta: float) -> void:
     clutch=next_clutch
     metrics.batch(after-before,done-after,ticks)
     var p: Vector3=state["chassis"]["position"]
+    trip_m+=p.distance_to(last_position)
+    last_position=p
     if road_preview:
         if p.x<road_bounds.position.x-2 or p.x>road_bounds.end.x+2 or p.z<road_bounds.position.z-2 or p.z>road_bounds.end.z+2 or p.y<road_bounds.position.y-2:
             running=false
@@ -338,6 +357,8 @@ func _physics_process(_delta: float) -> void:
     _mirror()
 
 func _process(delta: float) -> void:
+    if presentation_ready and not failed and ride_camera!=null:
+        ride_camera.present(camera,chassis,wheels,delta)
     if not running or failed or not focused:
         metrics.suspend_frames()
         return
@@ -354,6 +375,17 @@ func _unhandled_key_input(event: InputEvent) -> void:
     match event.physical_keycode:
         KEY_P:
             running=not running
+        KEY_TAB:
+            if presentation_ready:
+                ride_camera.cycle()
+        KEY_H:
+            if presentation_ready:
+                ride_hud.toggle_help()
+        KEY_ESCAPE:
+            if road_preview:
+                running=false
+                if presentation_ready:
+                    ride_hud.show_help(true)
         KEY_R:
             if not _reset():
                 return

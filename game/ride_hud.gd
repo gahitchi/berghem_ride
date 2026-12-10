@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: GPL-3.0-only
+extends Control
+# Generic game-facing instruments, not a replica of the factory LCD.
+# Values come only from the accepted native snapshot.
+var speed_label: Label
+var gear_label: Label
+var rpm_label: Label
+var rpm_bar: ProgressBar
+var detail: Label
+var status: Label
+var warning: Label
+var help_panel: PanelContainer
+var help_visible := true
+
+func _style(bg: Color) -> StyleBoxFlat:
+    var s:=StyleBoxFlat.new()
+    s.bg_color=bg
+    s.corner_radius_top_left=9
+    s.corner_radius_top_right=9
+    s.corner_radius_bottom_left=9
+    s.corner_radius_bottom_right=9
+    s.content_margin_left=14
+    s.content_margin_right=14
+    s.content_margin_top=10
+    s.content_margin_bottom=10
+    return s
+
+func _label(parent: Control,size: int,color: Color,text_value: String="") -> Label:
+    var l:=Label.new()
+    l.add_theme_font_size_override("font_size",size)
+    l.add_theme_color_override("font_color",color)
+    l.text=text_value
+    parent.add_child(l)
+    return l
+
+func _ready() -> void:
+    mouse_filter=Control.MOUSE_FILTER_IGNORE
+    var panel:=PanelContainer.new()
+    add_child(panel)
+    panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+    panel.offset_left=18
+    panel.offset_right=322
+    panel.offset_top=-190
+    panel.offset_bottom=-18
+    panel.add_theme_stylebox_override("panel",_style(Color(.045,.055,.07,.92)))
+    panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    var stack:=VBoxContainer.new()
+    panel.add_child(stack)
+    var top:=HBoxContainer.new()
+    stack.add_child(top)
+    speed_label=_label(top,42,Color(.94,.97,1),"0")
+    _label(top,15,Color(.73,.79,.84),"km/h")
+    var spacer:=Control.new()
+    spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    top.add_child(spacer)
+    gear_label=_label(top,36,Color(.98,.65,.24),"N")
+    rpm_label=_label(stack,15,Color(.83,.88,.92))
+    rpm_bar=ProgressBar.new()
+    rpm_bar.custom_minimum_size=Vector2(0,8)
+    rpm_bar.show_percentage=false
+    rpm_bar.max_value=1050.0*60.0/TAU
+    rpm_bar.add_theme_stylebox_override("background",_style(Color(.16,.19,.23)))
+    var fill:=StyleBoxFlat.new()
+    fill.bg_color=Color(.92,.44,.12)
+    rpm_bar.add_theme_stylebox_override("fill",fill)
+    stack.add_child(rpm_bar)
+    detail=_label(stack,13,Color(.83,.88,.92))
+    status=_label(stack,13,Color(.98,.75,.38))
+    var top_panel:=PanelContainer.new()
+    add_child(top_panel)
+    top_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+    top_panel.offset_left=18
+    top_panel.offset_top=18
+    top_panel.add_theme_stylebox_override("panel",_style(Color(.045,.055,.07,.88)))
+    top_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    warning=_label(top_panel,14,Color(.94,.84,.69))
+    help_panel=PanelContainer.new()
+    add_child(help_panel)
+    help_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+    help_panel.offset_right=-18
+    help_panel.offset_left=-306
+    help_panel.offset_top=18
+    help_panel.add_theme_stylebox_override("panel",_style(Color(.045,.055,.07,.92)))
+    help_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    _label(help_panel,14,Color(.92,.94,.97),"RIDING CONTROLS\nW  Throttle      A/D  Steer\nS  Front brake   X  Rear brake\nQ/E  Shift       C/V  Clutch\nP  Ride/pause    R  Reset\nTab  Camera      H  Help\nF2  Clutch mode (paused)\nEsc  Pause/help")
+    show_help(true)
+
+func show_help(value: bool) -> void:
+    help_visible=value
+    if help_panel!=null:
+        help_panel.visible=value
+
+func toggle_help() -> void:
+    show_help(not help_visible)
+
+func update_state(state: Dictionary,running: bool,assist: bool,progressive: bool,trip_m: float,notice: String,terrain: bool,camera_mode: String) -> void:
+    if speed_label==null or not state.get("valid",false):
+        return
+    var v: Vector3=state["velocity"]
+    # Ground-plane speed, not wheel spin or an invented OEM gauge response.
+    speed_label.text="%d"%roundi(Vector2(v.x,v.z).length()*3.6)
+    var gear:=int(state["gear"])
+    gear_label.text="N" if gear==0 else str(gear)
+    var rpm:=float(state["rpm"])
+    rpm_label.text="%d RPM  |  %.1f° lean"%[roundi(rpm),rad_to_deg(float(state["lean_rad"]))]
+    rpm_bar.value=rpm
+    detail.text="Trip %.2f km  |  clutch %.0f%%"%[trip_m/1000,100*float(state["clutch"])]
+    status.text=("%s · %s · %s"%["RIDE" if running else "PAUSED","assist" if assist else "raw","progressive" if progressive else "binary"])
+    warning.text="BR-01 DEVELOPMENT PREVIEW\n%s | %s\nTemporary bike • synthetic physics%s"%[camera_mode,"visual terrain (unverified)" if terrain else "road only","\n"+notice if not notice.is_empty() else ""]
