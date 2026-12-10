@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "scope": "visual envelope only; not OEM geometry, manufacturing or physics",
+  "units": "m",
+  "axis": "Sculta/Blender Z axle; glTF Y axle; wheel local Godot Y axle",
+  "production_admitted": false,
+  "parts": [
+    {
+      "id": "front_disc",
+      "outer_diameter_m": 0.3,
+      "inner_diameter_m": 0.18,
+      "thickness_m": 0.0045,
+      "segments": 128,
+      "source_part": "1100100-601000",
+      "outer_thickness_evidence": "Earlier U service manual and Spanish OEM reseller: https://recambiooriginalzontes.com/pages/125u/llanta-delantera",
+      "inner_evidence": "NG1962 aftermarket replacement: https://www.motoshopitalia.com/disco-freno-zontes-g1-gk-u-125-anteriore.html ; replacement thickness 5 mm not used",
+      "fitment_evidence": "https://shop.biollamotors.it/catalogo/DIS1962-DISCO-FRENO-ANTERIORE-NG-ZONTES-U-ABS-125cc-2024-STANDARD-5630377"
+    },
+    {
+      "id": "rear_disc",
+      "outer_diameter_m": 0.23,
+      "inner_diameter_m": 0.09,
+      "thickness_m": 0.0045,
+      "segments": 128,
+      "source_part": "1100100-600000",
+      "outer_thickness_evidence": "Earlier U service manual https://www.manualslib.com/manual/2149168/Zontes-Zt125-U.html?page=29 ; 2024 donor listing in existing evidence registry; Swiss 220 mm alternative retained",
+      "inner_evidence": "NG1963 aftermarket replacement https://www.motoshopitalia.com/en/brake-disk-zontes-g1-gk-u-125-rear.html"
+    }
+  ],
+  "unresolved": [
+    "original bore contour and actual friction track width",
+    "mounting tabs and bolt-circle diameter",
+    "perforation pattern and outer contour",
+    "axial offset, handedness and caliper clearance",
+    "exact 2024 Italian part revision"
+  ],
+  "notes": "Annular envelope combines documented nominal outside dimensions and aftermarket inner-opening estimates. No invented drilled holes, tabs or OEM styling. Do not use for physical brake manufacture."
+}

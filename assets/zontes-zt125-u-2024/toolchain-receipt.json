@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "scope": "Owner-reported local cylinder fixture qualification, not full asset admission",
+  "date_utc": "2026-12-10T20:38:04.306113+00:00",
+  "sculta_version": "0.4.6",
+  "blender_version": "5.3.1",
+  "blender_build": "6dba84d904e6",
+  "system_python": "3.14.10",
+  "source_sha256": "3fc31a8edbf14a0976de2aff9430a5df0ed295b3b4059ea269c71204600c7d8d",
+  "qualifier_sha256": "e53b6ce66e7c6fc550f6d57cb2f3323a1877c64623ffae7be3350d41af0b4b02",
+  "glb_sha256": "82b4eb81fc1710ebb450d130296241c10b11c2ed298630331592fa0d55244889",
+  "roundtrip_sha256": "4f21841fd91b80de8bede93f3701b8ff1b78c4b2969c3c4e2219680ab632eb5d",
+  "independently_checked": "All four attached hashes matched; both GLBs parsed with 256 positions, 762 indexed edges, 508 triangles, no edge incidence !=2, no nonunit normals; local Blender execution reported by owner",
+  "dimensions_gltf_y_up_mm": [
+    300.00001192092896,
+    4.4999998062849045,
+    300.00001192092896
+  ],
+  "warnings": [
+    "128 segment limit",
+    "extension cache read-only under local sandbox",
+    "MeshOptimizer bridge missing; uncompressed export only"
+  ],
+  "production_admitted": false
+}
