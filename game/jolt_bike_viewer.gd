@@ -2,6 +2,7 @@
 extends Node3D
 # Separate upstream comparison scene. No production or Zontes admission.
 const Metrics = preload("res://diagnostic_metrics.gd")
+const BikeVisual = preload("res://bike_visual.gd")
 const MAX_PAYLOAD := 96 + 65536*16 + 131072*20
 var metrics = Metrics.new()
 var world: RefCounted
@@ -11,6 +12,7 @@ var state: Dictionary = {}
 var chassis: MeshInstance3D
 var wheels: Array[MeshInstance3D] = []
 var camera: Camera3D
+var bike_visual: RefCounted
 var label: Label
 var speed := 0.0
 var assist := false
@@ -157,6 +159,9 @@ func _ready() -> void:
         wheel.add_child(mark)
         add_child(wheel)
         wheels.append(wheel)
+    if road_preview:
+        bike_visual=BikeVisual.new()
+        bike_visual.build(chassis,wheels)
     camera=Camera3D.new()
     add_child(camera)
     camera.current=true
@@ -265,6 +270,8 @@ func _mirror() -> void:
     for i in range(2):
         wheels[i].position=state["wheels"][i]["position"]
         wheels[i].quaternion=state["wheels"][i]["rotation"]
+    if bike_visual!=null:
+        bike_visual.update_pose(state)
     if road_preview:
         var forward: Vector3=chassis.quaternion*Vector3(0,0,1)
         forward.y=0
