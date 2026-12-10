@@ -15,7 +15,7 @@ Dictionary pose(const br_baseline::Pose& p){
 namespace br {
 void BRJoltBike::_bind_methods(){
     ClassDB::bind_method(D_METHOD("load_ground","data","sha","speed","assist"),&BRJoltBike::load_ground);
-    ClassDB::bind_method(D_METHOD("load_road_preview","data","sha","speed","assist","rear_x","rear_z","forward_x","forward_z"),&BRJoltBike::load_road_preview);
+    ClassDB::bind_method(D_METHOD("load_road_preview","data","sha","speed","assist","rear_x","rear_z","forward_x","forward_z","powertrain_candidate"),&BRJoltBike::load_road_preview,DEFVAL(false));
     ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","throttle","front","rear","gear","clutch"),&BRJoltBike::step_ticks);
     ClassDB::bind_method(D_METHOD("snapshot"),&BRJoltBike::snapshot);
     ClassDB::bind_method(D_METHOD("render_ground"),&BRJoltBike::render_ground);
@@ -30,13 +30,13 @@ bool BRJoltBike::load_ground(const PackedByteArray& data,const String& sha,doubl
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Baseline load rejected: ")+String(e.what()));return false;}
 }
-bool BRJoltBike::load_road_preview(const PackedByteArray& data,const String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z){
+bool BRJoltBike::load_road_preview(const PackedByteArray& data,const String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate){
     world_.reset();faulted_=false;
     try{
         mesh_=decode_checked_payload(data,sha);
         const br_baseline::RoadSpawn spawn{rear_x,rear_z,forward_x,forward_z};
         ensure_jolt_runtime();
-        world_=std::make_unique<br_baseline::Baseline>(mesh_,speed,assist,&spawn);
+        world_=std::make_unique<br_baseline::Baseline>(mesh_,speed,assist,&spawn,powertrain_candidate);
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Road preview load rejected: ")+String(e.what()));return false;}
 }
@@ -59,7 +59,7 @@ Dictionary BRJoltBike::snapshot() const{
         const auto s=world_->snapshot();
         d["tick"]=static_cast<int64_t>(s.tick);d["lean_assist"]=s.assist;
         d["chassis"]=pose(s.chassis);d["velocity"]=v3(s.velocity);d["lean_rad"]=s.lean;d["rpm"]=s.rpm;
-        d["gear"]=s.gear;d["clutch"]=s.clutch;
+        d["gear"]=s.gear;d["clutch"]=s.clutch;d["powertrain_candidate"]=world_->uses_candidate_powertrain();
         Array wheels;
         for(const auto& w:s.wheels){
             auto a=pose(w.pose);

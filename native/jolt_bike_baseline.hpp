@@ -19,6 +19,7 @@
 #include "jolt_mesh_shape.hpp"
 #include "tire_mesh_support.hpp"
 #include "drivetrain.hpp"
+#include "zontes_powertrain_candidate.hpp"
 #include <algorithm>
 #include <cmath>
 #include <array>
@@ -91,7 +92,7 @@ class Baseline {
     PhysicsSystem system;
     BodyID ground, bike;
     Ref<VehicleConstraint> constraint;
-    bool attached{},listening{},lean_assist{};
+    bool attached{},listening{},lean_assist{},candidate_powertrain{};
     std::uint64_t tick{};
     double steer_command{},throttle_command{},front_command{},rear_command{},clutch_command{};
     unsigned gear_command{};
@@ -104,7 +105,8 @@ class Baseline {
         for(const auto body:{bike,ground})if(!body.IsInvalid()){bi.RemoveBody(body);bi.DestroyBody(body);}
     }
 public:
-    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr):lean_assist(assist){
+    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false):lean_assist(assist),candidate_powertrain(powertrain_candidate){
+        if(candidate_powertrain&&!road)throw std::invalid_argument("candidate powertrain requires road preview");
         if(!std::isfinite(speed)||speed<0||speed>20)throw std::invalid_argument("invalid initial speed");
         br::validate_diagnostic_mesh(mesh);
         if(road){
@@ -194,11 +196,24 @@ public:
             setup(front,true);setup(rear,false);
             auto* cs=new MotorcycleControllerSettings;
             vs.mController=cs;
-            const br::DriveParameters p;
+            const br::DriveParameters p=candidate_powertrain?br::zontes_candidate::parameters():br::DriveParameters{};
             cs->mMaxLeanAngle=.48f;
             cs->mEngine.mMaxTorque=static_cast<float>(p.peak_torque_nm);
             cs->mEngine.mMinRPM=static_cast<float>(p.idle_rad_s*VehicleEngine::cAngularVelocityToRPM);
             cs->mEngine.mMaxRPM=static_cast<float>(p.redline_rad_s*VehicleEngine::cAngularVelocityToRPM);
+            if(candidate_powertrain){
+                // Pinned Jolt GetTorque samples X=currentRPM/maxRPM, despite
+                // the settings comment referring to a min-to-max interval.
+                auto& curve=cs->mEngine.mNormalizedTorque;
+                curve.Clear();
+                const double limit=cs->mEngine.mMaxRPM;
+                // 25 RPM sample grid: bounded piecewise interpolation of the
+                // candidate map, not a measured high-resolution dyno trace.
+                for(double rpm=0.;rpm<limit;rpm+=25.)
+                    curve.AddPoint(static_cast<float>(rpm/limit),static_cast<float>(
+                        br::zontes_candidate::candidate_torque_nm(rpm,limit)/p.peak_torque_nm));
+                curve.AddPoint(1.f,0.f);
+            }
             cs->mEngine.mInertia=static_cast<float>(p.inertia_kg_m2);
             cs->mEngine.mAngularDamping=static_cast<float>(p.viscous_drag_nm_s/p.inertia_kg_m2);
             cs->mTransmission.mMode=ETransmissionMode::Manual;
@@ -244,6 +259,7 @@ public:
         gear_command=in.gear;clutch_command=in.clutch;
     }
     std::uint64_t current_tick() const{return tick;}
+    bool uses_candidate_powertrain() const{return candidate_powertrain;}
     Snapshot snapshot(){
         const auto& bi=system.GetBodyInterface();
         const auto q=bi.GetRotation(bike);

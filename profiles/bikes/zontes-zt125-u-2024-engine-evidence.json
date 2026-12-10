@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "target": "2024 Italian ZT125-U rectangular LCD",
+  "admission": false,
+  "sources": [
+    {
+      "url": "https://zontes.motor7.pt/wp-content/uploads/2023/08/manual-125u-lcd-pt.pdf",
+      "printed_pages": [
+        27,
+        36,
+        44
+      ],
+      "scope": "matching LCD family, page 44 U not U1; screenshots inspected",
+      "values": {
+        "bore_mm": 52,
+        "stroke_mm": 58.7,
+        "compression_ratio": 12.5,
+        "rated_power_kw": 10.8,
+        "clutch": "wet multi-plate",
+        "gear_ratios": [
+          2.917,
+          1.938,
+          1.474,
+          1.238,
+          1.043,
+          0.92
+        ],
+        "ambiguous_forward_gear": 3.333,
+        "consumption_l_per_100km": 1.8,
+        "maximum_speed_kmh": 99,
+        "tank_l": 12.5,
+        "oil_capacity_l": 1.1,
+        "oil_service_l": 1,
+        "battery_v": 12,
+        "battery_ah": 10,
+        "headlamp_w": [
+          14.4,
+          28
+        ],
+        "indicator_w": 0.48,
+        "tail_brake_w": [
+          0.4,
+          3.8
+        ],
+        "front_position_w": 1,
+        "plate_w": 0.4,
+        "warm_idle_rpm": [
+          1500,
+          1700
+        ],
+        "troubleshooting_idle_rpm": [
+          1400,
+          1600
+        ]
+      },
+      "status": "provisional_matching_family"
+    },
+    {
+      "url": "https://www.manualslib.com/manual/4126369/Zontes-Zt125.html",
+      "scope": "2022 service manual includes Square Meter variants; engine section ZT152MI/155MJ, part number fitment not individually confirmed",
+      "status": "provisional",
+      "primary_drive_gear": "1050356-014000",
+      "clutch_active_hub": "1050756-008000",
+      "friction_plate": "1050756-050000",
+      "starter_motor": "1051056-005000",
+      "thermostat": "1051956-001000",
+      "square_meter_bracket": "1271200-208000"
+    },
+    {
+      "url": "https://www.motor-x.it/p/corona-principale-trasmissione-125-4t-lc-zontes-u-u1-g1-z2",
+      "scope": "primary gear application corroboration, no tooth count",
+      "status": "provisional"
+    },
+    {
+      "url": "https://www.mivv.de/en/MIVV-X-M1-black-stainless-steel-Zontes-ZT-125-U-G1-21-24/Z.002.SC4B",
+      "scope": "stock U 2021–24 rear-wheel dyno comparison, exact model year not stated",
+      "reported_stock_peak_ps": 11,
+      "reported_stock_peak_power_rpm": 8600,
+      "reported_stock_peak_torque_nm": 9.6,
+      "reported_stock_peak_torque_rpm": 7200,
+      "status": "measured_family_not_crank"
+    },
+    {
+      "url": "https://www.mas-motorrad.com/media/mivv-technical-20261029/ZONTES_ZT-125-U_X-M1_DYNOCHART-e6c55cb9963bdc58.pdf",
+      "scope": "U-specific dyno chart screenshot inspected; black STOCK curves only, torque sampled visually through curve crossing; approximate ~0.1–0.2 Nm reading resolution, raw data unavailable",
+      "samples_rpm_torque_nm": [
+        [
+          3500,
+          8.55
+        ],
+        [
+          4000,
+          8.7
+        ],
+        [
+          4500,
+          9.15
+        ],
+        [
+          5000,
+          9.1
+        ],
+        [
+          5500,
+          9.38
+        ],
+        [
+          6000,
+          9.37
+        ],
+        [
+          6500,
+          9.43
+        ],
+        [
+          7000,
+          9.59
+        ],
+        [
+          7500,
+          9.62
+        ],
+        [
+          8000,
+          9.4
+        ],
+        [
+          8500,
+          9.15
+        ],
+        [
+          9000,
+          8.7
+        ],
+        [
+          9500,
+          8.02
+        ]
+      ],
+      "status": "digitized_approximate_not_raw"
+    },
+    {
+      "url": "https://www.moto.it/prove/zontes-125-u-test-anteprima.html",
+      "scope": "2021 Italian test reports 13 Nm at 7000 and 15 CV at 8500; prior sources report different power rpm; not target verification",
+      "status": "provisional"
+    }
+  ],
+  "candidate": {
+    "idle_rpm": 1550,
+    "primary_ratio": 3.333,
+    "primary_status": "hypothesis only; label and tooth counts unresolved",
+    "final_ratio": 3.0714285714285716,
+    "final_status": "previous provisional 14/43 evidence",
+    "peak_torque_nm": 13,
+    "power_ceiling_w": 10800,
+    "curve_method": "normalize approximate stock wheel-dyno shape to published crank torque ceiling, cap sampled torque by rated crank power; not measured crankshaft curve",
+    "low_rpm": "hold first sample below 3500; unmeasured",
+    "high_rpm": "linear taper from 9500 to existing synthetic limiter; unmeasured",
+    "unmodified_synthetic": [
+      "inertia",
+      "clutch strength",
+      "drag",
+      "maximum RPM",
+      "wheel radii",
+      "mass",
+      "suspension",
+      "Jolt idle clamp"
+    ],
+    "runtime": "explicit --powertrain-candidate only; not admitted"
+  },
+  "unresolved": [
+    "raw dyno data for exact Italian 2024 stock unit",
+    "crank torque map, losses and part throttle",
+    "primary tooth counts",
+    "actual ECU limiter",
+    "idle discrepancy",
+    "starter electrical torque and inertia",
+    "thermostat/fan temperature",
+    "coolant capacity and flow",
+    "fuel map and consumption duty cycle",
+    "ABS/EFI calibration"
+  ]
+}

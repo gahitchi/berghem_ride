@@ -38,6 +38,7 @@ var clutch := 0.0
 var ticks := 4
 var notice := ""
 var road_preview := false
+var powertrain_candidate := false
 var terrain_preview := false
 var terrain_visible := false
 var road_spawn: Array = []
@@ -62,9 +63,14 @@ func _ready() -> void:
             road_preview=true
         elif flag=="--terrain-preview" and not terrain_preview:
             terrain_preview=true
+        elif flag=="--powertrain-candidate" and not powertrain_candidate:
+            powertrain_candidate=true
         else:
             break
         args.remove_at(args.size()-1)
+    if powertrain_candidate and not road_preview:
+        _fail("Candidate powertrain requires road-preview mode")
+        return
     if terrain_preview and not road_preview:
         _fail("Terrain preview requires road-preview mode")
         return
@@ -278,7 +284,7 @@ func _reset() -> bool:
         bike_visual.reset_instruments()
     var loaded: bool
     if road_preview:
-        loaded=world.load_road_preview(payload,checksum,speed,assist,float(road_spawn[0]),float(road_spawn[1]),float(road_spawn[2]),float(road_spawn[3]))
+        loaded=world.load_road_preview(payload,checksum,speed,assist,float(road_spawn[0]),float(road_spawn[1]),float(road_spawn[2]),float(road_spawn[3]),powertrain_candidate)
     else:
         loaded=world.load_ground(payload,checksum,speed,assist)
     if not loaded:

@@ -108,7 +108,8 @@ func update_state(state: Dictionary,running: bool,assist: bool,progressive: bool
     rpm_bar.value=rpm
     detail.text="Trip %.2f km  |  clutch %.0f%%"%[trip_m/1000,100*float(state["clutch"])]
     status.text=("%s · %s · %s"%["RIDE" if running else "PAUSED","assist" if assist else "raw","progressive" if progressive else "binary"])
-    warning.text="BR-01 DEVELOPMENT PREVIEW\n%s | %s\nTemporary bike • synthetic physics%s"%[camera_mode,"visual terrain (unverified)" if terrain else "road only","\n"+notice if not notice.is_empty() else ""]
+    var powertrain: String="provisional Zontes map" if state.get("powertrain_candidate",false) else "synthetic powertrain"
+    warning.text="BR-01 DEVELOPMENT PREVIEW\n%s | %s\nTemporary bike • %s%s"%[camera_mode,"visual terrain (unverified)" if terrain else "road only",powertrain,"\n"+notice if not notice.is_empty() else ""]
 
 func set_instruments_visible(value: bool) -> void:
     if instruments!=null:
