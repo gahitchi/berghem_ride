@@ -1,0 +1,12 @@
+# C02 MVP — historic walls and retaining structures
+
+The regional DBGT content specification (2022, pages 175–177 and 196–197; https://www.geoportale.regione.lombardia.it/documents/10180/0/Specifiche_Contenuto_Regionali_DBGT.pdf/19458997-44c0-4d54-b07d-d26ae5d4c6d8?t=1681218372225) explicitly identifies MU_DIV 020210 as thick wall structures including bastions (01) and city walls (06), masonry and dry-stone walls. Ground reference boundary is XYZ, QE is extrusion value, EX 01 absolute elevation and EX 02 relative height. Level 0 required. Text extracted from specification; screenshot retrieval failed. Live Basemap schema (https://www.cartografia.servizirl.it/arcgis5/rest/services/BaseMap/DBGT_Basemap/MapServer/layers) has MU_DIV_CPQ (cover extrusion elevation), not necessarily the reference-surface QE field; do not silently substitute it. Historical pinned package fields and code mapping remain unverified. If required schema absent, fail explicitly instead of inventing dimensions.
+
+Reuse building shell compiler and common frame overlay pipeline. Absolute roof planes or source-boundary height plus recorded relative extrusion; original holes preserved. This is a simplified envelope, not historical masonry profiles, parapets, inclined scarps, gates or details. MU_SOS 020401 retaining wall type 04 and wing wall type 06 are separate: only source boundary TIN surfaces, never assumed volume or face height. Invalid polygons, zero/missing Z and unsupported semantics are rejected. No claim these selected features are specifically UNESCO Venetian walls without identity reconciliation. Separate visual batches, source feature and part references, distinct provisional colors, checksums and limits; no collision or terrain modification.
+
+Local invocation after ride bundle:
+```sh
+python3 -m geo.br01_buildings output/mura-ride --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --layer MU_DIV
+python3 -m geo.br01_buildings output/mura-ride --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --layer MU_SOS
+```
+Viewer automatically loads available structures overlays in road preview. Existing building command remains unchanged. No source download, mesh generation, builds or tests executed on this commit, per MVP-first decision. Existing previous Android failure remains deferred. Next focus: presentation of motorcycle and rider, integrated MVP generation workflow and broader coverage.

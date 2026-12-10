@@ -25,14 +25,16 @@ MAX_BATCHES=64
 MAX_BYTES=32*1024*1024
 MAX_OVERLAY_VERTICES=500000
 SCHEMA_URL="https://www.cartografia.servizirl.it/arcgis5/rest/services/BaseMap/DBGT_Tema0201_Edificato/MapServer/0"
+WALL_SCHEMA="https://www.geoportale.regione.lombardia.it/documents/10180/0/Specifiche_Contenuto_Regionali_DBGT.pdf/19458997-44c0-4d54-b07d-d26ae5d4c6d8?t=1681218372225"
 
-def shell(poly,origin,top):
+def shell(poly,origin,top,relative=False):
     # Reuse the canonical road constrained triangulator and exact source rings.
     data,source,_=compile_polygon(poly,0)
     points=[tuple(r["source_xyz"]) for r in source["source_vertex_table"]]
     e,n,h=origin
-    if not math.isfinite(top) or any(not .05<=top-p[2]<=150 for p in points):
-        raise ValueError("invalid or implausible absolute extrusion elevation")
+    tops=[p[2]+top if relative else top for p in points]
+    if not math.isfinite(top) or any(not .05<=q-p[2]<=150 for p,q in zip(points,tops)):
+        raise ValueError("invalid or implausible extrusion elevation")
     # Roof reuses the exact constrained topology, retaining courtyard holes.
     roof=decode(data)
     vertices=[];triangles=[]
@@ -44,7 +46,7 @@ def shell(poly,origin,top):
         x,north,_=points[i]
         return x-e,y-h,n-north
     for i in range(len(points)):
-        vertex(position(i,top))
+        vertex(position(i,tops[i]))
     for t in roof.triangles:
         triangles.append((*t[:3],0,0))
     for ri,ring in enumerate(source["ring_source_keys"]):
@@ -57,7 +59,7 @@ def shell(poly,origin,top):
             b=ring[(i+1)%len(ring)]
             # Split wall vertices from adjacent faces and roof for hard normals.
             ids=[vertex(position(a,points[a][2])),vertex(position(b,points[b][2])),
-                 vertex(position(b,top)),vertex(position(a,top))]
+                 vertex(position(b,tops[b])),vertex(position(a,tops[a]))]
             triangles.extend(((ids[0],ids[1],ids[2],0,0),(ids[0],ids[2],ids[3],0,0)))
     if any(abs(x)>10000 for v in vertices for x in v[:3]):
         raise ValueError("overlay extent budget")
@@ -69,7 +71,13 @@ def code(value):
     # The live service documents coded values; don't infer textual aliases.
     return str(value).strip() if value is not None else ""
 
-def build(road,archive,radius=75):
+def build(road,archive,radius=75,layer_name="UN_VOL"):
+    if layer_name not in ("UN_VOL","MU_DIV","MU_SOS"):
+        raise ValueError("unsupported structures layer")
+    wall=layer_name=="MU_DIV"
+    retaining=layer_name=="MU_SOS"
+    prefix="walls" if wall else "retaining" if retaining else "buildings"
+    kind="br01_wall_overlay" if wall else "br01_retaining_overlay" if retaining else "br01_volumetric_building_overlay"
     dependencies=dependency_check()
     if not math.isfinite(radius) or not 10<=radius<=200:
         raise ValueError("invalid overlay radius")
@@ -86,10 +94,10 @@ def build(road,archive,radius=75):
     area=road_shape.buffer(radius)
     if not area.is_valid or area.is_empty or area.area>2_000_000:
         raise ValueError("overlay selection exceeds spatial budget")
-    output=road/"buildings"
+    output=road/prefix
     if output.exists():
         raise ValueError("overlay output already exists")
-    staging=Path(tempfile.mkdtemp(prefix=".building-overlay-",dir=road))
+    staging=Path(tempfile.mkdtemp(prefix="."+prefix+"-overlay-",dir=road))
     rows=[];rejected=[];parts=[];verts=[];tris=[];features=[];total_bytes=0;total_vertices=0;scanned=0;selected=0
     def flush():
         nonlocal verts,tris,features,total_bytes,total_vertices
@@ -99,7 +107,7 @@ def build(road,archive,radius=75):
         total_bytes+=len(data);total_vertices+=len(verts)
         if total_bytes>MAX_BYTES or total_vertices>MAX_OVERLAY_VERTICES:
             raise ValueError("overlay aggregate budget")
-        ident=f"buildings-{len(parts):03d}"
+        ident=f"{prefix}-{len(parts):03d}"
         row={"id":ident,"payload_sha256":sha256(data),"payload_bytes":len(data),
              "vertex_count":len(verts),"triangle_count":len(tris),"features":features,
              "origin_east_north_height":list(mesh.origin),"production_admitted":False,
@@ -114,11 +122,16 @@ def build(road,archive,radius=75):
             if source["sha256"]!=DBGT:raise ValueError("DBGT member changed")
             ds=gdal.OpenEx(str(gpkg),gdal.OF_VECTOR|gdal.OF_READONLY,allowed_drivers=["GPKG"])
             if ds is None:raise ValueError("DBGT unavailable")
-            layer=get_layer(ds,"UN_VOL")
+            layer=get_layer(ds,layer_name)
             definition=layer.GetLayerDefn()
             names={definition.GetFieldDefn(i).GetName().upper():definition.GetFieldDefn(i).GetName() for i in range(definition.GetFieldCount())}
-            if not {"UN_VOL_EX","UN_VOL_QE","UN_VOL_POR"}<=names.keys():
-                raise ValueError("historical UN_VOL schema not compatible with documented fields")
+            required=({"MU_DIV_EX","MU_DIV_TY","MU_DIV_LIV"} if wall else {"MSOS_TY"} if retaining else {"UN_VOL_EX","UN_VOL_QE","UN_VOL_POR"})
+            if not required<=names.keys():
+                raise ValueError("historical "+layer_name+" schema not compatible with documented fields")
+            # MU_DIV_QE is the formal reference-surface extrusion field.
+            # Do not silently substitute MU_DIV_CPQ (cover extrusion).
+            if wall and "MU_DIV_QE" not in names:
+                raise ValueError("wall reference-surface extrusion field absent")
             layer.SetSpatialFilterRect(*area.bounds)
             for feature in layer:
                 scanned+=1
@@ -132,14 +145,32 @@ def build(road,archive,radius=75):
                     if not footprint.is_valid:raise ValueError("invalid footprint")
                     if not area.intersects(footprint):continue
                     selected+=1
-                    ex=code(feature.GetField(names["UN_VOL_EX"]))
-                    por=code(feature.GetField(names["UN_VOL_POR"]))
-                    if ex!="01" or por!="01":
-                        raise ValueError("unsupported extrusion or building portion: "+ex+"/"+por)
-                    qe=feature.GetField(names["UN_VOL_QE"])
-                    if isinstance(qe,bool) or not isinstance(qe,(int,float)):
-                        raise ValueError("missing numeric extrusion elevation")
-                    compiled=[shell(poly,mesh.origin,float(qe)) for poly in polygon_parts(g)]
+                    if retaining:
+                        ty=code(feature.GetField(names["MSOS_TY"]))
+                        if ty not in ("04","06"):
+                            raise ValueError("not a supported retaining wall type: "+ty)
+                        ex="none";qe=None
+                        compiled=[]
+                        for pi,poly in enumerate(polygon_parts(g)):
+                            data,info,_=compile_polygon(poly,pi)
+                            source_mesh=decode(data)
+                            raw=info["source_vertex_table"]
+                            e,n,h=mesh.origin
+                            vertices=tuple((v["source_xyz"][0]-e,v["source_xyz"][2]-h,n-v["source_xyz"][1],i)
+                                           for i,v in enumerate(raw))
+                            compiled.append(decode(encode(Mesh(mesh.origin,vertices,source_mesh.triangles,2))))
+                    else:
+                        ex=code(feature.GetField(names["MU_DIV_EX" if wall else "UN_VOL_EX"]))
+                        ty=code(feature.GetField(names["MU_DIV_TY" if wall else "UN_VOL_POR"]))
+                        if wall:
+                            if ty not in ("01","02","0201","0202","06") or ex not in ("01","02") or feature.GetField(names["MU_DIV_LIV"])!=0:
+                                raise ValueError("unsupported wall type, extrusion or level: "+ty+"/"+ex)
+                        elif ex!="01" or ty!="01":
+                            raise ValueError("unsupported extrusion or building portion: "+ex+"/"+ty)
+                        qe=feature.GetField(names["MU_DIV_QE" if wall else "UN_VOL_QE"])
+                        if isinstance(qe,bool) or not isinstance(qe,(int,float)):
+                            raise ValueError("missing numeric extrusion elevation")
+                        compiled=[shell(poly,mesh.origin,float(qe),relative=ex=="02") for poly in polygon_parts(g)]
                     if not compiled:raise ValueError("empty volume")
                     if any(len(q.vertices)>MAX_VERTICES or len(q.triangles)>MAX_TRIANGLES for q in compiled):
                         raise ValueError("building part exceeds mesh budget")
@@ -152,20 +183,23 @@ def build(road,archive,radius=75):
                     verts.extend((*v[:3],first+i) for i,v in enumerate(q.vertices))
                     tris.extend((first+t[0],first+t[1],first+t[2],0,len(features)) for t in q.triangles)
                     features.append({"feature_id":fid,"source_part":pi,"vertex_start":first,"vertex_count":len(q.vertices),
-                                     "triangle_start":start,"triangle_count":len(q.triangles),"extrusion_elevation":float(qe)})
+                                     "triangle_start":start,"triangle_count":len(q.triangles),"source_type":ty,
+                                     "extrusion_type":ex,"extrusion_value":None if qe is None else float(qe)})
                 rows.append(fid)
             ds=None
         flush()
-        report={"schema_version":1,"kind":"br01_volumetric_building_overlay","source_member_sha256":DBGT,
-                "source_layer":"UN_VOL","source_schema_reference":SCHEMA_URL,
+        report={"schema_version":1,"kind":kind,"source_member_sha256":DBGT,
+                "source_layer":layer_name,"source_schema_reference":WALL_SCHEMA if wall or retaining else SCHEMA_URL,
                 "historical_code_mapping_verified":False,"road_payload_sha256":sha256(payload),
                 "origin_east_north_height":list(mesh.origin),"radius_m":radius,
                 "scanned_features":scanned,"selected_features":selected,"compiled_features":rows,
                 "rejected_features":rejected,"parts":parts,"payload_bytes":total_bytes,
                 "visual_only":True,"production_admitted":False,"geographic_accuracy_verified":False,
                 "vertical_datum_verified":False,"source_rights_reviewed":False,
-                "roof_model":"horizontal_extrusion_plane_not_actual_roof","collision_enabled":False,**dependencies}
-        (staging/"buildings.json").write_text(json.dumps(report,indent=2,sort_keys=True,allow_nan=False)+"\n")
+                "surface_model":"boundary_TIN_only_not_wall_volume" if retaining else "source_extrusion_envelope",
+                "roof_model":"not_applicable" if retaining else "simplified_extrusion_not_actual_roof",
+                "collision_enabled":False,**dependencies}
+        (staging/(prefix+".json")).write_text(json.dumps(report,indent=2,sort_keys=True,allow_nan=False)+"\n")
         if output.exists():raise ValueError("overlay output already exists")
         staging.rename(output)
         return report
@@ -178,8 +212,9 @@ def main():
     p.add_argument("road",type=Path)
     p.add_argument("--dbgt-archive",type=Path,required=True)
     p.add_argument("--radius-m",type=float,default=75)
+    p.add_argument("--layer",choices=("UN_VOL","MU_DIV","MU_SOS"),default="UN_VOL")
     a=p.parse_args()
-    result=build(a.road,a.dbgt_archive,a.radius_m)
+    result=build(a.road,a.dbgt_archive,a.radius_m,a.layer)
     print(json.dumps({k:result[k] for k in ("kind","selected_features","compiled_features","rejected_features","payload_bytes","visual_only")},sort_keys=True))
 
 if __name__=="__main__":

@@ -113,6 +113,8 @@ func _ready() -> void:
     add_child(ground)
     if road_preview:
         _load_overlay(folder,checksum,"buildings","br01_volumetric_building_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.67,.61,.52))
+        _load_overlay(folder,checksum,"walls","br01_wall_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.53,.49,.42))
+        _load_overlay(folder,checksum,"retaining","br01_retaining_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.46,.45,.40))
         if terrain_preview:
             terrain_visible=_load_overlay(folder,checksum,"terrain","br01_visual_terrain_overlay","source_mosaic_sha256","77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b",Color(.30,.39,.24))
     if road_preview:
