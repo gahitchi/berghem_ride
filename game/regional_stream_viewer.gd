@@ -29,7 +29,7 @@ func _ready() -> void:
     add_child(stream)
     var m: Dictionary=stream.configure(args[0])
     if m.is_empty():
-        label.text="Regional spatial manifest or native API rejected"
+        label.text="Regional inspection initialization failed:\n"+stream.configure_error
         set_process(false)
         return
     bounds=m["bounds_xz"]
