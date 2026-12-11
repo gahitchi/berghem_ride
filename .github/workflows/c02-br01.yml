@@ -14,6 +14,7 @@ on:
       - 'geo/br01_ride_bundle.py'
       - 'geo/br01_route_guide.py'
       - 'geo/br01_route_surface.py'
+      - 'geo/regional_ride.py'
       - 'tools/br01_session.py'
       - 'geo/dbgt_probe.py'
       - 'tests/test_dbgt_probe.py'
@@ -30,30 +31,33 @@ jobs:
       - uses: actions/checkout@v4
       - run: mkdir -p receipts && git rev-parse HEAD > receipts/commit.txt
       - name: Install source compiler dependencies
+        id: deps
         run: |
           sudo apt-get update
           sudo apt-get install -y python3-gdal python3-numpy python3-venv
           /usr/bin/python3 -m venv --system-site-packages .venv-geo
           .venv-geo/bin/python -m pip install -r geo/requirements-road-mesh.txt
       - name: Acquire municipal named geometry
+        id: municipal
         run: |
           python3 -m geo.san_vigilio --output cache/san-vigilio
           python3 -m geo.route_topology cache/san-vigilio/streets.json --output cache/route-topology
       - name: Acquire pinned regional road source
         id: source
+        if: always() && steps.deps.outcome == 'success'
         run: |
-          python3 -m unittest discover -s tests -p test_dbgt_probe.py -v
-          python3 -m geo.dbgt_probe --output cache/dbgt-probe --pinned
+          .venv-geo/bin/python -m unittest discover -s tests -p test_dbgt_probe.py -v
+          .venv-geo/bin/python -m geo.dbgt_probe --output cache/dbgt-probe --pinned
       - name: Bounded Mura road preview
         id: preview
-        if: steps.source.outcome == 'success'
+        if: always() && steps.municipal.outcome == 'success' && steps.source.outcome == 'success'
         run: |
           set -o pipefail
           .venv-geo/bin/python -m unittest discover -s tests -p test_road_rebase.py -v
           .venv-geo/bin/python -m geo.br01_preview --self-test
           .venv-geo/bin/python -m geo.br01_preview --named cache/san-vigilio/streets.json --junction cache/route-topology/junction.json --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --output output/mura-preview 2>&1 | tee receipts/preview.log
       - name: Compile selected source polygons
-        if: always() && steps.source.outcome == 'success'
+        if: always() && steps.municipal.outcome == 'success' && steps.source.outcome == 'success'
         id: compile
         run: |
           set -o pipefail
@@ -64,8 +68,14 @@ jobs:
           test -f output/br01-road/corridor.json
           .venv-geo/bin/python -m geo.br01_compile_receipt output/br01-road --output receipts/road-summary.json
       - name: Road continuity diagnostic fixtures
-        if: always()
+        if: always() && steps.deps.outcome == 'success'
         run: .venv-geo/bin/python -m geo.br01_route_surface --self-test
+      - name: Independent regional road and spawn qualification
+        if: always() && steps.source.outcome == 'success'
+        run: |
+          set -o pipefail
+          .venv-geo/bin/python -m geo.regional_ride --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --output output/regional-ride 2>&1 | tee receipts/regional-ride.log
+          .venv-geo/bin/python -m geo.br01_route_surface output/regional-ride --output receipts/regional-spawn-surface.json
       - name: Inspect exact real route support and elevation
         if: always() && steps.preview.outcome == 'success'
         run: |
