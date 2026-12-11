@@ -1,0 +1,87 @@
+name: C02 mobile map inspection
+on:
+  push:
+    paths:
+      - 'tools/mobile-map/**'
+      - '.github/workflows/c02-mobile-map.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install source compiler and pinned viewer tools
+        id: deps
+        run: |
+          mkdir -p receipts output
+          git rev-parse HEAD > receipts/commit.txt
+          sudo apt-get update
+          sudo apt-get install -y python3-gdal python3-numpy python3-venv
+          /usr/bin/python3 -m venv --system-site-packages .venv-geo
+          .venv-geo/bin/python -m pip install -r geo/requirements-road-mesh.txt
+          npm install --prefix tools/mobile-map --no-package-lock --no-save --no-audit --no-fund three@0.180.0 esbuild@0.25.10 playwright@1.55.0
+          node --check tools/mobile-map/viewer.js
+          node --check tools/mobile-map/smoke.mjs
+          python3 -m py_compile tools/mobile-map/package.py
+          tools/mobile-map/node_modules/.bin/esbuild tools/mobile-map/viewer.js --bundle --format=iife --minify --legal-comments=inline --outfile=output/viewer.js
+      - name: Acquire pinned regional map source
+        id: dbgt
+        if: always() && steps.deps.outcome == 'success'
+        run: python3 -m geo.dbgt_probe --output cache/dbgt-probe --pinned --known-package
+      - name: Acquire independent elevation source
+        id: dtm
+        if: always() && steps.dbgt.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python3 -m geo.source_probe --output cache/dtm-probe
+          echo '6ff0d37eb80582a32f3fe0b51ec404f114cdcd76e6d94a5b2868332a0b72f291  cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip' | sha256sum -c
+      - name: Compile real local inspection map
+        id: map
+        if: always() && steps.dbgt.outcome == 'success'
+        env:
+          DTM_RESULT: ${{ steps.dtm.outcome }}
+        run: |
+          set -o pipefail
+          args=()
+          if [ "$DTM_RESULT" = success ]; then
+            args=(--dtm-archive cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip --assume-numeric-alignment)
+          else
+            echo "Terrain acquisition failed; export explicitly excludes terrain." | tee receipts/terrain-omission.txt
+          fi
+          .venv-geo/bin/python -m geo.dbgt_inspect --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip "${args[@]}" --output output/inspection 2>&1 | tee receipts/map.log
+          cp output/inspection/receipt.json receipts/inspection.json
+      - name: Package offline HTML and source notices
+        id: package
+        if: always() && steps.map.outcome == 'success'
+        run: |
+          python3 tools/mobile-map/package.py output/inspection output/viewer.js output/mobile --commit "$(git rev-parse HEAD)"
+          cp tools/mobile-map/node_modules/three/LICENSE output/mobile/LICENSE-Three-MIT.txt
+          cp output/mobile/receipt.json receipts/mobile.json
+      - name: Headless browser inspection qualification
+        id: browser
+        if: always() && steps.package.outcome == 'success'
+        run: |
+          set -o pipefail
+          node tools/mobile-map/smoke.mjs output/mobile/BergamoRide-mobile.html 2>&1 | tee receipts/browser.log
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.browser.outcome == 'success'
+        with:
+          name: BergamoRide-mobile-map
+          path: output/mobile/
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-map-receipts
+          path: |
+            receipts/
+            cache/dbgt-probe/receipt.json
+            cache/dtm-probe/receipt.json
+          if-no-files-found: warn
