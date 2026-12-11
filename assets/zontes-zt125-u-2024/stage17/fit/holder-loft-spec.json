@@ -1,0 +1,4 @@
+{"note": "Side silhouette measured (Valencia visual hull, 30 fit views). Half-widths PROVISIONAL: beam 40 mm (EICMA SfM top view shows rails near +-40..50 mm; hull box limit 42 mm); hanger below the plate carved by rear views to 17..31 mm at z .60-.64; hidden region interpolated.",
+ "extend_root_to_y": -0.03,
+ "width": {"beam_y_max": 0.17, "beam": 0.040, "hanger_z": [0.60, 0.64, 0.70, 0.77, 0.86], "hanger_w": [0.020, 0.030, 0.036, 0.045, 0.055]},
+ "grid": 0.0015, "round": 0.004}

@@ -1,0 +1,1069 @@
+{
+ "note": "Batch M1 structural rebuild. Geometry from fit/assembly/hardpoints.json (evidence + confidence there). Topology: OEM diagram F58 (frame), F64 (engine suspension), F65 (side stand), F73/F75 (footrest bracket/peg), F79 (shift lever).",
+ "delete": [
+  "Pressed main spar L",
+  "Pressed main spar R",
+  "Front down tube L",
+  "Front down tube R",
+  "Steering head lower gusset L",
+  "Steering head lower gusset R",
+  "Midframe pivot column L",
+  "Midframe pivot column R",
+  "Engine mount stud left",
+  "Engine mount stud left.001",
+  "Engine mount stud left.002",
+  "Engine mount stud right",
+  "Engine mount stud right.001",
+  "Engine mount stud right.002",
+  "Clutch-case flange screw head.001",
+  "Clutch-case flange screw washer.001",
+  "Steering stem",
+  "Handlebar riser L",
+  "Handlebar riser R",
+  "Tapered handlebar",
+  "Tank shroud front return left",
+  "Tank shroud front return right"
+ ],
+ "groups": [
+  {
+   "empty": "Frame main structure (F58)",
+   "parent": "Tubular chassis and rear subframe",
+   "material_from": "Cast passenger hanger with window L",
+   "parts": [
+    {
+     "name": "Head tube",
+     "type": "cyl",
+     "p": [
+      0,
+      -1.0853,
+      0.843
+     ],
+     "axis": [
+      0,
+      0.417,
+      0.909
+     ],
+     "len": 0.127,
+     "od": 0.05,
+     "note": "between photo-measured triple clamps (lower clamp top z .778, top clamp bottom z .907) with 6-7 mm bearing stack; F58 calibrated length 197 mm rejected (perspective-enlarged head region)"
+    },
+    {
+     "name": "Backbone tube",
+     "type": "tube",
+     "pts": [
+      [
+       0,
+       -1.045,
+       0.878
+      ],
+      [
+       0,
+       -0.9528,
+       0.8369
+      ],
+      [
+       0,
+       -0.8393,
+       0.7948
+      ],
+      [
+       0,
+       -0.7636,
+       0.7668
+      ],
+      [
+       0,
+       -0.6879,
+       0.7344
+      ],
+      [
+       0,
+       -0.6082,
+       0.7281
+      ]
+     ],
+     "od": 0.046,
+     "m2": "shifted with F58 re-anchored on measured pivot (f58-recon-v2)"
+    },
+    {
+     "name": "Down tube",
+     "type": "tube",
+     "pts": [
+      [
+       0,
+       -1.078,
+       0.806
+      ],
+      [
+       0,
+       -1.0304,
+       0.6756
+      ],
+      [
+       0,
+       -0.9925,
+       0.5709
+      ],
+      [
+       0,
+       -0.9623,
+       0.5043
+      ],
+      [
+       0,
+       -0.932,
+       0.4508
+      ]
+     ],
+     "od": 0.042,
+     "m2": "shifted with F58 re-anchored on measured pivot (f58-recon-v2)",
+     "root_note": "leaves the head tube rear face above the lower bearing (lower clamp sweep clearance)"
+    },
+    {
+     "name": "Down tube engine boss",
+     "type": "cyl",
+     "p": [
+      0,
+      -0.932,
+      0.4508
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "len": 0.07,
+     "od": 0.032,
+     "m2": "shifted with F58 re-anchored on measured pivot (f58-recon-v2)"
+    },
+    {
+     "name": "Head gusset plate",
+     "type": "plate",
+     "mirror": true,
+     "x": 0.027,
+     "t": 0.004,
+     "poly": [
+      [
+       -1.085,
+       0.805
+      ],
+      [
+       -1.055,
+       0.9
+      ],
+      [
+       -0.95,
+       0.845
+      ],
+      [
+       -0.935,
+       0.78
+      ],
+      [
+       -1.0,
+       0.775
+      ],
+      [
+       -1.06,
+       0.79
+      ]
+     ],
+     "m2": "shifted with F58 re-anchored on measured pivot (f58-recon-v2)",
+     "root_note": "upper gusset between backbone and downtube (F58); kept out of the lower-clamp sweep (motion-check)"
+    },
+    {
+     "name": "Junction box",
+     "type": "box",
+     "centre": [
+      0,
+      -0.573,
+      0.721
+     ],
+     "size": [
+      0.18,
+      0.1,
+      0.046
+     ],
+     "m2": "shifted with F58 re-anchored on measured pivot (f58-recon-v2)"
+    },
+    {
+     "name": "Junction box stud",
+     "type": "cyl",
+     "mirror": true,
+     "p": [
+      0.0395,
+      -0.5526,
+      0.7521
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "len": 0.016,
+     "od": 0.012,
+     "material_from": "Shock bolt head",
+     "m2": "shifted with F58 re-anchored on measured pivot (f58-recon-v2)"
+    },
+    {
+     "name": "Lower rail loop",
+     "type": "tube",
+     "mirror": true,
+     "od": 0.028,
+     "pts": [
+      [
+       0.04,
+       -0.9647,
+       0.733
+      ],
+      [
+       0.075,
+       -0.8492,
+       0.7769
+      ],
+      [
+       0.088,
+       -0.7789,
+       0.7416
+      ],
+      [
+       0.1,
+       -0.7,
+       0.66
+      ],
+      [
+       0.115,
+       -0.625,
+       0.575
+      ],
+      [
+       0.121,
+       -0.597,
+       0.52
+      ],
+      [
+       0.122,
+       -0.592,
+       0.44
+      ]
+     ],
+     "m2": "shifted with F58 re-anchored on measured pivot (f58-recon-v2)",
+     "m3": "rail ends welded on the pivot plate (F58: rails bend down into the pivot plates); last segment follows the photo member (-.594,.528)->(-.576,.45) (views 1/19); provisional loop under the engine removed"
+    },
+    {
+     "name": "Bottom cross tube",
+     "type": "cyl",
+     "p": [
+      0,
+      -0.5649,
+      0.3102
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "len": 0.2726,
+     "od": 0.032,
+     "m2": "shifted with F58 re-anchored on measured pivot (f58-recon-v2)"
+    }
+   ]
+  },
+  {
+   "empty": "Frame mounts (F58/F64/F65/F73)",
+   "parent": "Tubular chassis and rear subframe",
+   "material_from": "Cast passenger hanger with window L",
+   "parts": [
+    {
+     "name": "Shock top clevis plate",
+     "type": "plate",
+     "mirror": true,
+     "x": 0.0205,
+     "t": 0.006,
+     "poly": [
+      [
+       -0.62,
+       0.699
+      ],
+      [
+       -0.52,
+       0.699
+      ],
+      [
+       -0.468,
+       0.668
+      ],
+      [
+       -0.49,
+       0.645
+      ],
+      [
+       -0.515,
+       0.65
+      ]
+     ]
+    },
+    {
+     "name": "Engine rear-lower bracket",
+     "type": "plate",
+     "mirror": true,
+     "x": 0.07,
+     "t": 0.006,
+     "poly": [
+      [
+       -0.583,
+       0.3048
+      ],
+      [
+       -0.5529,
+       0.3197
+      ],
+      [
+       -0.6081,
+       0.3369
+      ],
+      [
+       -0.6403,
+       0.327
+      ],
+      [
+       -0.6363,
+       0.3029
+      ],
+      [
+       -0.5981,
+       0.2968
+      ]
+     ],
+     "m2": "shifted with F58 re-anchored on measured pivot (f58-recon-v2)"
+    },
+    {
+     "name": "Engine rear-lower through bolt",
+     "type": "cyl",
+     "p": [
+      0,
+      -0.6207,
+      0.3173
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "len": 0.17,
+     "od": 0.01,
+     "material_from": "Shock bolt head",
+     "m2": "shifted with F58 re-anchored on measured pivot (f58-recon-v2)"
+    },
+    {
+     "name": "Footrest bracket lower lug",
+     "type": "plate",
+     "mirror": true,
+     "x": 0.145,
+     "t": 0.01,
+     "poly": [
+      [
+       -0.585,
+       0.37
+      ],
+      [
+       -0.555,
+       0.37
+      ],
+      [
+       -0.49,
+       0.338
+      ],
+      [
+       -0.49,
+       0.3
+      ],
+      [
+       -0.53,
+       0.295
+      ],
+      [
+       -0.585,
+       0.33
+      ]
+     ]
+    },
+    {
+     "name": "Rider peg mounting boss",
+     "type": "cyl",
+     "p": [
+      0.162,
+      -0.5159,
+      0.313
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "len": 0.036,
+     "od": 0.022
+    },
+    {
+     "name": "Rider peg mounting boss R",
+     "type": "cyl",
+     "p": [
+      -0.162,
+      -0.504,
+      0.3131
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "len": 0.036,
+     "od": 0.022
+    },
+    {
+     "name": "Pedal pivot bolt",
+     "type": "cyl",
+     "mirror": true,
+     "p": [
+      0.15,
+      -0.5,
+      0.329
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "len": 0.03,
+     "od": 0.012,
+     "material_from": "Shock bolt head"
+    },
+    {
+     "name": "Side stand bracket",
+     "type": "plate",
+     "x": 0.125,
+     "t": 0.008,
+     "poly": [
+      [
+       -0.593,
+       0.327
+      ],
+      [
+       -0.543,
+       0.327
+      ],
+      [
+       -0.51,
+       0.3
+      ],
+      [
+       -0.55,
+       0.29
+      ],
+      [
+       -0.58,
+       0.3
+      ]
+     ]
+    },
+    {
+     "name": "Side stand pivot bolt",
+     "type": "cyl",
+     "p": [
+      0.117,
+      -0.531,
+      0.313
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "len": 0.05,
+     "od": 0.014,
+     "material_from": "Shock bolt head"
+    },
+    {
+     "name": "Side stand return spring",
+     "type": "tube",
+     "od": 0.012,
+     "smooth": false,
+     "pts": [
+      [
+       0.128,
+       -0.565,
+       0.305
+      ],
+      [
+       0.15,
+       -0.45,
+       0.297
+      ]
+     ],
+     "material_from": "Shock bolt head"
+    }
+   ]
+  },
+  {
+   "empty": "Steering-mounted brackets (F01/F03/F05)",
+   "parent": "BR_FORK_UPPER",
+   "material_from": "Cast passenger hanger with window L",
+   "parts": [
+    {
+     "name": "Meter bracket rubber-mounted post",
+     "type": "cyl",
+     "mirror": true,
+     "p": [
+      0.053,
+      -1.074,
+      0.935
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "len": 0.06,
+     "od": 0.012,
+     "note": "F01: instrument bracket on rubber-mounted studs to the top clamp"
+    },
+    {
+     "name": "Meter bracket rubber grommet",
+     "type": "cyl",
+     "mirror": true,
+     "p": [
+      0.053,
+      -1.074,
+      0.94
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "len": 0.012,
+     "od": 0.02,
+     "material_from": "Toe peg L"
+    },
+    {
+     "name": "Headlight upper bracket",
+     "type": "plate",
+     "mirror": true,
+     "x": 0.09,
+     "t": 0.006,
+     "poly": [
+      [
+       -1.126,
+       0.905
+      ],
+      [
+       -1.086,
+       0.906
+      ],
+      [
+       -1.086,
+       0.93
+      ],
+      [
+       -1.126,
+       0.926
+      ]
+     ],
+     "note": "F03 pair: top clamp to headlight/flasher stems"
+    },
+    {
+     "name": "Headlight lower bracket",
+     "type": "plate",
+     "mirror": true,
+     "x": 0.084,
+     "t": 0.012,
+     "poly": [
+      [
+       -1.205,
+       0.758
+      ],
+      [
+       -1.15,
+       0.758
+      ],
+      [
+       -1.15,
+       0.778
+      ],
+      [
+       -1.205,
+       0.786
+      ]
+     ],
+     "note": "F05: lower clamp to headlamp lower compartment"
+    }
+   ]
+  },
+  {
+   "empty": "Rear plate bracket (F54)",
+   "parent": "Tubular chassis and rear subframe",
+   "material_from": "Cast passenger hanger with window L",
+   "parts": [
+    {
+     "name": "Rear bracket plate",
+     "type": "plate",
+     "poly3": [
+      [
+       -0.1,
+       -0.045,
+       0.866
+      ],
+      [
+       0.1,
+       -0.045,
+       0.866
+      ],
+      [
+       0.1,
+       0.035,
+       0.866
+      ],
+      [
+       -0.1,
+       0.035,
+       0.866
+      ]
+     ],
+     "t": 0.006,
+     "note": "F54 rear plate & bracket: carries tail light and number-plate holder root"
+    },
+    {
+     "name": "Rear bracket side lug",
+     "type": "plate",
+     "mirror": true,
+     "x": 0.094,
+     "t": 0.006,
+     "poly": [
+      [
+       -0.045,
+       0.864
+      ],
+      [
+       0.035,
+       0.864
+      ],
+      [
+       0.035,
+       0.932
+      ],
+      [
+       0.0,
+       0.932
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "empty": "Mounting interfaces (provisional)",
+   "parent": "Tail lamps and registration carrier",
+   "material_from": "Cast passenger hanger with window L",
+   "parts": [
+    {
+     "name": "Indicator bridge mounting boss",
+     "type": "cyl",
+     "p": [
+      0.0,
+      0.2226,
+      0.8432
+     ],
+     "axis": [
+      -0.0,
+      0.0926,
+      0.9957
+     ],
+     "len": 0.0103,
+     "od": 0.012,
+     "confidence": "provisional-interface",
+     "evidence": "mount must exist (part otherwise unsupported); measured gap 4.37 mm; geometry not documented"
+    },
+    {
+     "name": "Plate lower standoff",
+     "type": "cyl",
+     "p": [
+      0.0,
+      0.3186,
+      0.6416
+     ],
+     "axis": [
+      -0.0,
+      -0.0665,
+      -0.9978
+     ],
+     "len": 0.0105,
+     "od": 0.012,
+     "confidence": "provisional-interface",
+     "evidence": "mount must exist (part otherwise unsupported); measured gap 4.47 mm; geometry not documented"
+    },
+    {
+     "name": "Plate illuminator mounting boss",
+     "type": "cyl",
+     "p": [
+      0.013,
+      0.2544,
+      0.7914
+     ],
+     "axis": [
+      0.0,
+      -0.0345,
+      -0.9994
+     ],
+     "len": 0.0089,
+     "od": 0.008,
+     "confidence": "provisional-interface",
+     "evidence": "mount must exist (part otherwise unsupported); measured gap 2.94 mm; geometry not documented"
+    }
+   ]
+  },
+  {
+   "empty": "Mounting interfaces (provisional) front",
+   "parent": "BR_FORK_UPPER",
+   "material_from": "Cast passenger hanger with window L",
+   "parts": [
+    {
+     "name": "Headlamp visor mounting tab",
+     "type": "cyl",
+     "p": [
+      -0.0421,
+      -1.212,
+      0.8885
+     ],
+     "axis": [
+      -0.4658,
+      0.0749,
+      -0.8817
+     ],
+     "len": 0.018,
+     "od": 0.01,
+     "confidence": "provisional-interface",
+     "evidence": "mount must exist (part otherwise unsupported); measured gap 12.06 mm; geometry not documented"
+    },
+    {
+     "name": "LCD shroud standoff",
+     "type": "cyl",
+     "p": [
+      0.0354,
+      -1.0892,
+      0.993
+     ],
+     "axis": [
+      0.7704,
+      0.6368,
+      -0.0308
+     ],
+     "len": 0.0157,
+     "od": 0.01,
+     "confidence": "provisional-interface",
+     "evidence": "mount must exist (part otherwise unsupported); measured gap 9.74 mm; geometry not documented"
+    }
+   ]
+  },
+  {
+   "empty": "Steering stem and bearings (F40)",
+   "parent": "BR_STEERING",
+   "material_from": "Forged triple clamp",
+   "parts": [
+    {
+     "name": "Steering stem shaft",
+     "type": "cyl",
+     "p": [
+      0,
+      -1.0845,
+      0.845
+     ],
+     "axis": [
+      0,
+      0.417,
+      0.909
+     ],
+     "len": 0.22,
+     "od": 0.026,
+     "evidence": "F40 stem + lower clamp; od provisional (typical 26 mm)"
+    },
+    {
+     "name": "Steering stem top nut",
+     "type": "cyl",
+     "p": [
+      0,
+      -1.0422,
+      0.937
+     ],
+     "axis": [
+      0,
+      0.417,
+      0.909
+     ],
+     "len": 0.014,
+     "od": 0.034
+    },
+    {
+     "name": "Steering lower bearing and seal",
+     "type": "cyl",
+     "p": [
+      0,
+      -1.1136,
+      0.7815
+     ],
+     "axis": [
+      0,
+      0.417,
+      0.909
+     ],
+     "len": 0.0077,
+     "od": 0.048,
+     "material_from": "Shock bolt head"
+    },
+    {
+     "name": "Steering upper bearing adjuster",
+     "type": "cyl",
+     "p": [
+      0,
+      -1.0574,
+      0.904
+     ],
+     "axis": [
+      0,
+      0.417,
+      0.909
+     ],
+     "len": 0.0066,
+     "od": 0.048,
+     "material_from": "Shock bolt head"
+    }
+   ]
+  },
+  {
+   "empty": "Swingarm pivot webs (F44)",
+   "parent": "BR_SWINGARM",
+   "material_from": "Cast box swingarm L",
+   "parts": [
+    {
+     "name": "Swingarm pivot web",
+     "type": "plate",
+     "mirror": true,
+     "x": 0.0855,
+     "t": 0.046,
+     "poly": [
+      [
+       -0.571,
+       0.409
+      ],
+      [
+       -0.552,
+       0.405
+      ],
+      [
+       -0.505,
+       0.377
+      ],
+      [
+       -0.505,
+       0.331
+      ],
+      [
+       -0.552,
+       0.37
+      ],
+      [
+       -0.571,
+       0.369
+      ]
+     ],
+     "evidence": "F44: arms run into the pivot bushings; joins the photo-fitted arm front (y -.511, z .333-.375) to the bosses on the measured pivot; passes between the chain runs with >= 5 mm clearance"
+    }
+   ]
+  },
+  {
+   "empty": "Handlebar and risers (F35)",
+   "parent": "BR_STEERING",
+   "material_from": "Tapered handlebar",
+   "parts": [
+    {
+     "name": "Tapered handlebar",
+     "type": "tube",
+     "pts": [
+      [
+       -0.415,
+       -0.8775,
+       1.037
+      ],
+      [
+       -0.352,
+       -0.8815,
+       1.037
+      ],
+      [
+       -0.3,
+       -0.889,
+       1.036
+      ],
+      [
+       -0.231,
+       -0.898,
+       1.034
+      ],
+      [
+       -0.165,
+       -0.945,
+       1.013
+      ],
+      [
+       -0.1,
+       -0.978,
+       0.988
+      ],
+      [
+       -0.05,
+       -0.984,
+       0.985
+      ],
+      [
+       0.05,
+       -0.984,
+       0.985
+      ],
+      [
+       0.1,
+       -0.978,
+       0.988
+      ],
+      [
+       0.165,
+       -0.945,
+       1.013
+      ],
+      [
+       0.231,
+       -0.898,
+       1.034
+      ],
+      [
+       0.3,
+       -0.889,
+       1.036
+      ],
+      [
+       0.352,
+       -0.8815,
+       1.037
+      ],
+      [
+       0.415,
+       -0.8775,
+       1.037
+      ]
+     ],
+     "radii": [
+      0.776,
+      0.776,
+      0.776,
+      0.776,
+      0.85,
+      1,
+      1,
+      1,
+      1,
+      0.85,
+      0.776,
+      0.776,
+      0.776,
+      0.776
+     ],
+     "od": 0.0286,
+     "evidence": "28.6/22.2 mm tapered bar; centre section kept at the bar-mounted group's searched pose; outer section on the photo-fitted grip/switch/perch axes (perch bore x .231 y -.8995)"
+    },
+    {
+     "name": "Riser rubber damper",
+     "type": "cyl",
+     "mirror": true,
+     "p": [
+      0.063,
+      -1.058,
+      0.933
+     ],
+     "axis": [
+      0,
+      0.417,
+      0.909
+     ],
+     "len": 0.006,
+     "od": 0.036,
+     "material_from": "Grip rubber L",
+     "evidence": "F35 risers with rubber dampers"
+    },
+    {
+     "name": "Riser base boss",
+     "type": "cyl",
+     "mirror": true,
+     "p": [
+      0.063,
+      -1.0545,
+      0.9435
+     ],
+     "axis": [
+      0,
+      0.417,
+      0.909
+     ],
+     "len": 0.015,
+     "od": 0.032,
+     "material_from": "Handlebar riser L"
+    },
+    {
+     "name": "Riser pull-back arm",
+     "type": "tube",
+     "mirror": true,
+     "pts": [
+      [
+       0.063,
+       -1.0525,
+       0.948
+      ],
+      [
+       0.063,
+       -1.02,
+       0.958
+      ],
+      [
+       0.063,
+       -0.986,
+       0.962
+      ]
+     ],
+     "od": 0.026,
+     "material_from": "Handlebar riser L"
+    },
+    {
+     "name": "Riser clamp ring",
+     "type": "cyl",
+     "mirror": true,
+     "p": [
+      0.063,
+      -0.984,
+      0.985
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "len": 0.032,
+     "od": 0.048,
+     "id": 0.0286,
+     "material_from": "Handlebar riser L",
+     "evidence": "clamp + cap around the 28.6 mm centre section; risers' base position kept from Stage 16 on the top clamp"
+    }
+   ]
+  }
+ ],
+ "delete_reasons": {
+  "Engine mount stud *": "Stage 16 stud heads of the deleted stylised midframe column (x +-.13, y -.74..-.78, z .48); 5-24 mm from any surface; not present in F58/F64 mounting architecture (engine is held by downtube boss, motor mount links and rear-lower through bolt)",
+  "Clutch-case flange screw .001": "orphan screw 22 mm outboard of the crankcase flange (other 7 flange screws seat on it)",
+  "Tank shroud front return *": "12-face hidden inner returns lying entirely inside the steering envelope (fork legs + lower clamp, provisional 35 deg lock): physically impossible position (clearance-cut refused: would remove 100 %); front-view IoU checked after removal"
+ }
+}

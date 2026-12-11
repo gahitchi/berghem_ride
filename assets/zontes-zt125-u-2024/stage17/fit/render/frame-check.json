@@ -1,0 +1,5 @@
+{"res": [1000, 900],
+ "sets": {"frame": {"include": ["Tubular chassis and rear subframe"]},
+          "structure": {"include": ["Tubular chassis and rear subframe", "Engine and transmission", "BR_SWINGARM", "BR_REAR_SHOCK", "Rider folding peg", "Passenger folding peg", "Shifter L", "Brake pedal R", "Retracted side stand", "BR_EXHAUST", "Final drive and chain", "Cooling pack"], "exclude": ["BR_REAR_WHEEL"]}},
+ "views": {"iso_f58": {"dir": [-0.55, -0.75, 0.45]}, "left": {"dir": [1, 0, 0]}, "right": {"dir": [-1, 0, 0]}, "top": {"dir": [0, 0, 1], "up": [0, -1, 0]}, "under": {"dir": [0, 0, -1], "up": [0, -1, 0]}, "front": {"dir": [0, -1, 0]}, "rear": {"dir": [0, 1, 0]}},
+ "jobs": [["frame", "iso_f58"], ["frame", "left"], ["structure", "left"], ["structure", "right"], ["structure", "iso_f58"], ["structure", "under"]]}

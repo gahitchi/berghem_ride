@@ -1,0 +1,28 @@
+{
+ "hinge": [
+  0.0,
+  0.27614520862698555,
+  0.7959999442100525
+ ],
+ "base": 76237,
+ "best": {
+  "xor": 71699,
+  "dy": -0.02250000000000001,
+  "dz": 0.002499999999999999,
+  "plate_pitch_deg": 3.0
+ },
+ "frames": [
+  1,
+  2,
+  19,
+  20,
+  21,
+  37,
+  38,
+  5,
+  24,
+  9,
+  10
+ ],
+ "note": "plate pitch: +ve = rotation about +X at the top edge (bottom swings rearward)"
+}

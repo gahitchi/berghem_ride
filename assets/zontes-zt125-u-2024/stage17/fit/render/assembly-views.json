@@ -1,0 +1,18 @@
+{"res": [1400, 1000],
+ "sets": {
+  "complete": {"include": null},
+  "bodywork_removed": {"include": null, "exclude": ["Tank and body panels", "Tail lamps and registration carrier", "Rider saddle", "Pillion saddle", "Airbox and battery cover", "BR_LIGHTS", "BR_INSTRUMENTS", "BR_MIRRORS", "Under-engine grille", "Painted", "Tail ", "Underseat", "Belly pan"]},
+  "frame_mounts": {"include": ["Tubular chassis and rear subframe", "BR_SWINGARM", "BR_REAR_SHOCK", "Rider folding peg", "Passenger folding peg", "Shifter L", "Brake pedal R", "Retracted side stand", "Final drive and chain", "Countershaft sprocket", "Steering stem and bearings", "Handlebar and risers"], "exclude": ["BR_REAR_WHEEL"],
+                   "highlight": {"Frame main structure": [0.85, 0.2, 0.15], "Frame mounts": [0.95, 0.55, 0.1], "Swingarm pivot webs": [0.2, 0.5, 0.9], "Steering stem and bearings": [0.6, 0.2, 0.8], "Handlebar and risers": [0.1, 0.7, 0.4], "Chain side plates": [0.3, 0.3, 0.3], "Roller chain": [0.3, 0.3, 0.3]}},
+  "exploded": {"include": null, "exclude": ["Under-engine grille"],
+               "explode": {"Tank and body panels": [0, 0, 0.35], "Rider saddle": [0, 0, 0.5], "Pillion saddle": [0, 0.1, 0.5], "Tail lamps and registration carrier": [0, 0.35, 0.25], "Airbox and battery cover": [0, 0, 0.25],
+                           "BR_LIGHTS": [0, -0.35, 0.15], "BR_INSTRUMENTS": [0, -0.1, 0.35], "BR_MIRRORS": [0, 0, 0.3], "Handlebar and risers": [0, 0, 0.18],
+                           "BR_FORK_LOWER": [0, -0.25, -0.15], "BR_SWINGARM": [0, 0.3, -0.12], "BR_REAR_SHOCK": [0, 0.05, 0.12], "Engine and transmission": [0, 0, -0.3], "Countershaft sprocket": [0, 0, -0.3],
+                           "BR_EXHAUST": [0, 0.1, -0.45], "Cooling pack": [0, -0.3, 0], "Rider folding peg": [0.25, 0, 0], "Passenger folding peg": [0.25, 0, 0], "Retracted side stand": [0.3, 0, -0.1]}}},
+ "views": {"iso_front_left": {"dir": [0.6, -0.7, 0.4]}, "iso_rear_right": {"dir": [-0.6, 0.7, 0.4]},
+           "ortho_left": {"dir": [1, 0, 0], "ortho": true}, "ortho_right": {"dir": [-1, 0, 0], "ortho": true}, "ortho_top": {"dir": [0, 0, 1], "up": [0, -1, 0], "ortho": true},
+           "ortho_front": {"dir": [0, -1, 0], "ortho": true}, "ortho_rear": {"dir": [0, 1, 0], "ortho": true}, "underside": {"dir": [0.15, -0.2, -1], "up": [0, -1, 0]}},
+ "jobs": [["complete", "ortho_left"], ["complete", "ortho_right"], ["complete", "ortho_top"], ["complete", "ortho_front"], ["complete", "ortho_rear"], ["complete", "underside"],
+          ["bodywork_removed", "ortho_left"], ["bodywork_removed", "ortho_right"], ["bodywork_removed", "iso_front_left"], ["bodywork_removed", "iso_rear_right"], ["bodywork_removed", "underside"], ["bodywork_removed", "ortho_top"],
+          ["frame_mounts", "iso_front_left"], ["frame_mounts", "ortho_left"], ["frame_mounts", "underside"],
+          ["exploded", "iso_front_left"], ["exploded", "ortho_left"]]}

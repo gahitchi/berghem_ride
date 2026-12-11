@@ -1,0 +1,390 @@
+{
+ "note": "Assembly graph for validation. Assemblies are matched by root object in the parent chain (first match wins: list children before parents). Physical connection is judged from geometry, never from parenting.",
+ "hardpoints": "fit/assembly/hardpoints.json",
+ "contact_mm": 1.0,
+ "symmetry_tol_mm": 3,
+ "anchor": "frame",
+ "assemblies": [
+  {
+   "name": "front_wheel",
+   "root": "BR_FRONT_WHEEL",
+   "motion": "spin about front_axle",
+   "parent": "fork_lower",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "fork_lower",
+   "root": "BR_FORK_LOWER",
+   "motion": "slide along steer_axis (fork travel)",
+   "parent": "fork_upper",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "fork_upper",
+   "root": "BR_FORK_UPPER",
+   "motion": "steer about steer_axis",
+   "parent": "steering",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "headlight",
+   "root": "BR_LIGHTS",
+   "motion": "steer",
+   "parent": "steering",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "instruments",
+   "root": "BR_INSTRUMENTS",
+   "motion": "steer",
+   "parent": "steering",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "mirrors",
+   "root": "BR_MIRRORS",
+   "motion": "steer",
+   "parent": "steering",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "steering",
+   "root": "BR_STEERING",
+   "motion": "steer about steer_axis",
+   "parent": "frame",
+   "evidence": "steer axis + clamps measured (Valencia); stem/bearings F40",
+   "confidence": "measured/derived"
+  },
+  {
+   "name": "rear_wheel",
+   "root": "BR_REAR_WHEEL",
+   "motion": "spin about rear_axle",
+   "parent": "swingarm",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "swingarm",
+   "root": "BR_SWINGARM",
+   "motion": "pitch about swingarm_pivot",
+   "parent": "frame",
+   "evidence": "arm silhouette photo-fitted; pivot measured (F73 nut, views 1/19); bosses on F44 shaft",
+   "confidence": "measured"
+  },
+  {
+   "name": "rear_shock",
+   "root": "BR_REAR_SHOCK",
+   "motion": "compress between shock_top and swingarm link",
+   "parent": "frame",
+   "evidence": "photo-fitted body; eyes on frame clevis / swingarm lug",
+   "confidence": "measured/derived"
+  },
+  {
+   "name": "engine",
+   "root": "Engine and transmission",
+   "parent": "frame",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "final_drive",
+   "root": "Final drive and chain",
+   "parent": "engine",
+   "evidence": "sprocket under guard (derived), chain parametric 428, taut",
+   "confidence": "derived"
+  },
+  {
+   "name": "exhaust",
+   "root": "BR_EXHAUST",
+   "parent": "engine",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "cooling",
+   "root": "Cooling pack",
+   "parent": "frame",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "tail_and_plate",
+   "root": "Tail lamps and registration carrier",
+   "parent": "frame",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "bodywork",
+   "root": "Tank and body panels",
+   "parent": "frame",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "rider_seat",
+   "root": "Rider saddle",
+   "parent": "frame",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "pillion_seat",
+   "root": "Pillion saddle",
+   "parent": "frame",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "airbox_battery",
+   "root": "Airbox and battery cover",
+   "parent": "frame",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "rider_peg_L",
+   "root": "Rider folding peg L",
+   "parent": "frame",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "rider_peg_R",
+   "root": "Rider folding peg R",
+   "parent": "frame",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "pillion_peg_L",
+   "root": "Passenger folding peg L",
+   "parent": "frame",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "pillion_peg_R",
+   "root": "Passenger folding peg R",
+   "parent": "frame",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "gear_lever",
+   "root": "Shifter L",
+   "parent": "frame",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "brake_pedal",
+   "root": "Brake pedal R",
+   "parent": "frame",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "side_stand",
+   "root": "Retracted side stand",
+   "parent": "frame",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  },
+  {
+   "name": "frame",
+   "root": "Tubular chassis and rear subframe",
+   "parent": null,
+   "evidence": "F58 OEM diagram calibrated on measured pivot + steer axis (fit/frame/f58-recon-v2.json); subframe photo-fitted",
+   "confidence": "derived"
+  },
+  {
+   "name": "chassis_misc",
+   "root": "BR_CHASSIS",
+   "parent": "frame",
+   "evidence": "Stage 16/17 photo fit (Valencia calibrated views)",
+   "confidence": "measured (silhouette)"
+  }
+ ],
+ "critical_assemblies": [
+  "frame",
+  "steering",
+  "fork_upper",
+  "fork_lower",
+  "front_wheel",
+  "rear_wheel",
+  "swingarm",
+  "rear_shock",
+  "engine",
+  "exhaust",
+  "cooling",
+  "final_drive",
+  "rider_peg_L",
+  "rider_peg_R",
+  "pillion_peg_L",
+  "pillion_peg_R",
+  "gear_lever",
+  "brake_pedal",
+  "side_stand",
+  "tail_and_plate",
+  "instruments",
+  "headlight"
+ ],
+ "joints": [
+  {
+   "name": "steering head",
+   "frame": "BR_STEERING",
+   "frame_axis": "z",
+   "hardpoint": "steer_axis",
+   "tol_deg": 0.5,
+   "tol_mm": 2
+  },
+  {
+   "name": "swingarm pivot",
+   "frame": "BR_SWINGARM",
+   "frame_axis": "z",
+   "hardpoint": "swingarm_pivot",
+   "tol_deg": 0.5,
+   "tol_mm": 2
+  },
+  {
+   "name": "rear axle",
+   "frame": "BR_REAR_WHEEL",
+   "frame_axis": "z",
+   "hardpoint": "rear_axle",
+   "tol_deg": 0.5,
+   "tol_mm": 2
+  },
+  {
+   "name": "front axle",
+   "frame": "BR_FRONT_WHEEL",
+   "frame_axis": "z",
+   "hardpoint": "front_axle",
+   "tol_deg": 0.5,
+   "tol_mm": 2
+  },
+  {
+   "name": "shock top eye",
+   "frame": "BR_REAR_SHOCK",
+   "frame_axis": "x",
+   "hardpoint": "shock_top",
+   "tol_deg": 1.0,
+   "tol_mm": 2
+  }
+ ],
+ "allowed_intersections": [
+  [
+   "^Tyre|tyre",
+   "rim"
+  ],
+  [
+   "Steering stem",
+   "Head tube"
+  ]
+ ],
+ "exempt": {},
+ "interfaces": [
+  {
+   "a": "steering",
+   "b": "frame",
+   "type": "revolute (taper roller bearings in head tube)",
+   "hardpoint": "steer_axis",
+   "axis": "steer_axis",
+   "evidence": "F40; measured axis"
+  },
+  {
+   "a": "fork_lower",
+   "b": "fork_upper",
+   "type": "prismatic (USD telescopic)",
+   "axis": "steer_axis direction",
+   "evidence": "photo"
+  },
+  {
+   "a": "front_wheel",
+   "b": "fork_lower",
+   "type": "revolute (axle in fork-foot clamps)",
+   "hardpoint": "front_axle",
+   "evidence": "measured"
+  },
+  {
+   "a": "swingarm",
+   "b": "frame",
+   "type": "revolute (pivot shaft through pivot plates + footrest brackets)",
+   "hardpoint": "swingarm_pivot",
+   "evidence": "F44/F73 + measured nut"
+  },
+  {
+   "a": "rear_wheel",
+   "b": "swingarm",
+   "type": "revolute (axle in adjuster slots)",
+   "hardpoint": "rear_axle",
+   "evidence": "measured"
+  },
+  {
+   "a": "rear_shock",
+   "b": "frame",
+   "type": "spherical/revolute eye in frame clevis",
+   "hardpoint": "shock_top",
+   "evidence": "photo + F58 box"
+  },
+  {
+   "a": "rear_shock",
+   "b": "swingarm",
+   "type": "revolute eye on swingarm lug",
+   "evidence": "F44 lug; position follows swingarm re-pose"
+  },
+  {
+   "a": "engine",
+   "b": "frame",
+   "type": "bolted (downtube boss, motor-mount links, rear-lower through bolt)",
+   "hardpoint": "downtube_boss, engine_rear_lower_bolt",
+   "evidence": "F58/F64"
+  },
+  {
+   "a": "final_drive",
+   "b": "engine",
+   "type": "countershaft spline (front sprocket) + chain",
+   "hardpoint": "countershaft",
+   "evidence": "derived"
+  },
+  {
+   "a": "handlebar",
+   "b": "steering",
+   "type": "clamped in riser rings on rubber-damped risers",
+   "evidence": "F35"
+  },
+  {
+   "a": "rider_peg_L",
+   "b": "frame",
+   "type": "revolute (folding peg pin on footrest bracket)",
+   "evidence": "F73/F75"
+  },
+  {
+   "a": "gear_lever",
+   "b": "frame",
+   "type": "revolute (pedal pivot bolt) + linkage rod to gearbox shaft",
+   "hardpoint": "pedal_pivot",
+   "evidence": "F78/F79 (rod linkage not yet modelled)"
+  },
+  {
+   "a": "brake_pedal",
+   "b": "frame",
+   "type": "revolute (pedal pivot bolt)",
+   "hardpoint": "pedal_pivot",
+   "evidence": "catalogue photos"
+  },
+  {
+   "a": "side_stand",
+   "b": "frame",
+   "type": "revolute (stand pivot bolt) + return spring",
+   "hardpoint": "side_stand_pivot",
+   "evidence": "F65"
+  }
+ ]
+}

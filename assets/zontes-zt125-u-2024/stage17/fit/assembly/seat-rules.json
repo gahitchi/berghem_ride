@@ -1,0 +1,23 @@
+{
+ "note": "Which floating parts may be seated onto their surface, and the largest move allowed. Anything else stays floating and is reported.",
+ "rules": [
+  {
+   "regex": "^(Perch pinch|Amber fork reflector)",
+   "max_mm": 22,
+   "why": "perch pinch screws left at the Stage 16 cockpit position (perch moved, screws not); fork reflectors sit 7 mm proud of their mount"
+  },
+  {
+   "regex": "( head| washer| nut|[Ss]crew|[Bb]olt|[Ff]ixing)(\\.\\d+)?$",
+   "max_mm": 10
+  },
+  {
+   "regex": "(dimple|relief pocket|exhaust shadow|inner exhaust passage|[Rr]eflective mirror face|reflector flute|lens guide|projector optic|Reflector mount|Amber fork reflector|Mudguard pierced side stay|boss surround|LED die|Position light guide)",
+   "max_mm": 6
+  }
+ ],
+ "never": [
+  "^Number plate holder",
+  "^Blank plate$",
+  "^Rear indicator bridge$"
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "note": "Hidden-geometry clearance for movement. Steering lock PROVISIONAL 35 deg (no published figure); fork travel PROVISIONAL 120 mm.",
+ "cuts": [
+  {
+   "label": "steering lock 35 deg: fork tubes + lower clamp sweep",
+   "evidence": "tubes must clear bodywork to the lock stop; cut regions are inner returns behind the fork legs (not photo-visible)",
+   "targets": [
+    "Painted knee and tank cover left",
+    "Painted knee and tank cover right"
+   ],
+   "cutters": [
+    {
+     "type": "sweep",
+     "frame": "BR_STEERING",
+     "axis": "z",
+     "point": [
+      0.091,
+      -1.063,
+      0.908
+     ],
+     "r": 0.031,
+     "lock_deg": 35,
+     "h": [
+      -0.25,
+      0.25
+     ]
+    },
+    {
+     "type": "sweep",
+     "frame": "BR_STEERING",
+     "axis": "z",
+     "point": [
+      -0.091,
+      -1.063,
+      0.908
+     ],
+     "r": 0.031,
+     "lock_deg": 35,
+     "h": [
+      -0.25,
+      0.25
+     ]
+    },
+    {
+     "type": "disc",
+     "frame": "BR_STEERING",
+     "axis": "z",
+     "radius": 0.13,
+     "h": [
+      0.01,
+      0.065
+     ]
+    }
+   ]
+  },
+  {
+   "label": "fork travel 120 mm: outer tube sweep through the mudguard rear flange",
+   "evidence": "USD outer tubes descend over the sliders; mudguard flange must stay clear; tube axis from the fork cap centre (+-.091,-1.063,.9085) along the steer direction",
+   "targets": [
+    "Rear splash tongue flange left",
+    "Rear splash tongue flange right"
+   ],
+   "cutters": [
+    {
+     "type": "cyl",
+     "p0": [
+      0.091,
+      -1.183,
+      0.649
+     ],
+     "dir": [
+      0,
+      -0.417,
+      -0.909
+     ],
+     "len": 0.3,
+     "r": 0.029
+    },
+    {
+     "type": "cyl",
+     "p0": [
+      -0.091,
+      -1.183,
+      0.649
+     ],
+     "dir": [
+      0,
+      -0.417,
+      -0.909
+     ],
+     "len": 0.3,
+     "r": 0.029
+    }
+   ]
+  }
+ ]
+}

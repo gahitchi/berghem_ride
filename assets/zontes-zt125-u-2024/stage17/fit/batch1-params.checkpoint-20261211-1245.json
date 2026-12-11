@@ -1,0 +1,289 @@
+{
+ "evidence": "deficit tables (source/deficit-table.py) on Valencia fit views 1,2,19,20,21,37,38; stage16/fit/fork-centreline.json",
+ "steering": {
+  "dy": 0.0,
+  "dz": 0.0,
+  "rake_delta_deg": 4.2,
+  "pivot": [
+   0,
+   -1.32,
+   0.344
+  ],
+  "keep_roots": [
+   "BR_FRONT_WHEEL",
+   "BR_LIGHTS",
+   "BR_MIRRORS",
+   "BR_INSTRUMENTS",
+   "BR_LEFT_GRIP",
+   "BR_RIGHT_GRIP"
+  ],
+  "keep_prefixes": [
+   "Axle clamp",
+   "Front axle",
+   "Front caliper",
+   "Front brake hose",
+   "Front mudguard",
+   "Mudguard",
+   "Back mudguard",
+   "Rear splash tongue",
+   "Tapered handlebar",
+   "Handlebar riser",
+   "Bar clamp",
+   "Bar end weight",
+   "BR_LEFT_GRIP",
+   "BR_RIGHT_GRIP",
+   "Clutch grip",
+   "Clutch lever",
+   "Front brake lever",
+   "Twist grip",
+   "Lever",
+   "Switchgear",
+   "Switch push button",
+   "Reservoir",
+   "Mirror clamp boss",
+   "Adjustable mirror locknut",
+   "BR_MIRRORS",
+   "Cockpit harness",
+   "BR_INSTRUMENTS"
+  ],
+  "note": "Rake +4.2 deg about (y -1.32, z .344): LSQ line through lower sliders 0 mm (EICMA rim frame, clean minimum, fit/fork-scan-eicma-rims.json), upper tubes +30 mm at z .65 (Valencia front silhouette; EICMA upper scan aliased at -20/+30 mm = tube width), +40 mm at z .94 (stage16 fork-centreline). Rake 20.5 -> 24.7 deg."
+ },
+ "lifts": [
+  {
+   "object": "Rider saddle foam",
+   "y": [
+    -0.62,
+    -0.55,
+    -0.5,
+    -0.4,
+    -0.3,
+    -0.23
+   ],
+   "dz": [
+    0.003,
+    0.006,
+    0.005,
+    0.002,
+    0.002,
+    0.0015
+   ],
+   "z0": 0.74,
+   "z1": 0.8
+  },
+  {
+   "object": "Raised passenger cushion",
+   "y": [
+    -0.24,
+    -0.12,
+    -0.06,
+    -0.01,
+    0.02,
+    0.055
+   ],
+   "dz": [
+    0.002,
+    0.003,
+    0.004,
+    0.008,
+    0.009,
+    0.006
+   ],
+   "z0": 0.9,
+   "z1": 0.955
+  },
+  {
+   "object": "Number plate carrier spar",
+   "y": [
+    0.1,
+    0.17,
+    0.26
+   ],
+   "dz": [
+    0.0,
+    0.006,
+    0.013
+   ],
+   "z0": 0.7,
+   "z1": 0.71
+  },
+  {
+   "object": "Number plate carrier spar.001",
+   "y": [
+    0.1,
+    0.17,
+    0.26
+   ],
+   "dz": [
+    0.0,
+    0.006,
+    0.013
+   ],
+   "z0": 0.7,
+   "z1": 0.71
+  }
+ ],
+ "rotations": [
+  {
+   "label": "cockpit to evidence (S16 + 22 mm rearward): Valencia front silhouette; no lift (front-view excess above bars = cable loops, side-view switchgear S16 within 5 mm)",
+   "objects": [
+    "Tapered handlebar",
+    "Handlebar riser",
+    "Bar clamp",
+    "Bar end weight",
+    "BR_LEFT_GRIP",
+    "BR_RIGHT_GRIP",
+    "Clutch grip",
+    "Clutch lever",
+    "Front brake lever",
+    "Twist grip",
+    "Lever",
+    "Switchgear",
+    "Switch push button",
+    "Reservoir",
+    "Mirror clamp boss",
+    "Adjustable mirror locknut",
+    "BR_MIRRORS",
+    "Cockpit harness",
+    "BR_INSTRUMENTS"
+   ],
+   "translate": [
+    0,
+    0.022,
+    0
+   ]
+  },
+  {
+   "label": "LCD: net -5 mm height (front views S16 top 5 mm high), 10 mm forward of cockpit shift (side top: photo has LCD at y -1.125)",
+   "objects": [
+    "BR_INSTRUMENTS"
+   ],
+   "translate": [
+    0,
+    -0.01,
+    -0.005
+   ]
+  },
+  {
+   "label": "mirror heads forward L (yaw on boss)",
+   "objects": [
+    "Mirror adjuster L"
+   ],
+   "axis": "Z",
+   "angle_deg": -6.5,
+   "pivot_object": "Mirror clamp boss left"
+  },
+  {
+   "label": "mirror heads forward R (yaw on boss)",
+   "objects": [
+    "Mirror adjuster R"
+   ],
+   "axis": "Z",
+   "angle_deg": 6.5,
+   "pivot_object": "Mirror clamp boss right"
+  },
+  {
+   "label": "plate end group up",
+   "objects": [
+    "Rear indicator",
+    "Plate illuminator",
+    "Rear red reflector",
+    "Registration plate",
+    "Blank plate"
+   ],
+   "translate": [
+    0,
+    0,
+    0.012
+   ]
+  },
+  {
+   "label": "plate upright",
+   "objects": [
+    "Registration plate",
+    "Blank plate",
+    "Rear red reflector"
+   ],
+   "angle_deg": 5.5,
+   "pivot": [
+    0,
+    0.335,
+    0.6
+   ]
+  }
+ ],
+ "lateral": [
+  {
+   "label": "tank shroud wings (end-on views 28-31, 9, 10, 12: +20..24 mm/side at z .775)",
+   "band": 0.06,
+   "objects": [
+    "Painted knee and tank cover",
+    "Black shoulder trim",
+    "Tank shoulder forward reveal",
+    "Tank shroud underside",
+    "Tank shroud front return",
+    "Black radiator duct and badge",
+    "Upper radiator cowl rim",
+    "Lower radiator blade",
+    "Fairing fixing",
+    "Radiator frame fastener"
+   ],
+   "z": [
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.775,
+    0.8,
+    0.825,
+    0.85,
+    0.875,
+    0.9
+   ],
+   "dx": [
+    0,
+    0.003,
+    0.004,
+    0.008,
+    0.007,
+    0.006,
+    0.007,
+    0.02,
+    0.033,
+    0.031,
+    0.026,
+    0.012,
+    0.004,
+    0
+   ],
+   "note": "iteration 2: iteration 1 (peak 21 mm) closed 22->14 mm; field scaled up at z .75-.85"
+  },
+  {
+   "label": "belly pan bottom (front views: -22 mm/side at z .225)",
+   "band": 0.05,
+   "objects": [
+    "Belly pan side",
+    "Belly front moulding crease",
+    "Cowl forward bevel",
+    "Cowl recessed inner flank",
+    "Belly inlet horizontal louvre",
+    "Under-engine grille backing"
+   ],
+   "z": [
+    0.19,
+    0.225,
+    0.25,
+    0.3
+   ],
+   "dx": [
+    -0.02,
+    -0.02,
+    -0.012,
+    0
+   ]
+  }
+ ]
+}

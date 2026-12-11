@@ -1,0 +1,537 @@
+{
+ "frame": "world: +X left, -Y forward, +Z up, metres; rear axle (0,0,.3069)",
+ "confidence_scale": "measured (calibrated photos/SfM) > derived (OEM diagram calibrated on measured hardpoints) > provisional (topology from OEM diagram, position assumed) > placeholder",
+ "points": {
+  "steer_axis": {
+   "p0": [
+    0,
+    -1.136,
+    0.7326
+   ],
+   "dir": [
+    0,
+    0.417,
+    0.909
+   ],
+   "kind": "axis",
+   "confidence": "derived",
+   "evidence": "Stage 17 b1 fork decision: lower sliders measured (EICMA SfM), rake +4.2 deg about (y -1.32, z .344); rake ~24.6 deg provisional"
+  },
+  "head_tube": {
+   "s": [
+    0.0272,
+    0.2244
+   ],
+   "od": 0.054,
+   "kind": "segment on steer_axis",
+   "confidence": "derived",
+   "evidence": "F58 calibrated (rms 0.62 px, 1.33 mm/px); OD from image width 41 px"
+  },
+  "swingarm_pivot": {
+   "p": [
+    0,
+    -0.571,
+    0.389
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "kind": "axis",
+   "confidence": "measured",
+   "evidence": "pivot-shaft nut on the footrest bracket (OEM F73; shaft through bracket per F44) picked in Valencia views 19 (L) and 1 (R) at x=+-.159: (-.5705,.3886)/(-.5718,.3893); upper/lower bracket bolts (-.572,.425)/(-.573,.358). Supersedes Stage 16 (-.563,.414)."
+  },
+  "pivot_plate_outer_x": {
+   "value": 0.129,
+   "confidence": "derived",
+   "evidence": "swingarm sleeve boss |x| .112 + plate; frame pivot washers at |x| .129"
+  },
+  "rear_axle": {
+   "p": [
+    0,
+    0,
+    0.3069
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "confidence": "measured"
+  },
+  "front_axle": {
+   "p": [
+    0,
+    -1.355,
+    0.2929
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "confidence": "measured"
+  },
+  "shock_top": {
+   "p": [
+    0,
+    -0.49,
+    0.664
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "confidence": "derived",
+   "evidence": "Stage 16 BR_REAR_SHOCK frame"
+  },
+  "backbone": {
+   "pts": [
+    [
+     0,
+     -1.065,
+     0.887
+    ],
+    [
+     0,
+     -0.9431,
+     0.8596
+    ],
+    [
+     0,
+     -0.8301,
+     0.8179
+    ],
+    [
+     0,
+     -0.7548,
+     0.7901
+    ],
+    [
+     0,
+     -0.6794,
+     0.758
+    ],
+    [
+     0,
+     -0.61,
+     0.752
+    ]
+   ],
+   "od": 0.046,
+   "confidence": "derived",
+   "evidence": "F58 centreline picks (ray x=0); OD 39 px"
+  },
+  "downtube": {
+   "pts": [
+    [
+     0,
+     -1.108,
+     0.792
+    ],
+    [
+     0,
+     -1.0204,
+     0.6986
+    ],
+    [
+     0,
+     -0.9827,
+     0.5943
+    ],
+    [
+     0,
+     -0.9526,
+     0.528
+    ],
+    [
+     0,
+     -0.9224,
+     0.4747
+    ]
+   ],
+   "od": 0.042,
+   "confidence": "derived",
+   "evidence": "F58 centreline picks"
+  },
+  "downtube_boss": {
+   "p": [
+    0,
+    -0.9224,
+    0.4747
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "len": 0.07,
+   "od": 0.032,
+   "confidence": "derived",
+   "evidence": "F58 lateral boss at downtube foot = front engine mount (F64 plates)"
+  },
+  "junction_box": {
+   "centre": [
+    0,
+    -0.565,
+    0.745
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.046
+   ],
+   "confidence": "derived",
+   "evidence": "F58 box top centre (0,-.544,.769)"
+  },
+  "box_studs": {
+   "p": [
+    0.0395,
+    -0.5447,
+    0.769
+   ],
+   "mirror": true,
+   "confidence": "derived",
+   "evidence": "F58 pair, resid 0.75 px"
+  },
+  "lower_rail": {
+   "pts": [
+    [
+     0.04,
+     -0.9552,
+     0.7557
+    ],
+    [
+     0.085,
+     -0.8404,
+     0.804
+    ],
+    [
+     0.1,
+     -0.7708,
+     0.7736
+    ],
+    [
+     0.112,
+     -0.6887,
+     0.677
+    ],
+    [
+     0.122,
+     -0.582,
+     0.5124
+    ],
+    [
+     0.122,
+     -0.563,
+     0.414
+    ],
+    [
+     0.1363,
+     -0.5569,
+     0.3355
+    ]
+   ],
+   "od": 0.028,
+   "mirror": true,
+   "confidence": "provisional",
+   "evidence": "F58 near-side picks on assumed planes |x| .04-.122; pivot and cross-tube end calibrated"
+  },
+  "cross_tube": {
+   "p": [
+    0.1363,
+    -0.5569,
+    0.3355
+   ],
+   "mirror": true,
+   "od": 0.032,
+   "confidence": "derived",
+   "evidence": "F58 pair resid 0.06 px"
+  },
+  "engine_rear_lower_bolt": {
+   "p": [
+    0.07,
+    -0.6125,
+    0.3424
+   ],
+   "mirror": true,
+   "confidence": "derived",
+   "evidence": "F58 pair resid 0.12 px (through-bolt on cross-tube brackets)"
+  },
+  "gusset_yz": {
+   "poly": [
+    [
+     -1.118,
+     0.776
+    ],
+    [
+     -1.06,
+     0.905
+    ],
+    [
+     -0.95,
+     0.85
+    ],
+    [
+     -0.935,
+     0.76
+    ],
+    [
+     -0.97,
+     0.61
+    ],
+    [
+     -1.035,
+     0.66
+    ]
+   ],
+   "x": 0.029,
+   "t": 0.004,
+   "mirror": true,
+   "confidence": "provisional",
+   "evidence": "F58 gusset plates either side of head/downtube; outline approximate"
+  },
+  "rider_peg": {
+   "p": [
+    0.179,
+    -0.5159,
+    0.313
+   ],
+   "mirror_note": "R at y -0.504",
+   "confidence": "measured",
+   "evidence": "fit/rider-peg-search.json (Valencia 15 views, XOR -23.8%)"
+  },
+  "pedal_pivot": {
+   "p": [
+    0.149,
+    -0.5,
+    0.329
+   ],
+   "mirror": true,
+   "confidence": "placeholder",
+   "evidence": "Stage 16 Shifter L / Brake pedal R origins"
+  },
+  "side_stand_pivot": {
+   "p": [
+    0.117,
+    -0.531,
+    0.313
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "confidence": "placeholder",
+   "evidence": "Stage 16 Retracted side stand origin; F58/F65 bracket at L end of cross tube"
+  },
+  "countershaft": {
+   "p": [
+    0.084,
+    -0.656,
+    0.398
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "confidence": "derived",
+   "evidence": "centroid of the 4 sprocket-guard fixings (photo-fitted); chain lower run enters the guard there (view 19). +-15 mm"
+  }
+ },
+ "superseded": {
+  "2026-12-11 M2": {
+   "swingarm_pivot": {
+    "p": [
+     0,
+     -0.563,
+     0.414
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "kind": "axis",
+    "confidence": "measured",
+    "evidence": "Stage 16 swingarm calibration (Valencia side views)"
+   },
+   "backbone": {
+    "pts": [
+     [
+      0,
+      -1.065,
+      0.887
+     ],
+     [
+      0,
+      -0.9431,
+      0.8596
+     ],
+     [
+      0,
+      -0.8301,
+      0.8179
+     ],
+     [
+      0,
+      -0.7548,
+      0.7901
+     ],
+     [
+      0,
+      -0.6794,
+      0.758
+     ],
+     [
+      0,
+      -0.61,
+      0.752
+     ]
+    ],
+    "od": 0.046,
+    "confidence": "derived",
+    "evidence": "F58 centreline picks (ray x=0); OD 39 px"
+   },
+   "downtube": {
+    "pts": [
+     [
+      0,
+      -1.108,
+      0.792
+     ],
+     [
+      0,
+      -1.0204,
+      0.6986
+     ],
+     [
+      0,
+      -0.9827,
+      0.5943
+     ],
+     [
+      0,
+      -0.9526,
+      0.528
+     ],
+     [
+      0,
+      -0.9224,
+      0.4747
+     ]
+    ],
+    "od": 0.042,
+    "confidence": "derived",
+    "evidence": "F58 centreline picks"
+   },
+   "downtube_boss": {
+    "p": [
+     0,
+     -0.9224,
+     0.4747
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "len": 0.07,
+    "od": 0.032,
+    "confidence": "derived",
+    "evidence": "F58 lateral boss at downtube foot = front engine mount (F64 plates)"
+   },
+   "junction_box": {
+    "centre": [
+     0,
+     -0.565,
+     0.745
+    ],
+    "size": [
+     0.1,
+     0.1,
+     0.046
+    ],
+    "confidence": "derived",
+    "evidence": "F58 box top centre (0,-.544,.769)"
+   },
+   "box_studs": {
+    "p": [
+     0.0395,
+     -0.5447,
+     0.769
+    ],
+    "mirror": true,
+    "confidence": "derived",
+    "evidence": "F58 pair, resid 0.75 px"
+   },
+   "lower_rail": {
+    "pts": [
+     [
+      0.04,
+      -0.9552,
+      0.7557
+     ],
+     [
+      0.085,
+      -0.8404,
+      0.804
+     ],
+     [
+      0.1,
+      -0.7708,
+      0.7736
+     ],
+     [
+      0.112,
+      -0.6887,
+      0.677
+     ],
+     [
+      0.122,
+      -0.582,
+      0.5124
+     ],
+     [
+      0.122,
+      -0.563,
+      0.414
+     ],
+     [
+      0.1363,
+      -0.5569,
+      0.3355
+     ]
+    ],
+    "od": 0.028,
+    "mirror": true,
+    "confidence": "provisional",
+    "evidence": "F58 near-side picks on assumed planes |x| .04-.122; pivot and cross-tube end calibrated"
+   },
+   "cross_tube": {
+    "p": [
+     0.1363,
+     -0.5569,
+     0.3355
+    ],
+    "mirror": true,
+    "od": 0.032,
+    "confidence": "derived",
+    "evidence": "F58 pair resid 0.06 px"
+   },
+   "engine_rear_lower_bolt": {
+    "p": [
+     0.07,
+     -0.6125,
+     0.3424
+    ],
+    "mirror": true,
+    "confidence": "derived",
+    "evidence": "F58 pair resid 0.12 px (through-bolt on cross-tube brackets)"
+   }
+  }
+ }
+}

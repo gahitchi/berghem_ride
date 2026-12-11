@@ -1,0 +1,151 @@
+{
+ "note": "Kinematic checks. Requirements are PROVISIONAL plausibility bounds (no published ZT125-U steering lock / travel figures found yet); results are measured on the model.",
+ "tests": [
+  {
+   "name": "steering lock",
+   "kind": "rotate",
+   "frame": "BR_STEERING",
+   "axis": "z",
+   "move_roots": [
+    "BR_STEERING"
+   ],
+   "values": [
+    -45,
+    -40,
+    -37.5,
+    -35,
+    -32.5,
+    -30,
+    -27.5,
+    -25,
+    -20,
+    -15,
+    -10,
+    -5,
+    5,
+    10,
+    15,
+    20,
+    25,
+    27.5,
+    30,
+    32.5,
+    35,
+    37.5,
+    40,
+    45
+   ],
+   "exclude": [
+    "(?i)cable|hose|harness|loom|wire|brake-line|break-line|pickup lead"
+   ],
+   "ignore_pairs": [
+    [
+     "Steering stem|Forged triple clamp|Steering (lower|upper) bearing",
+     "Head tube"
+    ]
+   ],
+   "requirement": "free to +-35 deg (PROVISIONAL lock; typical road 125: 30-40 deg)",
+   "locate": true
+  },
+  {
+   "name": "fork travel",
+   "kind": "translate",
+   "frame": "BR_FORK_UPPER",
+   "axis": "z",
+   "move_roots": [
+    "BR_FORK_LOWER"
+   ],
+   "values": [
+    0.02,
+    0.04,
+    0.06,
+    0.08,
+    0.1,
+    0.12,
+    0.14
+   ],
+   "exclude": [
+    "(?i)cable|hose|harness|loom|wire|brake-line|break-line|pickup lead"
+   ],
+   "ignore_pairs": [
+    [
+     "Chromed fork slider|Axle clamp|slider",
+     "Upper fork barrel|fork seal|Fork seal|dust"
+    ],
+    [
+     "Chromed fork slider",
+     "Fork collar"
+    ]
+   ],
+   "requirement": "clear to 120 mm (PROVISIONAL travel)",
+   "locate": true
+  },
+  {
+   "name": "swingarm travel",
+   "kind": "rotate",
+   "frame": "BR_SWINGARM",
+   "axis": "z",
+   "move_roots": [
+    "BR_SWINGARM"
+   ],
+   "values": [
+    -6,
+    -4,
+    -2,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14
+   ],
+   "exclude": [
+    "(?i)cable|hose|harness|loom|wire|chain|Shock|Damper|spring seat|monoshock|Preload|Rear wheel harness"
+   ],
+   "requirement": "rear wheel / swingarm clear of frame, tail, exhaust and mudguard over the shock stroke",
+   "locate": true
+  }
+ ],
+ "shock": {
+  "swingarm_frame": "BR_SWINGARM",
+  "top_eye": [
+   0,
+   -0.49,
+   0.664
+  ],
+  "bottom_eye": [
+   0,
+   -0.3662,
+   0.3542
+  ],
+  "axle": [
+   0,
+   0,
+   0.3069
+  ],
+  "angles": [
+   -6,
+   -4,
+   -2,
+   0,
+   2,
+   4,
+   6,
+   8,
+   10,
+   12,
+   14
+  ],
+  "axis": "z"
+ },
+ "chain_line": {
+  "objects": [
+   "Countershaft pinion",
+   "Rear chainwheel",
+   "Roller chain barrels",
+   "Chain side plates"
+  ],
+  "tol_mm": 1.5
+ }
+}

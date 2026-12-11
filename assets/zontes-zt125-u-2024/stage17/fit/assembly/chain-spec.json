@@ -1,0 +1,6 @@
+{"note": "428 chain (pitch 12.7). Sprocket pitch diameters from model sprocket ODs: 14T PD 57.1 mm, 43T PD 173.9 mm (tooth counts PROVISIONAL). Front centre = countershaft hardpoint (derived), rear = rear axle after swingarm re-pose (pinned wheel: (0,.3069)).",
+ "front": [-0.656, 0.398], "rear": [0.0, 0.3069], "front_pd": 0.0571, "rear_pd": 0.1739, "x": 0.084,
+ "pitch": 0.0127, "roller_d": 0.0085, "inner_w": 0.0079, "plate_t": 0.0015, "plate_h": 0.0118, "pin_d": 0.0045,
+ "parent": "Final drive and chain",
+ "material_from": {"barrels": "Roller chain barrels", "plates": "Alternating roller chain side plates", "pins": "Roller chain pin ends"},
+ "delete": ["Roller chain barrels", "Alternating roller chain side plates", "Roller chain pin ends"]}

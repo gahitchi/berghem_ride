@@ -1,0 +1,6 @@
+{"image": "runtime/frames/show190/f005.jpg",
+ "source": "SJ5QgcSA2Ug 2160p section 03:10, +5 s",
+ "ellipses": {"rear": [[1268, 1482], [616, 624], 0], "front": [[3272, 1601], [836, 547], 8]},
+ "nuts": {"rear": [1225, 1545], "front": [3240, 1652]},
+ "arc": {"rear": [[70, 300]], "front": [[0, 245], [305, 360]]},
+ "f0": 3000, "band": 24}

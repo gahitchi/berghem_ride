@@ -1,0 +1,1842 @@
+{
+ "created": "2026-12-11",
+ "candidate": "stage17/runtime/work/m12.blend (build: source/structural.sh m12)",
+ "baseline": "b5 (pre-directive Stage 17 candidate)",
+ "tools": [
+  "source/contact-graph.py",
+  "source/assembly-validate.py",
+  "source/seat-parts.py",
+  "source/motion-check.py",
+  "source/assembly-graph.py",
+  "source/valencia-diff.py"
+ ],
+ "structural": {
+  "objects": 842,
+  "anchored": 842,
+  "floating_critical": 0,
+  "floating_major": 0,
+  "floating_minor": 0,
+  "exempt": 0,
+  "islands": 0,
+  "unexpected_intersections": 274,
+  "joints_failed": 0,
+  "symmetry_deviations": 17,
+  "unassigned": 0,
+  "structural_pass": true
+ },
+ "joints": [
+  {
+   "joint": "steering head",
+   "angle_deg": 0.02,
+   "offset_mm": 0.0,
+   "ok": true,
+   "severity": null
+  },
+  {
+   "joint": "swingarm pivot",
+   "angle_deg": 0.0,
+   "offset_mm": 0.0,
+   "ok": true,
+   "severity": null
+  },
+  {
+   "joint": "rear axle",
+   "angle_deg": 0.0,
+   "offset_mm": 0.0,
+   "ok": true,
+   "severity": null
+  },
+  {
+   "joint": "front axle",
+   "angle_deg": 0.0,
+   "offset_mm": 0.0,
+   "ok": true,
+   "severity": null
+  },
+  {
+   "joint": "shock top eye",
+   "angle_deg": 0.0,
+   "offset_mm": 0.0,
+   "ok": true,
+   "severity": null
+  }
+ ],
+ "symmetry_deviations": [
+  {
+   "left": "Rear splash guard side flare L",
+   "right": "Rear splash guard side flare R",
+   "bbox_dev_mm": 52.0
+  },
+  {
+   "left": "Cast box swingarm L",
+   "right": "Cast box swingarm R",
+   "bbox_dev_mm": 50.7
+  },
+  {
+   "left": "Cast passenger hanger with window L",
+   "right": "Cast passenger hanger with window R",
+   "bbox_dev_mm": 18.5
+  },
+  {
+   "left": "Passenger cast folding platform L",
+   "right": "Passenger cast folding platform R",
+   "bbox_dev_mm": 16.8
+  },
+  {
+   "left": "Passenger pad tread L",
+   "right": "Passenger pad tread R",
+   "bbox_dev_mm": 16.8
+  },
+  {
+   "left": "Passenger pad tread L.001",
+   "right": "Passenger pad tread R.001",
+   "bbox_dev_mm": 16.8
+  },
+  {
+   "left": "Passenger pad tread L.002",
+   "right": "Passenger pad tread R.002",
+   "bbox_dev_mm": 16.8
+  },
+  {
+   "left": "Passenger pad tread L.003",
+   "right": "Passenger pad tread R.003",
+   "bbox_dev_mm": 16.8
+  },
+  {
+   "left": "Passenger pad tread L.004",
+   "right": "Passenger pad tread R.004",
+   "bbox_dev_mm": 16.8
+  },
+  {
+   "left": "Passenger rubber foot pad L",
+   "right": "Passenger rubber foot pad R",
+   "bbox_dev_mm": 16.8
+  },
+  {
+   "left": "Rider cast folding platform L",
+   "right": "Rider cast folding platform R",
+   "bbox_dev_mm": 11.9
+  },
+  {
+   "left": "Rider pad tread L",
+   "right": "Rider pad tread R",
+   "bbox_dev_mm": 11.9
+  },
+  {
+   "left": "Rider pad tread L.001",
+   "right": "Rider pad tread R.001",
+   "bbox_dev_mm": 11.9
+  },
+  {
+   "left": "Rider pad tread L.002",
+   "right": "Rider pad tread R.002",
+   "bbox_dev_mm": 11.9
+  },
+  {
+   "left": "Rider pad tread L.003",
+   "right": "Rider pad tread R.003",
+   "bbox_dev_mm": 11.9
+  },
+  {
+   "left": "Rider pad tread L.004",
+   "right": "Rider pad tread R.004",
+   "bbox_dev_mm": 11.9
+  },
+  {
+   "left": "Rider rubber foot pad L",
+   "right": "Rider rubber foot pad R",
+   "bbox_dev_mm": 11.9
+  }
+ ],
+ "unexpected_intersections_top": [
+  {
+   "a": "Rear chainwheel",
+   "b": "Roller chain barrels",
+   "asm": [
+    "rear_wheel",
+    "final_drive"
+   ],
+   "tri_pairs": 536
+  },
+  {
+   "a": "Cast box swingarm L",
+   "b": "Chain side plates",
+   "asm": [
+    "swingarm",
+    "final_drive"
+   ],
+   "tri_pairs": 286
+  },
+  {
+   "a": "Tail painted side panel left",
+   "b": "Tail rear valance left",
+   "asm": [
+    "bodywork",
+    "tail_and_plate"
+   ],
+   "tri_pairs": 173
+  },
+  {
+   "a": "Tail painted side panel right",
+   "b": "Tail rear valance right",
+   "asm": [
+    "bodywork",
+    "tail_and_plate"
+   ],
+   "tri_pairs": 173
+  },
+  {
+   "a": "Exhaust primary",
+   "b": "Under-engine grille backing",
+   "asm": [
+    "exhaust",
+    "bodywork"
+   ],
+   "tri_pairs": 170
+  },
+  {
+   "a": "Painted knee and tank cover left",
+   "b": "Rider saddle foam",
+   "asm": [
+    "bodywork",
+    "rider_seat"
+   ],
+   "tri_pairs": 154
+  },
+  {
+   "a": "Painted knee and tank cover right",
+   "b": "Rider saddle foam",
+   "asm": [
+    "bodywork",
+    "rider_seat"
+   ],
+   "tri_pairs": 154
+  },
+  {
+   "a": "Tail lower moulded return left",
+   "b": "Tail rear valance left",
+   "asm": [
+    "bodywork",
+    "tail_and_plate"
+   ],
+   "tri_pairs": 146
+  },
+  {
+   "a": "Tail lower moulded return right",
+   "b": "Tail rear valance right",
+   "asm": [
+    "bodywork",
+    "tail_and_plate"
+   ],
+   "tri_pairs": 146
+  },
+  {
+   "a": "Rear caliper bridge",
+   "b": "Rear drilled friction band",
+   "asm": [
+    "swingarm",
+    "rear_wheel"
+   ],
+   "tri_pairs": 120
+  },
+  {
+   "a": "Rider saddle foam",
+   "b": "Subframe upper hoop L",
+   "asm": [
+    "rider_seat",
+    "frame"
+   ],
+   "tri_pairs": 118
+  },
+  {
+   "a": "Rider saddle foam",
+   "b": "Subframe upper hoop R",
+   "asm": [
+    "rider_seat",
+    "frame"
+   ],
+   "tri_pairs": 118
+  },
+  {
+   "a": "Front engine hanger pierced web",
+   "b": "Under-engine grille backing",
+   "asm": [
+    "frame",
+    "bodywork"
+   ],
+   "tri_pairs": 112
+  },
+  {
+   "a": "Cast box swingarm L",
+   "b": "Roller chain barrels",
+   "asm": [
+    "swingarm",
+    "final_drive"
+   ],
+   "tri_pairs": 104
+  },
+  {
+   "a": "Cast box swingarm R",
+   "b": "Rear drilled friction band",
+   "asm": [
+    "swingarm",
+    "rear_wheel"
+   ],
+   "tri_pairs": 104
+  },
+  {
+   "a": "Subframe upper hoop L",
+   "b": "Tail painted side panel left",
+   "asm": [
+    "frame",
+    "bodywork"
+   ],
+   "tri_pairs": 104
+  },
+  {
+   "a": "Subframe upper hoop R",
+   "b": "Tail painted side panel right",
+   "asm": [
+    "frame",
+    "bodywork"
+   ],
+   "tri_pairs": 104
+  },
+  {
+   "a": "Airbox and battery cover",
+   "b": "Rider saddle foam",
+   "asm": [
+    "airbox_battery",
+    "rider_seat"
+   ],
+   "tri_pairs": 99
+  },
+  {
+   "a": "Seat rail diagonal L",
+   "b": "Underseat side cover left",
+   "asm": [
+    "frame",
+    "bodywork"
+   ],
+   "tri_pairs": 98
+  },
+  {
+   "a": "Seat rail diagonal R",
+   "b": "Underseat side cover right",
+   "asm": [
+    "frame",
+    "bodywork"
+   ],
+   "tri_pairs": 98
+  },
+  {
+   "a": "Seat rail diagonal L",
+   "b": "Upper inset badge plate left",
+   "asm": [
+    "frame",
+    "bodywork"
+   ],
+   "tri_pairs": 96
+  },
+  {
+   "a": "Seat rail diagonal R",
+   "b": "Upper inset badge plate right",
+   "asm": [
+    "frame",
+    "bodywork"
+   ],
+   "tri_pairs": 96
+  },
+  {
+   "a": "Front caliper bridge",
+   "b": "Front drilled friction band",
+   "asm": [
+    "fork_lower",
+    "front_wheel"
+   ],
+   "tri_pairs": 92
+  },
+  {
+   "a": "Cast box swingarm L",
+   "b": "Rear directional tyre",
+   "asm": [
+    "swingarm",
+    "rear_wheel"
+   ],
+   "tri_pairs": 87
+  },
+  {
+   "a": "Cast box swingarm L",
+   "b": "Roller chain pin ends",
+   "asm": [
+    "swingarm",
+    "final_drive"
+   ],
+   "tri_pairs": 86
+  },
+  {
+   "a": "Roller chain pin ends",
+   "b": "Transmission reduction case",
+   "asm": [
+    "final_drive",
+    "engine"
+   ],
+   "tri_pairs": 86
+  },
+  {
+   "a": "Chain guard top",
+   "b": "Chain side plates",
+   "asm": [
+    "swingarm",
+    "final_drive"
+   ],
+   "tri_pairs": 82
+  },
+  {
+   "a": "Subframe upper hoop L",
+   "b": "Tail rear valance left",
+   "asm": [
+    "frame",
+    "tail_and_plate"
+   ],
+   "tri_pairs": 80
+  },
+  {
+   "a": "Subframe upper hoop R",
+   "b": "Tail rear valance right",
+   "asm": [
+    "frame",
+    "tail_and_plate"
+   ],
+   "tri_pairs": 80
+  },
+  {
+   "a": "Front caliper piston -1",
+   "b": "Front drilled friction band",
+   "asm": [
+    "fork_lower",
+    "front_wheel"
+   ],
+   "tri_pairs": 76
+  },
+  {
+   "a": "Coolant hose",
+   "b": "Cowl recessed inner flank right",
+   "asm": [
+    "cooling",
+    "bodywork"
+   ],
+   "tri_pairs": 74
+  },
+  {
+   "a": "Coolant hose.001",
+   "b": "Cowl recessed inner flank left",
+   "asm": [
+    "cooling",
+    "bodywork"
+   ],
+   "tri_pairs": 74
+  },
+  {
+   "a": "Chromed fork slider L",
+   "b": "Fork dust lip L",
+   "asm": [
+    "fork_lower",
+    "fork_upper"
+   ],
+   "tri_pairs": 72
+  },
+  {
+   "a": "Chromed fork slider R",
+   "b": "Fork dust lip R",
+   "asm": [
+    "fork_lower",
+    "fork_upper"
+   ],
+   "tri_pairs": 72
+  },
+  {
+   "a": "Axle clamp R",
+   "b": "Front ABS pulse ring 60",
+   "asm": [
+    "fork_lower",
+    "front_wheel"
+   ],
+   "tri_pairs": 68
+  },
+  {
+   "a": "Cast box swingarm R",
+   "b": "Rear ABS pulse ring 60",
+   "asm": [
+    "swingarm",
+    "rear_wheel"
+   ],
+   "tri_pairs": 68
+  },
+  {
+   "a": "Seat rail diagonal L",
+   "b": "Tail painted side panel left",
+   "asm": [
+    "frame",
+    "bodywork"
+   ],
+   "tri_pairs": 67
+  },
+  {
+   "a": "Seat rail diagonal R",
+   "b": "Tail painted side panel right",
+   "asm": [
+    "frame",
+    "bodywork"
+   ],
+   "tri_pairs": 67
+  },
+  {
+   "a": "Front caliper piston 1",
+   "b": "Front drilled friction band",
+   "asm": [
+    "fork_lower",
+    "front_wheel"
+   ],
+   "tri_pairs": 66
+  },
+  {
+   "a": "Rear caliper piston 1",
+   "b": "Rear drilled friction band",
+   "asm": [
+    "swingarm",
+    "rear_wheel"
+   ],
+   "tri_pairs": 66
+  },
+  {
+   "a": "Rider saddle foam",
+   "b": "Underseat bridge rail",
+   "asm": [
+    "rider_seat",
+    "chassis_misc"
+   ],
+   "tri_pairs": 65
+  },
+  {
+   "a": "Rider saddle foam",
+   "b": "Underseat bridge rail.001",
+   "asm": [
+    "rider_seat",
+    "chassis_misc"
+   ],
+   "tri_pairs": 65
+  },
+  {
+   "a": "Rear caliper piston -1",
+   "b": "Rear drilled friction band",
+   "asm": [
+    "swingarm",
+    "rear_wheel"
+   ],
+   "tri_pairs": 64
+  },
+  {
+   "a": "Chain side plates",
+   "b": "Crankcase split casting",
+   "asm": [
+    "final_drive",
+    "engine"
+   ],
+   "tri_pairs": 63
+  },
+  {
+   "a": "Down tube",
+   "b": "Radiator core",
+   "asm": [
+    "frame",
+    "cooling"
+   ],
+   "tri_pairs": 62
+  },
+  {
+   "a": "Front brake hose",
+   "b": "Side moulding cover right",
+   "asm": [
+    "fork_lower",
+    "headlight"
+   ],
+   "tri_pairs": 60
+  },
+  {
+   "a": "Painted knee and tank cover left",
+   "b": "Subframe upper hoop L",
+   "asm": [
+    "bodywork",
+    "frame"
+   ],
+   "tri_pairs": 58
+  },
+  {
+   "a": "Painted knee and tank cover right",
+   "b": "Subframe upper hoop R",
+   "asm": [
+    "bodywork",
+    "frame"
+   ],
+   "tri_pairs": 58
+  },
+  {
+   "a": "Rider saddle foam",
+   "b": "Seat rail diagonal L",
+   "asm": [
+    "rider_seat",
+    "frame"
+   ],
+   "tri_pairs": 56
+  },
+  {
+   "a": "Rider saddle foam",
+   "b": "Seat rail diagonal R",
+   "asm": [
+    "rider_seat",
+    "frame"
+   ],
+   "tri_pairs": 56
+  },
+  {
+   "a": "Cast box swingarm R",
+   "b": "Rear directional tyre",
+   "asm": [
+    "swingarm",
+    "rear_wheel"
+   ],
+   "tri_pairs": 54
+  },
+  {
+   "a": "Chain side plates",
+   "b": "Rear wheel hugger",
+   "asm": [
+    "final_drive",
+    "swingarm"
+   ],
+   "tri_pairs": 54
+  },
+  {
+   "a": "Front caliper stay 1",
+   "b": "Front casting brake boss 2",
+   "asm": [
+    "fork_lower",
+    "front_wheel"
+   ],
+   "tri_pairs": 54
+  },
+  {
+   "a": "Junction box",
+   "b": "Rider saddle foam",
+   "asm": [
+    "frame",
+    "rider_seat"
+   ],
+   "tri_pairs": 54
+  },
+  {
+   "a": "Seat rail diagonal L",
+   "b": "Tail rear valance left",
+   "asm": [
+    "frame",
+    "tail_and_plate"
+   ],
+   "tri_pairs": 54
+  },
+  {
+   "a": "Seat rail diagonal R",
+   "b": "Tail rear valance right",
+   "asm": [
+    "frame",
+    "tail_and_plate"
+   ],
+   "tri_pairs": 54
+  },
+  {
+   "a": "Front caliper stay 1",
+   "b": "Front five-arm carrier.002",
+   "asm": [
+    "fork_lower",
+    "front_wheel"
+   ],
+   "tri_pairs": 53
+  },
+  {
+   "a": "Coolant hose",
+   "b": "Under-engine grille backing",
+   "asm": [
+    "cooling",
+    "bodywork"
+   ],
+   "tri_pairs": 52
+  },
+  {
+   "a": "Coolant hose.001",
+   "b": "Under-engine grille backing",
+   "asm": [
+    "cooling",
+    "bodywork"
+   ],
+   "tri_pairs": 52
+  },
+  {
+   "a": "Airbox and battery cover",
+   "b": "Rear monoshock spring",
+   "asm": [
+    "airbox_battery",
+    "rear_shock"
+   ],
+   "tri_pairs": 50
+  }
+ ],
+ "motion": {
+  "steering lock": {
+   "free_range": {
+    "+": 37.5,
+    "-": -37.5
+   },
+   "requirement": "free to +-35 deg (PROVISIONAL lock; typical road 125: 30-40 deg)",
+   "excluded": [
+    "(?i)cable|hose|harness|loom|wire|brake-line|break-line|pickup lead"
+   ]
+  },
+  "fork travel": {
+   "free_range": {
+    "+": 0.08,
+    "-": 0.0
+   },
+   "requirement": "clear to 120 mm (PROVISIONAL travel)",
+   "excluded": [
+    "(?i)cable|hose|harness|loom|wire|brake-line|break-line|pickup lead"
+   ]
+  },
+  "swingarm travel": {
+   "free_range": {
+    "+": 12,
+    "-": -6
+   },
+   "requirement": "rear wheel / swingarm clear of frame, tail, exhaust and mudguard over the shock stroke",
+   "excluded": [
+    "(?i)cable|hose|harness|loom|wire|chain|Shock|Damper|spring seat|monoshock|Preload|Rear wheel harness"
+   ]
+  }
+ },
+ "shock": {
+  "rest_eye_to_eye_mm": 333.6,
+  "sweep": [
+   {
+    "deg": -6,
+    "axle_dz_mm": -59.2,
+    "eye_to_eye_mm": 351.8,
+    "stroke_mm": -18.2
+   },
+   {
+    "deg": -4,
+    "axle_dz_mm": -39.6,
+    "eye_to_eye_mm": 345.8,
+    "stroke_mm": -12.2
+   },
+   {
+    "deg": -2,
+    "axle_dz_mm": -19.9,
+    "eye_to_eye_mm": 339.8,
+    "stroke_mm": -6.1
+   },
+   {
+    "deg": 0,
+    "axle_dz_mm": 0.0,
+    "eye_to_eye_mm": 333.6,
+    "stroke_mm": 0.0
+   },
+   {
+    "deg": 2,
+    "axle_dz_mm": 20.0,
+    "eye_to_eye_mm": 327.4,
+    "stroke_mm": 6.2
+   },
+   {
+    "deg": 4,
+    "axle_dz_mm": 40.0,
+    "eye_to_eye_mm": 321.1,
+    "stroke_mm": 12.6
+   },
+   {
+    "deg": 6,
+    "axle_dz_mm": 60.1,
+    "eye_to_eye_mm": 314.7,
+    "stroke_mm": 19.0
+   },
+   {
+    "deg": 8,
+    "axle_dz_mm": 80.3,
+    "eye_to_eye_mm": 308.2,
+    "stroke_mm": 25.4
+   },
+   {
+    "deg": 10,
+    "axle_dz_mm": 100.4,
+    "eye_to_eye_mm": 301.6,
+    "stroke_mm": 32.0
+   },
+   {
+    "deg": 12,
+    "axle_dz_mm": 120.5,
+    "eye_to_eye_mm": 295.0,
+    "stroke_mm": 38.6
+   },
+   {
+    "deg": 14,
+    "axle_dz_mm": 140.6,
+    "eye_to_eye_mm": 288.3,
+    "stroke_mm": 45.3
+   }
+  ]
+ },
+ "chain_line": {
+  "mid_x_m": {
+   "Countershaft pinion": 0.08399999886751175,
+   "Rear chainwheel": 0.08400006592273712,
+   "Roller chain barrels": 0.08399999886751175,
+   "Chain side plates": 0.08399999886751175
+  },
+  "spread_mm": 0.0,
+  "tol_mm": 1.5,
+  "ok": true
+ },
+ "seat_moves": {
+  "moved": [
+   {
+    "group": "Alternator cap dimple",
+    "members": [
+     "Alternator cap dimple"
+    ],
+    "gap_mm": 3.04,
+    "vector_mm": [
+     -3.23,
+     0.19,
+     0.0
+    ]
+   },
+   {
+    "group": "Alternator cap dimple.001",
+    "members": [
+     "Alternator cap dimple.001"
+    ],
+    "gap_mm": 3.06,
+    "vector_mm": [
+     -3.26,
+     0.1,
+     -0.16
+    ]
+   },
+   {
+    "group": "Alternator cap dimple.002",
+    "members": [
+     "Alternator cap dimple.002"
+    ],
+    "gap_mm": 3.06,
+    "vector_mm": [
+     -3.26,
+     -0.1,
+     -0.16
+    ]
+   },
+   {
+    "group": "Alternator cap dimple.003",
+    "members": [
+     "Alternator cap dimple.003"
+    ],
+    "gap_mm": 3.04,
+    "vector_mm": [
+     -3.24,
+     -0.19,
+     -0.0
+    ]
+   },
+   {
+    "group": "Alternator cap dimple.004",
+    "members": [
+     "Alternator cap dimple.004"
+    ],
+    "gap_mm": 3.06,
+    "vector_mm": [
+     -3.25,
+     -0.1,
+     0.16
+    ]
+   },
+   {
+    "group": "Alternator cap dimple.005",
+    "members": [
+     "Alternator cap dimple.005"
+    ],
+    "gap_mm": 3.06,
+    "vector_mm": [
+     -3.25,
+     0.1,
+     0.16
+    ]
+   },
+   {
+    "group": "Amber fork reflector L",
+    "members": [
+     "Amber fork reflector L"
+    ],
+    "gap_mm": 7.39,
+    "vector_mm": [
+     -7.56,
+     -0.62,
+     0.24
+    ]
+   },
+   {
+    "group": "Amber fork reflector R",
+    "members": [
+     "Amber fork reflector R"
+    ],
+    "gap_mm": 7.39,
+    "vector_mm": [
+     7.56,
+     -0.62,
+     0.24
+    ]
+   },
+   {
+    "group": "Back mudguard boss left",
+    "members": [
+     "Back mudguard boss left washer",
+     "Back mudguard boss left head"
+    ],
+    "gap_mm": 2.89,
+    "vector_mm": [
+     -3.07,
+     -0.17,
+     -0.25
+    ]
+   },
+   {
+    "group": "Back mudguard boss right",
+    "members": [
+     "Back mudguard boss right washer",
+     "Back mudguard boss right head"
+    ],
+    "gap_mm": 2.89,
+    "vector_mm": [
+     3.07,
+     -0.17,
+     -0.25
+    ]
+   },
+   {
+    "group": "Cast swingarm relief pocket L 3",
+    "members": [
+     "Cast swingarm relief pocket L 3"
+    ],
+    "gap_mm": 2.29,
+    "vector_mm": [
+     0.64,
+     0.16,
+     2.41
+    ]
+   },
+   {
+    "group": "Cast swingarm relief pocket R 3",
+    "members": [
+     "Cast swingarm relief pocket R 3"
+    ],
+    "gap_mm": 2.03,
+    "vector_mm": [
+     2.22,
+     0.12,
+     -0.1
+    ]
+   },
+   {
+    "group": "Clutch-case flange screw",
+    "members": [
+     "Clutch-case flange screw head",
+     "Clutch-case flange screw washer"
+    ],
+    "gap_mm": 9.34,
+    "vector_mm": [
+     7.92,
+     -5.13,
+     -1.43
+    ]
+   },
+   {
+    "group": "Clutch-case flange screw.002",
+    "members": [
+     "Clutch-case flange screw head.002",
+     "Clutch-case flange screw washer.002"
+    ],
+    "gap_mm": 8.75,
+    "vector_mm": [
+     -3.68,
+     3.17,
+     -7.52
+    ]
+   },
+   {
+    "group": "Clutch-case flange screw.003",
+    "members": [
+     "Clutch-case flange screw head.003",
+     "Clutch-case flange screw washer.003"
+    ],
+    "gap_mm": 9.13,
+    "vector_mm": [
+     6.13,
+     -2.75,
+     -6.48
+    ]
+   },
+   {
+    "group": "Clutch-case flange screw.004",
+    "members": [
+     "Clutch-case flange screw washer.004",
+     "Clutch-case flange screw head.004"
+    ],
+    "gap_mm": 6.17,
+    "vector_mm": [
+     3.88,
+     -1.11,
+     -4.93
+    ]
+   },
+   {
+    "group": "Clutch-case flange screw.006",
+    "members": [
+     "Clutch-case flange screw washer.006",
+     "Clutch-case flange screw head.006"
+    ],
+    "gap_mm": 1.68,
+    "vector_mm": [
+     1.72,
+     -0.36,
+     -0.67
+    ]
+   },
+   {
+    "group": "Clutch-case flange screw.007",
+    "members": [
+     "Clutch-case flange screw washer.007",
+     "Clutch-case flange screw head.007"
+    ],
+    "gap_mm": 1.03,
+    "vector_mm": [
+     1.21,
+     0.19,
+     -0.01
+    ]
+   },
+   {
+    "group": "Deep exhaust shadow",
+    "members": [
+     "Deep exhaust shadow"
+    ],
+    "gap_mm": 2.54,
+    "vector_mm": [
+     2.68,
+     0.5,
+     -0.19
+    ]
+   },
+   {
+    "group": "Fairing fixing left.001",
+    "members": [
+     "Fairing fixing left head.001",
+     "Fairing fixing left washer.001"
+    ],
+    "gap_mm": 3.36,
+    "vector_mm": [
+     -3.34,
+     0.24,
+     1.23
+    ]
+   },
+   {
+    "group": "Fairing fixing left.002",
+    "members": [
+     "Fairing fixing left head.002",
+     "Fairing fixing left washer.002"
+    ],
+    "gap_mm": 3.86,
+    "vector_mm": [
+     -4.04,
+     0.32,
+     0.13
+    ]
+   },
+   {
+    "group": "Fairing fixing right.001",
+    "members": [
+     "Fairing fixing right head.001",
+     "Fairing fixing right washer.001"
+    ],
+    "gap_mm": 3.36,
+    "vector_mm": [
+     3.34,
+     0.24,
+     1.23
+    ]
+   },
+   {
+    "group": "Fairing fixing right.002",
+    "members": [
+     "Fairing fixing right head.002",
+     "Fairing fixing right washer.002"
+    ],
+    "gap_mm": 3.86,
+    "vector_mm": [
+     4.04,
+     0.32,
+     0.13
+    ]
+   },
+   {
+    "group": "Lower convex projector optic",
+    "members": [
+     "Lower convex projector optic"
+    ],
+    "gap_mm": 0.73,
+    "vector_mm": [
+     0.0,
+     0.89,
+     0.26
+    ]
+   },
+   {
+    "group": "Lower lens guide",
+    "members": [
+     "Lower lens guide"
+    ],
+    "gap_mm": 2.28,
+    "vector_mm": [
+     1.64,
+     0.6,
+     1.77
+    ]
+   },
+   {
+    "group": "Lower lens guide.001",
+    "members": [
+     "Lower lens guide.001"
+    ],
+    "gap_mm": 2.37,
+    "vector_mm": [
+     -1.77,
+     0.59,
+     1.76
+    ]
+   },
+   {
+    "group": "Lower reflector flute",
+    "members": [
+     "Lower reflector flute"
+    ],
+    "gap_mm": 1.41,
+    "vector_mm": [
+     0.0,
+     0.71,
+     1.45
+    ]
+   },
+   {
+    "group": "Lower reflector flute.001",
+    "members": [
+     "Lower reflector flute.001"
+    ],
+    "gap_mm": 1.2,
+    "vector_mm": [
+     0.0,
+     1.4,
+     0.0
+    ]
+   },
+   {
+    "group": "Lower reflector flute.002",
+    "members": [
+     "Lower reflector flute.002"
+    ],
+    "gap_mm": 1.21,
+    "vector_mm": [
+     0.0,
+     1.41,
+     0.0
+    ]
+   },
+   {
+    "group": "Lower reflector flute.003",
+    "members": [
+     "Lower reflector flute.003"
+    ],
+    "gap_mm": 1.39,
+    "vector_mm": [
+     0.0,
+     0.7,
+     1.43
+    ]
+   },
+   {
+    "group": "Mudguard pierced side stay L",
+    "members": [
+     "Mudguard pierced side stay L"
+    ],
+    "gap_mm": 3.31,
+    "vector_mm": [
+     -2.0,
+     0.97,
+     -2.71
+    ]
+   },
+   {
+    "group": "Mudguard pierced side stay R",
+    "members": [
+     "Mudguard pierced side stay R"
+    ],
+    "gap_mm": 3.31,
+    "vector_mm": [
+     2.0,
+     0.97,
+     -2.71
+    ]
+   },
+   {
+    "group": "Optics mounting screw L",
+    "members": [
+     "Optics mounting screw L washer",
+     "Optics mounting screw L head"
+    ],
+    "gap_mm": 6.34,
+    "vector_mm": [
+     -5.24,
+     3.3,
+     2.11
+    ]
+   },
+   {
+    "group": "Optics mounting screw R",
+    "members": [
+     "Optics mounting screw R head",
+     "Optics mounting screw R washer"
+    ],
+    "gap_mm": 6.34,
+    "vector_mm": [
+     5.24,
+     3.3,
+     2.11
+    ]
+   },
+   {
+    "group": "Perch pinch left",
+    "members": [
+     "Perch pinch left head",
+     "Perch pinch left washer"
+    ],
+    "gap_mm": 13.78,
+    "vector_mm": [
+     -0.9,
+     -8.99,
+     10.67
+    ]
+   },
+   {
+    "group": "Perch pinch right",
+    "members": [
+     "Perch pinch right washer",
+     "Perch pinch right head"
+    ],
+    "gap_mm": 13.78,
+    "vector_mm": [
+     0.9,
+     -8.99,
+     10.67
+    ]
+   },
+   {
+    "group": "Position light guide left",
+    "members": [
+     "Position light guide left"
+    ],
+    "gap_mm": 1.63,
+    "vector_mm": [
+     1.39,
+     0.98,
+     0.68
+    ]
+   },
+   {
+    "group": "Reflective mirror face L",
+    "members": [
+     "Reflective mirror face L"
+    ],
+    "gap_mm": 1.45,
+    "vector_mm": [
+     0.1,
+     -1.62,
+     -0.3
+    ]
+   },
+   {
+    "group": "Reflective mirror face R",
+    "members": [
+     "Reflective mirror face R"
+    ],
+    "gap_mm": 1.45,
+    "vector_mm": [
+     -0.1,
+     -1.62,
+     -0.3
+    ]
+   },
+   {
+    "group": "Reflector mount L",
+    "members": [
+     "Reflector mount L"
+    ],
+    "gap_mm": 4.82,
+    "vector_mm": [
+     -4.85,
+     -1.21,
+     0.48
+    ]
+   },
+   {
+    "group": "Reflector mount R",
+    "members": [
+     "Reflector mount R"
+    ],
+    "gap_mm": 4.82,
+    "vector_mm": [
+     4.85,
+     -1.21,
+     0.48
+    ]
+   },
+   {
+    "group": "Rolled inner exhaust passage",
+    "members": [
+     "Rolled inner exhaust passage"
+    ],
+    "gap_mm": 1.06,
+    "vector_mm": [
+     1.22,
+     0.07,
+     0.32
+    ]
+   },
+   {
+    "group": "Tail lamp LED die",
+    "members": [
+     "Tail lamp LED die"
+    ],
+    "gap_mm": 2.5,
+    "vector_mm": [
+     -1.85,
+     0.0,
+     1.96
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.001",
+    "members": [
+     "Tail lamp LED die.001"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.002",
+    "members": [
+     "Tail lamp LED die.002"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.003",
+    "members": [
+     "Tail lamp LED die.003"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.004",
+    "members": [
+     "Tail lamp LED die.004"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.005",
+    "members": [
+     "Tail lamp LED die.005"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     -0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.006",
+    "members": [
+     "Tail lamp LED die.006"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.007",
+    "members": [
+     "Tail lamp LED die.007"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.008",
+    "members": [
+     "Tail lamp LED die.008"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.009",
+    "members": [
+     "Tail lamp LED die.009"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.010",
+    "members": [
+     "Tail lamp LED die.010"
+    ],
+    "gap_mm": 2.5,
+    "vector_mm": [
+     1.85,
+     0.0,
+     1.96
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.011",
+    "members": [
+     "Tail lamp LED die.011"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.012",
+    "members": [
+     "Tail lamp LED die.012"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.013",
+    "members": [
+     "Tail lamp LED die.013"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     -0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.014",
+    "members": [
+     "Tail lamp LED die.014"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     -0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.015",
+    "members": [
+     "Tail lamp LED die.015"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.016",
+    "members": [
+     "Tail lamp LED die.016"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.017",
+    "members": [
+     "Tail lamp LED die.017"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.018",
+    "members": [
+     "Tail lamp LED die.018"
+    ],
+    "gap_mm": 3.31,
+    "vector_mm": [
+     -1.36,
+     0.0,
+     -3.24
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.019",
+    "members": [
+     "Tail lamp LED die.019"
+    ],
+    "gap_mm": 4.5,
+    "vector_mm": [
+     0.0,
+     -4.7,
+     0.0
+    ]
+   },
+   {
+    "group": "Tail lamp LED die.020",
+    "members": [
+     "Tail lamp LED die.020"
+    ],
+    "gap_mm": 3.31,
+    "vector_mm": [
+     1.36,
+     0.0,
+     -3.24
+    ]
+   },
+   {
+    "group": "Upper convex projector optic",
+    "members": [
+     "Upper convex projector optic"
+    ],
+    "gap_mm": 0.73,
+    "vector_mm": [
+     0.0,
+     0.89,
+     0.27
+    ]
+   },
+   {
+    "group": "Upper lens guide",
+    "members": [
+     "Upper lens guide"
+    ],
+    "gap_mm": 1.32,
+    "vector_mm": [
+     1.34,
+     0.3,
+     -0.65
+    ]
+   },
+   {
+    "group": "Upper lens guide.001",
+    "members": [
+     "Upper lens guide.001"
+    ],
+    "gap_mm": 1.42,
+    "vector_mm": [
+     -1.45,
+     0.29,
+     -0.65
+    ]
+   }
+  ],
+  "refused": [
+   {
+    "group": "Mudguard boss L",
+    "members": [
+     "Mudguard boss L head",
+     "Mudguard boss L washer"
+    ],
+    "gap_mm": 23.44,
+    "max_mm": 10.0
+   },
+   {
+    "group": "Mudguard boss L.001",
+    "members": [
+     "Mudguard boss L head.001",
+     "Mudguard boss L washer.001"
+    ],
+    "gap_mm": 21.3,
+    "max_mm": 10.0
+   },
+   {
+    "group": "Mudguard boss R",
+    "members": [
+     "Mudguard boss R washer",
+     "Mudguard boss R head"
+    ],
+    "gap_mm": 23.44,
+    "max_mm": 10.0
+   },
+   {
+    "group": "Mudguard boss R.001",
+    "members": [
+     "Mudguard boss R head.001",
+     "Mudguard boss R washer.001"
+    ],
+    "gap_mm": 21.3,
+    "max_mm": 10.0
+   },
+   {
+    "group": "Mudguard recessed boss surround left",
+    "members": [
+     "Mudguard recessed boss surround left"
+    ],
+    "gap_mm": 21.9,
+    "max_mm": 6.0
+   },
+   {
+    "group": "Mudguard recessed boss surround left.001",
+    "members": [
+     "Mudguard recessed boss surround left.001"
+    ],
+    "gap_mm": 19.3,
+    "max_mm": 6.0
+   },
+   {
+    "group": "Mudguard recessed boss surround right",
+    "members": [
+     "Mudguard recessed boss surround right"
+    ],
+    "gap_mm": 21.9,
+    "max_mm": 6.0
+   },
+   {
+    "group": "Mudguard recessed boss surround right.001",
+    "members": [
+     "Mudguard recessed boss surround right.001"
+    ],
+    "gap_mm": 19.3,
+    "max_mm": 6.0
+   }
+  ]
+ },
+ "clearance_cuts": [
+  {
+   "cut": "steering lock 35 deg: fork tubes + lower clamp sweep",
+   "target": "Painted knee and tank cover left",
+   "method": "face removal (open shell)",
+   "before": [
+    114,
+    94
+   ],
+   "after": [
+    108,
+    87
+   ],
+   "applied": true,
+   "evidence": "tubes must clear bodywork to the lock stop; cut regions are inner returns behind the fork legs (not photo-visible)"
+  },
+  {
+   "cut": "steering lock 35 deg: fork tubes + lower clamp sweep",
+   "target": "Painted knee and tank cover right",
+   "method": "face removal (open shell)",
+   "before": [
+    114,
+    94
+   ],
+   "after": [
+    108,
+    87
+   ],
+   "applied": true,
+   "evidence": "tubes must clear bodywork to the lock stop; cut regions are inner returns behind the fork legs (not photo-visible)"
+  },
+  {
+   "cut": "fork travel 120 mm: outer tube sweep through the mudguard rear flange",
+   "target": "Rear splash tongue flange left",
+   "method": "face removal (open shell)",
+   "before": [
+    25,
+    16
+   ],
+   "after": [
+    22,
+    13
+   ],
+   "applied": true,
+   "evidence": "USD outer tubes descend over the sliders; mudguard flange must stay clear; tube axis from the fork cap centre (+-.091,-1.063,.9085) along the steer direction"
+  },
+  {
+   "cut": "fork travel 120 mm: outer tube sweep through the mudguard rear flange",
+   "target": "Rear splash tongue flange right",
+   "method": "face removal (open shell)",
+   "before": [
+    25,
+    16
+   ],
+   "after": [
+    22,
+    13
+   ],
+   "applied": true,
+   "evidence": "USD outer tubes descend over the sliders; mudguard flange must stay clear; tube axis from the fork cap centre (+-.091,-1.063,.9085) along the steer direction"
+  }
+ ],
+ "photo_regression": {
+  "baseline": "b5",
+  "candidate": "m12",
+  "views": [
+   "1",
+   "2",
+   "5",
+   "9",
+   "10",
+   "12",
+   "15",
+   "17",
+   "19",
+   "20",
+   "24",
+   "28",
+   "29",
+   "30",
+   "31",
+   "33",
+   "37"
+  ],
+  "iou_b5": {
+   "1": 0.8918392346407112,
+   "2": 0.8886733679080128,
+   "5": 0.8805673716818094,
+   "9": 0.8633310141311389,
+   "10": 0.8226901853511296,
+   "15": 0.898474945533769,
+   "19": 0.8907279310363774,
+   "20": 0.8849370176306183,
+   "24": 0.8927369196757553,
+   "28": 0.8590756626792128,
+   "30": 0.8612778264811443,
+   "33": 0.9022490532984478,
+   "37": 0.8935241494860154,
+   "12": 0.863443942026077,
+   "17": 0.8950621130326908,
+   "29": 0.834698603751808,
+   "31": 0.8637532133676092
+  },
+  "iou_m12": {
+   "1": 0.8958184447140554,
+   "2": 0.8909505333034166,
+   "5": 0.878905245231809,
+   "9": 0.8642530953722237,
+   "10": 0.8236029238387172,
+   "15": 0.8951294714013222,
+   "19": 0.8929790667296018,
+   "20": 0.8879517838155969,
+   "24": 0.8911597628960554,
+   "28": 0.8606498452325078,
+   "30": 0.8614112731112259,
+   "33": 0.901772829179148,
+   "37": 0.8943645636909912,
+   "12": 0.8638300271926417,
+   "17": 0.8950480560060119,
+   "29": 0.8347788962789862,
+   "31": 0.8654037703565645
+  },
+  "delta_e3": {
+   "1": 4.0,
+   "2": 2.3,
+   "5": -1.7,
+   "9": 0.9,
+   "10": 0.9,
+   "15": -3.3,
+   "19": 2.3,
+   "20": 3.0,
+   "24": -1.6,
+   "28": 1.6,
+   "30": 0.1,
+   "33": -0.5,
+   "37": 0.8,
+   "12": 0.4,
+   "17": -0.0,
+   "29": 0.1,
+   "31": 1.7
+  }
+ },
+ "acceptance": {
+  "zero_unexplained_floating": true,
+  "joints_aligned": true,
+  "every_component_assigned": true,
+  "steering_lock_ge_35": true,
+  "fork_travel_ge_120mm": false,
+  "swingarm_clear": true,
+  "unexpected_intersections_resolved": false,
+  "chain_line_ok": true
+ },
+ "note": "Acceptance is NOT complete: fork travel limited to 80 mm by the radiator, 274 unexpected intersections remain (see register). Thresholds were not relaxed; requirements marked PROVISIONAL lack published figures."
+}
