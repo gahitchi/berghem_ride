@@ -103,19 +103,10 @@ jobs:
         if: always() && steps.regional.outcome == 'success' && steps.bike_build.outcome == 'success'
         run: |
           .venv-geo/bin/python -m geo.br01_native_motion output/regional-ride build-road/br_jolt_bike_runner --output receipts/regional-motion
-      - name: Compile regional pedestrian and building collision candidates
-        id: environment
-        if: always() && steps.regional.outcome == 'success'
+      - name: Compile and execute combined regional environment
+        if: always() && steps.regional.outcome == 'success' && steps.bike_build.outcome == 'success'
         run: |
-          set -o pipefail
-          .venv-geo/bin/python -m geo.br01_pedestrian_overlay output/regional-ride --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --radius-m 5 2>&1 | tee receipts/regional-pedestrian.log
-          .venv-geo/bin/python -m geo.br01_environment output/regional-ride 2>&1 | tee receipts/regional-support.log
-          .venv-geo/bin/python -m geo.br01_buildings output/regional-ride --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --radius-m 10 2>&1 | tee receipts/regional-buildings.log
-          .venv-geo/bin/python -m geo.br01_facades output/regional-ride 2>&1 | tee receipts/regional-facades.log
-      - name: Native combined regional environment
-        if: always() && steps.environment.outcome == 'success' && steps.bike_build.outcome == 'success'
-        run: |
-          .venv-geo/bin/python -m geo.br01_native_environment build-road/br_jolt_bike_runner --road output/regional-ride --output receipts/regional-environment
+          .venv-geo/bin/python -m geo.br01_native_environment build-road/br_jolt_bike_runner --road output/regional-ride --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --output receipts/regional-environment
       - name: Inspect exact real route support and elevation
         if: always() && steps.preview.outcome == 'success'
         run: |
