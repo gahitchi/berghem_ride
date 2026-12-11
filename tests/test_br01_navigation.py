@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import unittest
 from shapely.geometry import Polygon, LineString
-from geo.br01_navigation import plan, graph, reachable, simplify
+from geo.br01_navigation import plan, graph, reachable, simplify, directed_paths, turn_angles
 from geo.br01_native_motion import fixture_payload
 from geo.world_mesh import decode, Mesh
 
@@ -47,3 +47,20 @@ class RegionalNavigation(unittest.TestCase):
         points=simplify(p,[(0.,0.),(0.,3.),(10.,3.),(10.,0.)])
         self.assertTrue(p.covers(LineString(points)))
         self.assertGreater(len(points),2)
+
+    def test_heading_aware_route_candidates(self):
+        # A long corridor bends off the initial heading. No centroid
+        # distance or assumed street centerline is supplied to the search.
+        from shapely import union_all
+        from shapely.geometry import box
+        domain=union_all([box(-3,-3,15,3),box(9,-3,15,28)])
+        paths,receipt=directed_paths(domain,(0.,0.),(3.,0.),0.)
+        self.assertTrue(paths)
+        self.assertLessEqual(receipt["directed_edge_checks"],4096)
+        for points in paths:
+            line=LineString(points)
+            self.assertTrue(domain.covers(line))
+            self.assertTrue(line.is_simple)
+            self.assertGreaterEqual(line.length,20.)
+            self.assertLessEqual(max(turn_angles(points)),.785399)
+            self.assertEqual(points[:2],[(0.,0.),(3.,0.)])
