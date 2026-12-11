@@ -21,6 +21,7 @@ from geo.world_mesh import Mesh,encode,decode,sha256,publish,MAX_PAYLOAD,MAX_VER
 from geo.world_collection import read_bounded,DBGT
 
 MAX_FEATURES=2048
+MAX_SCANNED_FEATURES=32768
 MAX_BATCHES=64
 MAX_BYTES=32*1024*1024
 MAX_OVERLAY_VERTICES=500000
@@ -144,10 +145,14 @@ def build(road,archive,radius=75,layer_name="UN_VOL"):
             # Do not silently substitute MU_DIV_CPQ (cover extrusion).
             if wall and "MU_DIV_QE" not in names:
                 raise ValueError("wall reference-surface extrusion field absent")
-            layer.SetSpatialFilterRect(*area.bounds)
+            # Ask the provider for the actual buffered road shape, not its
+            # rectangular envelope (which includes unrelated city blocks).
+            selection_geometry=ogr.CreateGeometryFromWkb(bytes(area.wkb))
+            if selection_geometry is None:raise ValueError("invalid spatial selection filter")
+            layer.SetSpatialFilter(selection_geometry)
             for feature in layer:
                 scanned+=1
-                if scanned>MAX_FEATURES:raise ValueError("building selection budget")
+                if scanned>MAX_SCANNED_FEATURES:raise ValueError("building scan budget")
                 fid=feature.GetFID()
                 try:
                     g=feature.GetGeometryRef()
@@ -157,6 +162,7 @@ def build(road,archive,radius=75,layer_name="UN_VOL"):
                     if not footprint.is_valid:raise ValueError("invalid footprint")
                     if not area.intersects(footprint):continue
                     selected+=1
+                    if selected>MAX_FEATURES:raise OverflowError("building intersecting-feature budget")
                     if retaining:
                         ty=code(feature.GetField(names["MSOS_TY"]))
                         if ty not in ("04","06"):
@@ -209,6 +215,8 @@ def build(road,archive,radius=75,layer_name="UN_VOL"):
                 "historical_code_mapping_verified":False,"road_payload_sha256":sha256(payload),
                 "origin_east_north_height":list(mesh.origin),"radius_m":radius,
                 "scanned_features":scanned,"selected_features":selected,"compiled_features":rows,
+                "selection_filter":"buffered_road_shape_with_exact_intersection_postfilter",
+                "scan_budget":MAX_SCANNED_FEATURES,"selected_feature_budget":MAX_FEATURES,
                 "rejected_features":rejected,"parts":parts,"payload_bytes":total_bytes,
                 "visual_only":True,"production_admitted":False,"geographic_accuracy_verified":False,
                 "vertical_datum_verified":False,"source_rights_reviewed":False,
