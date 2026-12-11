@@ -59,6 +59,12 @@ var support_requested := false
 var support_payload: PackedByteArray
 var support_sha := ""
 var support_visual_sha := ""
+var facades_requested := false
+var facades_payload: PackedByteArray
+var facades_sha := ""
+var facades_visual_sha := ""
+var facades_pedestrian_sha: Variant=null
+var buildings_manifest_sha := ""
 var road_spawn: Array = []
 var road_bounds := AABB()
 var road_instance: MeshInstance3D
@@ -86,6 +92,8 @@ func _ready() -> void:
             progressive=true
         elif flag=="--road-preview" and not road_preview:
             road_preview=true
+        elif flag=="--facade-collision" and not facades_requested:
+            facades_requested=true
         elif flag=="--pedestrian-support" and not support_requested:
             support_requested=true
         elif flag=="--terrain-preview" and not terrain_preview:
@@ -118,8 +126,8 @@ func _ready() -> void:
     if powertrain_candidate and not road_preview:
         _fail("Candidate powertrain requires road-preview mode")
         return
-    if support_requested and not (road_preview and powertrain_candidate):
-        _fail("Pedestrian support requires candidate road mode")
+    if (support_requested or facades_requested) and not (road_preview and powertrain_candidate):
+        _fail("Environmental collision requires candidate road mode")
         return
     if terrain_preview and not road_preview:
         _fail("Terrain preview requires road-preview mode")
@@ -175,6 +183,9 @@ func _ready() -> void:
     if support_requested and not _read_support(folder,m):
         _fail("Pedestrian support identity rejected")
         return
+    if facades_requested and not _read_facades(folder,m):
+        _fail("Facade collision identity rejected")
+        return
     if not _reset():
         return
     var ground:=MeshInstance3D.new()
@@ -199,10 +210,13 @@ func _ready() -> void:
             return
         road_appearance.apply(ground,false)
     if road_preview:
-        _load_overlay(folder,checksum,"buildings","br01_volumetric_building_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.67,.61,.52))
+        var buildings_ok:=_load_overlay(folder,checksum,"buildings","br01_volumetric_building_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.67,.61,.52))
         _load_overlay(folder,checksum,"walls","br01_wall_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.53,.49,.42))
         _load_overlay(folder,checksum,"retaining","br01_retaining_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.46,.45,.40))
         var pedestrian_ok:=_load_overlay(folder,checksum,"pedestrian","br01_pedestrian_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.53,.51,.48))
+        if facades_requested and (not buildings_ok or buildings_manifest_sha!=facades_visual_sha or (facades_pedestrian_sha==null and not pedestrian_manifest_sha.is_empty()) or (facades_pedestrian_sha!=null and (not pedestrian_ok or pedestrian_manifest_sha!=facades_pedestrian_sha))):
+            _fail("Facade collision requires matching visible source geometry")
+            return
         if support_requested and (not pedestrian_ok or pedestrian_manifest_sha!=support_visual_sha):
             _fail("Support requires matching visible pedestrian geometry")
             return
@@ -365,12 +379,38 @@ func _load_overlay(folder: String, road_sha: String, layer: String, kind: String
         instance.material_override=SurfaceAppearance.surface(tint,grain,macro,.09)
         staged.add_child(instance)
     add_child(staged)
+    if layer=="buildings":
+        var building_hash:=HashingContext.new()
+        building_hash.start(HashingContext.HASH_SHA256)
+        building_hash.update(raw)
+        buildings_manifest_sha=building_hash.finish().hex_encode()
     if layer=="pedestrian":
         var hash:=HashingContext.new()
         hash.start(HashingContext.HASH_SHA256)
         hash.update(raw)
         pedestrian_manifest_sha=hash.finish().hex_encode()
     return true
+
+func _read_facades(folder: String,road_manifest: Dictionary) -> bool:
+    var root:=folder.path_join("facades")
+    var mf:=FileAccess.open(root.path_join("manifest.json"),FileAccess.READ)
+    if mf==null or mf.get_length()>4*1024*1024:
+        return false
+    var m=JSON.parse_string(mf.get_as_text())
+    mf.close()
+    if not m is Dictionary or m.get("kind")!="br01_experimental_facade_collision" or m.get("road_payload_sha256")!=checksum or m.get("source_member_sha256")!=road_manifest.get("source_member_sha256") or m.get("origin_east_north_height")!=road_manifest.get("origin_east_north_height") or m.get("collision_candidate",false)!=true or m.get("production_admitted",true)!=false or m.get("surface_overlap_checked",false)!=true or m.get("chassis_only",false)!=true:
+        return false
+    facades_visual_sha=str(m.get("buildings_manifest_sha256",""))
+    facades_pedestrian_sha=m.get("pedestrian_manifest_sha256",null)
+    if facades_visual_sha.length()!=64:
+        return false
+    var file:=FileAccess.open(root.path_join("mesh.brmesh"),FileAccess.READ)
+    if file==null or file.get_length()>MAX_PAYLOAD or file.get_length()!=int(m.get("payload_bytes",-1)):
+        return false
+    facades_payload=file.get_buffer(file.get_length())
+    file.close()
+    facades_sha=str(m.get("payload_sha256",""))
+    return not facades_payload.is_empty() and facades_sha.length()==64
 
 func _read_support(folder: String,road_manifest: Dictionary) -> bool:
     var root:=folder.path_join("support")
@@ -447,6 +487,9 @@ func _reset() -> bool:
     if support_requested and not world.load_pedestrian_support(support_payload,support_sha):
         _fail("Native pedestrian support rejected")
         return false
+    if facades_requested and not world.load_facade_collision(facades_payload,facades_sha):
+        _fail("Native facade collision rejected")
+        return false
     state=world.snapshot()
     if not state.get("valid",false):
         _fail("Invalid initial snapshot")
@@ -473,7 +516,7 @@ func _mirror() -> void:
         bike_visual.set_cockpit(ride_camera.mode_name()=="Cockpit")
         bike_visual.update_instruments(state,trip_m)
         ride_hud.set_instruments_visible(external_hud and ride_camera.mode_name()!="Cockpit")
-        ride_hud.update_state(state,running,assist,progressive,trip_m,notice+(" | pedestrian support candidate" if support_requested else ""),terrain_visible,ride_camera.mode_name())
+        ride_hud.update_state(state,running,assist,progressive,trip_m,notice+(" | pedestrian support candidate" if support_requested else "")+(" | facade collision candidate" if facades_requested else ""),terrain_visible,ride_camera.mode_name())
         return
     camera.position=chassis.position+Vector3(-2.8,1.8,3.8)
     camera.look_at(chassis.position)

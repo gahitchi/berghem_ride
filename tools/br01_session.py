@@ -46,8 +46,8 @@ def prepare(a):
     missing=[str(p) for p in required if not p.is_file()]
     if missing:
         raise ValueError("missing existing source cache: "+", ".join(missing))
-    if a.pedestrian_support and a.road_only:
-        raise ValueError("pedestrian support requires pedestrian overlay")
+    if (a.pedestrian_support or a.facade_collision) and a.road_only:
+        raise ValueError("environment collision requires overlays")
     target.mkdir(parents=True)
     logs=target/"logs"
     logs.mkdir()
@@ -84,6 +84,8 @@ def prepare(a):
             stage("roadside",["geo.br01_roadside",road,"--dbgt-archive",archive],False)
             for name,layer in [("buildings","UN_VOL"),("walls","MU_DIV"),("retaining","MU_SOS")]:
                 stage(name,["geo.br01_buildings",road,"--dbgt-archive",archive,"--layer",layer],False)
+        if a.facade_collision:
+            stage("facades",["geo.br01_facades",road],True)
         if a.terrain:
             stage("terrain",["geo.br01_terrain_overlay",road,mosaic,mosaic_receipt,"--assume-numeric-alignment"],False)
         manifest=bounded_json(road/"manifest.json")
@@ -125,6 +127,8 @@ def launch(a):
         flags.append("--terrain-preview")
     if any(s["name"]=="support" and s["passed"] for s in receipt["stages"]):
         flags.append("--pedestrian-support")
+    if any(s["name"]=="facades" and s["passed"] for s in receipt["stages"]):
+        flags.append("--facade-collision")
     if a.brake_assets:
         flags.append("--brake-assets="+str(Path(a.brake_assets).resolve()))
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -150,6 +154,7 @@ def main():
     a.add_argument("--start-m",type=float,default=0.)
     a.add_argument("--length-m",type=float,default=200.)
     a.add_argument("--road-only",action="store_true")
+    a.add_argument("--facade-collision",action="store_true",help="opt in to source-derived chassis-only facade collision")
     a.add_argument("--pedestrian-support",action="store_true",help="explicit experimental collision for accepted pedestrian surfaces")
     a.add_argument("--regional",action="store_true",help="select a bounded source road patch without municipal street service")
     a.add_argument("--terrain",action="store_true",help="opt in to unverified numeric terrain registration")

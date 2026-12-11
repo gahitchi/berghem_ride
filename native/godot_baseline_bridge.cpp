@@ -17,6 +17,7 @@ void BRJoltBike::_bind_methods(){
     ClassDB::bind_method(D_METHOD("load_ground","data","sha","speed","assist"),&BRJoltBike::load_ground);
     ClassDB::bind_method(D_METHOD("load_road_preview","data","sha","speed","assist","rear_x","rear_z","forward_x","forward_z","powertrain_candidate","rear_preload_m","use_abs"),&BRJoltBike::load_road_preview,DEFVAL(false),DEFVAL(.010),DEFVAL(true));
     ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","throttle","front","rear","gear","clutch","powered","kill_enabled","starter","stand_down","lamps","feet"),&BRJoltBike::step_ticks,DEFVAL(true),DEFVAL(true),DEFVAL(false),DEFVAL(false),DEFVAL(0),DEFVAL(0));
+    ClassDB::bind_method(D_METHOD("load_facade_collision","data","sha"),&BRJoltBike::load_facade_collision);
     ClassDB::bind_method(D_METHOD("load_pedestrian_support","data","sha"),&BRJoltBike::load_pedestrian_support);
     ClassDB::bind_method(D_METHOD("snapshot"),&BRJoltBike::snapshot);
     ClassDB::bind_method(D_METHOD("render_ground"),&BRJoltBike::render_ground);
@@ -40,6 +41,16 @@ bool BRJoltBike::load_road_preview(const PackedByteArray& data,const String& sha
         world_=std::make_unique<br_baseline::Baseline>(mesh_,speed,assist,&spawn,powertrain_candidate,rear_preload_m,use_abs);
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Road preview load rejected: ")+String(e.what()));return false;}
+}
+bool BRJoltBike::load_facade_collision(const PackedByteArray& data,const String& sha){
+    if(!world_||faulted_||mesh_.version!=1)return false;
+    try{
+        const auto q=decode_checked_payload(data,sha);
+        if(q.origin.east!=mesh_.origin.east||q.origin.north!=mesh_.origin.north||q.origin.height!=mesh_.origin.height)
+            throw std::invalid_argument("facade frame mismatch");
+        world_->add_facade_collision(q);
+        return true;
+    }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Facade collision rejected: ")+String(e.what()));return false;}
 }
 bool BRJoltBike::load_pedestrian_support(const PackedByteArray& data,const String& sha){
     if(!world_||faulted_||mesh_.version!=1)return false;
@@ -68,6 +79,7 @@ Dictionary BRJoltBike::snapshot() const{
     if(!world_||faulted_)return d;
     try{
         const auto s=world_->snapshot();
+        d["facade_collision_candidate"]=world_->has_facade_collision();
         d["pedestrian_support_candidate"]=world_->has_pedestrian_support();
         d["tick"]=static_cast<int64_t>(s.tick);d["lean_assist"]=s.assist;
         d["chassis"]=pose(s.chassis);d["velocity"]=v3(s.velocity);d["lean_rad"]=s.lean;d["rpm"]=s.rpm;

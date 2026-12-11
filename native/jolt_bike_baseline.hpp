@@ -37,7 +37,7 @@
 #include <string>
 namespace br_baseline {
 using namespace JPH;
-constexpr ObjectLayer ground_layer=0,bike_layer=1;
+constexpr ObjectLayer ground_layer=0,bike_layer=1,facade_layer=2;
 constexpr float dt=1.f/240.f, mass=241.f, wheelbase=1.4f, radius=.30f, rake=25.f*JPH_PI/180.f;
 // Italian manual p44 documentary nominal; tyre radii derived from size codes,
 // not measured loaded rolling radii. Rider mass is the existing rig assumption.
@@ -50,16 +50,16 @@ constexpr float zontes_rear_radius=zontes_rim_radius+.70f*zontes_rear_width;
 class Broad final:public BroadPhaseLayerInterface {
 public:
     uint GetNumBroadPhaseLayers() const override{return 2;}
-    BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer l) const override{return BroadPhaseLayer(static_cast<uint8>(l));}
+    BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer l) const override{return BroadPhaseLayer(static_cast<uint8>(l==bike_layer?1:0));}
 #if defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
     const char* GetBroadPhaseLayerName(BroadPhaseLayer l) const override{return l==BroadPhaseLayer(0)?"ground":"bike";}
 #endif
 };
 class Pair final:public ObjectLayerPairFilter {
-public:bool ShouldCollide(ObjectLayer a,ObjectLayer b) const override{return a!=b;}
+public:bool ShouldCollide(ObjectLayer a,ObjectLayer b) const override{return (a==bike_layer&&(b==ground_layer||b==facade_layer))||(b==bike_layer&&(a==ground_layer||a==facade_layer));}
 };
 class ObjectBroad final:public ObjectVsBroadPhaseLayerFilter {
-public:bool ShouldCollide(ObjectLayer a,BroadPhaseLayer b) const override{return (a==ground_layer&&b==BroadPhaseLayer(1))||(a==bike_layer&&b==BroadPhaseLayer(0));}
+public:bool ShouldCollide(ObjectLayer a,BroadPhaseLayer b) const override{return ((a==ground_layer||a==facade_layer)&&b==BroadPhaseLayer(1))||(a==bike_layer&&b==BroadPhaseLayer(0));}
 };
 struct Control {
     double steer{},throttle{},front{},rear{},clutch{};
@@ -108,7 +108,8 @@ class Baseline {
     TempAllocatorImpl temp{16*1024*1024};
     JobSystemThreadPool jobs{cMaxPhysicsJobs,cMaxPhysicsBarriers,1};
     PhysicsSystem system;
-    BodyID ground, bike, support;
+    BodyID ground, bike, support, facades;
+    SpecifiedObjectLayerFilter support_filter{ground_layer};
     Ref<VehicleConstraint> constraint;
     bool attached{},listening{},lean_assist{},candidate_powertrain{};
     std::uint64_t tick{};
@@ -146,7 +147,7 @@ class Baseline {
             const RRayCast ray(sole+RVec3(0,.25,0),Vec3(0,-.35f,0));
             RayCastResult hit;
             const IgnoreSingleBodyFilter ignore_bike(bike);
-            if(!system.GetNarrowPhaseQuery().CastRay(ray,hit,{}, {},ignore_bike)||
+            if(!system.GetNarrowPhaseQuery().CastRay(ray,hit,{},support_filter,ignore_bike)||
                (hit.mBodyID!=ground&&hit.mBodyID!=support))continue;
             const RVec3 point=ray.GetPointOnRay(hit.mFraction);
             Vec3 normal;
@@ -174,7 +175,7 @@ class Baseline {
         if(attached)system.RemoveConstraint(constraint.GetPtr());
         constraint=nullptr;
         auto& bi=system.GetBodyInterface();
-        for(const auto body:{bike,support,ground})if(!body.IsInvalid()){bi.RemoveBody(body);bi.DestroyBody(body);}
+        for(const auto body:{bike,facades,support,ground})if(!body.IsInvalid()){bi.RemoveBody(body);bi.DestroyBody(body);}
     }
 public:
     Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true):lean_assist(assist),candidate_powertrain(powertrain_candidate),abs_enabled(powertrain_candidate&&use_abs){
@@ -318,7 +319,9 @@ public:
             cs->mDifferentials[0].mLeftWheel=-1;cs->mDifferentials[0].mRightWheel=1;
             cs->mDifferentials[0].mDifferentialRatio=static_cast<float>(p.final_ratio);
             constraint=new VehicleConstraint(*body,vs);
-            constraint->SetVehicleCollisionTester(new VehicleCollisionTesterCastCylinder(bike_layer,1.f));
+            auto* tester=new VehicleCollisionTesterCastCylinder(bike_layer,1.f);
+            tester->SetObjectLayerFilter(&support_filter);
+            constraint->SetVehicleCollisionTester(tester);
             if(candidate_powertrain){
                 // Pinned upstream callback limits native constraints rather than
                 // applying another tyre force alongside the Jolt solver.
@@ -364,6 +367,26 @@ public:
         system.OptimizeBroadPhase();
     }
     bool has_pedestrian_support() const{return !support.IsInvalid();}
+    void add_facade_collision(const br::WorldMesh& mesh){
+        if(!candidate_powertrain||tick!=0||!facades.IsInvalid()||mesh.version!=2||mesh.triangles.empty())
+            throw std::invalid_argument("facades require a fresh road candidate");
+        br::validate_diagnostic_mesh(mesh);
+        for(double x:mesh.bounds)if(std::abs(x)>10000.)throw std::invalid_argument("facade extent");
+        for(const auto& t:mesh.triangles){
+            const auto& a=mesh.vertices[t.indices[0]].position;
+            const auto& b=mesh.vertices[t.indices[1]].position;
+            const auto& c=mesh.vertices[t.indices[2]].position;
+            if(t.material!=0||(b.z-a.z)*(c.x-a.x)-(b.x-a.x)*(c.z-a.z)!=0.)
+                throw std::invalid_argument("nonvertical facade or material");
+        }
+        const auto shape=br::make_canonical_static_shape(mesh);
+        BodyCreationSettings settings(shape.GetPtr(),RVec3::sZero(),Quat::sIdentity(),EMotionType::Static,facade_layer);
+        settings.mFriction=.65f;settings.mRestitution=0;
+        facades=system.GetBodyInterface().CreateAndAddBody(settings,EActivation::DontActivate);
+        if(facades.IsInvalid())throw std::runtime_error("facade allocation failed");
+        system.OptimizeBroadPhase();
+    }
+    bool has_facade_collision() const{return !facades.IsInvalid();}
     ~Baseline(){clear();}
     Baseline(const Baseline&)=delete;
     Baseline& operator=(const Baseline&)=delete;
