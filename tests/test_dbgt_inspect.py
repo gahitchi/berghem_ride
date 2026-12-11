@@ -70,3 +70,39 @@ class RegionalInspectionLayerTests(unittest.TestCase):
                 self.assertTrue(e0<=e<=e1 and n0<=n<=n1)
         with self.assertRaises(ValueError):
             load_zone("../unknown")
+
+    def test_surveyed_underpass_intrados(self):
+        from geo.dbgt_inspect import compile_feature
+        g=ogr.CreateGeometryFromWkt("POLYGON Z ((551200 5061640 372,551204 5061640 373,551204 5061644 373,551200 5061644 372,551200 5061640 372))")
+        origin=(551200.,5061640.,0.)
+        attrs={"UN_VOL_EX":"02","UN_VOL_POR":"04","UN_VOL_QE":6.0}
+        with self.assertRaises(ValueError):compile_feature("UN_VOL",attrs,g,origin)
+        q,=compile_feature("UN_VOL",attrs,g,origin,allow_underpass=True)
+        self.assertEqual(min(v[1] for v in q.vertices),372.)
+        self.assertEqual(max(v[1] for v in q.vertices),379.)
+        underside=[]
+        for t in q.triangles:
+            a,b,c=(q.vertices[i] for i in t[:3])
+            ny=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2])
+            if ny<0:underside.append((a,b,c))
+        self.assertEqual(len(underside),2)
+        for t in underside:
+            for x,y,z,_ in t:self.assertAlmostEqual(y,372.+x/4.)
+        with self.assertRaises(ValueError):
+            compile_feature("UN_VOL",dict(attrs,UN_VOL_POR="03"),g,origin,allow_underpass=True)
+
+    def test_zone_evidence_retains_rejected_candidates(self):
+        from geo.dbgt_inspect import load_zone
+        from geo.zone_landmarks import Inventory
+        from shapely.geometry import box
+        zone,_=load_zone("colle-aperto-01")
+        inventory=Inventory(zone,(551230.,5061630.,0.))
+        e,n=inventory.locators["porta-sant-alessandro"][0]["east_north"]
+        g=ogr.CreateGeometryFromWkt("POLYGON Z ((0 0 372,4 0 372,4 4 372,0 4 372,0 0 372))")
+        row=inventory.add("UN_VOL",123,box(e-2,n-2,e+2,n+2),g,{"UN_VOL_POR":"04"},[])
+        row["status"]="outline_only"
+        report=inventory.report()
+        self.assertEqual(report["landmarks"][0]["candidates"][0]["fid"],123)
+        self.assertEqual(report["landmarks"][0]["candidates"][0]["distances_m"][0],0.)
+        self.assertFalse(report["identity_confirmed"])
+        self.assertEqual(report["features"][0]["source_z_range"],[372.,372.])
