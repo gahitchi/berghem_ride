@@ -60,3 +60,22 @@ class NativeMotionReceipt(unittest.TestCase):
         r=analyze(rows,test_mesh(),[.25,1.,1.,0.],2.)
         self.assertEqual(len(r["geometrically_correlated_source_part_transitions"][0]),1)
         self.assertFalse(r["native_seam_identity_verified"])
+
+    def test_native_source_identity(self):
+        rows=trace()
+        mesh=test_mesh()
+        for row in rows[1:]:
+            for w in row["wheels"]:
+                x=w["point"][0]
+                part=0 if x<=2. else 1
+                a,b=(0.,2.) if part==0 else (2.,5.)
+                # At z=1 the diagonal lies at the part midpoint.
+                w["contact_surface"]=1
+                w["contact_triangle"]=2*part+int(x>(a+b)/2)
+        r=analyze(rows,mesh,[.25,1.,1.,0.],2.,True)
+        self.assertTrue(r["native_seam_identity_verified"])
+        self.assertEqual(len(r["native_source_part_transitions"][0]),1)
+        self.assertEqual(r["native_contact_identity_observations"],[421,421])
+        rows[60]["wheels"][0]["contact_triangle"]=99
+        with self.assertRaises(ValueError):
+            analyze(rows,mesh,[.25,1.,1.,0.],2.,True)
