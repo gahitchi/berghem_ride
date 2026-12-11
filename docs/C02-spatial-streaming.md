@@ -14,3 +14,21 @@ Optional session preparation --stream-visuals packages existing accepted visual 
 Asynchronous disk reads: one low-priority Godot Thread on a separate RefCounted worker, one bounded payload in flight, no shared scene mutation, completed read joined before decoding, stale results discarded, thread joined on scene exit. Main-thread hash verification, mesh decode and node creation limited to one completed result per frame. Pinned Godot 4.4.1 MIT Thread/FileAccess API consulted at 49a5bc7b616bd04689a2c89e89bda41f50241464, no external code copied. 32 MiB resident encoded budget plus one canonical payload in flight, not actual GPU memory. HUD exposes pending/omitted batches; first resume is blocked while pending. Initial scene still starts paused. No dynamic collision streaming or claimed full-city coverage. New pure selection fixture and existing source gates retained; no native/Godot execution or owner test required in this pass.
 
 Integration review: require the actual accepted permanent pedestrian overlay digest, not only its on-disk manifest, before enabling streamed terrain; prime the scenery request after initial chassis presentation so the first resume gate sees pending work. No runtime execution.
+
+## Editor-style regional map inspection
+
+The existing regional inspector exports `map.glb` (actual 3D geometry, importable in Blender), `map.html` (offline 2D layer inspection), and, with `--spatial-package`, the native visual stream directory. These are local generated files and are not committed or redistributed. For a fresh local inspection, from the repository root and with the existing geography venv:
+
+```sh
+"$HOME/BergamoRide/toolchain/geo-venv/bin/python" -m geo.dbgt_inspect \
+  --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip \
+  --dtm-archive cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip \
+  --assume-numeric-alignment --spatial-package \
+  --output output/regional-flyover-01
+"$HOME/BergamoRide/toolchain/Godot_v4.4.1-stable_linux.x86_64" \
+  --path game res://regional_stream_viewer.tscn -- "$PWD/output/regional-flyover-01/stream"
+```
+
+The DTM flags require the exact pinned local archive; omit both flags if only regional DBGT is available. The viewer requires the existing native GDExtension and pinned Godot runtime. A fresh output directory is required. The independent terrain layer has unresolved registration and may obscure roads; it is not the clipped riding overlay.
+
+The viewer starts in free-flight mode. Hold RMB to look, WASD to move relative to view, Q/E for world vertical, Shift for faster movement, Ctrl for precision, mouse wheel to change speed, Tab for the previous overview camera, Home to reset, Esc to release the mouse. Keys 1–6 toggle road, pedestrian, buildings, walls, retaining and terrain layers without changing mesh data or residency. New streamed batches honor layer visibility. The same 180/240 m spatial residency and encoded byte budgets apply. Free flight is bounded around the inspection region, not a claim of whole-city streaming. Headless camera math, speed, layer visibility and scene-load tests have been wired to C02 CI; actual real-data rendering and physical laptop performance are pending.
