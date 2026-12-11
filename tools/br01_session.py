@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""Build a local BR-01 session from existing pinned data; launch explicitly."""
+import argparse
+import datetime
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+OUT=ROOT/"output"
+GODOT=ROOT.parent/"toolchain/Godot_v4.4.1-stable_linux.x86_64"
+
+def write_new(path,value):
+    with path.open("x",encoding="utf-8") as f:
+        json.dump(value,f,indent=2,allow_nan=False)
+        f.write("\n")
+
+def bounded_json(path,limit=4*1024*1024):
+    with path.open("rb") as f:
+        data=f.read(limit+1)
+    if len(data)>limit:
+        raise ValueError("manifest exceeds budget: "+str(path))
+    return json.loads(data)
+
+def session_path(value):
+    p=Path(value).resolve()
+    if not p.is_relative_to(OUT.resolve()) or p==OUT.resolve():
+        raise ValueError("session must be below repo/output")
+    return p
+
+def prepare(a):
+    target=session_path(a.session)
+    if target.exists():
+        raise ValueError("session already exists; choose a fresh directory")
+    named=ROOT/"cache/san-vigilio/streets.json"
+    junction=ROOT/"cache/route-topology/junction.json"
+    archive=ROOT/"cache/dbgt-probe/bergamo-dbgt.zip"
+    required=[named,junction,archive]
+    mosaic=ROOT/"cache/dtm-probe/source-mosaic.tif"
+    mosaic_receipt=ROOT/"cache/dtm-probe/mosaic-audit.json"
+    if a.terrain:
+        required.extend([mosaic,mosaic_receipt])
+    missing=[str(p) for p in required if not p.is_file()]
+    if missing:
+        raise ValueError("missing existing source cache: "+", ".join(missing))
+    target.mkdir(parents=True)
+    logs=target/"logs"
+    logs.mkdir()
+    receipt={"schema_version":1,"scope":"br01_local_session_preparation",
+             "status":"blocked","production_admitted":False,"gameplay_verified":False,
+             "source_rights_reviewed":False,"stages":[],"terrain_requested":a.terrain}
+    def stage(name,args,required_stage=True):
+        argv=[sys.executable,"-m",*map(str,args)]
+        print(name,flush=True)
+        result={"name":name,"argv":argv,"required":required_stage,"exit_code":None,"passed":False}
+        try:
+            with (logs/(name+".log")).open("x",encoding="utf-8") as f:
+                p=subprocess.run(argv,cwd=ROOT,stdout=f,stderr=subprocess.STDOUT,timeout=1800)
+            result.update(exit_code=p.returncode,passed=p.returncode==0)
+        except (OSError,subprocess.TimeoutExpired) as exc:
+            result["error"]=str(exc)
+        receipt["stages"].append(result)
+        if required_stage and not result["passed"]:
+            raise RuntimeError("required stage failed: "+name)
+        return result["passed"]
+    try:
+        receipt["source_commit"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+        stage("preview",["geo.br01_preview","--named",named,"--junction",junction,"--dbgt-archive",archive,
+                         "--output",target/"preview","--start-m",a.start_m,"--length-m",a.length_m])
+        road=target/"ride"
+        stage("road",["geo.br01_ride_bundle",target/"preview","--named",named,"--junction",junction,"--output",road])
+        if not a.road_only:
+            for name,layer in [("buildings","UN_VOL"),("walls","MU_DIV"),("retaining","MU_SOS")]:
+                stage(name,["geo.br01_buildings",road,"--dbgt-archive",archive,"--layer",layer],False)
+        if a.terrain:
+            stage("terrain",["geo.br01_terrain_overlay",road,mosaic,mosaic_receipt,"--assume-numeric-alignment"],False)
+        manifest=bounded_json(road/"manifest.json")
+        receipt["road_sha256"]=manifest["payload_sha256"]
+        receipt["status"]="prepared" if all(s["passed"] for s in receipt["stages"]) else "prepared_with_overlay_gaps"
+    except (OSError,RuntimeError,ValueError,KeyError,subprocess.SubprocessError) as exc:
+        receipt["error"]=str(exc)
+    finally:
+        write_new(target/"session.json",receipt)
+    print("BR01_SESSION",receipt["status"],target)
+    return 0 if receipt["status"]=="prepared" else 1
+
+def launch(a):
+    target=session_path(a.session)
+    receipt=bounded_json(target/"session.json")
+    status=receipt.get("status")
+    if receipt.get("production_admitted") is not False or status not in ("prepared","prepared_with_overlay_gaps"):
+        raise ValueError("session is not prepared")
+    if status=="prepared_with_overlay_gaps" and not a.allow_overlay_gaps:
+        raise ValueError("overlay gaps require explicit --allow-overlay-gaps")
+    road=target/"ride"
+    m=bounded_json(road/"manifest.json",32*1024*1024)
+    if m.get("kind")!="br01_experimental_road_riding" or m.get("production_admitted") is not False or m.get("payload_sha256")!=receipt.get("road_sha256"):
+        raise ValueError("road manifest mismatch")
+    with (road/"mesh.brmesh").open("rb") as f:
+        data=f.read(4*1024*1024+1)
+    if len(data)>4*1024*1024 or len(data)!=m.get("payload_bytes") or hashlib.sha256(data).hexdigest()!=m["payload_sha256"]:
+        raise ValueError("road payload mismatch")
+    godot=Path(a.godot).expanduser().resolve()
+    version=subprocess.check_output([str(godot),"--version"],text=True,timeout=15).strip()
+    if version!="4.4.1.stable.official.49a5bc7b6":
+        raise ValueError("pinned Godot 4.4.1 executable required: "+version)
+    if not (ROOT/"game/bin/libbr_extension.so").is_file():
+        raise ValueError("native extension missing; build the current checkout first")
+    flags=["--road-preview","--powertrain-candidate"]
+    if not a.raw:
+        flags.extend(["--lean-assist","--progressive-clutch"])
+    if any(s["name"]=="terrain" and s["passed"] for s in receipt["stages"]):
+        flags.append("--terrain-preview")
+    if a.brake_assets:
+        flags.append("--brake-assets="+str(Path(a.brake_assets).resolve()))
+    stamp=datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    argv=[str(godot),"--path",str(ROOT/"game"),"res://jolt_bike_viewer.tscn","--",str(road),str(a.speed),*flags]
+    info={"argv":argv,"godot_version":version,"road_sha256":m["payload_sha256"],
+          "source_commit":subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip(),
+          "production_admitted":False,"gameplay_verified":False,"exit_code":None}
+    log=target/"logs"/("launch-"+stamp+".log")
+    print("BR01_LAUNCH",log,flush=True)
+    try:
+        with log.open("x",encoding="utf-8") as f:
+            p=subprocess.run(argv,cwd=ROOT,stdout=f,stderr=subprocess.STDOUT)
+        info["exit_code"]=p.returncode
+        return p.returncode
+    finally:
+        write_new(target/"logs"/("launch-"+stamp+".json"),info)
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    sub=p.add_subparsers(dest="action",required=True)
+    a=sub.add_parser("prepare")
+    a.add_argument("session")
+    a.add_argument("--start-m",type=float,default=0.)
+    a.add_argument("--length-m",type=float,default=200.)
+    a.add_argument("--road-only",action="store_true")
+    a.add_argument("--terrain",action="store_true",help="opt in to unverified numeric terrain registration")
+    a=sub.add_parser("launch")
+    a.add_argument("session")
+    a.add_argument("--godot",default=str(GODOT))
+    a.add_argument("--speed",type=float,default=0.)
+    a.add_argument("--raw",action="store_true")
+    a.add_argument("--allow-overlay-gaps",action="store_true")
+    a.add_argument("--brake-assets")
+    args=p.parse_args()
+    try:
+        return prepare(args) if args.action=="prepare" else launch(args)
+    except (OSError,ValueError,RuntimeError,KeyError,subprocess.SubprocessError) as exc:
+        print("BR01_SESSION BLOCKED:",exc,file=sys.stderr)
+        return 2
+
+if __name__=="__main__":
+    raise SystemExit(main())

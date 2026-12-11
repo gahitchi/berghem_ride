@@ -11,6 +11,8 @@ from pathlib import Path
 import re
 import shapely
 from shapely.geometry import LineString,Polygon
+from shapely.ops import substring
+from geo.br01_route_guide import build_guide
 from geo.br01_corridor import read_json,route_paths,projected_paths
 from geo.ordered_profile import section_path
 from geo.world_collection import read_bounded,read_part,DBGT
@@ -83,12 +85,13 @@ def build(preview,named,junction,output):
         raise ValueError("no supported named-path spawn candidate")
     payload=encode(Mesh(origin,tuple(verts),tuple(tris)))
     q=decode(payload)
+    guide=build_guide(substring(line,s,end),origin,s,surface)
     report={"schema_version":1,"kind":"br01_experimental_road_riding","tile_id":"br01-mura-road-only",
             "source_member_sha256":DBGT,"source_crs":"EPSG:7791","source_collection_sha256":sha256(raw),
             "origin_east_north_height":list(origin),"payload_sha256":sha256(payload),"payload_bytes":len(payload),
             "vertex_count":len(q.vertices),"triangle_count":len(q.triangles),"parts":parts,
             "triangle_source_key":"index into parts; local triangle index is global minus triangle_start",
-            "spawn":spawn,"spawn_chainage_m":s,"diagnostic_geometry":True,"production_admitted":False,
+            "spawn":spawn,"spawn_chainage_m":s,"route_guide":guide,"diagnostic_geometry":True,"production_admitted":False,
             "terrain_road_fusion":False,"geographic_accuracy_verified":False,"vertical_datum_verified":False,
             "source_rights_reviewed":False,"zontes_admitted":False,"gameplay_verified":False}
     publish(output,payload,report)

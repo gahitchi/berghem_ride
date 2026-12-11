@@ -6,6 +6,7 @@ const BikeVisual = preload("res://bike_visual.gd")
 const Electrics = preload("res://ride_electrics.gd")
 const RideCamera = preload("res://ride_camera.gd")
 const RideHUD = preload("res://ride_hud.gd")
+const RouteGuide = preload("res://br01_route_guide.gd")
 const MAX_PAYLOAD := 96 + 65536*16 + 131072*20
 var metrics = Metrics.new()
 var world: RefCounted
@@ -50,6 +51,7 @@ var terrain_preview := false
 var terrain_visible := false
 var road_spawn: Array = []
 var road_bounds := AABB()
+var route_guide: Control
 var perf_elapsed := 0.0
 var perf_text := ""
 
@@ -220,6 +222,19 @@ func _ready() -> void:
         hud.add_child(ride_hud)
         ride_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
         label.hide()
+        if m.has("route_guide"):
+            route_guide=RouteGuide.new()
+            if not route_guide.configure(m["route_guide"],Vector2(float(road_spawn[0]),float(road_spawn[1]))):
+                route_guide.free()
+                route_guide=null
+                _fail("Invalid municipal route guide")
+                return
+            hud.add_child(route_guide)
+            route_guide.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+            route_guide.offset_left=-300
+            route_guide.offset_right=-18
+            route_guide.offset_top=-226
+            route_guide.offset_bottom=-18
         presentation_ready=true
     var light:=DirectionalLight3D.new()
     add_child(light)
@@ -308,6 +323,7 @@ func _reset() -> bool:
     metrics.reset()
     trip_m=0.0
     accepted_braking=false
+    electrical_lamps=0
     kill_enabled=true
     stand_down=false
     electrics.restart_preview()
@@ -342,6 +358,8 @@ func _mirror() -> void:
         bike_visual.update_pose(state)
     if road_preview and presentation_ready:
         ride_camera.update_target(chassis,state,road_spawn)
+        if route_guide!=null:
+            route_guide.update_pose(chassis.position,chassis.quaternion)
         bike_visual.set_cockpit(ride_camera.mode_name()=="Cockpit")
         bike_visual.update_instruments(state,trip_m)
         ride_hud.set_instruments_visible(external_hud and ride_camera.mode_name()!="Cockpit")
@@ -476,6 +494,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
         KEY_F4:
             if presentation_ready:
                 external_hud=not external_hud
+        KEY_F5:
+            if route_guide!=null:
+                route_guide.visible=not route_guide.visible
         KEY_I:
             if presentation_ready and not running:
                 electrics.restart_preview()
