@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "jolt_bike_baseline.hpp"
+#include "route_follower.hpp"
+#include <optional>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -9,7 +11,7 @@ namespace {
 using br_baseline::Baseline;
 using br_baseline::Control;
 void vec(br::Vec3 v){std::cout<<'['<<v.x<<','<<v.y<<','<<v.z<<']';}
-void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=nullptr){
+void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=nullptr,const br::RouteCommand* route=nullptr){
     std::cout<<"{\"scope\":\""<<(road?"jolt_road_candidate":"jolt_vehicle_comparison")<<"\",\"gameplay_verified\":false,\"zontes_admitted\":false"
         <<",\"tick\":"<<s.tick<<",\"station\":"<<(road?0:1)<<",\"mass_kg\":"<<(road?br_baseline::zontes_running_mass+br_baseline::zontes_rider_mass:br_baseline::mass)
         <<",\"lean_assist\":"<<(s.assist?"true":"false")<<",\"pitch_roll_limit\":false"
@@ -31,6 +33,9 @@ void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=n
             <<",\"starter_interlocked\":"<<(ignition.starter_interlocked?"true":"false")
             <<",\"battery_v\":"<<electrical.bus_v<<"}";
     }
+    if(route)std::cout<<",\"route\":{\"steer\":"<<route->steer<<",\"along_m\":"<<route->along_m
+        <<",\"offset_m\":"<<route->offset_m<<",\"remaining_m\":"<<route->remaining_m
+        <<",\"stop\":"<<(route->stop?"true":"false")<<"}";
     std::cout<<",\"wheels\":[";
     for(unsigned i=0;i<2;++i){
         const auto& w=s.wheels[i];if(i)std::cout<<',';
@@ -53,11 +58,17 @@ int main(int argc,char** argv){
     try{
         bool assist=false,road=false,every_tick=false,powered_cycle=false;
         br_baseline::RoadSpawn spawn{};
+        std::string route_path;
         while(argc>1){
             const std::string flag=argv[argc-1];
             if(flag=="--lean-assist"&&!assist){assist=true;--argc;}
             else if(flag=="--every-tick"&&!every_tick){every_tick=true;--argc;}
             else if(flag=="--powered-cycle"&&!powered_cycle){powered_cycle=true;--argc;}
+            else if(flag.starts_with("--track-path=")&&route_path.empty()){
+                route_path=flag.substr(13);
+                if(route_path.empty())throw std::invalid_argument("empty route path");
+                --argc;
+            }
             else if(flag.starts_with("--road-spawn=")&&!road){
                 std::istringstream input(flag.substr(13));
                 std::string token;
@@ -70,11 +81,29 @@ int main(int argc,char** argv){
                 road=true;--argc;
             }else break;
         }
-        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--powered-cycle]");
+        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--powered-cycle] [--track-path=FILE]");
         const double count=number(argv[2]),speed=number(argv[3]);
         if(count<0||count>2400||std::floor(count)!=count)throw std::invalid_argument("tick count outside budget");
         if(powered_cycle&&(!road||argc!=4||count!=1440||speed!=0.||!assist))
             throw std::invalid_argument("powered cycle requires road spawn, 1440 ticks, zero speed and lean assist");
+        std::optional<br::RouteFollower> follower;
+        if(!route_path.empty()){
+            if(!powered_cycle)throw std::invalid_argument("route tracking requires powered cycle");
+            std::ifstream route_file(route_path,std::ios::binary|std::ios::ate);
+            if(!route_file||route_file.tellg()<=0||route_file.tellg()>256*1024)
+                throw std::invalid_argument("route file budget");
+            route_file.seekg(0);
+            std::vector<br::RoutePoint> points;
+            double x,z;
+            while(route_file>>x){
+                if(!(route_file>>z)||points.size()>=4096)throw std::invalid_argument("invalid route record");
+                points.push_back({x,z});
+            }
+            if(!route_file.eof())throw std::invalid_argument("invalid route file");
+            if(points.empty()||std::hypot(points.front().x-spawn.rear_x,points.front().z-spawn.rear_z)>.005)
+                throw std::invalid_argument("route start does not match rear spawn");
+            follower.emplace(std::move(points));
+        }
         Control input;
         if(argc==10){
             const auto gear=number(argv[8]);
@@ -95,6 +124,7 @@ int main(int argc,char** argv){
         Baseline world(br::decode_diagnostic_mesh(bytes),speed,assist,road?&spawn:nullptr,road);
         std::cout.imbue(std::locale::classic());std::cout<<std::setprecision(17);
         emit(world.snapshot(),road,&world);
+        bool route_stopped=false;
         for(unsigned i=0;i<static_cast<unsigned>(count);++i){
             auto c=input;
             if(powered_cycle){
@@ -108,9 +138,22 @@ int main(int argc,char** argv){
                 else if(i<1200){c.gear=1;c.throttle=.35;c.clutch=1.;}
                 else{c.gear=1;c.front=.5;c.rear=.35;}
             }
+            std::optional<br::RouteCommand> track;
+            if(follower&&i>=600){
+                const auto state=world.snapshot();
+                const auto& q=state.chassis.rotation;
+                const br::RoutePoint heading{2*(q[0]*q[2]+q[1]*q[3]),1-2*(q[0]*q[0]+q[1]*q[1])};
+                track=follower->update({state.chassis.position.x,state.chassis.position.z},heading,
+                    std::hypot(state.velocity.x,state.velocity.z));
+                route_stopped=route_stopped||track->stop;
+                track->stop=route_stopped;
+                c.steer=route_stopped?0.:track->steer;
+                if(route_stopped){c.throttle=0.;c.clutch=0.;c.front=.5;c.rear=.35;}
+            }
             if(i==0)c.clutch=0;
             world.step(c);
-            if(every_tick||(i+1)%24==0||i+1==static_cast<unsigned>(count))emit(world.snapshot(),road,&world);
+            if(every_tick||(i+1)%24==0||i+1==static_cast<unsigned>(count))
+                emit(world.snapshot(),road,&world,track?&*track:nullptr);
         }
     }catch(const std::exception& e){std::cerr<<"baseline rejected: "<<e.what()<<'\n';return 1;}
 }
