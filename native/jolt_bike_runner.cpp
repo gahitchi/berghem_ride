@@ -43,7 +43,10 @@ void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=n
             <<",\"spin_rad_s\":"<<w.spin<<",\"steer_rad\":"<<w.steer<<",\"suspension_m\":"<<w.suspension
             <<",\"suspension_lambda_nms\":"<<w.normal_lambda<<",\"longitudinal_lambda_nms\":"<<w.longitudinal_lambda
             <<",\"lateral_lambda_nms\":"<<w.lateral_lambda<<",\"position\":";vec(w.pose.position);
-        if(w.contact){std::cout<<",\"point\":";vec(w.point);std::cout<<",\"normal\":";vec(w.normal);}
+        if(w.contact){
+            std::cout<<",\"point\":";vec(w.point);std::cout<<",\"normal\":";vec(w.normal);
+            if(road)std::cout<<",\"contact_surface\":"<<w.contact_surface<<",\"contact_triangle\":"<<w.contact_triangle;
+        }
         std::cout<<'}';
     }
     std::cout<<"]}\n";
