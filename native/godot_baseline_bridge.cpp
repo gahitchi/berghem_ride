@@ -132,6 +132,10 @@ Dictionary BRJoltBike::snapshot() const{
             electrical["brownout"]=e.brownout;electrical["bus_residual_a"]=e.bus_residual_a;
             electrical["production_admitted"]=false;
             d["electrical_candidate"]=electrical;
+            Dictionary audio;
+            audio["throttle_request"]=s.command.throttle;
+            audio["calibrated"]=false;
+            d["audio_candidate"]=audio;
             const auto& t=world_->thermal_state();
             Dictionary therm;
             therm["fuel_l"]=t.fuel_l;therm["fuel_used_l"]=t.fuel_used_l;therm["fuel_rate_lps"]=t.fuel_rate_lps;

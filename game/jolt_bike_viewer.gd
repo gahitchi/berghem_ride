@@ -7,6 +7,7 @@ const Electrics = preload("res://ride_electrics.gd")
 const RideCamera = preload("res://ride_camera.gd")
 const RideHUD = preload("res://ride_hud.gd")
 const RouteGuide = preload("res://br01_route_guide.gd")
+const RideAudio = preload("res://ride_audio.gd")
 const MAX_PAYLOAD := 96 + 65536*16 + 131072*20
 var metrics = Metrics.new()
 var world: RefCounted
@@ -54,6 +55,7 @@ var terrain_visible := false
 var road_spawn: Array = []
 var road_bounds := AABB()
 var route_guide: Control
+var ride_audio
 var perf_elapsed := 0.0
 var perf_text := ""
 
@@ -237,6 +239,9 @@ func _ready() -> void:
             route_guide.offset_right=-18
             route_guide.offset_top=-226
             route_guide.offset_bottom=-18
+        if powertrain_candidate:
+            ride_audio=RideAudio.new()
+            add_child(ride_audio)
         presentation_ready=true
     var light:=DirectionalLight3D.new()
     add_child(light)
@@ -309,6 +314,8 @@ func _material(color: Color) -> StandardMaterial3D:
 func _fail(reason: String) -> void:
     failed=true
     running=false
+    if ride_audio!=null:
+        ride_audio.suspend()
     set_physics_process(false)
     push_error(reason)
     label.show()
@@ -323,6 +330,8 @@ func _reset() -> bool:
     notice=""
     perf_text=""
     metrics.reset()
+    if ride_audio!=null:
+        ride_audio.reset_audio()
     trip_m=0.0
     accepted_braking=false
     electrical_lamps=0
@@ -464,6 +473,8 @@ func _process(delta: float) -> void:
             if e.get("right",false)==true:
                 electrical_lamps|=4
             bike_visual.update_electrics(e)
+    if ride_audio!=null:
+        ride_audio.present(state,running and focused and not failed and not fallen,ride_camera.mode_name()=="Cockpit")
     if not running or failed or not focused:
         metrics.suspend_frames()
         return
@@ -517,6 +528,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
         KEY_F5:
             if route_guide!=null:
                 route_guide.visible=not route_guide.visible
+        KEY_F6:
+            if ride_audio!=null:
+                notice="Audio muted" if ride_audio.toggle_mute() else "Audio enabled"
         KEY_I:
             if presentation_ready and not running:
                 electrics.restart_preview()
@@ -572,6 +586,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
     if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
         focused=false
+        if ride_audio!=null:
+            ride_audio.suspend()
         set_pressed_msec=-1
         mod_pressed_msec=-1
         running=false

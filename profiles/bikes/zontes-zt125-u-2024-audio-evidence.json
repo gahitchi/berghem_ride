@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "target": "Italian Zontes ZT125-U LCD 2024",
+  "documented": {
+    "cylinders": 1,
+    "stroke_cycle": 4,
+    "source": "profiles/bikes/zontes-zt125-u-2024-italian-manual.json"
+  },
+  "derived": {
+    "combustion_events_hz": "rpm / 120",
+    "at_1500_rpm_hz": 12.5,
+    "at_6000_rpm_hz": 50,
+    "at_9000_rpm_hz": 75
+  },
+  "assumptions": {
+    "sample_rate_hz": 24000,
+    "buffer_seconds": 0.065,
+    "maximum_frames_per_fill": 2048,
+    "master_gain_db": -8,
+    "harmonic_count": 8,
+    "starter_current_reference_a": 60,
+    "fan_tone_hz": 180,
+    "acoustic_mix": "provisional original synthetic harmonic and noise layers"
+  },
+  "known_missing": [
+    "stock exhaust transfer function",
+    "microphone-calibrated engine recordings at idle, load and overrun",
+    "starter motor and fan recordings",
+    "road material specific tyre response",
+    "helmet and spatial acoustic response"
+  ],
+  "upstream_review": {
+    "engine_sim": {
+      "url": "https://github.com/ange-yaghi/engine-sim",
+      "commit": "85f7c3b959a908ed5232ede4f1a4ac7eafe6b630",
+      "license": "MIT",
+      "decision": "reference only; no code or audio copied, avoid second engine simulation"
+    },
+    "godot": {
+      "version": "4.4.1",
+      "api": "https://docs.godotengine.org/en/4.4/classes/class_audiostreamgeneratorplayback.html"
+    }
+  },
+  "production_admitted": false
+}
