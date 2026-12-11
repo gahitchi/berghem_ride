@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "id": "colle-aperto-01",
+  "name": "Colle Aperto / Porta Sant'Alessandro",
+  "source_crs": "EPSG:7791",
+  "bounds": [
+    551120,
+    5061520,
+    551340,
+    5061740
+  ],
+  "context_bounds": [
+    550950,
+    5061380,
+    551550,
+    5062000
+  ],
+  "status": "reconstruction_pending",
+  "target_epoch": "current appearance; date each observation; 2026 works require verification",
+  "source_member_sha256": "48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",
+  "landmarks": [
+    {
+      "id": "porta-sant-alessandro",
+      "name": "Porta Sant'Alessandro",
+      "locator_wgs84_lon_lat": [
+        9.65787,
+        45.70648
+      ],
+      "locator_projected_east_north": [
+        551209.054068191,
+        5061646.683412224
+      ],
+      "locator_source": "https://mapcarta.com/W32708443",
+      "locator_kind": "approximate mapped feature location, not surveyed control",
+      "other_locator": {
+        "lon_lat": [
+          9.658158,
+          45.706595
+        ],
+        "source": "https://www.visitbergamo.net/en/oggetto/santalessandro-gate/"
+      },
+      "geometry_status": "unqualified",
+      "required": [
+        "both elevations",
+        "central carriage passage and two side passages",
+        "roof and relief",
+        "fortification junctions",
+        "street-level clearance"
+      ]
+    },
+    {
+      "id": "la-marianna",
+      "name": "La Marianna",
+      "address": "Largo Colle Aperto 4, Bergamo, Italy",
+      "locator_source": "https://lamarianna.it/dove-siamo/",
+      "geometry_status": "unqualified",
+      "required": [
+        "building footprint",
+        "facade composition and openings",
+        "roof",
+        "terrace and public frontage"
+      ]
+    },
+    {
+      "id": "torre-adalberto",
+      "name": "Torre di Adalberto",
+      "locator_wgs84_lon_lat": [
+        9.658867,
+        45.706106
+      ],
+      "locator_projected_east_north": [
+        551287.0031804151,
+        5061605.769980655
+      ],
+      "locator_source": "https://www.visitbergamo.net/en/oggetto/torre-di-adalberto/",
+      "locator_kind": "approximate tourism POI, not surveyed control",
+      "geometry_status": "unqualified",
+      "required": [
+        "tower silhouette",
+        "masonry and openings",
+        "adjacent passage and walls"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "url": "https://muraveneziane.bergamo.it/le-mura-in-3d/",
+      "kind": "municipal photogrammetric survey description",
+      "use": "seek original survey data and reuse permission",
+      "redistribution_rights_verified": false
+    },
+    {
+      "url": "https://muraveneziane.bergamo.it/wp-content/uploads/2019/04/07-Tav-02-Porta-S-Alessandro.pdf",
+      "kind": "municipal conservation drawing",
+      "use": "roof plan, local site plan, scale and orientation cross-check; not complete building survey",
+      "redistribution_rights_verified": false
+    },
+    {
+      "url": "https://muraveneziane.bergamo.it/wp-content/uploads/2019/04/CONS_13-Porta-S-Alessandro.pdf",
+      "kind": "municipal final conservation report",
+      "use": "roof and materials evidence, historic work dates",
+      "redistribution_rights_verified": false
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/Category:Porta_Sant%27Alessandro_(Bergamo)",
+      "kind": "image reference inventory",
+      "use": "review individual file license, date and camera position",
+      "redistribution_rights_verified": false
+    },
+    {
+      "url": "https://www.lombardiabeniculturali.it/architetture/schede/BG020-00079/",
+      "kind": "cultural heritage catalogue lead",
+      "use": "retrieve architectural record; direct page unavailable during discovery",
+      "redistribution_rights_verified": false
+    },
+    {
+      "url": "https://utenti.ecodibergamo.it/stories/premium/bergamo-citta/bergamo-ripartono-i-lavori-sulla-corsarola-e-in-colle-aperto-arriva-la-pietra-o_3373946_11/",
+      "kind": "street renovation report",
+      "use": "verify post-survey paving and landscaping against current observations",
+      "redistribution_rights_verified": false
+    }
+  ],
+  "acceptance": {
+    "state": "blocked",
+    "gates": {
+      "georeferenced_landmark_identity": false,
+      "reference_constrained_architecture": false,
+      "continuous_road_terrain_boundary": false,
+      "current_road_and_pedestrian_detail": false,
+      "materials_and_vegetation": false,
+      "street_level_matched_views": false,
+      "collision_and_passage_clearance": false,
+      "primary_hardware_qualification": false,
+      "source_rights_review": false,
+      "owner_visual_acceptance": false
+    }
+  },
+  "production_admitted": false
+}
