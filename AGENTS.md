@@ -10,3 +10,8 @@
 ## Qualification cadence (owner direction, 2026-12-10)
 - Prioritize substantial feature batches and playable MVP progress. Do not interrupt the owner to pull and run every small change or individual component test. Keep cheap static and numerical checks during development where available; keep existing automated gates and receipts intact.
 - Batch local/CI execution at meaningful integration milestones: whole motorcycle presentation, native ride/controls/physics, first playable Città Alta slice, then MVP performance/release. Earlier execution only if a blocking regression, uncertain critical integration contract or explicit owner request makes it necessary. Record unexecuted changes as unqualified, not passed. Do not use reduced cadence to waive final acceptance or silently weaken thresholds.
+
+## C04 world development methodology (owner approved, 2026-12-11)
+- Follow docs/C04-world-architecture-redesign.md and its D0–D5 gates. Design and engineer before implementing world features; evaluate proven upstream tools before writing another mesher. Preserve C03 diagnostic baseline. No more speculative landmark or independent collision-layer patches.
+- D0 must identify actual Largo Colle Aperto on independently registered, permitted references. Do not equate old rectangle or road-only spawn with the square. Track source rights and accuracy separately from availability.
+- D1 ground must have shared topology, continuous native support and explicit intentional level discontinuities. Do not substitute isolated raycasts for full-slice riding acceptance. Failures must drive architectural decisions, not relaxed gates. Batch local tests only after meaningful integration.

@@ -1,0 +1,60 @@
+name: C04 external mesher feasibility
+on:
+  push:
+    paths:
+      - 'tools/c04/**'
+      - '.github/workflows/c04-city4cfd-feasibility.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [smooth, curb]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare deterministic fixture and test independent auditor
+        run: |
+          python -m pip install shapely==2.1.2
+          python tools/c04/city4cfd_benchmark.py self-test
+          python tools/c04/city4cfd_benchmark.py prepare output/c04-${{ matrix.case }} --case ${{ matrix.case }}
+          git rev-parse HEAD > output/c04-${{ matrix.case }}/source-commit.txt
+      - name: Acquire release image and record immutable image identity
+        working-directory: output/c04-${{ matrix.case }}
+        run: |
+          set -euo pipefail
+          docker pull tudelft3d/city4cfd:0.8.2
+          docker image inspect tudelft3d/city4cfd:0.8.2 > image-inspect.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          image=json.loads(Path("image-inspect.json").read_text())[0]
+          d=[x for x in image["RepoDigests"] if x.startswith("tudelft3d/city4cfd@sha256:")]
+          assert len(d)==1 and len(d[0].split(":")[-1])==64
+          Path("image-digest.txt").write_text(d[0]+"\n")
+          PY
+          docker run --rm --network none "$(cat image-digest.txt)" city4cfd --version | tee version.txt
+          grep -F '0.8.2' version.txt
+      - name: Execute external mesher with bounded resources
+        working-directory: output/c04-${{ matrix.case }}
+        run: |
+          set -euo pipefail
+          timeout 300s docker run --rm --network none --cpus=2 --memory=5g \
+              -v "$PWD:/data" "$(cat image-digest.txt)" \
+              city4cfd config.json --output_dir result 2>&1 | tee mesher.log
+      - name: Independent topology and source-height qualification
+        run: python tools/c04/city4cfd_benchmark.py audit output/c04-${{ matrix.case }} --case ${{ matrix.case }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c04-city4cfd-${{ matrix.case }}-receipts
+          path: output/c04-${{ matrix.case }}/
+          retention-days: 14
+          if-no-files-found: warn
