@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#pragma once
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <limits>
+#include <stdexcept>
+#include <vector>
+
+namespace br {
+struct RoutePoint { double x{},z{}; };
+struct RouteCommand {
+    double steer{},along_m{},offset_m{},remaining_m{};
+    bool stop{};
+};
+// Diagnostic driver for the existing assisted motorcycle controller.
+// All outputs are ordinary rider inputs, never state corrections.
+class RouteFollower {
+    std::vector<RoutePoint> points_;
+    std::vector<double> chainage_;
+    double along_{};
+    bool initialized_{};
+    static double distance(RoutePoint a,RoutePoint b){
+        return std::hypot(a.x-b.x,a.z-b.z);
+    }
+    RoutePoint point_at(double s) const {
+        auto it=std::upper_bound(chainage_.begin(),chainage_.end(),s);
+        const auto i=std::min(static_cast<std::size_t>(it-chainage_.begin()-1),points_.size()-2);
+        const double t=std::clamp((s-chainage_[i])/(chainage_[i+1]-chainage_[i]),0.,1.);
+        return {points_[i].x+t*(points_[i+1].x-points_[i].x),points_[i].z+t*(points_[i+1].z-points_[i].z)};
+    }
+public:
+    explicit RouteFollower(std::vector<RoutePoint> points):points_(std::move(points)),chainage_{0.}{
+        if(points_.size()<2||points_.size()>4096)throw std::invalid_argument("route point budget");
+        for(const auto p:points_)
+            if(!std::isfinite(p.x)||!std::isfinite(p.z)||std::abs(p.x)>10000||std::abs(p.z)>10000)
+                throw std::invalid_argument("route point extent");
+        for(std::size_t i=1;i<points_.size();++i){
+            const auto d=distance(points_[i-1],points_[i]);
+            if(d<1e-6)throw std::invalid_argument("duplicate route point");
+            chainage_.push_back(chainage_.back()+d);
+        }
+        if(chainage_.back()>500.0001)throw std::invalid_argument("route length budget");
+    }
+    RouteCommand update(RoutePoint p,RoutePoint heading,double speed){
+        const auto norm=std::hypot(heading.x,heading.z);
+        if(!std::isfinite(p.x)||!std::isfinite(p.z)||!std::isfinite(norm)||norm<.1||!std::isfinite(speed)||speed<0)
+            throw std::invalid_argument("invalid route pose");
+        heading.x/=norm;heading.z/=norm;
+        // A bounded chainage window prevents snapping to remote branches of
+        // a self-crossing path. Reverse movement is not a supported mode.
+        const double lo=initialized_?std::max(0.,along_-1.):0.;
+        const double hi=std::min(chainage_.back(),initialized_?along_+3.:3.);
+        double best=std::numeric_limits<double>::infinity(),chosen=lo;
+        for(std::size_t i=0;i+1<points_.size();++i){
+            const double a=chainage_[i],b=chainage_[i+1];
+            if(b<lo||a>hi)continue;
+            const auto u=points_[i],v=points_[i+1];
+            const double t=std::clamp(((p.x-u.x)*(v.x-u.x)+(p.z-u.z)*(v.z-u.z))/((b-a)*(b-a)),0.,1.);
+            const double s=std::clamp(a+t*(b-a),std::max(a,lo),std::min(b,hi));
+            const double error=distance(p,point_at(s));
+            if(error<best){best=error;chosen=s;}
+        }
+        initialized_=true;along_=chosen;
+        const double remaining=chainage_.back()-along_;
+        const auto target=point_at(std::min(chainage_.back(),along_+std::clamp(1.5+speed*.6,2.,5.)));
+        const double tx=target.x-p.x,tz=target.z-p.z;
+        const double angle=std::atan2(heading.x*tz-heading.z*tx,heading.x*tx+heading.z*tz);
+        // BR command positive = left; world +Z is right when heading +X.
+        // This is a bounded heading-feedback input, not calibrated tire control.
+        const bool stop=remaining<=1.5||best>1.5||std::abs(angle)>1.2;
+        return {stop?0.:std::clamp(-angle*.8,-.35,.35),along_,best,remaining,stop};
+    }
+};
+}
