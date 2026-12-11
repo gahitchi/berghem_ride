@@ -1,0 +1,36 @@
+name: C04 cached aerial alternatives
+on:
+  push:
+    paths:
+      - 'tools/c04/cached_aerial.py'
+      - '.github/workflows/c04-cached-aerial.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [wmts, mindearth]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GDAL and bounded imagery readers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gdal python3-numpy python3-venv
+          /usr/bin/python3 -m venv --system-site-packages .venv-geo
+          if [ "${{ matrix.provider }}" = mindearth ]; then
+              .venv-geo/bin/python -m pip install 'zarr==3.1.5' 'obstore==0.8.2'
+          fi
+      - name: Acquire published local reference
+        run: .venv-geo/bin/python -m tools.c04.cached_aerial ${{ matrix.provider }} output/c04-${{ matrix.provider }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c04-aerial-${{ matrix.provider }}
+          path: output/c04-${{ matrix.provider }}/
+          if-no-files-found: warn
+          retention-days: 14
