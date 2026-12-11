@@ -126,13 +126,23 @@ def resolve_attributes(layer,geometry_attrs,index):
         raise ValueError("missing or ambiguous exact CLASSREF/CLASSID join")
     return index[ref]
 
-def compile_feature(layer,attrs,g,origin):
+def compile_feature(layer,attrs,g,origin,allow_underpass=False):
     def field(name):
         if name not in attrs:raise ValueError("missing source field "+name)
         return attrs[name]
     if layer=="UN_VOL":
-        height,relative=building_extrusion(attrs)
-        return [shell(p,origin,height,relative=relative) for p in polygon_parts(g)]
+        underside=allow_underpass and code(attrs.get("UN_VOL_POR"))=="04"
+        if underside:
+            # Regional content specification, class 020101: POR 04 base
+            # is at the intrados. EX/QE retain their existing interpretation.
+            # Do not admit POR 03 (ambiguous base semantics), or use AV.
+            if not ogr.GT_HasZ(g.GetGeometryType()):
+                raise ValueError("underpass missing surveyed intrados Z")
+            extrusion=dict(attrs,UN_VOL_POR="01")
+            height,relative=building_extrusion(extrusion)
+        else:
+            height,relative=building_extrusion(attrs)
+        return [shell(p,origin,height,relative=relative,include_underside=underside) for p in polygon_parts(g)]
     if layer=="MU_DIV":
         ty=code(field("MU_DIV_TY"));ex=code(field("MU_DIV_EX"))
         if ty not in ("01","02","0201","0202","06") or ex not in ("01","02") or field("MU_DIV_LIV")!=0:
@@ -242,7 +252,7 @@ def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=N
                             candidate['resolved_attributes']={k:str(v) if v is not None else None for k,v in attrs.items()}
                         if layer=="UN_VOL":
                             modes[(code(attrs.get("UN_VOL_EX")),code(attrs.get("UN_VOL_POR")))]+=1
-                        meshes=compile_feature(table or layer,attrs,g,origin)
+                        meshes=compile_feature(table or layer,attrs,g,origin,allow_underpass=zone_binding is not None)
                         if not meshes:raise ValueError("empty compiled feature")
                     except (ValueError,RuntimeError,shapely.errors.GEOSException) as exc:
                         outline_vertices+=sum(len(r) for p in rings for r in p)
@@ -271,7 +281,8 @@ def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=N
                             record.update(attribute_table=table,attribute_fid=attrs["_attribute_fid"],
                                           classref=geometry_attrs["CLASSREF"],classid=attrs["CLASSID"])
                         if layer=="UN_VOL":
-                            record.update(extrusion_type=code(attrs.get("UN_VOL_EX")),
+                            record.update(underpass_intrados_visual_only=zone_binding is not None and code(attrs.get("UN_VOL_POR"))=="04",
+                                          extrusion_type=code(attrs.get("UN_VOL_EX")),
                                           portion=code(attrs.get("UN_VOL_POR")),extrusion_value=attrs.get("UN_VOL_QE"))
                         records.append(record)
                         if candidate is not None:candidate["compiled_parts"].append(name)
