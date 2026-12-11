@@ -86,6 +86,16 @@ def prepare(a):
         stage("route-surface",audit,True)
         diagnostic=target/"route-surface.json"
         receipt["route_surface_sha256"]=hashlib.sha256(diagnostic.read_bytes()).hexdigest()
+        if a.terrain:
+            residual=target/"terrain-residuals.json"
+            args=["geo.br01_terrain_residuals",road if a.regional else target/"preview",mosaic,mosaic_receipt,
+                  "--output",residual]
+            if a.regional:args.append("--regional")
+            stage("terrain-residuals",args,True)
+            evidence=bounded_json(residual)
+            if evidence.get("production_admitted") is not False or evidence.get("offset_fitted") is not False:
+                raise ValueError("unexpected terrain admission or fitted offset")
+            receipt["terrain_residuals_sha256"]=hashlib.sha256(residual.read_bytes()).hexdigest()
         if a.navigation:
             stage("navigation",["geo.br01_navigation",road,"--output",road/"navigation"],True)
             guide=road/"navigation"/"guide.json"
@@ -151,6 +161,17 @@ def launch(a):
         audit=json.loads(raw)
         if audit.get("road_payload_sha256")!=m["payload_sha256"] or audit.get("production_admitted") is not False:
             raise ValueError("route surface diagnostic identity mismatch")
+    if "terrain_residuals_sha256" in receipt:
+        residual=target/"terrain-residuals.json"
+        with residual.open("rb") as f:
+            raw=f.read(4*1024*1024+1)
+        if len(raw)>4*1024*1024 or hashlib.sha256(raw).hexdigest()!=receipt["terrain_residuals_sha256"]:
+            raise ValueError("terrain residual evidence changed")
+        evidence=json.loads(raw)
+        if evidence.get("production_admitted") is not False or evidence.get("offset_fitted") is not False:
+            raise ValueError("terrain residual admission mismatch")
+        if receipt.get("regional_only") and evidence.get("road_payload_sha256")!=m["payload_sha256"]:
+            raise ValueError("regional terrain residual road identity mismatch")
     godot=Path(a.godot).expanduser().resolve()
     version=subprocess.check_output([str(godot),"--version"],text=True,timeout=15).strip()
     if version!="4.4.1.stable.official.49a5bc7b6":
