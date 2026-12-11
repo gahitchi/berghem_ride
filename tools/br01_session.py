@@ -250,16 +250,38 @@ def launch(a):
     if a.brake_assets:
         flags.append("--brake-assets="+str(Path(a.brake_assets).resolve()))
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    argv=[str(godot),"--path",str(ROOT/"game"),"res://jolt_bike_viewer.tscn","--",str(road),str(a.speed),*flags]
+    command=[str(godot),"--path",str(ROOT/"game")]
+    if a.headless_smoke:
+        if not receipt.get("detailed_zone") or a.raw or a.speed!=0 or a.brake_assets:
+            raise ValueError("focused smoke requires default assisted zone session at rest")
+        command.extend(["--headless","--script","res://qualify_colle_aperto.gd"])
+    else:
+        command.append("res://jolt_bike_viewer.tscn")
+    argv=[*command,"--",str(road),str(a.speed),*flags]
     info={"argv":argv,"godot_version":version,"road_sha256":m["payload_sha256"],
+          "headless_smoke":a.headless_smoke,"prepared_status":status,
           "source_commit":subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip(),
           "production_admitted":False,"gameplay_verified":False,"exit_code":None}
     log=target/"logs"/("launch-"+stamp+".log")
     print("BR01_LAUNCH",log,flush=True)
     try:
         with log.open("x",encoding="utf-8") as f:
-            p=subprocess.run(argv,cwd=ROOT,stdout=f,stderr=subprocess.STDOUT)
+            p=subprocess.run(argv,cwd=ROOT,stdout=f,stderr=subprocess.STDOUT,timeout=90 if a.headless_smoke else None)
         info["exit_code"]=p.returncode
+        if a.headless_smoke:
+            rows=[]
+            for line in log.read_text(encoding="utf-8",errors="replace").splitlines():
+                if line.startswith("{"):
+                    try: row=json.loads(line)
+                    except ValueError: continue
+                    if isinstance(row,dict) and row.get("scope")=="colle_aperto_runtime_smoke":rows.append(row)
+            valid=(p.returncode==0 and len(rows)==1 and rows[0].get("passed") is True
+                   and rows[0].get("road_sha256")==m["payload_sha256"]
+                   and rows[0].get("gameplay_verified") is False)
+            info["runtime_smoke_passed"]=valid
+            if valid:info["runtime_smoke"]=rows[0]
+            print(log.read_text(encoding="utf-8",errors="replace")[-12000:],flush=True)
+            return 0 if valid else 1
         return p.returncode
     finally:
         write_new(target/"logs"/("launch-"+stamp+".json"),info)
@@ -286,6 +308,7 @@ def main():
     a.add_argument("--raw",action="store_true")
     a.add_argument("--allow-overlay-gaps",action="store_true")
     a.add_argument("--brake-assets")
+    a.add_argument("--headless-smoke",action="store_true",help="run actual zone scene integration checks, not interactive play")
     args=p.parse_args()
     try:
         return prepare(args) if args.action=="prepare" else launch(args)

@@ -7,6 +7,9 @@ on:
       - 'geo/zone_scenery.py'
       - 'geo/regional_ride.py'
       - 'tools/br01_session.py'
+      - 'game/qualify_colle_aperto.gd'
+      - 'game/jolt_bike_viewer.gd'
+      - 'game/br01_surface*.gd*'
       - 'data/zones/colle-aperto-01.json'
       - 'geo/terrain_mesh.py'
       - 'geo/mosaic.py'
@@ -20,7 +23,7 @@ permissions:
 jobs:
   terrain:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - name: Install existing pinned source toolchain
@@ -84,10 +87,49 @@ jobs:
           .venv-geo/bin/python -m geo.br01_terrain_overlay output/ride cache/dtm-probe/source-mosaic.tif cache/dtm-probe/mosaic-audit.json --assume-numeric-alignment --radius-m 25 --clip-to-selection 2>&1 | tee receipts/terrain-overlay.log
           cp output/ride/terrain/terrain.json receipts/terrain-overlay.json
       - name: Prepare actual Colle Aperto ride session
+        id: zone
         if: always() && steps.mosaic.outcome == 'success' && steps.dbgt.outcome == 'success'
         run: |
           set -o pipefail
           .venv-geo/bin/python tools/br01_session.py prepare output/colle-aperto-ride --zone colle-aperto-01 --terrain --pedestrian-support --facade-collision --stream-visuals 2>&1 | tee receipts/colle-aperto-prepare.log
+      - name: Check focused session runnable despite declared source gaps
+        id: runnable
+        if: always() && (steps.zone.outcome == 'success' || steps.zone.outcome == 'failure')
+        run: |
+          .venv-geo/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path("output/colle-aperto-ride/session.json").read_text())
+          assert r["status"] in ("prepared","prepared_with_overlay_gaps")
+          stages={s["name"]:s for s in r["stages"]}
+          assert all(stages[k]["passed"] for k in ("road","route-surface","terrain-residuals","support","buildings","walls","retaining","facades","terrain","visual-stream"))
+          assert all(s["passed"] or (not s["required"] and s["name"] in ("pedestrian","roadside") and s["exit_code"]==1) for s in stages.values())
+          for f in ("pedestrian/pedestrian.json","roadside.json"):
+              assert (Path("output/colle-aperto-ride/ride")/f).is_file()
+          print("FOCUSED_RUNTIME_CANDIDATE",r["status"])
+          PY
+      - name: Build native Godot bridge for focused ride
+        id: bridge
+        if: always() && steps.runnable.outcome == 'success'
+        run: |
+          cmake -S . -B build-zone -G Ninja -DCMAKE_BUILD_TYPE=Release -DBR_JOLT=ON -DBR_GODOT=ON
+          cmake --build build-zone --target br_extension --parallel 2
+      - name: Fetch and verify pinned Godot
+        id: godot
+        if: always() && steps.bridge.outcome == 'success'
+        run: |
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o godot.zip
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/SHA512-SUMS.txt -o SHA512-SUMS.txt
+          python3 -c 'from pathlib import Path; n="Godot_v4.4.1-stable_linux.x86_64.zip"; rows=[x.split() for x in Path("SHA512-SUMS.txt").read_text().splitlines() if x.strip()]; hits=[r[0] for r in rows if len(r)==2 and r[1].lstrip("*")==n]; assert len(hits)==1 and len(hits[0])==128; print(hits[0]+"  godot.zip")' > receipts/godot-checksum.txt
+          sha512sum -c receipts/godot-checksum.txt
+          unzip -q godot.zip
+          chmod +x Godot_v4.4.1-stable_linux.x86_64
+      - name: Actual Colle Aperto Godot runtime smoke
+        if: always() && steps.godot.outcome == 'success'
+        run: |
+          set -o pipefail
+          timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --editor --import 2>&1 | tee receipts/zone-import.log
+          .venv-geo/bin/python tools/br01_session.py launch output/colle-aperto-ride --godot "$PWD/Godot_v4.4.1-stable_linux.x86_64" --allow-overlay-gaps --headless-smoke 2>&1 | tee receipts/zone-runtime.log
       - name: Preserve focused session qualification evidence
         if: always()
         run: |
