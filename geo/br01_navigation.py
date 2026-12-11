@@ -245,6 +245,29 @@ def plan(mesh,spawn):
             "physical_route_verified":False}
 
 
+def guide(mesh,manifest,route):
+    """Reuse the HUD segment contract, but never label a derived path as a street."""
+    points=route["points_xz_m"]
+    surface=shapely.union_all(Surface(mesh).polygons)
+    segments=[]
+    length=0.
+    for a,b in zip(points,points[1:]):
+        line=LineString([a,b])
+        if not surface.covers(line):raise ValueError("navigation guide escaped road")
+        length+=line.length
+        segments.append({"covered":True,"covered_m":line.length})
+    if not MIN_LENGTH<=length<=MAX_LENGTH or not math.isclose(length,route["length_m"],abs_tol=1e-8):
+        raise ValueError("navigation guide length mismatch")
+    if math.dist(points[0],manifest["spawn"][:2])>.005:
+        raise ValueError("navigation guide spawn mismatch")
+    return {"schema_version":1,"guide_kind":"regional_diagnostic_path",
+            "road_payload_sha256":manifest["payload_sha256"],
+            "origin_east_north_height":list(mesh.origin),
+            "points_xz_m":points,"segments":segments,"length_m":length,
+            "xy_covered_m":length,"projection_only":True,
+            "continuous_ride_verified":False,"production_admitted":False}
+
+
 def execute(exe,road,mesh,spawn,route,path,out):
     argv=[str(exe.resolve()),str((road/"mesh.brmesh").resolve()),str(LONG_TICKS),"0",
           "--powered-cycle","--road-spawn="+",".join(map(str,spawn)),"--every-tick",
@@ -287,6 +310,9 @@ def main():
             path=a.output/"route.txt"
             path.write_text("".join(f"{x:.17g} {z:.17g}\n" for x,z in route["points_xz_m"]))
             report["route_text_sha256"]=sha256(path.read_bytes())
+            guide_path=a.output/"guide.json"
+            guide_path.write_text(json.dumps(guide(mesh,m,route),indent=2,allow_nan=False)+"\n")
+            report["guide_sha256"]=sha256(guide_path.read_bytes())
             if a.executable:
                 report["executable_sha256"]=sha256(a.executable.read_bytes())
                 report["native_motion"]=execute(a.executable,a.road,mesh,m["spawn"],route,path,a.output)
