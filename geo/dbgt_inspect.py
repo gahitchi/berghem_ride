@@ -179,7 +179,9 @@ def load_zone(zone_id):
     return zone,sha256(raw)
 
 
-def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=None,surface_preview=False):
+def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=None,surface_preview=False,gate_preview=False):
+    if gate_preview and zone_id!="colle-aperto-01":
+        raise ValueError("gate preview requires registered Colle Aperto zone")
     if surface_preview and (zone_id is None or dtm_archive is None):
         raise ValueError('surface preview requires registered zone and DTM')
     zone_binding=None
@@ -358,6 +360,7 @@ def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=N
                    survey_points=[{"p":p["p"],"kind":p["kind"],"id":p["id"]} for p in linear["points"]])
         if any(groups.values()):
             write_glb(stage/"map.glb",groups)
+        gate_report=None
         if inventory is not None:
             evidence=inventory.report()
             evidence["zone_manifest_sha256"]=zone_binding["manifest_sha256"]
@@ -365,6 +368,18 @@ def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=N
             if len(raw)>16*1024*1024:raise ValueError("zone feature evidence byte budget")
             (stage/"zone-features.json").write_bytes(raw)
             zone_binding["feature_inventory_sha256"]=sha256(raw)
+            if gate_preview:
+                from geo.zone_gate_preview import build as build_gate
+                gate_groups,gate_report=build_gate(evidence)
+                candidate={k:list(g) for k,g in groups.items()}
+                for k,items in gate_groups.items():candidate.setdefault(k,[]).extend(items)
+                # Separate GLB only; canonical map and streaming package unchanged.
+                write_glb(stage/"map-gate-preview.glb",candidate,part_colors={
+                    "gate-facade-candidate":[.49,.46,.39],
+                    "gate-hip-roof-candidate":[.52,.27,.15]})
+                gate_report["source_inventory_sha256"]=sha256(raw)
+                gate_report["preview_glb_sha256"]=sha256((stage/"map-gate-preview.glb").read_bytes())
+                (stage/"gate-preview.json").write_text(json.dumps(gate_report,indent=2,sort_keys=True,allow_nan=False)+"\n")
         receipt={"scope":"regional_dbgt_visual_inspection_only","source_member_sha256":DBGT,
                  "source_crs":"EPSG:7791","source_archive_sha256":source["archive_sha256"],
                  "selection_bounds":list(bounds),"origin_east_north_height":list(origin),
@@ -380,6 +395,8 @@ def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=N
                  "artifacts":{p.name:sha256(p.read_bytes()) for p in stage.iterdir() if p.is_file()},**deps}
         if zone_binding is not None:
             receipt["detailed_zone"]=zone_binding
+        if gate_report is not None:
+            receipt["gate_preview"]=gate_report
         (stage/"receipt.json").write_text(json.dumps(receipt,indent=2,sort_keys=True,allow_nan=False)+"\n")
         if output.exists():raise ValueError("output appeared")
         stage.rename(output)
@@ -399,11 +416,12 @@ def main():
     p.add_argument("--assume-numeric-alignment",action="store_true",help="opt in to unverified DTM/DBGT registration")
     p.add_argument("--spatial-package",action="store_true",help="also compile bounded visual streaming batches")
     p.add_argument("--surface-preview",action="store_true",help="exclude terrain from surveyed zone footprints for visual inspection only")
+    p.add_argument("--gate-preview",action="store_true",help="also export separate provisional source-constrained gate facade GLB")
     a=p.parse_args()
     if bool(a.dtm_archive)!=a.assume_numeric_alignment:
         p.error("--dtm-archive and --assume-numeric-alignment must be supplied together")
     bounds=load_zone(a.zone)[0]["bounds"] if a.zone else a.bounds or DEFAULT_BOUNDS
-    r=build(a.dbgt_archive,a.output,bounds,a.dtm_archive,a.spatial_package,zone_id=a.zone,surface_preview=a.surface_preview)
+    r=build(a.dbgt_archive,a.output,bounds,a.dtm_archive,a.spatial_package,zone_id=a.zone,surface_preview=a.surface_preview,gate_preview=a.gate_preview)
     summary={k:r[k] for k in ("scope","source_features","vertices","triangles","outline_vertices","roadside_points","omissions","artifacts","linear_evidence","spatial_package")}
     if "detailed_zone" in r:summary["detailed_zone"]=r["detailed_zone"]
     if r["terrain"] is not None:

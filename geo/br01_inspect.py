@@ -122,7 +122,7 @@ def collect(road):
         raise ValueError("invalid route guide")
     return m,groups,points,route,manifest_hashes,omissions
 
-def write_glb(path,groups):
+def write_glb(path,groups,part_colors=None):
     # Canonical x east, y up, z south is glTF right-handed. No rescaling.
     blob=bytearray();views=[];accessors=[];meshes=[];nodes=[];materials=[]
     def add(data,target):
@@ -136,6 +136,14 @@ def write_glb(path,groups):
         materials.append({"name":layer+" (provisional)","doubleSided":True,"pbrMetallicRoughness":{
             "baseColorFactor":[*LAYERS[layer][3],1],"metallicFactor":0,"roughnessFactor":.9}})
         for name,q in groups[layer]:
+            part_material=material
+            if part_colors and name in part_colors:
+                color=part_colors[name]
+                if len(color)!=3 or any(not math.isfinite(x) or not 0<=x<=1 for x in color):
+                    raise ValueError("invalid provisional part color")
+                part_material=len(materials)
+                materials.append({"name":name+" (provisional)","doubleSided":True,"pbrMetallicRoughness":{
+                    "baseColorFactor":[*color,1],"metallicFactor":0,"roughnessFactor":.9}})
             v=b"".join(struct.pack("<3f",*p[:3]) for p in q.vertices)
             t=b"".join(struct.pack("<3I",*f[:3]) for f in q.triangles)
             av=len(accessors)
@@ -145,7 +153,7 @@ def write_glb(path,groups):
             ai=len(accessors)
             accessors.append({"bufferView":add(t,34963),"componentType":5125,"count":3*len(q.triangles),"type":"SCALAR"})
             nodes.append({"name":name,"mesh":len(meshes)})
-            meshes.append({"primitives":[{"attributes":{"POSITION":av},"indices":ai,"material":material,"mode":4}]})
+            meshes.append({"primitives":[{"attributes":{"POSITION":av},"indices":ai,"material":part_material,"mode":4}]})
     model={"asset":{"version":"2.0","generator":"BergamoRide diagnostic map export"},
            "scene":0,"scenes":[{"nodes":list(range(len(nodes)))}],"nodes":nodes,"meshes":meshes,
            "materials":materials,"buffers":[{"byteLength":len(blob)}],"bufferViews":views,"accessors":accessors}

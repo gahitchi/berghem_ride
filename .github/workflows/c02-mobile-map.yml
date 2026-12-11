@@ -5,6 +5,8 @@ on:
       - 'tools/mobile-map/**'
       - 'data/zones/**'
       - 'geo/zone_landmarks.py'
+      - 'geo/zone_gate_preview.py'
+      - 'geo/br01_inspect.py'
       - 'geo/zone_visual_terrain.py'
       - 'geo/br01_terrain_overlay.py'
       - 'tests/test_zone_visual_terrain.py'
@@ -70,6 +72,21 @@ jobs:
           .venv-geo/bin/python -m geo.dbgt_inspect --zone colle-aperto-01 --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip "${args[@]}" --output output/inspection 2>&1 | tee receipts/map.log
           cp output/inspection/receipt.json receipts/inspection.json
           cp output/inspection/zone-features.json receipts/zone-features.json
+      - name: Compile separate source-constrained gate facade study
+        if: always() && steps.map.outcome == 'success'
+        run: |
+          .venv-geo/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          from geo.zone_gate_preview import build
+          from geo.br01_inspect import write_glb
+          evidence=Path("output/inspection/zone-features.json")
+          groups,r=build(json.loads(evidence.read_text()))
+          assert r["projected_road_column_clear"] is True and r["production_admitted"] is False
+          write_glb(Path("output/gate-facade-candidate.glb"),groups,part_colors={
+            "gate-facade-candidate":[.49,.46,.39],"gate-hip-roof-candidate":[.52,.27,.15]})
+          Path("receipts/gate-preview.json").write_text(json.dumps(r,indent=2,sort_keys=True,allow_nan=False)+"\n")
+          PY
       - name: Package offline HTML and source notices
         id: package
         if: always() && steps.map.outcome == 'success'
