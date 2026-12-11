@@ -110,7 +110,7 @@ int main(int argc,char** argv){
             }
             if(i==0)c.clutch=0;
             world.step(c);
-            if(every_tick||(i+1)%24==0||i+1==static_cast<unsigned>(count))emit(world.snapshot());
+            if(every_tick||(i+1)%24==0||i+1==static_cast<unsigned>(count))emit(world.snapshot(),road,&world);
         }
     }catch(const std::exception& e){std::cerr<<"baseline rejected: "<<e.what()<<'\n';return 1;}
 }
