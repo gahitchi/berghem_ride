@@ -74,6 +74,31 @@ func _qualify() -> void:
     scene._physics_process(1.0/60.0)
     if not _check(int(scene.state["tick"])==0,"paused_no_tick"):
         return
+    # The presentation menu itself is checked without pretending this
+    # synthetic ground has a geographical identity.
+    var menu=preload("res://ride_session_menu.gd").new()
+    root.add_child(menu)
+    menu.resume_requested.connect(scene.request_resume)
+    menu.restart_requested.connect(scene.request_restart)
+    menu.show_state("Blocked","Loading scenery",false,true)
+    if not _check(menu.resume_button.disabled and not menu.restart_button.disabled,"session_menu_loading_guard"):
+        return
+    menu.show_state("Ready","Fixture",true,true)
+    menu.resume_button.pressed.emit()
+    if not _check(scene.running,"session_menu_resume_signal"):
+        return
+    scene.request_pause()
+    scene.left_available_surface=true
+    scene.request_resume()
+    if not _check(not scene.running and not scene.session_resume_block_reason().is_empty(),"session_boundary_resume_rejected"):
+        return
+    menu.restart_button.pressed.emit()
+    if not _check(not scene.running and not scene.left_available_surface and int(scene.state["tick"])==0,"session_menu_restart_signal"):
+        return
+    menu.controls_button.pressed.emit()
+    if not _check(menu.controls_label.visible,"session_menu_controls_toggle"):
+        return
+    menu.free()
     _tap(KEY_E)
     if not _check(scene.gear==0,"paused_shift_rejected"):
         return

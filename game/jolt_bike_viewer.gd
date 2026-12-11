@@ -6,6 +6,7 @@ const BikeVisual = preload("res://bike_visual.gd")
 const Electrics = preload("res://ride_electrics.gd")
 const RideCamera = preload("res://ride_camera.gd")
 const RideHUD = preload("res://ride_hud.gd")
+const RideSessionMenu = preload("res://ride_session_menu.gd")
 const RouteGuide = preload("res://br01_route_guide.gd")
 const RideAudio = preload("res://ride_audio.gd")
 const SurfaceAppearance = preload("res://br01_surface_appearance.gd")
@@ -32,6 +33,9 @@ var electrical_lamps := 0
 var kill_enabled := true
 var stand_down := false
 var fallen := false
+var left_available_surface := false
+var session_menu
+var ride_location := "BR-01"
 var fallen_ticks := 0
 var ride_camera: RefCounted
 var ride_hud: Control
@@ -175,6 +179,9 @@ func _ready() -> void:
         if m.get("kind","")!="br01_experimental_road_riding" or m.get("source_member_sha256","")!="48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e" or m.get("terrain_road_fusion",true)!=false:
             _fail("Only explicit BR-01 road preview accepted")
             return
+        var zone_binding: Variant=m.get("detailed_zone",null)
+        if zone_binding is Dictionary and zone_binding.get("id")=="colle-aperto-01":
+            ride_location="Colle Aperto"
         road_spawn=m.get("spawn",[])
         if road_spawn.size()!=4:
             _fail("Road spawn missing")
@@ -334,6 +341,13 @@ func _ready() -> void:
             ride_audio=RideAudio.new()
             add_child(ride_audio)
         presentation_ready=true
+        session_menu=RideSessionMenu.new()
+        hud.add_child(session_menu)
+        session_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        session_menu.resume_requested.connect(request_resume)
+        session_menu.restart_requested.connect(request_restart)
+        session_menu.quit_requested.connect(func():get_tree().quit())
+        ride_hud.show_help(false)
     var light:=DirectionalLight3D.new()
     add_child(light)
     light.rotation_degrees=Vector3(-50,-30,0)
@@ -341,6 +355,7 @@ func _ready() -> void:
     _mirror()
     if visual_stream!=null:
         visual_stream.update_focus(Vector2(chassis.position.x,chassis.position.z))
+    _refresh_session_menu()
 
 func _read_navigation_guide(folder: String,road_manifest: Dictionary) -> Variant:
     var file:=FileAccess.open(folder.path_join("navigation/guide.json"),FileAccess.READ)
@@ -552,6 +567,72 @@ func _fail(reason: String) -> void:
     if ride_hud!=null:
         ride_hud.hide()
     label.text="BASELINE FAULT: "+reason
+    _refresh_session_menu()
+
+func session_resume_block_reason() -> String:
+    if failed or world==null or not state.get("valid",false):
+        return "Native session unavailable."
+    if fallen or left_available_surface:
+        return "Restart at spawn before riding again."
+    if not focused:
+        return "Return focus to the game."
+    if visual_stream!=null:
+        var stats: Dictionary=visual_stream.stats()
+        if stats["failed"]:
+            return "Scenery payload rejected."
+        if int(stats["pending"])>0:
+            return "Loading nearby scenery (%d batches pending)."%int(stats["pending"])
+    return ""
+
+func _refresh_session_menu() -> void:
+    if session_menu==null:
+        return
+    session_menu.visible=not running or failed
+    if not session_menu.visible:
+        return
+    var blocked:=session_resume_block_reason()
+    var title: String=ride_location+" — free ride"
+    var message: String="Development preview • temporary motorcycle\nStart or resume the simulation, then use the riding controls."
+    if failed:
+        title="Session fault"
+        message=label.text
+    elif fallen:
+        title="Motorcycle fallen"
+        message="Restart at the original spawn to ride again."
+    elif left_available_surface:
+        title="End of available road"
+        message="Restart at the original spawn. The remaining city is not yet rideable."
+    elif not blocked.is_empty():
+        message=blocked
+    elif int(state.get("tick",0))>0:
+        title="Ride paused"
+        message="Resume from the current motorcycle state."
+    session_menu.show_state(title,message,blocked.is_empty(),not failed and focused and world!=null)
+
+func request_resume() -> void:
+    var blocked:=session_resume_block_reason()
+    if not blocked.is_empty():
+        notice=blocked
+        _refresh_session_menu()
+        return
+    running=true
+    notice=""
+    _mirror()
+
+func request_pause() -> void:
+    running=false
+    if state.get("valid",false):
+        gear=int(state["gear"])
+    metrics.suspend_frames()
+    if ride_audio!=null:
+        ride_audio.suspend()
+    _mirror()
+
+func request_restart() -> void:
+    if failed or not focused or world==null:
+        return
+    if _reset():
+        _mirror()
 
 func _reset() -> bool:
     running=false
@@ -568,6 +649,7 @@ func _reset() -> bool:
     kill_enabled=true
     stand_down=false
     fallen=false
+    left_available_surface=false
     fallen_ticks=0
     electrics.restart_preview()
     if bike_visual!=null:
@@ -613,6 +695,7 @@ func _mirror() -> void:
         bike_visual.update_instruments(state,trip_m)
         ride_hud.set_instruments_visible(external_hud and ride_camera.mode_name()!="Cockpit")
         ride_hud.update_state(state,running,assist,progressive,trip_m,notice+(" | pedestrian support candidate" if support_requested else "")+(" | facade collision candidate" if facades_requested else ""),terrain_visible,ride_camera.mode_name())
+        _refresh_session_menu()
         return
     camera.position=chassis.position+Vector3(-2.8,1.8,3.8)
     camera.look_at(chassis.position)
@@ -690,6 +773,7 @@ func _physics_process(_delta: float) -> void:
     if road_preview:
         if p.x<road_bounds.position.x-2 or p.x>road_bounds.end.x+2 or p.z<road_bounds.position.z-2 or p.z>road_bounds.end.z+2 or p.y<road_bounds.position.y-2:
             running=false
+            left_available_surface=true
             notice="Left available road geometry. Reset with R."
     elif p.x<0 or p.x>120 or absf(p.z)>6 or p.y<-.5:
         running=false
@@ -704,6 +788,8 @@ func _process(delta: float) -> void:
         if streaming.failed:
             _fail("Visual stream payload rejected")
             return
+    if session_menu!=null and not running:
+        _refresh_session_menu()
     if presentation_ready and not failed and ride_camera!=null:
         ride_camera.present(camera,chassis,wheels,delta)
         if focused:
@@ -757,11 +843,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
         return
     match event.physical_keycode:
         KEY_P:
-            if not fallen:
-                if not running and visual_stream!=null and visual_stream.stats()["pending"]>0:
-                    notice="Initial scenery loading; press P when pending reaches zero."
-                else:
-                    running=not running
+            if running:
+                request_pause()
+            else:
+                request_resume()
         KEY_TAB:
             if presentation_ready:
                 ride_camera.cycle()
@@ -816,12 +901,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
                 electrics.high_beam=not electrics.high_beam
         KEY_ESCAPE:
             if road_preview:
-                running=false
-                if presentation_ready:
-                    ride_hud.show_help(true)
+                request_pause()
         KEY_R:
-            if not _reset():
-                return
+            request_restart()
         KEY_Q,KEY_E:
             if running and clutch==0 and gear==int(state["gear"]):
                 gear=clampi(gear+(1 if event.physical_keycode==KEY_E else -1),0,6)
