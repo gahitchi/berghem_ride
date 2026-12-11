@@ -20,9 +20,13 @@ def locators(zone):
     out={}
     for lm in zone["landmarks"]:
         rows=[]
-        for key,pair,url in (
+        sources=[
             ("registered",lm.get("locator_wgs84_lon_lat"),lm.get("locator_source")),
-            ("alternative",lm.get("other_locator",{}).get("lon_lat"),lm.get("other_locator",{}).get("source"))):
+            ("alternative",lm.get("other_locator",{}).get("lon_lat"),lm.get("other_locator",{}).get("source"))]
+        extra=lm.get("additional_locators",[])
+        if not isinstance(extra,list) or len(extra)>8:raise ValueError("additional locator budget")
+        sources.extend((p["id"],p["lon_lat"],p["source"]) for p in extra)
+        for key,pair,url in sources:
             if pair is None:continue
             lon,lat=pair
             e,n,*_=op.TransformPoint(lon,lat)
@@ -46,7 +50,8 @@ class Inventory:
         for lm,ls in self.locators.items():
             ds=[float(shape.distance(Point(*p["east_north"]))) for p in ls]
             if ds and min(ds)<=RADIUS_M:distances[lm]=ds
-        if not distances:return None
+        # Keep every selected valid feature: changing a locator must not
+        # discard potentially relevant original geometry.
         # Retain exact ring XYZ observations, even for an outline-only
         # feature. No point elevations inferred from the flattened footprint.
         xyz=[]
@@ -81,12 +86,20 @@ class Inventory:
             candidates=sorted((r for r in self.rows if k in r["locator_distances_m"]),
                               key=lambda r:(min(r["locator_distances_m"][k]),r["layer"],r["fid"]))
             # Preserve the complete feature inventory separately; shortlist only.
+            def brief(r):
+                return {"layer":r["layer"],"fid":r["fid"],"status":r["status"],
+                        "portion_semantics":r["portion_semantics"],
+                        "distances_m":r["locator_distances_m"][k]}
+            by_layer={}
+            for r in candidates:
+                by_layer.setdefault(r["layer"],[]).append(brief(r))
             landmarks.append({"id":k,"locators":ls,"identity_confirmed":False,
                               "candidate_count":len(candidates),
-                              "candidates":[{"layer":r["layer"],"fid":r["fid"],"status":r["status"],
-                                             "distances_m":r["locator_distances_m"][k]}
-                                            for r in candidates[:MAX_CANDIDATES]]})
+                              "candidate_counts_by_layer":{layer:len(rows) for layer,rows in by_layer.items()},
+                              "candidates_by_layer":{layer:rows[:MAX_CANDIDATES] for layer,rows in by_layer.items()},
+                              "candidates":[brief(r) for r in candidates[:MAX_CANDIDATES]]})
         return {"schema_version":1,"zone_id":self.zone["id"],"origin_east_north_height":list(self.origin),
                 "source_member_sha256":self.zone["source_member_sha256"],"locator_radius_m":RADIUS_M,
-                "landmarks":landmarks,"features":self.rows,"identity_confirmed":False,
+                "landmarks":landmarks,"features":self.rows,"feature_inventory_scope":"all_valid_selected_polygons",
+                "identity_confirmed":False,
                 "production_admitted":False}
