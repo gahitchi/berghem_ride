@@ -7,7 +7,11 @@ const RETAIN_RADIUS:=240.0
 const MAX_BYTES:=32*1024*1024
 const MAX_RESIDENT:=96
 const MAX_PAYLOAD:=96+65536*16+131072*20
-const MAX_LOADS:=2
+const Reader=preload("res://regional_stream_reader.gd")
+var reader=Reader.new()
+var worker:=Thread.new()
+var inflight: String=""
+var stale_reads:=0
 const COLORS={"road":Color(.25,.26,.28),"pedestrian":Color(.55,.53,.49),
     "buildings":Color(.67,.61,.52),"walls":Color(.53,.49,.42),
     "retaining":Color(.46,.45,.40),"terrain":Color(.25,.36,.19)}
@@ -43,13 +47,20 @@ func _cells(b: Array) -> Array:
             out.append("%d,%d" % [x,z])
     return out
 
-func configure(folder: String) -> Dictionary:
+func configure(folder: String,expected_sha: String="") -> Dictionary:
     root=folder
     var file:=FileAccess.open(root.path_join("manifest.json"),FileAccess.READ)
     if file==null or file.get_length()>4*1024*1024:
         return {}
-    var m=JSON.parse_string(file.get_as_text())
+    var raw:=file.get_buffer(file.get_length())
     file.close()
+    if not expected_sha.is_empty():
+        var hash:=HashingContext.new()
+        hash.start(HashingContext.HASH_SHA256)
+        hash.update(raw)
+        if hash.finish().hex_encode()!=expected_sha:
+            return {}
+    var m=JSON.parse_string(raw.get_string_from_utf8())
     if not m is Dictionary or m.get("kind")!="regional_visual_spatial_package" or m.get("source_member_sha256")!="48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e" or m.get("production_admitted",true)!=false or m.get("collision_enabled",true)!=false or m.get("terrain_road_fusion",true)!=false or m.get("cell_size_m")!=CELL:
         return {}
     var o: Variant=m.get("origin_east_north_height")
@@ -142,27 +153,41 @@ func update_focus(p: Vector2) -> void:
             resident.erase(id)
             resident_bytes-=int(rows[id]["payload_bytes"])
             unload_count+=1
-    var loads:=0
+    # Join only completed reads. A reset/pan may obsolete a result.
+    # Mesh decoding and node creation remain on the main thread.
+    if worker.is_started() and not worker.is_alive():
+        var data: PackedByteArray=worker.wait_to_finish()
+        var completed:=inflight
+        inflight=""
+        if wanted.has(completed):
+            if not _install(completed,data):
+                failed=true
+                push_error("Regional visual batch rejected: "+completed)
+                return
+        else:
+            stale_reads+=1
     pending=0
     for id in wanted:
         if resident.has(id):
             continue
-        if loads>=MAX_LOADS:
-            pending+=1
-            continue
-        if not _load(id):
-            failed=true
-            push_error("Regional visual batch rejected: "+id)
-            return
-        loads+=1
+        pending+=1
+        if not worker.is_started():
+            inflight=id
+            if worker.start(reader.read_payload.bind(root.path_join(id+".brmesh"),int(rows[id]["payload_bytes"])),Thread.PRIORITY_LOW)!=OK:
+                inflight=""
+                failed=true
+                push_error("Regional background read could not start")
+                return
 
-func _load(id: String) -> bool:
+func _exit_tree() -> void:
+    if worker.is_started():
+        worker.wait_to_finish()
+    inflight=""
+
+func _install(id: String,data: PackedByteArray) -> bool:
     var row: Dictionary=rows[id]
-    var f:=FileAccess.open(root.path_join(id+".brmesh"),FileAccess.READ)
-    if f==null or f.get_length()!=int(row["payload_bytes"]):
+    if data.size()!=int(row["payload_bytes"]):
         return false
-    var data:=f.get_buffer(f.get_length())
-    f.close()
     var mesh: ArrayMesh=decoder.render_visual_payload(data,str(row["payload_sha256"]),origin)
     if mesh==null:
         return false
@@ -183,4 +208,5 @@ func _load(id: String) -> bool:
 func stats() -> Dictionary:
     return {"resident_batches":resident.size(),"resident_payload_bytes":resident_bytes,
         "loads":load_count,"unloads":unload_count,"pending":pending,
-        "omitted_by_budget":omitted_by_budget,"failed":failed,"collision_enabled":false}
+        "omitted_by_budget":omitted_by_budget,"failed":failed,"collision_enabled":false,
+        "inflight":inflight,"stale_reads":stale_reads,"inflight_bytes":0 if inflight.is_empty() else int(rows[inflight]["payload_bytes"])}

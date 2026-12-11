@@ -10,6 +10,11 @@ const RouteGuide = preload("res://br01_route_guide.gd")
 const RideAudio = preload("res://ride_audio.gd")
 const SurfaceAppearance = preload("res://br01_surface_appearance.gd")
 const Roadside = preload("res://br01_roadside.gd")
+const RegionalStream = preload("res://regional_stream.gd")
+var visual_stream
+var visual_stream_sha := ""
+var streamed_layers: Dictionary={}
+var stream_status: Label
 const MAX_PAYLOAD := 96 + 65536*16 + 131072*20
 var metrics = Metrics.new()
 var world: RefCounted
@@ -96,6 +101,11 @@ func _ready() -> void:
             facades_requested=true
         elif flag=="--pedestrian-support" and not support_requested:
             support_requested=true
+        elif flag.begins_with("--visual-stream=") and visual_stream_sha.is_empty():
+            visual_stream_sha=flag.trim_prefix("--visual-stream=")
+            if visual_stream_sha.length()!=64:
+                _fail("Invalid visual stream manifest digest")
+                return
         elif flag=="--terrain-preview" and not terrain_preview:
             terrain_preview=true
         elif flag=="--powertrain-candidate" and not powertrain_candidate:
@@ -129,7 +139,7 @@ func _ready() -> void:
     if (support_requested or facades_requested) and not (road_preview and powertrain_candidate):
         _fail("Environmental collision requires candidate road mode")
         return
-    if terrain_preview and not road_preview:
+    if (terrain_preview or not visual_stream_sha.is_empty()) and not road_preview:
         _fail("Terrain preview requires road-preview mode")
         return
     if args.size()<1 or args.size()>2:
@@ -210,6 +220,9 @@ func _ready() -> void:
             return
         road_appearance.apply(ground,false)
     if road_preview:
+        if not visual_stream_sha.is_empty() and not _configure_visual_stream(folder,m,hud):
+            _fail("Ride visual stream binding rejected")
+            return
         var buildings_ok:=_load_overlay(folder,checksum,"buildings","br01_volumetric_building_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.67,.61,.52))
         _load_overlay(folder,checksum,"walls","br01_wall_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.53,.49,.42))
         _load_overlay(folder,checksum,"retaining","br01_retaining_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.46,.45,.40))
@@ -311,6 +324,8 @@ func _ready() -> void:
 # The overlay is optional and visual-only. It shares the road origin but
 # is never registered in the motorcycle physics world.
 func _load_overlay(folder: String, road_sha: String, layer: String, kind: String, source_field: String, source_sha: String, tint: Color) -> bool:
+    if streamed_layers.has(layer):
+        return true
     var root := folder.path_join(layer)
     if not FileAccess.file_exists(root.path_join(layer+".json")):
         return false
@@ -389,6 +404,49 @@ func _load_overlay(folder: String, road_sha: String, layer: String, kind: String
         hash.start(HashingContext.HASH_SHA256)
         hash.update(raw)
         pedestrian_manifest_sha=hash.finish().hex_encode()
+    return true
+
+func _manifest_digest(path: String) -> String:
+    var f:=FileAccess.open(path,FileAccess.READ)
+    if f==null or f.get_length()>4*1024*1024:
+        return ""
+    var hash:=HashingContext.new()
+    hash.start(HashingContext.HASH_SHA256)
+    hash.update(f.get_buffer(f.get_length()))
+    f.close()
+    return hash.finish().hex_encode()
+
+func _configure_visual_stream(folder: String,road_manifest: Dictionary,hud: CanvasLayer) -> bool:
+    visual_stream=RegionalStream.new()
+    add_child(visual_stream)
+    var m: Dictionary=visual_stream.configure(folder.path_join("stream"),visual_stream_sha)
+    var binding: Variant=m.get("ride_binding")
+    if not binding is Dictionary or binding.get("road_payload_sha256")!=checksum or m.get("origin_east_north_height")!=road_manifest.get("origin_east_north_height") or m.get("source_member_sha256")!=road_manifest.get("source_member_sha256") or m.get("source_archive_sha256")!=road_manifest.get("source_archive_sha256"):
+        return false
+    var layers: Variant=binding.get("overlay_manifest_sha256")
+    if not layers is Dictionary or layers.is_empty():
+        return false
+    var present: Dictionary={}
+    for row in m["batches"]:
+        present[row["layer"]]=true
+    if present.size()!=layers.size():
+        return false
+    for layer in layers:
+        if not present.has(layer) or not layer in ["buildings","walls","retaining","terrain"] or (layer=="buildings" and facades_requested) or (layer=="terrain" and not terrain_preview):
+            return false
+        var actual:=_manifest_digest(folder.path_join(layer).path_join(layer+".json"))
+        if actual.is_empty() or actual!=layers[layer]:
+            return false
+    var expected: Variant=binding.get("pedestrian_manifest_sha256",null)
+    if layers.has("terrain"):
+        var actual:=_manifest_digest(folder.path_join("pedestrian/pedestrian.json"))
+        if (expected==null and not actual.is_empty()) or (expected!=null and actual!=expected):
+            return false
+    streamed_layers=layers
+    stream_status=Label.new()
+    stream_status.position=Vector2(12,12)
+    stream_status.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    hud.add_child(stream_status)
     return true
 
 func _read_facades(folder: String,road_manifest: Dictionary) -> bool:
@@ -601,6 +659,13 @@ func _physics_process(_delta: float) -> void:
     _mirror()
 
 func _process(delta: float) -> void:
+    if visual_stream!=null and not failed and focused and chassis!=null:
+        visual_stream.update_focus(Vector2(chassis.position.x,chassis.position.z))
+        var streaming: Dictionary=visual_stream.stats()
+        stream_status.text="Scenery %d | pending %d | budget gaps %d"%[streaming.resident_batches,streaming.pending,streaming.omitted_by_budget]
+        if streaming.failed:
+            _fail("Visual stream payload rejected")
+            return
     if presentation_ready and not failed and ride_camera!=null:
         ride_camera.present(camera,chassis,wheels,delta)
         if focused:
@@ -655,7 +720,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
     match event.physical_keycode:
         KEY_P:
             if not fallen:
-                running=not running
+                if not running and visual_stream!=null and visual_stream.stats()["pending"]>0:
+                    notice="Initial scenery loading; press P when pending reaches zero."
+                else:
+                    running=not running
         KEY_TAB:
             if presentation_ready:
                 ride_camera.cycle()

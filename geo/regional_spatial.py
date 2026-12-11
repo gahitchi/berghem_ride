@@ -24,7 +24,7 @@ def extent(q):
     return [min(p[0] for p in q.vertices),min(p[2] for p in q.vertices),
             max(p[0] for p in q.vertices),max(p[2] for p in q.vertices)]
 
-def pack(root,groups,origin,archive_sha,terrain_report=None):
+def pack(root,groups,origin,archive_sha,terrain_report=None,ride_binding=None):
     root.mkdir()
     buckets=defaultdict(list);names=set()
     for layer in LAYERS:
@@ -79,6 +79,8 @@ def pack(root,groups,origin,archive_sha,terrain_report=None):
        "terrain_source_archive_sha256":None if terrain_report is None else terrain_report["source_archive_sha256"],
        "terrain_alignment_verified":False,"terrain_road_fusion":False,"geometry_modified":False,
        "collision_enabled":False,"production_admitted":False,"gameplay_verified":False}
+    if ride_binding is not None:
+        m["ride_binding"]=ride_binding
     raw=(json.dumps(m,sort_keys=True,separators=(",",":"),allow_nan=False)+"\n").encode()
     if len(raw)>4*1024*1024:raise ValueError("spatial manifest budget")
     (root/"manifest.json").write_bytes(raw)
