@@ -77,13 +77,12 @@ def prepare(a):
             stage("preview",["geo.br01_preview","--named",named,"--junction",junction,"--dbgt-archive",archive,
                              "--output",target/"preview","--start-m",a.start_m,"--length-m",a.length_m])
             stage("road",["geo.br01_ride_bundle",target/"preview","--named",named,"--junction",junction,"--output",road])
-        if not a.regional:
-            audit=["geo.br01_route_surface",road,"--output",target/"route-surface.json"]
-            if a.terrain:
-                audit.extend(["--mosaic",mosaic,"--mosaic-receipt",mosaic_receipt])
-            stage("route-surface",audit,True)
-            diagnostic=target/"route-surface.json"
-            receipt["route_surface_sha256"]=hashlib.sha256(diagnostic.read_bytes()).hexdigest()
+        audit=["geo.br01_route_surface",road,"--output",target/"route-surface.json"]
+        if a.terrain:
+            audit.extend(["--mosaic",mosaic,"--mosaic-receipt",mosaic_receipt])
+        stage("route-surface",audit,True)
+        diagnostic=target/"route-surface.json"
+        receipt["route_surface_sha256"]=hashlib.sha256(diagnostic.read_bytes()).hexdigest()
         if not a.road_only:
             stage("pedestrian",["geo.br01_pedestrian_overlay",road,"--dbgt-archive",archive],False)
             if a.pedestrian_support:
