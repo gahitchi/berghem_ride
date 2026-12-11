@@ -2,7 +2,7 @@ name: C04 external mesher feasibility
 on:
   push:
     paths:
-      - 'tools/c04/**'
+      - 'tools/c04/city4cfd_benchmark.py'
       - '.github/workflows/c04-city4cfd-feasibility.yml'
   workflow_dispatch:
 permissions:

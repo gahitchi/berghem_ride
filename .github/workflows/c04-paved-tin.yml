@@ -1,0 +1,79 @@
+name: C04 measured paved ground and terrain controls
+on:
+  push:
+    paths:
+      - 'tools/c04/paved_tin.py'
+      - 'tests/test_c04_paved_tin.py'
+      - '.github/workflows/c04-paved-tin.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paved:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install existing geo toolchain and qualify synthetic constraints
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gdal python3-venv python3-numpy
+          /usr/bin/python3 -m venv --system-site-packages .venv-geo
+          .venv-geo/bin/python -m pip install -r geo/requirements-road-mesh.txt
+          .venv-geo/bin/python -m unittest discover -s tests -p test_c04_paved_tin.py -v
+      - name: Restore pinned regional archive
+        id: dbgt_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/dbgt-probe/bergamo-dbgt.zip
+          key: c04-dbgt-eadb2c5ed6813ce275fa24adf5c0825d1379ff51ac0481ca6bcbde0f8f00f44f
+      - name: Verify or acquire pinned regional archive
+        run: python3 -m geo.dbgt_probe --output cache/dbgt-probe --pinned --known-package
+      - uses: actions/cache/save@v4
+        if: steps.dbgt_cache.outputs.cache-hit != 'true'
+        with:
+          path: cache/dbgt-probe/bergamo-dbgt.zip
+          key: c04-dbgt-eadb2c5ed6813ce275fa24adf5c0825d1379ff51ac0481ca6bcbde0f8f00f44f
+      - name: Recover original survey rings and build shared paved mesh
+        run: |
+          .venv-geo/bin/python -m geo.dbgt_inspect --zone colle-aperto-01 --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --output output/c04-inspection
+          .venv-geo/bin/python -m tools.c04.paved_tin build output/c04-inspection/zone-features.json output/c04-paved
+      - name: Restore existing exact terrain mosaic
+        id: dtm_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            cache/dtm-probe/source-mosaic.tif
+            cache/dtm-probe/mosaic-audit.json
+          key: c04-dtm-77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b
+      - name: Acquire and audit original terrain if needed
+        if: steps.dtm_cache.outputs.cache-hit != 'true'
+        run: |
+          python3 -m geo.source_probe --output cache/dtm-probe
+          archive=cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip
+          .venv-geo/bin/python -m geo.asc_audit "$archive" --sha256 6ff0d37eb80582a32f3fe0b51ec404f114cdcd76e6d94a5b2868332a0b72f291 --expected-tiles 19 --output cache/dtm-probe/terrain-audit.json
+          .venv-geo/bin/python -m geo.seams "$archive" cache/dtm-probe/terrain-audit.json --output cache/dtm-probe/seam-audit.json
+          .venv-geo/bin/python -m geo.mosaic "$archive" cache/dtm-probe/terrain-audit.json --output cache/dtm-probe/source-mosaic.tif --report cache/dtm-probe/mosaic-audit.json
+      - uses: actions/cache/save@v4
+        if: steps.dtm_cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            cache/dtm-probe/source-mosaic.tif
+            cache/dtm-probe/mosaic-audit.json
+          key: c04-dtm-77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b
+      - name: Capture actual terrain boundary residuals and exact local samples
+        run: |
+          .venv-geo/bin/python -m tools.c04.paved_tin terrain-controls output/c04-paved cache/dtm-probe/source-mosaic.tif cache/dtm-probe/mosaic-audit.json output/c04-terrain-controls
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c04-paved-ground-receipts
+          path: |
+            output/c04-inspection/zone-features.json
+            output/c04-inspection/receipt.json
+            output/c04-paved/
+            output/c04-terrain-controls/
+            cache/dbgt-probe/receipt.json
+            cache/dtm-probe/mosaic-audit.json
+          retention-days: 14
+          if-no-files-found: warn
