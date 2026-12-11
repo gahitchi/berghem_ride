@@ -196,9 +196,12 @@ def execute(exe,road,mesh,spawn,route,path,out):
     result=analyze_tracking(rows,mesh,spawn,route["points_xz_m"])
     gates=result["experimental_gates"]
     gates["route_progress_at_least_ten_metres"]=result["max_route_chainage_m"]>=10.
+    if len(route["source_part_indices"])>1:
+        gates["native_source_crossing_observed"]=any(result["native_source_part_transitions"])
     result["candidate_motion_passed"]=all(gates.values())
     result["execution_passed"]=True
-    result["full_route_completed"]=result.get("endpoint_stop_observed") is True
+    result["full_route_completed"]=False # endpoint guard deliberately stops short of the end
+    result["endpoint_guard_reached"]=result.get("endpoint_stop_observed") is True
     result["source_part_crossing_observed"]=any(result["native_source_part_transitions"])
     return result
 
