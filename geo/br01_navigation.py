@@ -30,6 +30,10 @@ MAX_PATH_NODES=4096
 MAX_VISIBILITY_CHECKS=8192
 LONG_TICKS=7200
 MAX_TURN_RAD=math.pi/3
+BEAM_WIDTH=24
+BEAM_STEP_M=3.
+BEAM_STEPS=16
+BEAM_MAX_CHECKS=4096
 
 
 def polygons(g):
@@ -119,6 +123,61 @@ def source_parts(surface,mesh,line):
                    if line.intersection(surface.polygons[int(i)]).length>1e-6})
 
 
+def directed_paths(component,start,anchor,heading):
+    """Bounded heading-aware search within the same clearance domain.
+
+    Navmesh centroid distance is only a graph cost: skinny triangles can
+    make it much larger than the actual simplified route length. Search
+    from the actual spawn heading instead of using that cost to select all
+    endpoints. Each edge remains inside the eroded source-road union.
+    """
+    shapely.prepare(component)
+    boundary=component.boundary
+    # (points, heading, accumulated turn, minimum interior clearance)
+    beam=[([start,anchor],heading,0.,min(boundary.distance(Point(start)),boundary.distance(Point(anchor))))]
+    accepted=[];checks=0
+    for level in range(BEAM_STEPS):
+        cells={}
+        for points,angle,bend,margin in beam:
+            x,z=points[-1]
+            for offset in (0.,-15.,15.,-30.,30.,-45.,45.):
+                checks+=1
+                if checks>BEAM_MAX_CHECKS:raise ValueError("directed navigation search budget")
+                theta=angle+math.radians(offset)
+                end=(x+BEAM_STEP_M*math.cos(theta),z+BEAM_STEP_M*math.sin(theta))
+                segment=LineString([points[-1],end])
+                if not component.covers(segment):continue
+                path=points+[end]
+                if not LineString(path).is_simple:continue
+                clearance=min(margin,boundary.distance(segment))
+                accumulated=bend+abs(math.radians(offset))
+                # Keep diverse positions and headings, not many almost
+                # identical candidates at one junction or dead end.
+                key=(math.floor(end[0]/3.),math.floor(end[1]/3.),
+                     round(theta/math.radians(30.))%12)
+                rank=(accumulated-.5*min(clearance,2.),-clearance,tuple(path))
+                old=cells.get(key)
+                if old is None or rank<old[0]:
+                    cells[key]=(rank,(path,theta,accumulated,clearance))
+        beam=[state for _,state in sorted(cells.values(),key=lambda v:v[0])[:BEAM_WIDTH]]
+        if not beam:break
+        if 3.+(level+1)*BEAM_STEP_M>=MIN_LENGTH:
+            # At every depth retain diverse endpoints, so a valid shorter
+            # branch survives even if it cannot be extended to 50 metres.
+            accepted.extend(beam)
+    accepted.sort(key=lambda v:(abs(LineString(v[0]).length-TARGET_LENGTH),v[2],-v[3],tuple(v[0])))
+    # Sample multiple depths and endpoint sectors, not just the longest
+    # cluster. The final route validator remains unchanged.
+    chosen=[];seen=set()
+    for path,theta,bend,margin in accepted:
+        x,z=path[-1]
+        key=(math.floor(x/9.),math.floor(z/9.))
+        if key in seen:continue
+        seen.add(key);chosen.append(path)
+        if len(chosen)>=MAX_TARGETS:break
+    return chosen,{"directed_edge_checks":checks,"directed_candidates":len(accepted),"directed_targets":len(chosen)}
+
+
 def plan(mesh,spawn):
     if len(spawn)!=4 or not all(math.isfinite(x) for x in spawn) or not math.isclose(math.hypot(*spawn[2:]),1.,abs_tol=1e-5):
         raise ValueError("invalid navigation spawn")
@@ -141,8 +200,10 @@ def plan(mesh,spawn):
     dist,prev=reachable(adj,seed,math.dist(anchor,centers[seed]))
     targets=sorted((i for i in dist if math.dist(start,centers[i])>=MIN_LENGTH*.8),
                    key=lambda i:(abs(dist[i]+3.-TARGET_LENGTH),i))[:MAX_TARGETS]
+    paths,search=directed_paths(component,start,anchor,math.atan2(dz,dx))
     accepted=[];rejected={}
     def reject(k):rejected[k]=rejected.get(k,0)+1
+    fallback=[]
     for target in targets:
         tail=[centers[target]];cur=target
         while cur!=seed:
@@ -152,6 +213,8 @@ def plan(mesh,spawn):
         try:points=[start]+simplify(component,[anchor]+list(reversed(tail)))
         except ValueError:
             reject("visibility_path");continue
+        fallback.append(points)
+    for points in paths+fallback:
         line=LineString(points)
         if not MIN_LENGTH<=line.length<=MAX_LENGTH or not line.is_simple:
             reject("length_or_self_intersection");continue
@@ -176,7 +239,7 @@ def plan(mesh,spawn):
     accepted.sort(key=lambda r:(-len(r["source_part_indices"]),abs(r["length_m"]-TARGET_LENGTH),
                                 r["max_heading_change_rad"],r["points_xz_m"]))
     return {"navigation_faces":len(faces),"reachable_faces":len(dist),"domain_area_m2":component.area,
-            "targets_examined":len(targets),"rejected_targets":rejected,
+            "targets_examined":len(paths)+len(fallback),"search":search,"rejected_targets":rejected,
             "accepted_targets":len(accepted),"route":accepted[0] if accepted else None,
             "diagnostic_path_only":True,"surveyed_centerline":False,"legal_access_verified":False,
             "physical_route_verified":False}
