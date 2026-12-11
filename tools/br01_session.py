@@ -55,7 +55,8 @@ def prepare(a):
     logs.mkdir()
     receipt={"schema_version":1,"scope":"br01_local_session_preparation",
              "status":"blocked","production_admitted":False,"gameplay_verified":False,
-             "source_rights_reviewed":False,"stages":[],"terrain_requested":a.terrain,"regional_only":a.regional}
+             "source_rights_reviewed":False,"stages":[],"terrain_requested":a.terrain,"regional_only":a.regional,
+             "pedestrian_radius_m":5 if a.regional else 35,"structure_radius_m":10 if a.regional else 75}
     def stage(name,args,required_stage=True):
         argv=[sys.executable,"-m",*map(str,args)]
         print(name,flush=True)
@@ -93,12 +94,16 @@ def prepare(a):
                 raise ValueError("invalid derived navigation guide")
             receipt["navigation_guide_sha256"]=hashlib.sha256(guide.read_bytes()).hexdigest()
         if not a.road_only:
-            stage("pedestrian",["geo.br01_pedestrian_overlay",road,"--dbgt-archive",archive],False)
+            ped_args=["geo.br01_pedestrian_overlay",road,"--dbgt-archive",archive]
+            if a.regional:ped_args.extend(["--radius-m","5"])
+            stage("pedestrian",ped_args,False)
             if a.pedestrian_support:
                 stage("support",["geo.br01_environment",road],True)
             stage("roadside",["geo.br01_roadside",road,"--dbgt-archive",archive],False)
             for name,layer in [("buildings","UN_VOL"),("walls","MU_DIV"),("retaining","MU_SOS")]:
-                stage(name,["geo.br01_buildings",road,"--dbgt-archive",archive,"--layer",layer],False)
+                structure_args=["geo.br01_buildings",road,"--dbgt-archive",archive,"--layer",layer]
+                if a.regional:structure_args.extend(["--radius-m","10"])
+                stage(name,structure_args,False)
         if a.facade_collision:
             stage("facades",["geo.br01_facades",road],True)
         if a.terrain:
