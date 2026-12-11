@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: GPL-3.0-only
+import copy
+import unittest
+from geo.br01_native_motion import analyze, validate_trace
+from geo.world_mesh import Mesh
+
+
+def test_mesh():
+    vertices=[];triangles=[]
+    for part,(a,b) in enumerate(((0.,2.),(2.,5.))):
+        i=len(vertices)
+        vertices.extend([(a,0.,0.,i),(a,0.,2.,i+1),(b,0.,0.,i+2),(b,0.,2.,i+3)])
+        triangles.extend([(i,i+1,i+2,0,part),(i+2,i+1,i+3,0,part)])
+    return Mesh((0.,0.,0.),tuple(vertices),tuple(triangles))
+
+
+def trace():
+    rows=[]
+    for tick in range(481):
+        x=.25+tick/240*1.5
+        w={"evaluated":tick>0,"contact":tick>0,"position":[x,.3,1.],
+           "spin_rad_s":5.,"steer_rad":0.,"suspension_m":.4,
+           "suspension_lambda_nms":4.,"longitudinal_lambda_nms":0.,
+           "lateral_lambda_nms":0.,"point":[x,0.,1.],"normal":[0.,1.,0.]}
+        rows.append({"scope":"jolt_road_candidate","tick":tick,"lean_assist":True,
+                     "gameplay_verified":False,"zontes_admitted":False,"pitch_roll_limit":False,
+                     "position":[x,.8,1.],"linear_velocity":[1.5,0.,0.],
+                     "angular_velocity":[0.,0.,0.],"rotation_xyzw":[0.,0.,0.,1.],
+                     "lean_rad":0.,"engine_rpm":0.,"clutch":0.,
+                     "wheels":[copy.deepcopy(w),copy.deepcopy(w)]})
+    return rows
+
+
+class NativeMotionReceipt(unittest.TestCase):
+    def test_trace_and_motion(self):
+        rows=trace()
+        validate_trace(rows,480,True)
+        r=analyze(rows,test_mesh(),[.25,1.,1.,0.],2.)
+        self.assertTrue(r["candidate_motion_passed"])
+        self.assertEqual(r["wheel_contact_fraction"],[1.,1.])
+        self.assertEqual(r["unmatched_contact_points"],[0,0])
+        self.assertFalse(r["native_seam_identity_verified"])
+
+    def test_bad_trace_and_contact_loss(self):
+        rows=trace()
+        rows[10]["tick"]=11
+        with self.assertRaises(ValueError):validate_trace(rows,480,True)
+        rows=trace()
+        for row in rows[61:161]:row["wheels"][0]["contact"]=False
+        validate_trace(rows,480,True)
+        r=analyze(rows,test_mesh(),[.25,1.,1.,0.],2.)
+        self.assertFalse(r["candidate_motion_passed"])
+        self.assertEqual(r["longest_contact_loss_ticks"][0],100)
+
+    def test_source_transition_not_native_identity(self):
+        rows=trace()
+        # Avoid an exactly ambiguous shared edge in the sampled coordinates.
+        for r in rows:
+            for w in r["wheels"]:w["point"][0]+=.001
+        r=analyze(rows,test_mesh(),[.25,1.,1.,0.],2.)
+        self.assertEqual(len(r["geometrically_correlated_source_part_transitions"][0]),1)
+        self.assertFalse(r["native_seam_identity_verified"])
