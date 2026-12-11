@@ -11,6 +11,7 @@ import math
 from pathlib import Path
 import statistics
 
+from shapely import union_all
 from shapely.geometry import LineString, Point, Polygon
 from shapely.strtree import STRtree
 from geo.world_mesh import Mesh
@@ -116,6 +117,37 @@ def audit_route(mesh, points):
             "continuous_ride_verified":False}
 
 
+def audit_width(mesh, points):
+    """Measure centered planar strips, not lanes or physical bike envelopes."""
+    route=LineString(points)
+    surface=union_all(Surface(mesh).polygons)
+    if surface.is_empty or not surface.is_valid:
+        raise ValueError("invalid road union")
+    rows=[]
+    for half_width in (.35,.75,1.5):
+        strip=route.buffer(half_width,quad_segs=8,cap_style="flat",join_style="round")
+        if strip.is_empty or not strip.is_valid or strip.area<=0:
+            raise ValueError("invalid route strip")
+        missing=strip.difference(surface)
+        area=missing.area
+        if not math.isfinite(area) or not 0<=area<=strip.area+1e-8:
+            raise ValueError("strip area accounting")
+        rows.append({"half_width_m":half_width,"total_strip_area_m2":strip.area,
+                     "uncovered_area_m2":area,"covered_fraction":max(0.,1-area/strip.area),
+                     "fully_covered":bool(surface.covers(strip))})
+    # Local corridor failures locate narrower stretches without inferring lanes.
+    failures=[]
+    for i,(a,b) in enumerate(zip(points,points[1:])):
+        seg=LineString([a,b])
+        strip=seg.buffer(.35,cap_style="flat")
+        if not surface.covers(strip):
+            failures.append({"segment_index":i,"uncovered_area_m2":strip.difference(surface).area})
+    return {"bands":rows,"narrow_strip_failed_segments":failures,
+            "model":"flat caps, polygonal round joins, centered on diagnostic path",
+            "arc_segments_per_quadrant":8,"lane_width_verified":False,
+            "physical_clearance_verified":False,"collision_support_verified":False}
+
+
 def terrain_cell(values, valid, u, v):
     """Same NE-SW diagonal and four-valid-sample rule as terrain_mesh."""
     if not 0<=u<=1 or not 0<=v<=1:
@@ -178,15 +210,28 @@ def build(road,mosaic=None,receipt=None):
     from geo.br01_pedestrian_overlay import road_identity
     m,mesh=road_identity(road)
     guide=m.get("route_guide")
-    if not isinstance(guide,dict) or guide.get("projection_only") is not True:
-        raise ValueError("named route guide required")
-    points=guide["points_xz_m"]
+    if isinstance(guide,dict) and guide.get("projection_only") is True:
+        points=guide["points_xz_m"]
+        scope="named_route"
+        start=guide["start_chainage_m"]
+        expected_length=guide["length_m"]
+    elif m.get("selection_method")=="regional_source_seam_component" and m.get("municipal_route_used") is False:
+        x,z,dx,dz=m["spawn"]
+        if not all(math.isfinite(v) for v in (x,z,dx,dz)) or not math.isclose(math.hypot(dx,dz),1.,abs_tol=1e-6):
+            raise ValueError("invalid regional spawn direction")
+        points=[(x-2*dx,z-2*dz),(x+8*dx,z+8*dz)]
+        scope="regional_spawn_corridor_only"
+        start=None
+        expected_length=10.
+    else:
+        raise ValueError("named route guide or explicit regional spawn required")
     report=audit_route(mesh,points)
-    if not math.isclose(report["route_length_m"],guide["length_m"],abs_tol=1e-6,rel_tol=1e-9):
-        raise ValueError("route guide length mismatch")
-    report.update(schema_version=1,kind="br01_route_surface_diagnostic",
+    if not math.isclose(report["route_length_m"],expected_length,abs_tol=1e-5,rel_tol=1e-9):
+        raise ValueError("diagnostic path length mismatch")
+    report["width_support"]=audit_width(mesh,points)
+    report.update(schema_version=1,kind="br01_route_surface_diagnostic",path_scope=scope,
                   road_payload_sha256=m["payload_sha256"],origin_east_north_height=list(mesh.origin),
-                  route_start_chainage_m=guide["start_chainage_m"],production_admitted=False,
+                  route_start_chainage_m=start,production_admitted=False,
                   terrain_collision_enabled=False,geographic_accuracy_verified=False,gameplay_verified=False)
     if (mosaic is None)!=(receipt is None):
         raise ValueError("mosaic and receipt required together")
@@ -212,6 +257,12 @@ def self_test():
     assert c["centerline_supported_without_detected_discontinuity"] and math.isclose(c["max_abs_grade"],1.)
     d=audit_route(mesh([(0,3,0,0),(0,3,1,1)]),points)
     assert math.isclose(d["interval_totals_m"]["ambiguous_height"],3.)
+    width=audit_width(mesh([(0,3,0,0)]),points)
+    assert width["bands"][0]["fully_covered"]
+    assert not width["bands"][1]["fully_covered"]
+    assert math.isclose(width["bands"][1]["covered_fraction"],2/3)
+    gap=audit_width(mesh([(0,1,0,0),(2,3,0,0)]),points)
+    assert not gap["bands"][0]["fully_covered"] and len(gap["narrow_strip_failed_segments"])==1
     assert terrain_cell([0,2,4,10],[1]*4,.25,.25)==1.5
     assert terrain_cell([0,2,4,10],[1]*4,.75,.75)==6.5
     assert terrain_cell([0,2,4,10],[1,1,0,1],.25,.25) is None
