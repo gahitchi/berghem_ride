@@ -13,6 +13,7 @@ import shapely
 from shapely.geometry import LineString,Polygon
 from shapely.ops import substring
 from geo.br01_route_guide import build_guide
+from geo.br01_surface_evidence import pavement_evidence
 from geo.br01_corridor import read_json,route_paths,projected_paths
 from geo.ordered_profile import section_path
 from geo.world_collection import read_bounded,read_part,DBGT
@@ -51,6 +52,15 @@ def build(preview,named,junction,output):
             raise ValueError("part identity mismatch")
         if len(verts)+len(mesh.vertices)>MAX_VERTICES or len(tris)+len(mesh.triangles)>MAX_TRIANGLES:
             raise ValueError("single-mesh budget exceeded")
+        original_raw=read_bounded(root/name/"original-manifest.json",32*1024*1024)
+        if sha256(original_raw)!=row["original_manifest_sha256"]:
+            raise ValueError("original road attribute manifest digest mismatch")
+        original=json.loads(original_raw)
+        if (original.get("tile_id")!=name or original.get("source_layer")!="AC_VEI"
+                or original.get("source_member_sha256")!=DBGT
+                or original.get("payload_sha256")!=row["original_payload_sha256"]):
+            raise ValueError("original road attribute identity mismatch")
+        evidence=pavement_evidence(original.get("source_attributes",{}))
         first=len(verts);start=len(tris)
         verts.extend((*v[:3],first+i) for i,v in enumerate(mesh.vertices))
         for t in mesh.triangles:
@@ -58,7 +68,7 @@ def build(preview,named,junction,output):
             footprints.append(Polygon([(mesh.vertices[i][0],mesh.vertices[i][2]) for i in t[:3]]))
         parts.append({"id":name,"vertex_start":first,"vertex_count":len(mesh.vertices),
             "triangle_start":start,"triangle_count":len(mesh.triangles),"payload_sha256":row["payload_sha256"],
-            "original_manifest_sha256":row["original_manifest_sha256"],"original_payload_sha256":row["original_payload_sha256"]})
+            "original_manifest_sha256":row["original_manifest_sha256"],"original_payload_sha256":row["original_payload_sha256"],"surface_evidence":evidence})
     if not tris or len(tris)!=m["triangles"] or len(verts)!=m["vertices"]:
         raise ValueError("incomplete preview mesh")
     surface=shapely.union_all(footprints)
@@ -92,6 +102,7 @@ def build(preview,named,junction,output):
             "vertex_count":len(q.vertices),"triangle_count":len(q.triangles),"parts":parts,
             "triangle_source_key":"index into parts; local triangle index is global minus triangle_start",
             "spawn":spawn,"spawn_chainage_m":s,"route_guide":guide,"diagnostic_geometry":True,"production_admitted":False,
+            "surface_appearance_candidate":True,"road_markings_verified":False,
             "terrain_road_fusion":False,"geographic_accuracy_verified":False,"vertical_datum_verified":False,
             "source_rights_reviewed":False,"zontes_admitted":False,"gameplay_verified":False}
     publish(output,payload,report)

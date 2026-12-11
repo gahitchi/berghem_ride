@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: GPL-3.0-only
+extends RefCounted
+# Generic visual-only surface palette; no exact material or physics claim.
+const SurfaceShader=preload("res://br01_surface.gdshader")
+const PALETTE={"paved":Color(.23,.24,.25),"unpaved":Color(.38,.33,.26),"unknown":Color(.29,.29,.29)}
+const DIAGNOSTIC={"paved":Color(.24,.56,.45),"unpaved":Color(.65,.39,.17),"unknown":Color(.52,.46,.60)}
+var normal_material: ShaderMaterial
+var debug_material: StandardMaterial3D
+var normal_mesh: ArrayMesh
+var debug_mesh: ArrayMesh
+var classification_counts: Dictionary={}
+
+static func surface(tint: Color,grain: float,macro: float,strength: float) -> ShaderMaterial:
+    var mat:=ShaderMaterial.new()
+    mat.shader=SurfaceShader
+    mat.set_shader_parameter("base_color",tint)
+    mat.set_shader_parameter("grain_per_m",grain)
+    mat.set_shader_parameter("macro_per_m",macro)
+    mat.set_shader_parameter("grain_strength",strength)
+    return mat
+
+func configure(mesh: ArrayMesh,manifest: Dictionary) -> bool:
+    if mesh==null or mesh.get_surface_count()!=1:
+        return false
+    var arrays:=mesh.surface_get_arrays(0)
+    var vertices: PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+    var indices: PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+    if vertices.is_empty() or indices.is_empty() or indices.size()%3!=0:
+        return false
+    var colors:=PackedColorArray()
+    var debug_colors:=PackedColorArray()
+    colors.resize(vertices.size())
+    debug_colors.resize(vertices.size())
+    colors.fill(PALETTE["unknown"])
+    debug_colors.fill(DIAGNOSTIC["unknown"])
+    var rows: Variant=manifest.get("parts",[])
+    if not rows is Array or rows.is_empty() or rows.size()>2048:
+        return false
+    var next_vertex:=0
+    var next_triangle:=0
+    var counts: Dictionary={"paved":0,"unpaved":0,"unknown":0}
+    for row in rows:
+        if not row is Dictionary:
+            return false
+        var span: Array=[row.get("vertex_start"),row.get("vertex_count"),row.get("triangle_start"),row.get("triangle_count")]
+        for n in span:
+            if not (n is int or n is float) or not is_finite(float(n)) or float(n)!=floor(float(n)) or n<0 or n>131072:
+                return false
+        var nv:=int(span[1])
+        var nt:=int(span[3])
+        if int(span[0])!=next_vertex or int(span[2])!=next_triangle or nv<1 or nt<1:
+            return false
+        if next_vertex+nv>vertices.size() or (next_triangle+nt)*3>indices.size():
+            return false
+        var evidence: Variant=row.get("surface_evidence",{})
+        var kind: String="unknown"
+        if evidence is Dictionary:
+            var candidate: String=str(evidence.get("visual_class_candidate","unknown"))
+            if PALETTE.has(candidate):
+                kind=candidate
+        for i in range(next_triangle*3,(next_triangle+nt)*3):
+            if indices[i]<next_vertex or indices[i]>=next_vertex+nv:
+                return false
+        for i in range(next_vertex,next_vertex+nv):
+            colors[i]=PALETTE[kind]
+            debug_colors[i]=DIAGNOSTIC[kind]
+        counts[kind]+=nt
+        next_vertex+=nv
+        next_triangle+=nt
+    if next_vertex!=vertices.size() or next_triangle*3!=indices.size():
+        return false
+    classification_counts=counts
+    normal_mesh=ArrayMesh.new()
+    debug_mesh=ArrayMesh.new()
+    arrays[Mesh.ARRAY_COLOR]=colors
+    normal_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+    arrays[Mesh.ARRAY_COLOR]=debug_colors
+    debug_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+    normal_material=surface(Color.WHITE,85.0,.65,.11)
+    normal_material.set_shader_parameter("vertex_palette",true)
+    debug_material=StandardMaterial3D.new()
+    debug_material.vertex_color_use_as_albedo=true
+    debug_material.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+    return true
+
+func apply(instance: MeshInstance3D,diagnostic: bool) -> void:
+    if diagnostic:
+        instance.mesh=debug_mesh
+        instance.material_override=debug_material
+    else:
+        instance.mesh=normal_mesh
+        instance.material_override=normal_material

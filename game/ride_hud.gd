@@ -84,7 +84,7 @@ func _ready() -> void:
     help_panel.offset_top=18
     help_panel.add_theme_stylebox_override("panel",_style(Color(.045,.055,.07,.92)))
     help_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
-    _label(help_panel,14,Color(.92,.94,.97),"RIDING CONTROLS\nW  Throttle      A/D  Steer\nS  Front brake   X  Rear brake\nQ/E  Shift       C/V  Clutch\nP  Ride/pause    R  Reset\nTab  Camera      H  Help\nM  LCD MOD      K  LCD SET\nI  PKE/LCD preview (paused)\nY  Starter (candidate, P running)\nO  Engine stop   T  Side stand\nF/G  Left/right foot (candidate)\nZ/B  Left/right   J  Hazards\nU  High beam    L  Pass flash\nF4  External telemetry\nF5  Route guide\nF6  Audio mute (candidate)\nF2  Clutch mode (paused)\nEsc  Pause/help")
+    _label(help_panel,14,Color(.92,.94,.97),"RIDING CONTROLS\nW  Throttle      A/D  Steer\nS  Front brake   X  Rear brake\nQ/E  Shift       C/V  Clutch\nP  Ride/pause    R  Reset\nTab  Camera      H  Help\nM  LCD MOD      K  LCD SET\nI  PKE/LCD preview (paused)\nY  Starter (candidate, P running)\nO  Engine stop   T  Side stand\nF/G  Left/right foot (candidate)\nZ/B  Left/right   J  Hazards\nU  High beam    L  Pass flash\nF4  External telemetry\nF5  Route guide\nF6  Audio mute (candidate)\nF7  Pavement evidence\nF2  Clutch mode (paused)\nEsc  Pause/help")
     show_help(true)
 
 func show_help(value: bool) -> void:

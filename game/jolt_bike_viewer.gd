@@ -8,6 +8,7 @@ const RideCamera = preload("res://ride_camera.gd")
 const RideHUD = preload("res://ride_hud.gd")
 const RouteGuide = preload("res://br01_route_guide.gd")
 const RideAudio = preload("res://ride_audio.gd")
+const SurfaceAppearance = preload("res://br01_surface_appearance.gd")
 const MAX_PAYLOAD := 96 + 65536*16 + 131072*20
 var metrics = Metrics.new()
 var world: RefCounted
@@ -54,6 +55,9 @@ var terrain_preview := false
 var terrain_visible := false
 var road_spawn: Array = []
 var road_bounds := AABB()
+var road_instance: MeshInstance3D
+var road_appearance
+var surface_diagnostic:=false
 var route_guide: Control
 var ride_audio
 var perf_elapsed := 0.0
@@ -165,6 +169,13 @@ func _ready() -> void:
     road_bounds=ground.get_aabb()
     ground.material_override=_material(Color(0.24,0.25,0.26) if road_preview else Color(0.35,0.40,0.37))
     add_child(ground)
+    if road_preview:
+        road_instance=ground
+        road_appearance=SurfaceAppearance.new()
+        if not road_appearance.configure(ground.mesh,m):
+            _fail("Road presentation source ranges rejected")
+            return
+        road_appearance.apply(ground,false)
     if road_preview:
         _load_overlay(folder,checksum,"buildings","br01_volumetric_building_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.67,.61,.52))
         _load_overlay(folder,checksum,"walls","br01_wall_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.53,.49,.42))
@@ -300,7 +311,10 @@ func _load_overlay(folder: String, road_sha: String, layer: String, kind: String
             return false
         var instance:=MeshInstance3D.new()
         instance.mesh=mesh
-        instance.material_override=_material(tint)
+        # Neutral, metric procedural variation; no invented masonry pattern.
+        var grain:=24.0 if layer=="terrain" else 45.0
+        var macro:=.24 if layer=="terrain" else .5
+        instance.material_override=SurfaceAppearance.surface(tint,grain,macro,.09)
         staged.add_child(instance)
     add_child(staged)
     return true
@@ -531,6 +545,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
         KEY_F6:
             if ride_audio!=null:
                 notice="Audio muted" if ride_audio.toggle_mute() else "Audio enabled"
+        KEY_F7:
+            if road_appearance!=null:
+                surface_diagnostic=not surface_diagnostic
+                road_appearance.apply(road_instance,surface_diagnostic)
+                notice="Pavement evidence: green paved, brown unpaved, violet unknown" if surface_diagnostic else "Provisional road appearance"
         KEY_I:
             if presentation_ready and not running:
                 electrics.restart_preview()
