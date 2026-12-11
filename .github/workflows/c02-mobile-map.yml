@@ -3,6 +3,11 @@ on:
   push:
     paths:
       - 'tools/mobile-map/**'
+      - 'data/zones/**'
+      - 'geo/zone_landmarks.py'
+      - 'geo/dbgt_inspect.py'
+      - 'geo/br01_buildings.py'
+      - 'tests/test_dbgt_inspect.py'
       - '.github/workflows/c02-mobile-map.yml'
   workflow_dispatch:
 permissions:
@@ -30,6 +35,9 @@ jobs:
           node --check tools/mobile-map/smoke.mjs
           python3 -m py_compile tools/mobile-map/package.py
           tools/mobile-map/node_modules/.bin/esbuild tools/mobile-map/viewer.js --bundle --format=iife --minify --legal-comments=inline --outfile=output/viewer.js
+      - name: Test focused landmark and underpass compilation
+        if: steps.deps.outcome == 'success'
+        run: .venv-geo/bin/python -m unittest discover -s tests -p test_dbgt_inspect.py -v
       - name: Acquire pinned regional map source
         id: dbgt
         if: always() && steps.deps.outcome == 'success'
@@ -54,8 +62,9 @@ jobs:
           else
             echo "Terrain acquisition failed; export explicitly excludes terrain." | tee receipts/terrain-omission.txt
           fi
-          .venv-geo/bin/python -m geo.dbgt_inspect --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip "${args[@]}" --output output/inspection 2>&1 | tee receipts/map.log
+          .venv-geo/bin/python -m geo.dbgt_inspect --zone colle-aperto-01 --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip "${args[@]}" --output output/inspection 2>&1 | tee receipts/map.log
           cp output/inspection/receipt.json receipts/inspection.json
+          cp output/inspection/zone-features.json receipts/zone-features.json
       - name: Package offline HTML and source notices
         id: package
         if: always() && steps.map.outcome == 'success'
