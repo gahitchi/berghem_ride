@@ -14,6 +14,10 @@ on:
       - 'geo/br01_ride_bundle.py'
       - 'geo/br01_route_guide.py'
       - 'geo/br01_route_surface.py'
+      - 'geo/br01_native_motion.py'
+      - 'native/jolt_bike_runner.cpp'
+      - 'native/jolt_bike_baseline.hpp'
+      - 'CMakeLists.txt'
       - 'geo/regional_ride.py'
       - 'tools/br01_session.py'
       - 'geo/dbgt_probe.py'
@@ -71,11 +75,19 @@ jobs:
         if: always() && steps.deps.outcome == 'success'
         run: .venv-geo/bin/python -m geo.br01_route_surface --self-test
       - name: Independent regional road and spawn qualification
+        id: regional
         if: always() && steps.source.outcome == 'success'
         run: |
           set -o pipefail
           .venv-geo/bin/python -m geo.regional_ride --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --output output/regional-ride 2>&1 | tee receipts/regional-ride.log
           .venv-geo/bin/python -m geo.br01_route_surface output/regional-ride --output receipts/regional-spawn-surface.json
+      - name: Native regional motorcycle motion diagnostic
+        if: always() && steps.regional.outcome == 'success'
+        run: |
+          set -o pipefail
+          cmake -S . -B build-road -G Ninja -DCMAKE_BUILD_TYPE=Release -DBR_JOLT=ON -DBR_GODOT=OFF
+          cmake --build build-road --target br_jolt_bike_runner --parallel 2
+          .venv-geo/bin/python -m geo.br01_native_motion output/regional-ride build-road/br_jolt_bike_runner --output receipts/regional-motion
       - name: Inspect exact real route support and elevation
         if: always() && steps.preview.outcome == 'success'
         run: |
