@@ -53,6 +53,7 @@ jobs:
           ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --editor --import
           ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --script res://qualify.gd | tee receipts/godot.log
           python3 -m geo.runtime_parity receipts/native-trace.json receipts/godot.log --output receipts/runtime-parity.json
+          timeout 45s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --script res://qualify_route_guide.gd | tee receipts/route-guide.log
           timeout 45s ./Godot_v4.4.1-stable_linux.x86_64 --headless --fixed-fps 60 --path game --script res://qualify_auto.gd | tee receipts/automatic-ticks.log
           cp godot-checksum.txt receipts/
           bash -n tools/qualify-c01.sh
