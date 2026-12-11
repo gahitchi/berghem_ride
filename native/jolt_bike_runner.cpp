@@ -98,9 +98,9 @@ int main(int argc,char** argv){
         }
         if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--powered-cycle] [--track-path=FILE] [--support-mesh=FILE] [--facade-mesh=FILE]");
         const double count=number(argv[2]),speed=number(argv[3]);
-        if(count<0||count>2400||std::floor(count)!=count)throw std::invalid_argument("tick count outside budget");
-        if(powered_cycle&&(!road||argc!=4||(count!=1440&&count!=2400)||speed!=0.||!assist))
-            throw std::invalid_argument("powered cycle requires road spawn, 1440 or 2400 ticks, zero speed and lean assist");
+        if(count<0||count>(!route_path.empty()&&powered_cycle?7200:2400)||std::floor(count)!=count)throw std::invalid_argument("tick count outside budget");
+        if(powered_cycle&&(!road||argc!=4||(count!=1440&&count!=2400&&(count!=7200||route_path.empty()))||speed!=0.||!assist))
+            throw std::invalid_argument("powered cycle requires road spawn, 1440 or 2400 ticks (7200 with tracking), zero speed and lean assist");
         std::optional<br::RouteFollower> follower;
         if(!route_path.empty()){
             if(!powered_cycle)throw std::invalid_argument("route tracking requires powered cycle");
