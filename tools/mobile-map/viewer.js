@@ -90,8 +90,9 @@ function hold(button,sign){
     for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,()=>{if(vertical===sign)vertical=0;});
 }
 hold($('up'),1);hold($('down'),-1);
-$('slower').onclick=()=>{speed=clamp(speed/1.5,2,100);renderSoon();};
-$('faster').onclick=()=>{speed=clamp(speed*1.5,2,100);renderSoon();};
+function changeSpeed(factor){speed=clamp(speed*factor,2,100);$('speed').textContent=speed.toFixed(0)+' m/s';renderSoon();}
+$('slower').onclick=()=>changeSpeed(1/1.5);
+$('faster').onclick=()=>changeSpeed(1.5);
 $('home').onclick=reset;
 window.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft'].includes(e.code)){held.add(e.code);e.preventDefault();renderSoon();}});
 window.addEventListener('keyup',e=>held.delete(e.code));
