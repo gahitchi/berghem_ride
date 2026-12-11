@@ -11,6 +11,7 @@ var initial_focus:=Vector3.ZERO
 var bounds: Array=[]
 var distance:=130.0
 var fly_mode:=true
+const LAYER_KEYS={KEY_1:"road",KEY_2:"pedestrian",KEY_3:"buildings",KEY_4:"walls",KEY_5:"retaining",KEY_6:"terrain"}
 
 func _ready() -> void:
     var hud:=CanvasLayer.new()
@@ -67,7 +68,10 @@ func _unhandled_input(event: InputEvent) -> void:
     if camera==null or not is_processing():
         return
     if event is InputEventKey and event.pressed and not event.echo:
-        if event.physical_keycode==KEY_TAB:
+        if LAYER_KEYS.has(event.physical_keycode):
+            stream.toggle_layer(LAYER_KEYS[event.physical_keycode])
+            get_viewport().set_input_as_handled()
+        elif event.physical_keycode==KEY_TAB:
             _release_mouse()
             fly_mode=not fly_mode
             if fly_mode:
