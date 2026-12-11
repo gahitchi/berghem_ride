@@ -86,6 +86,7 @@ def acquire_pinned(url,archive,attempts,expected=PINNED_MEMBER_SHA256,transfer=f
             return result
     raise RuntimeError("unreachable acquisition state")
 
+PINNED_PACKAGE_URL="https://www.geoportale.regione.lombardia.it/rlregis_download/service/package?dbId=514&cod=16024"
 INDEX="https://www.cartografia.servizirl.it/arcgis1/rest/services/territorio/DBGT_Download_Vettoriali/MapServer/2/query"
 FIELDS=("COD_ISTATN","NOME_COM","COD_PRO","NOME_PRO","ANNO","ANNO_RIL_AGG","DOWNLOAD","BELFIORE")
 QUERY=INDEX+"?"+urlencode({"where":"COD_ISTATN IN ('03016024','016024','16024') OR UPPER(NOME_COM) = 'BERGAMO'",
@@ -141,19 +142,26 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--pinned",action="store_true",help="Require exact existing compiler member hash; reuse verified local archive")
+    p.add_argument("--known-package",action="store_true",help="Use previously observed official package selector; requires pinned member verification")
     a=p.parse_args()
+    if a.known_package and not a.pinned:p.error("--known-package requires --pinned")
     a.output.mkdir(parents=True,exist_ok=True)
     r={"query":QUERY,"index_retrieved":False,"archive_acquired":False,
        "geometry_validated":False,"world_compiler_admitted":False}
     try:
-        raw=a.output/"index.json"
-        fetch(QUERY,raw,2*1024*1024,60)
-        r["index_retrieved"]=True
-        data=json.loads(raw.read_text())
-        r["index_candidates"]=candidates(data)
-        r["municipality"]=select(data)
-        r["source_url"]=download_url(r["municipality"]["DOWNLOAD"])
         archive=a.output/"bergamo-dbgt.zip"
+        if a.known_package:
+            r["source_url"]=download_url(PINNED_PACKAGE_URL)
+            r["source_resolution"]="previously_observed_official_selector_pinned_member_only"
+        else:
+            raw=a.output/"index.json"
+            fetch(QUERY,raw,2*1024*1024,60)
+            r["index_retrieved"]=True
+            data=json.loads(raw.read_text())
+            r["index_candidates"]=candidates(data)
+            r["municipality"]=select(data)
+            r["source_url"]=download_url(r["municipality"]["DOWNLOAD"])
+            r["source_resolution"]="live_index"
         if a.pinned:
             r["pinned_member_required"]=PINNED_MEMBER_SHA256
             r["transfer_attempts"]=[]
