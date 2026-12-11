@@ -9,6 +9,7 @@ const RideHUD = preload("res://ride_hud.gd")
 const RouteGuide = preload("res://br01_route_guide.gd")
 const RideAudio = preload("res://ride_audio.gd")
 const SurfaceAppearance = preload("res://br01_surface_appearance.gd")
+const Roadside = preload("res://br01_roadside.gd")
 const MAX_PAYLOAD := 96 + 65536*16 + 131072*20
 var metrics = Metrics.new()
 var world: RefCounted
@@ -59,6 +60,8 @@ var road_bounds := AABB()
 var road_instance: MeshInstance3D
 var road_appearance
 var surface_diagnostic:=false
+var roadside
+var roadside_evidence:=false
 var route_guide: Control
 var ride_audio
 var perf_elapsed := 0.0
@@ -184,6 +187,14 @@ func _ready() -> void:
         _load_overlay(folder,checksum,"pedestrian","br01_pedestrian_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.53,.51,.48))
         if terrain_preview:
             terrain_visible=_load_overlay(folder,checksum,"terrain","br01_visual_terrain_overlay","source_mosaic_sha256","77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b",Color(.30,.39,.24))
+    if road_preview and FileAccess.file_exists(folder.path_join("roadside.json")):
+        roadside=Roadside.new()
+        if roadside.configure(folder,checksum,m.get("origin_east_north_height",[])):
+            add_child(roadside)
+        else:
+            roadside.free()
+            roadside=null
+            push_warning("Roadside point inventory rejected")
     if road_preview:
         var env:=WorldEnvironment.new()
         var settings:=Environment.new()
@@ -571,6 +582,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
                 surface_diagnostic=not surface_diagnostic
                 road_appearance.apply(road_instance,surface_diagnostic)
                 notice="Pavement evidence: green paved, brown unpaved, violet unknown" if surface_diagnostic else "Provisional road appearance"
+        KEY_F8:
+            if roadside!=null:
+                roadside_evidence=not roadside_evidence
+                roadside.show_evidence(roadside_evidence)
+                notice="Roadside source points: %d; visual proxies: %d"%[roadside.point_count,roadside.proxy_count]
         KEY_I:
             if presentation_ready and not running:
                 electrics.restart_preview()

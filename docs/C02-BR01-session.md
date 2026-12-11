@@ -18,3 +18,5 @@ python3 tools/br01_session.py launch output/br01-session-01
 Source acquisition when missing follows .github/workflows/c02-br01.yml; no automatic download or package installation in the new runner. A prepared_with_overlay_gaps session can launch only with --allow-overlay-gaps. Preview logs, source manifests, stage receipt and launch receipt retained under session directory. This batch is unexecuted in Godot and on actual source data; unit test added for route coverage and budget. No owner test request until integrated riding milestone. Remaining: real route connectivity, stationary balance, terrain registration, collision for structures, final model integration, sound, session/menu polish, extended Città Alta coverage and Arch performance.
 
 Pedestrian circulation overlay is now prepared before terrain, with source overlap rejection and exact mask linkage; see [pedestrian overlay](C02-BR01-pedestrian-overlay.md).
+
+Roadside source points and optional visual proxies are generated before terrain; see [roadside inventory](C02-BR01-roadside.md).
