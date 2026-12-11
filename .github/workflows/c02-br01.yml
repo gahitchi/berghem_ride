@@ -17,6 +17,8 @@ on:
       - 'geo/br01_native_motion.py'
       - 'tests/test_br01_native_motion.py'
       - 'native/jolt_bike_runner.cpp'
+      - 'native/route_follower.hpp'
+      - 'tests/route_follower.cpp'
       - 'native/jolt_bike_baseline.hpp'
       - 'CMakeLists.txt'
       - 'geo/regional_ride.py'
@@ -82,17 +84,12 @@ jobs:
           set -o pipefail
           .venv-geo/bin/python -m geo.regional_ride --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --output output/regional-ride 2>&1 | tee receipts/regional-ride.log
           .venv-geo/bin/python -m geo.br01_route_surface output/regional-ride --output receipts/regional-spawn-surface.json
-      - name: Build native motorcycle independently of geographical sources
+      - name: Build native motorcycle for regional qualification
         id: bike_build
-        if: always() && steps.deps.outcome == 'success'
+        if: always() && steps.regional.outcome == 'success'
         run: |
           cmake -S . -B build-road -G Ninja -DCMAKE_BUILD_TYPE=Release -DBR_JOLT=ON -DBR_GODOT=OFF
           cmake --build build-road --target br_jolt_bike_runner --parallel 2
-      - name: Synthetic native motion qualification
-        if: always() && steps.bike_build.outcome == 'success'
-        run: |
-          .venv-geo/bin/python -m unittest discover -s tests -p test_br01_native_motion.py -v
-          .venv-geo/bin/python -m geo.br01_native_motion unused build-road/br_jolt_bike_runner --fixture --output receipts/fixture-motion
       - name: Native regional motorcycle motion diagnostic
         if: always() && steps.regional.outcome == 'success' && steps.bike_build.outcome == 'success'
         run: |
@@ -119,4 +116,31 @@ jobs:
             cache/dbgt-probe/receipt.json
             cache/san-vigilio/receipt.json
             output/mura-preview/preview-receipt.json
+          if-no-files-found: warn
+  native-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p receipts && git rev-parse HEAD > receipts/commit.txt
+      - name: Install pinned geography test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gdal python3-numpy python3-venv
+          /usr/bin/python3 -m venv --system-site-packages .venv-geo
+          .venv-geo/bin/python -m pip install -r geo/requirements-road-mesh.txt
+      - name: Build native fixture and steering contracts
+        run: |
+          cmake -S . -B build-road -G Ninja -DCMAKE_BUILD_TYPE=Release -DBR_JOLT=ON -DBR_GODOT=OFF
+          cmake --build build-road --target br_jolt_bike_runner br_route_follower_tests --parallel 2
+          ctest --test-dir build-road -R '^route_follower_contract$' --output-on-failure
+      - name: Synthetic native motion qualification
+        run: |
+          .venv-geo/bin/python -m unittest discover -s tests -p test_br01_native_motion.py -v
+          .venv-geo/bin/python -m geo.br01_native_motion unused build-road/br_jolt_bike_runner --fixture --output receipts/fixture-motion
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: br01-native-fixture-receipts
+          path: receipts/
           if-no-files-found: warn
