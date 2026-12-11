@@ -27,7 +27,9 @@ from geo.world_collection import DBGT,read_bounded
 # extent. Includes old core, approach and surrounding mapped street names.
 WINDOW=(550950.,5061380.,551550.,5062000.)
 OLD_CORE=(551120.,5061520.,551340.,5061740.)
-LAYERS=("AC_VEI","AC_PED","UN_VOL","MU_DIV","MU_SOS","ALBERO","PALO")
+# MU_DIV and MU_SOS are attribute-only tables in the pinned DBGT.
+# Keep the actual spatial surface layers; no invented CLASSREF join.
+LAYERS=("AC_VEI","AC_PED","UN_VOL","MU_DIV_MU_DIV_SUP","MU_SOS_MSOS_SUP","ALBERO","PALO")
 OSM_LIMIT=12*1024*1024
 MAX_FEATURES=20000
 API="https://api.openstreetmap.org/api/0.6/map"

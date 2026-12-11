@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'tools/c04/reference.py'
+      - 'tools/c04/ground_plan.py'
+      - 'tests/test_c04_ground_plan.py'
       - '.github/workflows/c04-reference.yml'
   workflow_dispatch:
 permissions:
@@ -20,6 +22,12 @@ jobs:
           /usr/bin/python3 -m venv --system-site-packages .venv-geo
           .venv-geo/bin/python -m pip install -r geo/requirements-road-mesh.txt
           .venv-geo/bin/python -m tools.c04.reference --self-test
+          .venv-geo/bin/python -m unittest discover -s tests -p test_c04_ground_plan.py -v
+      - name: Restore bounded regional source cache
+        uses: actions/cache@v4
+        with:
+          path: cache/dbgt-probe/bergamo-dbgt.zip
+          key: c04-dbgt-eadb2c5ed6813ce275fa24adf5c0825d1379ff51ac0481ca6bcbde0f8f00f44f
       - name: Acquire pinned regional map
         run: python3 -m geo.dbgt_probe --output cache/dbgt-probe --pinned --known-package
       - name: Capture current OSM and independent reference layers
@@ -29,11 +37,16 @@ jobs:
           .venv-geo/bin/python -m tools.c04.reference --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip \
               --osm output/c04-reference-receipts/local.osm --acquire-osm --output output/c04-reference \
               2>&1 | tee output/c04-reference-receipts/build.log
+      - name: Audit exact and fixed-precision partitions of diagnostic core
+        run: |
+          .venv-geo/bin/python -m tools.c04.ground_plan --reference output/c04-reference/dbgt-reference.gpkg \
+            --bounds 551120 5061520 551340 5061740 --output output/c04-ground-plan
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: c04-d0-reference
           path: |
+            output/c04-ground-plan/
             output/c04-reference/
             output/c04-reference-receipts/
             cache/dbgt-probe/receipt.json
