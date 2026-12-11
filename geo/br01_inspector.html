@@ -6,7 +6,7 @@
 </style></head><body>
 <header><h1>BergamoRide | BR-01 map inspection</h1><small>North up • actual compiled geometry • diagnostic only • drag to pan, wheel to zoom</small></header>
 <div class="controls" id="controls"><button id="fit">Fit map</button><button id="plus">+</button><button id="minus">−</button><span id="scale"></span></div>
-<canvas id="map" aria-label="Compiled local map"></canvas><footer><div id="status"></div><div id="missing"></div><small>Source: Regione Lombardia DBGT; municipal named route. Optional DTM is unverified alignment. Local inspection only; rights and accuracy not admitted.</small></footer>
+<canvas id="map" aria-label="Compiled local map"></canvas><footer><div id="status"></div><div id="missing"></div><small id="source">Source: Regione Lombardia DBGT; municipal named route. Optional DTM is unverified alignment. Local inspection only; rights and accuracy not admitted.</small></footer>
 <script>
 "use strict";
 const D=/* BR01_DATA */;
@@ -16,7 +16,10 @@ const cv=document.getElementById("map"),ctx=cv.getContext("2d"),controls=documen
 const visible={};let center=[0,0],zoom=1,w=0,h=0,ratio=1,drag=null;
 const ext=[Infinity,Infinity,-Infinity,-Infinity];
 function bound(x,z){ext[0]=Math.min(ext[0],x);ext[1]=Math.min(ext[1],z);ext[2]=Math.max(ext[2],x);ext[3]=Math.max(ext[3],z)}
-const paths={};
+const paths={},outlinePaths={};
+const outlines=D.footprints||{};
+if(D.regional_only){document.querySelector("h1").textContent="BergamoRide | Regional source inspection";document.getElementById("source").textContent="Source: pinned Regione Lombardia DBGT. Source outlines include records without usable 3D geometry. No municipal route, riding qualification or current survey accuracy claimed.";}
+for(const key of order){if(!outlines[key])continue;const path=new Path2D();for(const poly of outlines[key])for(const ring of poly){if(!ring.length)continue;for(const p of ring)bound(...p);path.moveTo(...ring[0]);for(const p of ring.slice(1))path.lineTo(...p);path.closePath()}outlinePaths[key]=path;}
 for(const key of order){
  if(!D.layers[key])continue;
  const path=new Path2D();
@@ -29,7 +32,7 @@ for(const key of order){
 for(const p of D.points)bound(p.p[0],p.p[2]);
 for(const p of D.route)bound(...p);
 function toggle(key){visible[key]=true;const label=document.createElement("label"),input=document.createElement("input");input.type="checkbox";input.checked=true;input.addEventListener("change",()=>{visible[key]=input.checked;draw()});label.append(input,document.createTextNode(" "+key));label.style.color=colors[key];controls.append(label)}
-for(const key of order)if(paths[key])toggle(key);
+for(const key of order)if(paths[key]||outlinePaths[key])toggle(key);
 if(D.route.length)toggle("route");
 if(D.points.length)toggle("roadside");
 function fit(){center=[(ext[0]+ext[2])/2,(ext[1]+ext[3])/2];zoom=Math.max(.001,Math.min((w-40)/Math.max(ext[2]-ext[0],1),(h-40)/Math.max(ext[3]-ext[1],1)));draw()}
@@ -38,6 +41,7 @@ function draw(){
  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle="#151a20";ctx.fillRect(0,0,w,h);
  ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-center[0],-center[1]);
  for(const key of order)if(visible[key]&&paths[key]){ctx.fillStyle=colors[key];ctx.fill(paths[key]);}
+ for(const key of order)if(visible[key]&&outlinePaths[key]){ctx.strokeStyle=colors[key];ctx.lineWidth=1.3/zoom;ctx.stroke(outlinePaths[key]);}
  if(visible.route&&D.route.length){ctx.beginPath();ctx.moveTo(...D.route[0]);for(const p of D.route.slice(1))ctx.lineTo(...p);ctx.strokeStyle=colors.route;ctx.lineWidth=2/zoom;ctx.stroke()}
  if(visible.roadside){for(const row of D.points){ctx.fillStyle=row.kind==="tree"?colors.roadside:"#ebbd69";ctx.beginPath();ctx.arc(row.p[0],row.p[2],3/zoom,0,Math.PI*2);ctx.fill()}}
  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle="#e9eef0";ctx.font="13px system-ui";ctx.fillText("N ↑",18,22);
@@ -52,7 +56,7 @@ cv.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];cv.setPointerCa
 cv.addEventListener("pointermove",e=>{if(!drag)return;center[0]-=(e.clientX-drag[0])/zoom;center[1]-=(e.clientY-drag[1])/zoom;drag=[e.clientX,e.clientY];draw()});
 for(const event of ["pointerup","pointercancel","lostpointercapture"])cv.addEventListener(event,()=>drag=null);
 document.getElementById("fit").onclick=fit;document.getElementById("plus").onclick=()=>change(1.5);document.getElementById("minus").onclick=()=>change(1/1.5);
-document.getElementById("status").textContent=Object.entries(D.layers).map(([k,v])=>k+": "+v.reduce((n,m)=>n+m.t.length,0)+" triangles").join(" | ")+" | roadside: "+D.points.length+" points";
+document.getElementById("status").textContent=Object.entries(D.layers).map(([k,v])=>k+": "+v.reduce((n,m)=>n+m.t.length,0)+" triangles").join(" | ")+" | roadside: "+D.points.length+" points | source-only outlines: "+Object.values(outlines).reduce((n,p)=>n+p.length,0);
 document.getElementById("missing").textContent=Object.entries(D.omissions).map(([k,v])=>k+": "+v).join(" | ");
 new ResizeObserver(resize).observe(cv);resize();fit();
 </script></body></html>
