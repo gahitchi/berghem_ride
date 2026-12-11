@@ -15,6 +15,11 @@ on:
       - 'geo/br01_route_guide.py'
       - 'geo/br01_route_surface.py'
       - 'geo/br01_native_motion.py'
+      - 'geo/br01_native_environment.py'
+      - 'geo/br01_environment.py'
+      - 'geo/br01_facades.py'
+      - 'geo/br01_buildings.py'
+      - 'geo/br01_pedestrian_overlay.py'
       - 'tests/test_br01_native_motion.py'
       - 'native/jolt_bike_runner.cpp'
       - 'native/route_follower.hpp'
@@ -98,6 +103,19 @@ jobs:
         if: always() && steps.regional.outcome == 'success' && steps.bike_build.outcome == 'success'
         run: |
           .venv-geo/bin/python -m geo.br01_native_motion output/regional-ride build-road/br_jolt_bike_runner --output receipts/regional-motion
+      - name: Compile regional pedestrian and building collision candidates
+        id: environment
+        if: always() && steps.regional.outcome == 'success'
+        run: |
+          set -o pipefail
+          .venv-geo/bin/python -m geo.br01_pedestrian_overlay output/regional-ride --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --radius-m 5 2>&1 | tee receipts/regional-pedestrian.log
+          .venv-geo/bin/python -m geo.br01_environment output/regional-ride 2>&1 | tee receipts/regional-support.log
+          .venv-geo/bin/python -m geo.br01_buildings output/regional-ride --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --radius-m 10 2>&1 | tee receipts/regional-buildings.log
+          .venv-geo/bin/python -m geo.br01_facades output/regional-ride 2>&1 | tee receipts/regional-facades.log
+      - name: Native combined regional environment
+        if: always() && steps.environment.outcome == 'success' && steps.bike_build.outcome == 'success'
+        run: |
+          .venv-geo/bin/python -m geo.br01_native_environment build-road/br_jolt_bike_runner --road output/regional-ride --output receipts/regional-environment
       - name: Inspect exact real route support and elevation
         if: always() && steps.preview.outcome == 'success'
         run: |
@@ -134,6 +152,7 @@ jobs:
           /usr/bin/python3 -m venv --system-site-packages .venv-geo
           .venv-geo/bin/python -m pip install -r geo/requirements-road-mesh.txt
       - name: Build native fixture and steering contracts
+        id: build
         run: |
           cmake -S . -B build-road -G Ninja -DCMAKE_BUILD_TYPE=Release -DBR_JOLT=ON -DBR_GODOT=OFF
           cmake --build build-road --target br_jolt_bike_runner br_route_follower_tests --parallel 2
@@ -142,6 +161,10 @@ jobs:
         run: |
           .venv-geo/bin/python -m unittest discover -s tests -p test_br01_native_motion.py -v
           .venv-geo/bin/python -m geo.br01_native_motion unused build-road/br_jolt_bike_runner --fixture --output receipts/fixture-motion
+      - name: Native environment collision fixture
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          .venv-geo/bin/python -m geo.br01_native_environment build-road/br_jolt_bike_runner --output receipts/fixture-environment
       - uses: actions/upload-artifact@v4
         if: always()
         with:
