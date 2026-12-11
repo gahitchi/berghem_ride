@@ -14,6 +14,24 @@ struct RouteCommand {
     double steer{},along_m{},offset_m{},remaining_m{};
     bool stop{};
 };
+struct RoutePace {
+    double target_m_s{},throttle{},front{},rear{},clutch{1.};
+};
+// Diagnostic speed feedback, separate from player controls and the fixed
+// short qualification profiles. No velocity/force injection.
+inline RoutePace route_pace(const RouteCommand& route,double speed){
+    if(!std::isfinite(speed)||speed<0.||!std::isfinite(route.steer)||!std::isfinite(route.remaining_m)||route.remaining_m<0.)
+        throw std::invalid_argument("invalid route pace input");
+    double target=std::clamp(2.4-2.5*std::abs(route.steer),1.5,2.4);
+    if(route.remaining_m<5.)target=std::min(target,1.5+(route.remaining_m/5.)*.9);
+    const double error=target-speed;
+    if(error<-.15){
+        const double brake=std::clamp(-error*.25,0.,.35);
+        return {target,0.,brake,.65*brake,0.};
+    }
+    return {target,std::clamp(.20+.5*error,0.,.35),0.,0.,1.};
+}
+
 // Diagnostic driver for the existing assisted motorcycle controller.
 // All outputs are ordinary rider inputs, never state corrections.
 class RouteFollower {
