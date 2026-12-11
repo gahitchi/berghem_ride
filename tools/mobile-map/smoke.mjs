@@ -17,6 +17,7 @@ try{
     const moved=await page.locator('#position').textContent();
     if(initial===moved)throw Error('camera failed to move');
     await page.locator('#faster').tap();
+    await page.waitForFunction(()=>document.getElementById('speed').textContent==='23 m/s',{},{timeout:10000});
     const speed=await page.locator('#speed').textContent();
     if(!speed.includes('23'))throw Error('speed control failed: '+speed);
     await page.locator('summary').tap();
