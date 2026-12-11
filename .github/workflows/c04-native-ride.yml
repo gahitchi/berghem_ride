@@ -1,0 +1,66 @@
+name: C04 continuous ground native ride
+on:
+  push:
+    paths:
+      - 'tools/c04/ride_session.py'
+      - 'game/jolt_bike_viewer.gd'
+      - 'game/qualify_colle_aperto.gd'
+      - 'game/ride_hud.gd'
+      - '.github/workflows/c04-native-ride.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ride:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: c04-paved-ground-receipts
+          run-id: '48893183073'
+          github-token: ${{ github.token }}
+          path: input/c04-ground
+      - uses: actions/download-artifact@v4
+        with:
+          name: c04-street-preview
+          run-id: '48899246987'
+          github-token: ${{ github.token }}
+          path: input/c04-street
+      - uses: actions/download-artifact@v4
+        with:
+          name: c04-landmark-preview
+          run-id: '48899406380'
+          github-token: ${{ github.token }}
+          path: input/c04-landmarks
+      - name: Package exact candidate and whole-ground probes
+        run: |
+          python3 -m pip install numpy==2.3.5
+          python3 -m tools.c04.ride_session prepare --ground input/c04-ground/output/c04-transition-probe/screen-5 --street input/c04-street --landmarks input/c04-landmarks --output output/c04-native-ride
+      - name: Build existing native bridge
+        run: |
+          cmake -S . -B build-zone -G Ninja -DCMAKE_BUILD_TYPE=Release -DBR_JOLT=ON -DBR_GODOT=ON
+          cmake --build build-zone --target br_extension --parallel 2
+      - name: Fetch and verify pinned Godot
+        run: |
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o godot.zip
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/SHA512-SUMS.txt -o SHA512-SUMS.txt
+          python3 -c 'from pathlib import Path; n="Godot_v4.4.1-stable_linux.x86_64.zip"; rows=[x.split() for x in Path("SHA512-SUMS.txt").read_text().splitlines() if x.strip()]; hits=[r[0] for r in rows if len(r)==2 and r[1].lstrip("*")==n]; assert len(hits)==1 and len(hits[0])==128; print(hits[0]+"  godot.zip")' > godot-checksum.txt
+          sha512sum -c godot-checksum.txt
+          unzip -q godot.zip
+          chmod +x Godot_v4.4.1-stable_linux.x86_64
+      - name: Exercise actual game scene, native contact and normal controls
+        run: |
+          set -o pipefail
+          timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --editor --import 2>&1 | tee output/c04-native-ride/import.log
+          python3 -m tools.c04.ride_session launch output/c04-native-ride --godot "$PWD/Godot_v4.4.1-stable_linux.x86_64" --headless-smoke 2>&1 | tee output/c04-native-ride/runtime.log
+          grep -F '"scope":"c04_continuous_ground_runtime_smoke"' output/c04-native-ride/runtime.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c04-native-ride-candidate
+          path: output/c04-native-ride/
+          retention-days: 14
+          if-no-files-found: warn

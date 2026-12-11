@@ -58,6 +58,9 @@ var clutch := 0.0
 var ticks := 4
 var notice := ""
 var road_preview := false
+var c04_manifest_sha := ""
+var c04_visual_ready := false
+var c04_probes: PackedByteArray
 var powertrain_candidate := false
 var brake_asset_folder := ""
 var rear_preload_mm := 10.0
@@ -106,6 +109,11 @@ func _ready() -> void:
             assist=true
         elif flag=="--progressive-clutch" and not progressive:
             progressive=true
+        elif flag.begins_with("--c04-preview=") and c04_manifest_sha.is_empty():
+            c04_manifest_sha=flag.trim_prefix("--c04-preview=")
+            if c04_manifest_sha.length()!=64:
+                _fail("Invalid C04 manifest digest")
+                return
         elif flag=="--road-preview" and not road_preview:
             road_preview=true
         elif flag=="--facade-collision" and not facades_requested:
@@ -154,6 +162,9 @@ func _ready() -> void:
     if not brake_asset_folder.is_empty() and not (road_preview and powertrain_candidate):
         _fail("Brake assets require road-preview and powertrain-candidate modes")
         return
+    if not c04_manifest_sha.is_empty() and (not road_preview or not powertrain_candidate or terrain_preview or support_requested or facades_requested or not visual_stream_sha.is_empty() or not terrain_support_sha.is_empty() or not navigation_guide_sha.is_empty()):
+        _fail("C04 requires a single native ground and no legacy environment overlays")
+        return
     if powertrain_candidate and not road_preview:
         _fail("Candidate powertrain requires road-preview mode")
         return
@@ -189,7 +200,12 @@ func _ready() -> void:
         _fail("Invalid diagnostic manifest")
         return
     if road_preview:
-        if m.get("kind","")!="br01_experimental_road_riding" or m.get("source_member_sha256","")!="48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e" or m.get("terrain_road_fusion",true)!=false:
+        if not c04_manifest_sha.is_empty():
+            if not _validate_c04(folder,m):
+                _fail("C04 diagnostic identity rejected")
+                return
+            ride_location="Colle Aperto C04"
+        elif m.get("kind","")!="br01_experimental_road_riding" or m.get("source_member_sha256","")!="48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e" or m.get("terrain_road_fusion",true)!=false:
             _fail("Only explicit BR-01 road preview accepted")
             return
         var zone_binding: Variant=m.get("detailed_zone",null)
@@ -265,14 +281,20 @@ func _ready() -> void:
         terrain_probe_points.append(probe)
     ground.material_override=_material(Color(0.24,0.25,0.26) if road_preview else Color(0.35,0.40,0.37))
     add_child(ground)
-    if road_preview:
+    if not c04_manifest_sha.is_empty():
+        if not _load_c04_visuals(folder,m):
+            _fail("C04 visual reference rejected")
+            return
+        ground.hide()
+        c04_visual_ready=true
+    elif road_preview:
         road_instance=ground
         road_appearance=SurfaceAppearance.new()
         if not road_appearance.configure(ground.mesh,m):
             _fail("Road presentation source ranges rejected")
             return
         road_appearance.apply(ground,false)
-    if road_preview:
+    if road_preview and c04_manifest_sha.is_empty():
         if not visual_stream_sha.is_empty() and not _configure_visual_stream(folder,m,hud):
             _fail("Ride visual stream binding rejected")
             return
@@ -299,7 +321,7 @@ func _ready() -> void:
         if not terrain_support_parts.is_empty() and not terrain_visible:
             _fail("Terrain support requires matching visible terrain")
             return
-    if road_preview and FileAccess.file_exists(folder.path_join("roadside.json")):
+    if road_preview and c04_manifest_sha.is_empty() and FileAccess.file_exists(folder.path_join("roadside.json")):
         roadside=Roadside.new()
         if roadside.configure(folder,checksum,m.get("origin_east_north_height",[])):
             add_child(roadside)
@@ -520,6 +542,51 @@ func _load_overlay(folder: String, road_sha: String, layer: String, kind: String
         pedestrian_manifest_sha=hash.finish().hex_encode()
     return true
 
+func _c04_read(path: String,expected: String,limit: int) -> PackedByteArray:
+    var file:=FileAccess.open(path,FileAccess.READ)
+    if file==null or file.get_length()<=0 or file.get_length()>limit:
+        return PackedByteArray()
+    var bytes:=file.get_buffer(file.get_length())
+    file.close()
+    var hash:=HashingContext.new()
+    hash.start(HashingContext.HASH_SHA256)
+    hash.update(bytes)
+    if hash.finish().hex_encode()!=expected:
+        return PackedByteArray()
+    return bytes
+
+func _validate_c04(folder: String,m: Dictionary) -> bool:
+    if _manifest_digest(folder.path_join("manifest.json"))!=c04_manifest_sha or m.get("kind")!="c04_continuous_ground_ride_diagnostic" or m.get("production_admitted")!=false or m.get("geographic_accuracy_verified")!=false or m.get("structure_collision_enabled")!=false:
+        return false
+    if m.get("payload_sha256")!="815b57c83ae1ceb0599ea202fcd55fd847a98de12320c34069e033d77433963f" or m.get("source_ground_sha256")!="f82edc60873827a572640c65d0a113ed5f8d51d4854f84bb9ac35ff61eca0905" or m.get("origin_east_north_height")!=[551120.0,5061740.0,360.0]:
+        return false
+    if m.get("spawn")!=[161.4814480630448,100.882688655518,-0.9222448709844101,-0.3866062569888759]:
+        return false
+    if m.get("probe_count")!=47090:
+        return false
+    c04_probes=_c04_read(folder.path_join("ground-probes.f32"),str(m.get("probe_sha256","")),1024*1024)
+    return c04_probes.size()==47090*12
+
+func _load_c04_visuals(folder: String,m: Dictionary) -> bool:
+    var specs=[["street-material-preview.glb","945962c728900f721405c757e28b8bd154e944d559017a2c3ca984b20295d94f"],["landmarks-provisional.glb","ceb7a0c8c71c7f110655dde00aa72d295d3f04bcd1970733797b9577dce5c6d5"]]
+    for spec in specs:
+        var bytes:=_c04_read(folder.path_join(str(spec[0])),str(spec[1]),12*1024*1024)
+        if bytes.is_empty():
+            return false
+        var doc:=GLTFDocument.new()
+        var gltf_state:=GLTFState.new()
+        if doc.append_from_buffer(bytes,"",gltf_state)!=OK:
+            return false
+        var visual:=doc.generate_scene(gltf_state)
+        if not visual is Node3D:
+            if visual!=null:
+                visual.free()
+            return false
+        # These pinned files contain visual meshes only. No Godot physics
+        # bodies are added; the standalone native Jolt ground is authoritative.
+        add_child(visual)
+    return true
+
 func _manifest_digest(path: String) -> String:
     var f:=FileAccess.open(path,FileAccess.READ)
     if f==null or f.get_length()>4*1024*1024:
@@ -724,6 +791,8 @@ func _refresh_session_menu() -> void:
     var blocked:=session_resume_block_reason()
     var title: String=ride_location+" — free ride"
     var message: String="Development preview • temporary motorcycle\nStart or resume the simulation, then use the riding controls."
+    if c04_visual_ready:
+        message="C04 continuous-ground diagnostic • provisional scenery\nBuildings and trees have no collision. Terrain heights are unverified."
     if failed:
         title="Session fault"
         message=label.text
@@ -830,7 +899,7 @@ func _mirror() -> void:
         bike_visual.set_cockpit(ride_camera.mode_name()=="Cockpit")
         bike_visual.update_instruments(state,trip_m)
         ride_hud.set_instruments_visible(external_hud and ride_camera.mode_name()!="Cockpit")
-        ride_hud.update_state(state,running,assist,progressive,trip_m,notice+(" | pedestrian support candidate" if support_requested else "")+(" | facade collision candidate" if facades_requested else "")+(" | terrain support candidate" if not terrain_support_parts.is_empty() else ""),terrain_visible,ride_camera.mode_name())
+        ride_hud.update_state(state,running,assist,progressive,trip_m,notice+(" | pedestrian support candidate" if support_requested else "")+(" | facade collision candidate" if facades_requested else "")+(" | terrain support candidate" if not terrain_support_parts.is_empty() else ""),terrain_visible,ride_camera.mode_name(),c04_visual_ready)
         _refresh_session_menu()
         return
     camera.position=chassis.position+Vector3(-2.8,1.8,3.8)

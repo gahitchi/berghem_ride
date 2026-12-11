@@ -95,7 +95,7 @@ func show_help(value: bool) -> void:
 func toggle_help() -> void:
     show_help(not help_visible)
 
-func update_state(state: Dictionary,running: bool,assist: bool,progressive: bool,trip_m: float,notice: String,terrain: bool,camera_mode: String) -> void:
+func update_state(state: Dictionary,running: bool,assist: bool,progressive: bool,trip_m: float,notice: String,terrain: bool,camera_mode: String,c04: bool=false) -> void:
     if speed_label==null or not state.get("valid",false):
         return
     var v: Vector3=state["velocity"]
@@ -118,6 +118,8 @@ func update_state(state: Dictionary,running: bool,assist: bool,progressive: bool
     if feet.size()==2:
         status.text+=" | feet %.0f/%.0f N"%[float(feet[0].get("normal_n",0.0)),float(feet[1].get("normal_n",0.0))]
     warning.text="BR-01 DEVELOPMENT PREVIEW\n%s | %s\nTemporary bike • %s%s"%[camera_mode,"visual terrain (unverified)" if terrain else "road only",powertrain,"\n"+notice if not notice.is_empty() else ""]
+    if c04:
+        warning.text="C04 GROUND DIAGNOSTIC\n%s | unified ground, unverified heights\nScenery has no collision%s"%[camera_mode,"\n"+notice if not notice.is_empty() else ""]
 
 func set_instruments_visible(value: bool) -> void:
     if instruments!=null:

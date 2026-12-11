@@ -53,9 +53,25 @@ func _qualify() -> void:
     scene.set_process(false)
     scene.set_physics_process(false)
     scene.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
-    if not _check(not scene.failed and scene.road_preview and scene.powertrain_candidate and scene.ride_location=="Colle Aperto" and scene.state.get("valid",false) and scene.state["tick"]==0 and scene.session_menu!=null and scene.session_menu.visible and not scene.running,"actual_zone_scene_and_spawn"):
+    if not _check(not scene.failed and scene.road_preview and scene.powertrain_candidate and (scene.ride_location=="Colle Aperto" or scene.c04_visual_ready) and scene.state.get("valid",false) and scene.state["tick"]==0 and scene.session_menu!=null and scene.session_menu.visible and not scene.running,"actual_zone_scene_and_spawn"):
         return
-    if not _check(scene.support_requested and scene.facades_requested and scene.terrain_visible and scene.visual_stream!=null and scene.roadside!=null and scene.streamed_layers.has("terrain"),"real_environment_layers"):
+    var c04: bool=scene.c04_visual_ready
+    if c04:
+        if not _check(not scene.support_requested and not scene.facades_requested and scene.visual_stream==null and scene.terrain_support_parts.is_empty(),"single_native_ground_no_legacy_overlays"):
+            return
+        var misses:=0
+        var examples: Array=[]
+        var data: PackedByteArray=scene.c04_probes
+        for offset in range(0,data.size(),12):
+            var p:=Vector3(data.decode_float(offset),data.decode_float(offset+4),data.decode_float(offset+8))
+            if scene.world.support_below(p+Vector3.UP*.05,.10)!=1:
+                misses+=1
+                if examples.size()<16:
+                    examples.append([p.x,p.y,p.z])
+        print("C04_NATIVE_GROUND_PROBES "+JSON.stringify({"samples":data.size()/12,"misses":misses,"first_misses":examples}))
+        if not _check(data.size()==47090*12 and misses==0,"native_ground_all_triangle_centroids"):
+            return
+    elif not _check(scene.support_requested and scene.facades_requested and scene.terrain_visible and scene.visual_stream!=null and scene.roadside!=null and scene.streamed_layers.has("terrain"),"real_environment_layers"):
         return
     if not scene.terrain_support_sha.is_empty():
         if not _check(scene.state.get("terrain_support_parts",0)==scene.terrain_support_parts.size() and scene.terrain_probe_points.size()==scene.terrain_support_parts.size() and scene.terrain_probe_points.size()>0,"native_terrain_support_loaded"):
@@ -64,15 +80,17 @@ func _qualify() -> void:
             if not _check(scene.world.support_below(probe+Vector3.UP*.1,.2)==3,"native_terrain_raycast"):
                 return
     # Poll the actual streamer while paused, yielding to its worker.
-    var deadline:=Time.get_ticks_msec()+30000
-    while Time.get_ticks_msec()<deadline:
-        scene._process(1.0/60.0)
-        if scene.failed or scene.visual_stream.stats()["pending"]==0:
-            break
-        await create_timer(.02).timeout
-    var residency: Dictionary=scene.visual_stream.stats()
-    if not _check(not scene.failed and not residency["failed"] and residency["pending"]==0 and residency["resident_batches"]>0 and residency["omitted_by_budget"]==0,"nearby_scenery_residency"):
-        return
+    var residency: Dictionary={}
+    if not c04:
+        var deadline:=Time.get_ticks_msec()+30000
+        while Time.get_ticks_msec()<deadline:
+            scene._process(1.0/60.0)
+            if scene.failed or scene.visual_stream.stats()["pending"]==0:
+                break
+            await create_timer(.02).timeout
+        residency=scene.visual_stream.stats()
+        if not _check(not scene.failed and not residency["failed"] and residency["pending"]==0 and residency["resident_batches"]>0 and residency["omitted_by_budget"]==0,"nearby_scenery_residency"):
+            return
     # Advance only the normal presentation clock, then exercise the actual
     # startup/ignition path with synthetic physical input and native ticks.
     for i in range(120):
@@ -179,6 +197,6 @@ func _qualify() -> void:
     if not scene.terrain_support_sha.is_empty():
         if not _check(scene.state.get("terrain_support_parts",0)==scene.terrain_support_parts.size(),"native_terrain_restored_after_reset"):
             return
-    print(JSON.stringify({"terrain_support_parts":scene.state.get("terrain_support_parts",0),"scope":"colle_aperto_runtime_smoke","passed":true,"checks":checks,"road_sha256":scene.checksum,"residency":residency,"starter_observed":starter_seen,"engine_started":engine_started,"powered_drive_verified":true,"brake_stop_verified":true,"forward_m":progress,"total_forward_m":total_forward,"before_brake_m_s":before_brake,"after_brake_m_s":after_brake,"both_wheel_contact_fraction":contact_fraction,"graphical_verified":false,"gameplay_verified":false}))
+    print(JSON.stringify({"terrain_support_parts":scene.state.get("terrain_support_parts",0),"scope":"c04_continuous_ground_runtime_smoke" if c04 else "colle_aperto_runtime_smoke","c04_native_probe_count":47090 if c04 else 0,"passed":true,"checks":checks,"road_sha256":scene.checksum,"residency":residency,"starter_observed":starter_seen,"engine_started":engine_started,"powered_drive_verified":true,"brake_stop_verified":true,"forward_m":progress,"total_forward_m":total_forward,"before_brake_m_s":before_brake,"after_brake_m_s":after_brake,"both_wheel_contact_fraction":contact_fraction,"graphical_verified":false,"gameplay_verified":false}))
     scene.free()
     quit(0)
