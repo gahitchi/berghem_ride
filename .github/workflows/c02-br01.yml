@@ -11,6 +11,10 @@ on:
       - 'tests/test_road_rebase.py'
       - 'geo/br01_compile_receipt.py'
       - 'geo/br01_preview.py'
+      - 'geo/br01_ride_bundle.py'
+      - 'geo/br01_route_guide.py'
+      - 'geo/br01_route_surface.py'
+      - 'tools/br01_session.py'
       - 'geo/dbgt_probe.py'
       - 'tests/test_dbgt_probe.py'
       - 'geo/requirements-road-mesh.txt'
@@ -59,6 +63,15 @@ jobs:
         run: |
           test -f output/br01-road/corridor.json
           .venv-geo/bin/python -m geo.br01_compile_receipt output/br01-road --output receipts/road-summary.json
+      - name: Road continuity diagnostic fixtures
+        if: always()
+        run: .venv-geo/bin/python -m geo.br01_route_surface --self-test
+      - name: Inspect exact real route support and elevation
+        if: always() && steps.preview.outcome == 'success'
+        run: |
+          set -o pipefail
+          .venv-geo/bin/python -m geo.br01_ride_bundle output/mura-preview --named cache/san-vigilio/streets.json --junction cache/route-topology/junction.json --output output/ride
+          .venv-geo/bin/python -m geo.br01_route_surface output/ride --output receipts/route-surface.json
       - name: Native collision on real Mura preview
         if: always() && steps.preview.outcome == 'success'
         run: |
