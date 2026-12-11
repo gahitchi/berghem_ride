@@ -45,3 +45,21 @@ Owner-local fc394ea and CI 9d0b4ebc (run 48816477299, receipt artifact 165396215
 The two admitted underpass volumes are UN_VOL 12570 and 14695, both east of the gate POIs, near Torre di Adalberto. Their lower-ring elevations are respectively 369.5444–371.0200 and 368.8216–370.4945; extrusion values 10.369 and 14.620. This does not identify either as a named arch, and neither is evidence of recovery of Porta Sant'Alessandro itself. UN_VOL 26619 is a strong unconfirmed tower candidate: registered tower point lies inside footprint, source bounds [551282.1392,5061599.9781,551293.0482,5061610.5001], base elevation 368.6147–369.2464, relative extrusion 25.68. UN_VOL 9284 remains outline-only (02/03). MU_DIV geometry FIDs 14 and 38 are historic city wall candidates with resolved type 06 and missing EX, QE and LIV; the third outline-only wall FID is 34. Do not invent missing wall heights or claim that a wall footprint is a complete architectural survey. Regional content specification class 020210, printed page 176, defines type 06 as historic city enclosure walls and the reference surface as the ground footprint.
 
 The former gate POIs have conflicting locations; Wikimedia Commons adds a third object-location estimate [9.657083,45.70625], roughly 66 m from the Mapcarta gate locator. La Marianna previously had no numeric locator, so its zero candidates was a registry omission, not evidence that the building is absent. Two approximate business POIs now registered (Mapcarta OSM node 4745269931 and Near-place address listing); both within the same frozen rectangle. They are search hints only; no external geometry is merged. Registry and inventory code now retain all valid selected polygon features, not only those within a locator radius, and expose separate per-layer candidate rankings. Regression tests cover the missing locator and road-ranking failure modes; new CI run 48817880019 pending. The next architectural work must identify the gate using plans and calibrated facade/roof observations, and recover the missing wall elevations. Do not model by treating a disputed POI as a survey control.
+
+
+## MVP ride integration — 2026-12-11
+
+Owner scope adjustment: prioritize recognizable surroundings, continuous riding and functional controls over architectural ornament and microscopic asset details. Retain the original geographic evidence and final fidelity targets; the visual acceptance gates are not silently promoted. Claude owns the motorcycle model; the game can use the existing temporary presentation independently.
+
+The existing BR-01 native ride pipeline now supports a zone-bound session. The source compiler preserves whole polygons and checks an initial 10 m, 0.70 m wide buffered spawn corridor entirely within the registered core, using clipped triangle intersections only to select spawn candidates. Source road geometry, seam rejection and native collision contracts remain unchanged. The session binds the zone registry digest, source identity and selection bounds at preparation and launch. The zone is a selection, not an invisible wall; whole road parts may extend beyond it. The scene uses existing road-near overlays rather than the separate full-zone inspection mesh. No inferred road or automatic production admission.
+
+From the existing repository, when ready for the next integration checkpoint:
+
+```sh
+PY="$HOME/BergamoRide/toolchain/geo-venv/bin/python"
+SESSION="output/colle-aperto-ride-$(date +%Y%m%d-%H%M%S)"
+"$PY" tools/br01_session.py prepare "$SESSION" --zone colle-aperto-01 --pedestrian-support --facade-collision --stream-visuals --terrain
+"$PY" tools/br01_session.py launch "$SESSION"
+```
+
+Terrain uses the existing provisional registration and cached mosaic; omit --terrain if that cache is unavailable. Preparation refuses a failed required stage, and optional overlay failures require explicit --allow-overlay-gaps at launch. New synthetic tests cover an in-core spawn on a large whole source triangle and rejection of small or disjoint cores. The implementation and tests are not yet executed against the actual source or Godot. No physical or visual MVP qualification is claimed.

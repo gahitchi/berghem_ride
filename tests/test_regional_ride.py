@@ -36,3 +36,22 @@ class RegionalRideTests(unittest.TestCase):
         self.assertAlmostEqual(spawn[2]**2+spawn[3]**2,1.)
         with self.assertRaises(ValueError):
             find_spawn(*fixture(1.,.5))
+
+    def test_registered_core_spawn(self):
+        from geo.regional_ride import find_spawn
+        from geo.world_mesh import Mesh
+        from shapely.geometry import Polygon,box,LineString
+        vertices=((0.,0.,0.,0),(100.,0.,0.,1),(0.,0.,20.,2),(100.,0.,20.,3))
+        q=Mesh((0.,0.,0.),vertices,((0,2,1,0,0),(1,2,3,0,0)))
+        f=[Polygon([(vertices[i][0],vertices[i][2]) for i in t[:3]]) for t in q.triangles]
+        surface=shapely.union_all(f)
+        core=box(78.,2.,98.,18.)
+        spawn,evidence=find_spawn(q,surface,f,core)
+        x,z,dx,dz=spawn
+        self.assertTrue(core.covers(LineString([(x-2*dx,z-2*dz),(x+8*dx,z+8*dz)]).buffer(.35)))
+        self.assertTrue(evidence["registered_core_corridor_checked"])
+        self.assertEqual(len(q.triangles),2)
+        with self.assertRaises(ValueError):
+            find_spawn(q,surface,f,box(78.,2.,80.,4.))
+        with self.assertRaises(ValueError):
+            find_spawn(q,surface,f,box(110.,2.,130.,18.))

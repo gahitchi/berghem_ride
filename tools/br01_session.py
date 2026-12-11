@@ -32,6 +32,8 @@ def session_path(value):
     return p
 
 def prepare(a):
+    if a.zone:
+        a.regional=True
     target=session_path(a.session)
     if target.exists():
         raise ValueError("session already exists; choose a fresh directory")
@@ -75,7 +77,9 @@ def prepare(a):
         receipt["source_commit"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
         road=target/"ride"
         if a.regional:
-            stage("road",["geo.regional_ride","--dbgt-archive",archive,"--output",road])
+            args=["geo.regional_ride","--dbgt-archive",archive,"--output",road]
+            if a.zone:args.extend(["--zone",a.zone])
+            stage("road",args)
         else:
             stage("preview",["geo.br01_preview","--named",named,"--junction",junction,"--dbgt-archive",archive,
                              "--output",target/"preview","--start-m",a.start_m,"--length-m",a.length_m])
@@ -128,6 +132,8 @@ def prepare(a):
             receipt["visual_stream_manifest_sha256"]=hashlib.sha256(stream.read_bytes()).hexdigest()
         manifest=bounded_json(road/"manifest.json")
         receipt["road_sha256"]=manifest["payload_sha256"]
+        if a.zone:
+            receipt["detailed_zone"]=check_zone_binding(manifest,a.zone)
         receipt["status"]="prepared" if all(s["passed"] for s in receipt["stages"]) else "prepared_with_overlay_gaps"
     except (OSError,RuntimeError,ValueError,KeyError,subprocess.SubprocessError) as exc:
         receipt["error"]=str(exc)
@@ -135,6 +141,26 @@ def prepare(a):
         write_new(target/"session.json",receipt)
     print("BR01_SESSION",receipt["status"],target)
     return 0 if receipt["status"]=="prepared" else 1
+
+def check_zone_binding(manifest,zone_id):
+    # The source registry is checked independently at preparation and launch.
+    if zone_id!="colle-aperto-01":
+        raise ValueError("unknown session zone")
+    path=ROOT/"data"/"zones"/(zone_id+".json")
+    raw=path.read_bytes()
+    if not 0<len(raw)<=65536:
+        raise ValueError("zone registry size")
+    zone=json.loads(raw)
+    binding={"id":zone_id,"manifest_sha256":hashlib.sha256(raw).hexdigest(),
+             "reconstruction_accepted":False}
+    if (zone.get("id")!=zone_id or zone.get("schema_version")!=1
+            or zone.get("production_admitted") is not False
+            or manifest.get("detailed_zone")!=binding
+            or manifest.get("selection_bounds")!=zone.get("bounds")
+            or manifest.get("source_member_sha256")!=zone.get("source_member_sha256")
+            or manifest.get("spawn_evidence",{}).get("registered_core_corridor_checked") is not True):
+        raise ValueError("ride zone binding mismatch")
+    return binding
 
 def launch(a):
     target=session_path(a.session)
@@ -148,6 +174,10 @@ def launch(a):
     m=bounded_json(road/"manifest.json",32*1024*1024)
     if m.get("kind")!="br01_experimental_road_riding" or m.get("production_admitted") is not False or m.get("payload_sha256")!=receipt.get("road_sha256"):
         raise ValueError("road manifest mismatch")
+    if "detailed_zone" in receipt or "detailed_zone" in m:
+        binding=receipt.get("detailed_zone")
+        if not isinstance(binding,dict) or check_zone_binding(m,binding.get("id"))!=binding:
+            raise ValueError("session zone identity mismatch")
     with (road/"mesh.brmesh").open("rb") as f:
         data=f.read(4*1024*1024+1)
     if len(data)>4*1024*1024 or len(data)!=m.get("payload_bytes") or hashlib.sha256(data).hexdigest()!=m["payload_sha256"]:
@@ -235,6 +265,7 @@ def main():
     a.add_argument("--facade-collision",action="store_true",help="opt in to source-derived chassis-only facade collision")
     a.add_argument("--pedestrian-support",action="store_true",help="explicit experimental collision for accepted pedestrian surfaces")
     a.add_argument("--regional",action="store_true",help="select a bounded source road patch without municipal street service")
+    a.add_argument("--zone",choices=("colle-aperto-01",),help="use registered MVP zone; implies regional mode")
     a.add_argument("--navigation",action="store_true",help="prepare a derived regional HUD guide (required when requested)")
     a.add_argument("--terrain",action="store_true",help="opt in to unverified numeric terrain registration")
     a=sub.add_parser("launch")

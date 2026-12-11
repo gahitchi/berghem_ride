@@ -12,7 +12,7 @@ from pathlib import Path
 import tempfile
 import shutil
 import shapely
-from shapely.geometry import LineString,Point,Polygon
+from shapely.geometry import LineString,Point,Polygon,box
 from shapely.strtree import STRtree
 from geo.archive import extract
 from geo.road_mesh import compile_layer,dependency_check
@@ -20,7 +20,7 @@ from geo.road_seams import audit
 from geo.world_collection import read_part,rebase,DBGT
 from geo.world_mesh import Mesh,encode,decode,sha256,MAX_VERTICES,MAX_TRIANGLES
 from geo.br01_surface_evidence import pavement_evidence
-from geo.dbgt_inspect import DEFAULT_BOUNDS
+from geo.dbgt_inspect import DEFAULT_BOUNDS,load_zone
 
 MAX_SPAWN_POINTS=2048
 MAX_SPAWN_CHECKS=32768
@@ -87,7 +87,7 @@ def compose(parts,origin):
         raise ValueError("serialized road surface overlap or invalid union")
     return payload,q,rows,surface,footprints
 
-def find_spawn(mesh,surface,footprints):
+def find_spawn(mesh,surface,footprints,core=None):
     # Starting points derived from actual triangle interiors. Test a straight
     # supported corridor, not an asserted centerline or a legal driving route.
     tree=STRtree(footprints)
@@ -108,11 +108,22 @@ def find_spawn(mesh,surface,footprints):
         if not values or max(values)-min(values)>.001:
             return None
         return min(values)
-    candidates=sorted(range(len(footprints)),key=lambda i:(-footprints[i].area,i))[:MAX_SPAWN_POINTS]
+    # Whole source polygons can extend beyond the registered core. Search
+    # their in-core intersection, but never clip or modify collision meshes.
+    if core is None:
+        candidates=[(i,footprints[i]) for i in range(len(footprints))]
+    else:
+        candidates=[]
+        for i,footprint in enumerate(footprints):
+            piece=footprint.intersection(core)
+            if piece.area>0:
+                candidates.append((i,piece))
+    candidates.sort(key=lambda item:(-item[1].area,item[0]))
     shapely.prepare(surface)
+    if core is not None:shapely.prepare(core)
     checks=0
-    for i in candidates:
-        p=footprints[i].centroid
+    for i,piece in candidates[:MAX_SPAWN_POINTS]:
+        p=piece.centroid
         x,z=p.x,p.y
         yr=height(x,z)
         if yr is None:continue
@@ -124,16 +135,24 @@ def find_spawn(mesh,surface,footprints):
             dx,dz=math.cos(theta),math.sin(theta)
             corridor=LineString([(x-2*dx,z-2*dz),(x+8*dx,z+8*dz)]).buffer(.35)
             if not surface.covers(corridor):continue
+            if core is not None and not core.covers(corridor):continue
             yf=height(x+WHEELBASE*dx,z+WHEELBASE*dz)
             if yf is None:continue
             grade=(yf-yr)/WHEELBASE
             if abs(grade)>.25:continue
             return [x,z,dx,dz],{"rear_source_height":yr,"front_source_height":yf,
                     "longitudinal_grade":grade,"candidate_triangle":i,"checks":checks,
-                    "support_corridor_m":10.,"half_width_m":.35,"native_wheel_probe_verified":False}
+                    "support_corridor_m":10.,"half_width_m":.35,"native_wheel_probe_verified":False,
+                    "registered_core_corridor_checked":core is not None}
     raise ValueError("no supported regional road spawn candidate")
 
-def build(archive,output,bounds):
+def build(archive,output,bounds,zone_id=None):
+    zone_binding=None
+    if zone_id is not None:
+        zone,digest=load_zone(zone_id)
+        if tuple(bounds)!=tuple(zone["bounds"]):
+            raise ValueError("ride selection differs from registered zone")
+        zone_binding={"id":zone_id,"manifest_sha256":digest,"reconstruction_accepted":False}
     deps=dependency_check()
     if len(bounds)!=4 or not all(math.isfinite(x) for x in bounds):
         raise ValueError("invalid selection")
@@ -156,11 +175,12 @@ def build(archive,output,bounds):
         candidates,conflict=component_candidates(objects,seams)
         by_id={p["name"]:p for p in objects}
         origin=tuple(seams["origin_east_north_height"])
+        core=box(e0-origin[0],origin[1]-n1,e1-origin[0],origin[1]-n0) if zone_binding else None
         attempts=[];selected=None
         for names in candidates:
             try:
                 payload,q,rows,surface,footprints=compose([by_id[n] for n in names],origin)
-                spawn,spawn_evidence=find_spawn(q,surface,footprints)
+                spawn,spawn_evidence=find_spawn(q,surface,footprints,core)
             except (ValueError,RuntimeError,shapely.errors.GEOSException) as exc:
                 attempts.append({"parts":names,"accepted":False,"reason":str(exc)[:240]})
                 continue
@@ -188,6 +208,9 @@ def build(archive,output,bounds):
                 "road_markings_verified":False,"terrain_road_fusion":False,"geographic_accuracy_verified":False,
                 "vertical_datum_verified":False,"source_rights_reviewed":False,"zontes_admitted":False,
                 "gameplay_verified":False,**deps}
+        if zone_binding is not None:
+            report["detailed_zone"]=zone_binding
+            report["zone_boundary_collision"]=False
         (stage/"mesh.brmesh").write_bytes(payload)
         (stage/"manifest.json").write_text(json.dumps(report,indent=2,sort_keys=True,allow_nan=False)+"\n")
         if output.exists():raise ValueError("ride destination appeared")
@@ -201,9 +224,12 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--dbgt-archive",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
-    p.add_argument("--bounds",type=float,nargs=4,default=DEFAULT_BOUNDS)
+    selection=p.add_mutually_exclusive_group()
+    selection.add_argument("--bounds",type=float,nargs=4)
+    selection.add_argument("--zone",choices=("colle-aperto-01",))
     a=p.parse_args()
-    r=build(a.dbgt_archive,a.output,a.bounds)
+    bounds=load_zone(a.zone)[0]["bounds"] if a.zone else a.bounds or DEFAULT_BOUNDS
+    r=build(a.dbgt_archive,a.output,bounds,a.zone)
     print(json.dumps({k:r[k] for k in ("tile_id","selected_parts","conflicting_parts_excluded","unselected_parts","selected_area_m2","vertex_count","triangle_count","spawn","spawn_evidence","production_admitted","gameplay_verified")},sort_keys=True,allow_nan=False))
 
 if __name__=="__main__":
