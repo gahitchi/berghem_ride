@@ -1,0 +1,28 @@
+name: C04 official aerial reference
+on:
+  push:
+    paths:
+      - 'tools/c04/agea_reference.py'
+      - '.github/workflows/c04-aerial.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  aerial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install existing GDAL and NumPy dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gdal python3-numpy
+      - name: Acquire and independently validate official local image
+        run: /usr/bin/python3 -m tools.c04.agea_reference output/c04-aerial
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c04-agea-2024-reference
+          path: output/c04-aerial/
+          if-no-files-found: warn
+          retention-days: 14
