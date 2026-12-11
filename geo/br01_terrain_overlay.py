@@ -95,6 +95,43 @@ def clipped_tile(mesh,origin,road_mask):
     data=encode(Mesh(origin,tuple(verts),tuple(tris),2))
     return data,counts
 
+def select_tiles(road_shape,origin,radius):
+    """Select complete source-cell tiles by intersection with road corridor.
+
+    Tile ownership remains the original integer grid; the corridor is a
+    selection filter only, not a resampling or clipping boundary.
+    """
+    e,n,_=origin
+    selection=road_shape.buffer(radius)
+    if selection.is_empty or not selection.is_valid:
+        raise ValueError("invalid terrain selection corridor")
+    xmin,zmin,xmax,zmax=selection.bounds
+    col0=math.floor(e+xmin-GRID[0]-.5)
+    col1=math.ceil(e+xmax-GRID[0]-.5)
+    row0=math.floor(GRID[3]-(n-zmin)-.5)
+    row1=math.ceil(GRID[3]-(n-zmax)-.5)
+    width,height=SHAPE
+    c0,c1=max(0,col0),min(width-2,col1)
+    r0,r1=max(0,row0),min(height-2,row1)
+    if c0>c1 or r0>r1:raise ValueError("no terrain tiles in hypothesis window")
+    candidate_count=(c1//TILE-c0//TILE+1)*(r1//TILE-r0//TILE+1)
+    if candidate_count>4096:raise ValueError("terrain candidate tile scan budget")
+    shapely.prepare(selection)
+    tiles=[]
+    for y in range(r0//TILE,r1//TILE+1):
+        for x in range(c0//TILE,c1//TILE+1):
+            c,r=x*TILE,y*TILE
+            cend,rend=min(c+TILE,width-1),min(r+TILE,height-1)
+            lo_x=GRID[0]+c+.5-e
+            hi_x=GRID[0]+cend+.5-e
+            lo_z=n-(GRID[3]-r-.5)
+            hi_z=n-(GRID[3]-rend-.5)
+            if selection.intersects(box(lo_x,lo_z,hi_x,hi_z)):
+                tiles.append((x,y))
+    if not 1<=len(tiles)<=MAX_TILES:raise ValueError("terrain selected tile budget")
+    return tiles,candidate_count
+
+
 def build(road,mosaic,receipt,radius,clearance):
     if shapely.__version__!="2.1.2":
         raise RuntimeError("requires pinned Shapely 2.1.2")
@@ -117,18 +154,7 @@ def build(road,mosaic,receipt,radius,clearance):
     occupied=road_shape if pedestrian is None else shapely.union_all([road_shape,pedestrian[0]])
     mask=occupied.buffer(clearance)
     shapely.prepare(mask)
-    xmin,zmin,xmax,zmax=road_shape.bounds
-    # Pixel centers, integer cell ownership; all chosen tiles are preserved.
-    col0=math.floor(e+xmin-radius-GRID[0]-.5)
-    col1=math.ceil(e+xmax+radius-GRID[0]-.5)
-    row0=math.floor(GRID[3]-(n-zmin+radius)-.5)
-    row1=math.ceil(GRID[3]-(n-zmax-radius)-.5)
-    width,height=SHAPE
-    c0,c1=max(0,col0),min(width-2,col1)
-    r0,r1=max(0,row0),min(height-2,row1)
-    if c0>c1 or r0>r1:raise ValueError("no terrain tiles in hypothesis window")
-    tiles=[(x,y) for y in range(r0//TILE,r1//TILE+1) for x in range(c0//TILE,c1//TILE+1)]
-    if not 1<=len(tiles)<=MAX_TILES:raise ValueError("terrain tile budget")
+    tiles,candidate_count=select_tiles(road_shape,mesh.origin,radius)
     ds=open_mosaic(mosaic,json.loads(read_bounded(receipt,2*1024*1024)))
     output=road/"terrain"
     if output.exists():raise ValueError("terrain overlay already exists")
@@ -166,6 +192,8 @@ def build(road,mosaic,receipt,radius,clearance):
                 "road_payload_sha256":sha256(payload),"origin_east_north_height":list(mesh.origin),
                 "pedestrian_manifest_sha256":None if pedestrian is None else pedestrian[1],
                 "radius_m":radius,"road_visual_clearance_m":clearance,"parts":parts,"empty_tiles":empty,
+                "tile_selection":"whole_source_tiles_intersecting_buffered_road_shape",
+                "candidate_tile_count":candidate_count,"selected_tile_count":len(tiles),
                 "payload_bytes":total_bytes,"horizontal_hypothesis":"numeric_identity_only",
                 "crs_assigned":False,"vertical_datum_verified":False,"vertical_offset_fitted":False,
                 "geographic_accuracy_verified":False,"source_rights_reviewed":False,
