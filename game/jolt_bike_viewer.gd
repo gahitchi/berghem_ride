@@ -16,6 +16,7 @@ var visual_stream
 var visual_stream_sha := ""
 var streamed_layers: Dictionary={}
 var stream_expected_pedestrian: Variant=null
+var stream_expected_buildings: Variant=null
 var stream_status: Label
 const MAX_PAYLOAD := 96 + 65536*16 + 131072*20
 var metrics = Metrics.new()
@@ -250,6 +251,11 @@ func _ready() -> void:
         if streamed_layers.has("terrain") and ((stream_expected_pedestrian==null and not pedestrian_manifest_sha.is_empty()) or (stream_expected_pedestrian!=null and (not pedestrian_ok or pedestrian_manifest_sha!=stream_expected_pedestrian))):
             _fail("Stream terrain requires accepted permanent pedestrian mask")
             return
+        if streamed_layers.has("terrain") and stream_expected_buildings!=null:
+            var actual_buildings: String=str(streamed_layers.get("buildings",buildings_manifest_sha))
+            if not buildings_ok or actual_buildings!=stream_expected_buildings:
+                _fail("Stream terrain requires matching visible building mask")
+                return
         if terrain_preview:
             terrain_visible=_load_overlay(folder,checksum,"terrain","br01_visual_terrain_overlay","source_mosaic_sha256","77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b",Color(.30,.39,.24))
     if road_preview and FileAccess.file_exists(folder.path_join("roadside.json")):
@@ -399,6 +405,12 @@ func _load_overlay(folder: String, road_sha: String, layer: String, kind: String
         if (expected==null and not pedestrian_manifest_sha.is_empty()) or (expected!=null and (pedestrian_manifest_sha.is_empty() or expected!=pedestrian_manifest_sha)):
             push_warning("Terrain pedestrian mask identity rejected")
             return false
+    if layer=="terrain":
+        var expected_buildings: Variant=m.get("buildings_manifest_sha256",null)
+        var actual_buildings: String=str(streamed_layers.get("buildings",buildings_manifest_sha))
+        if expected_buildings!=null and actual_buildings!=expected_buildings:
+            push_warning("Terrain building mask identity rejected")
+            return false
     if layer=="pedestrian" and m.get("collision_enabled",true)!=false:
         return false
     var rows=m.get("parts",[])
@@ -492,6 +504,25 @@ func _configure_visual_stream(folder: String,road_manifest: Dictionary,hud: Canv
     if layers.has("terrain"):
         var actual:=_manifest_digest(folder.path_join("pedestrian/pedestrian.json"))
         if (expected==null and not actual.is_empty()) or (expected!=null and actual!=expected):
+            return false
+    if layers.has("terrain"):
+        var terrain_file:=FileAccess.open(folder.path_join("terrain/terrain.json"),FileAccess.READ)
+        if terrain_file==null or terrain_file.get_length()>4*1024*1024:
+            return false
+        var terrain_raw:=terrain_file.get_buffer(terrain_file.get_length())
+        terrain_file.close()
+        var hash:=HashingContext.new()
+        hash.start(HashingContext.HASH_SHA256)
+        hash.update(terrain_raw)
+        if hash.finish().hex_encode()!=layers["terrain"]:
+            return false
+        var terrain_manifest=JSON.parse_string(terrain_raw.get_string_from_utf8())
+        if not terrain_manifest is Dictionary:
+            return false
+        stream_expected_buildings=binding.get("terrain_buildings_manifest_sha256",null)
+        if terrain_manifest.get("buildings_manifest_sha256",null)!=stream_expected_buildings:
+            return false
+        if stream_expected_buildings!=null and _manifest_digest(folder.path_join("buildings/buildings.json"))!=stream_expected_buildings:
             return false
     streamed_layers=layers
     stream_expected_pedestrian=expected

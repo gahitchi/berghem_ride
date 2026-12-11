@@ -190,6 +190,48 @@ def select_tiles(road_shape,origin,radius,selection=None):
     return tiles,candidate_count
 
 
+def building_mask(road,road_sha,origin):
+    """Reuse the checked extrusion footprint, not inferred roof/ground heights."""
+    from geo.br01_facades import extract_faces,MAX_FEATURES
+    from geo.br01_inspect import checked_mesh
+    root=road/"buildings"
+    raw=read_bounded(root/"buildings.json",4*1024*1024)
+    m=json.loads(raw)
+    if (m.get("kind")!="br01_volumetric_building_overlay" or m.get("source_layer")!="UN_VOL"
+            or m.get("source_member_sha256")!=DBGT or m.get("road_payload_sha256")!=road_sha
+            or m.get("origin_east_north_height")!=list(origin)
+            or m.get("visual_only") is not True or m.get("collision_enabled") is not False
+            or m.get("production_admitted") is not False or m.get("surface_model")!="source_extrusion_envelope"):
+        raise ValueError("building terrain mask identity mismatch")
+    rows=m["parts"]
+    if not isinstance(rows,list) or not 1<=len(rows)<=64:
+        raise ValueError("building terrain mask batch budget")
+    shapes=[];elevated=0;total=0;seen=set()
+    import re
+    for row in rows:
+        ident=row["id"]
+        if not isinstance(ident,str) or not re.fullmatch(r"buildings-[0-9]{3}",ident) or ident in seen:
+            raise ValueError("building terrain mask batch identity")
+        seen.add(ident)
+        q,size=checked_mesh(root/ident/"mesh.brmesh",row,origin,2)
+        total+=size
+        if total>MAX_BYTES:raise ValueError("building terrain mask byte budget")
+        nv=nt=0
+        for index,f in enumerate(row["features"]):
+            if f["vertex_start"]!=nv or f["triangle_start"]!=nt:raise ValueError("noncontiguous shell inventory")
+            shape,_=extract_faces(q,f,index)
+            nv+=f["vertex_count"];nt+=f["triangle_count"]
+            if f.get("underpass_intrados_visual_only") is True:
+                elevated+=1
+            else:
+                shapes.append(shape)
+            if len(shapes)+elevated>MAX_FEATURES:raise ValueError("building terrain mask feature budget")
+        if nv!=len(q.vertices) or nt!=len(q.triangles):raise ValueError("incomplete shell inventory")
+    if total!=m["payload_bytes"]:raise ValueError("building terrain mask aggregate size mismatch")
+    mask=shapely.union_all(shapes)
+    if not mask.is_valid:raise ValueError("invalid building terrain mask")
+    return mask,sha256(raw),len(shapes),elevated
+
 def build(road,mosaic,receipt,radius,clearance,clip_to_selection=False):
     if shapely.__version__!="2.1.2":
         raise RuntimeError("requires pinned Shapely 2.1.2")
@@ -210,6 +252,15 @@ def build(road,mosaic,receipt,radius,clearance,clip_to_selection=False):
     # No road edge movement, elevation edit or implicit terrain/road fusion.
     pedestrian=read_pedestrian(road,sha256(payload),mesh.origin)
     occupied=road_shape if pedestrian is None else shapely.union_all([road_shape,pedestrian[0]])
+    building_sha=None
+    ground_parts=elevated_parts=0
+    building_area=0.
+    if "detailed_zone" in manifest:
+        # A registered zone has a source-bound building overlay. Keep the
+        # underpass ground intact; never treat an elevated shell as a base.
+        ground,building_sha,ground_parts,elevated_parts=building_mask(road,sha256(payload),mesh.origin)
+        building_area=float(ground.area)
+        occupied=shapely.union_all([occupied,ground])
     mask=occupied.buffer(clearance)
     shapely.prepare(mask)
     from geo.zone_scenery import selection
@@ -245,7 +296,7 @@ def build(road,mosaic,receipt,radius,clearance,clip_to_selection=False):
             # Verify actual serialized terrain triangles do not enter road footprint.
             triangles=[Polygon([(decoded.vertices[i][0],decoded.vertices[i][2]) for i in t[:3]]) for t in decoded.triangles]
             if any(occupied.intersection(t).area>0 for t in triangles if occupied.intersects(t)):
-                raise ValueError("quantized terrain overlaps accepted road or pedestrian surfaces")
+                raise ValueError("quantized terrain overlaps accepted source footprint mask")
             if keep is not None:
                 # The canonical float32 coordinate contract allows 1 mm.
                 # Check the emitted footprint against that envelope, without
@@ -271,6 +322,10 @@ def build(road,mosaic,receipt,radius,clearance,clip_to_selection=False):
                 "source_archive_sha256":ARCHIVE_SHA,"source_mosaic_sha256":MOSAIC_SHA,
                 "road_payload_sha256":sha256(payload),"origin_east_north_height":list(mesh.origin),
                 "pedestrian_manifest_sha256":None if pedestrian is None else pedestrian[1],
+                "buildings_manifest_sha256":building_sha,
+                "ground_supported_building_parts_masked":ground_parts,
+                "elevated_building_parts_excluded_from_mask":elevated_parts,
+                "building_footprint_mask_area_m2":building_area,
                 "radius_m":radius,"road_visual_clearance_m":clearance,"parts":parts,"empty_tiles":empty,
                 "tile_selection":"whole_source_tiles_intersecting_scenery_selection",
                 "scenery_selection":selection_info,

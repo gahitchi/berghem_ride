@@ -78,12 +78,17 @@ def collect(road):
             groups[layer]=staged
             manifest_hashes[layer]=sha256(raw)
             total+=size
-            if layer=="terrain":terrain_ped=r.get("pedestrian_manifest_sha256")
+            if layer=="terrain":
+                terrain_ped=r.get("pedestrian_manifest_sha256")
+                terrain_buildings=r.get("buildings_manifest_sha256")
         except (OSError,ValueError,TypeError,KeyError) as exc:
             omissions[layer]="rejected: "+str(exc)
     if "terrain" in groups and terrain_ped!=manifest_hashes.get("pedestrian"):
         groups.pop("terrain");manifest_hashes.pop("terrain")
         omissions["terrain"]="pedestrian mask identity mismatch"
+    if "terrain" in groups and terrain_buildings is not None and terrain_buildings!=manifest_hashes.get("buildings"):
+        groups.pop("terrain");manifest_hashes.pop("terrain")
+        omissions["terrain"]="building mask identity mismatch"
     if sum(len(q.triangles) for g in groups.values() for _,q in g)>MAX_TOTAL_TRIANGLES:
         raise ValueError("inspection triangle budget")
     points=[]

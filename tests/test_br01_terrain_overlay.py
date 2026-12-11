@@ -82,3 +82,41 @@ class TerrainCorridorSelection(unittest.TestCase):
             triangulation_coverage([a],[Polygon([(0,0),(0,.5),(.5,0)])])
         with self.assertRaises(ValueError):
             triangulation_coverage([a],[a,a])
+
+    def test_building_mask_excludes_elevated_shells_and_binds_payload(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from geo.world_mesh import encode,sha256,publish
+        from geo.world_collection import DBGT
+        from geo.br01_terrain_overlay import building_mask
+        from shapely.geometry import Point
+        # Two identical source extrusion profiles, one translated four
+        # metres and with an explicit elevated downward-facing underside.
+        ground=((0.,2.,0.,0),(0.,2.,1.,1),(1.,2.,0.,2),(0.,0.,0.,3),(1.,0.,0.,4))
+        high=((4.,2.,0.,5),(4.,2.,1.,6),(5.,2.,0.,7),(4.,1.,0.,8),(5.,1.,0.,9),(4.,1.,1.,10))
+        faces=((0,1,2,0,0),(3,4,2,0,0),(3,2,0,0,0),(5,6,7,0,1),(8,9,7,0,1),(8,7,5,0,1),(8,9,10,0,1))
+        q=Mesh((0.,0.,0.),ground+high,faces,2)
+        data=encode(q)
+        row={"id":"buildings-000","payload_bytes":len(data),"payload_sha256":sha256(data),
+             "vertex_count":11,"triangle_count":7,"features":[
+             {"vertex_start":0,"vertex_count":5,"triangle_start":0,"triangle_count":3,"source_type":"01","extrusion_type":"02"},
+             {"vertex_start":5,"vertex_count":6,"triangle_start":3,"triangle_count":4,"source_type":"04","extrusion_type":"02","underpass_intrados_visual_only":True}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            road=Path(tmp);root=road/"buildings"
+            publish(root/row["id"],data,row)
+            manifest={"kind":"br01_volumetric_building_overlay","source_layer":"UN_VOL","source_member_sha256":DBGT,
+                      "road_payload_sha256":"a"*64,"origin_east_north_height":list(q.origin),"visual_only":True,
+                      "collision_enabled":False,"production_admitted":False,"surface_model":"source_extrusion_envelope",
+                      "parts":[row],"payload_bytes":len(data)}
+            path=root/"buildings.json"
+            path.write_text(json.dumps(manifest))
+            shape,digest,ng,ne=building_mask(road,"a"*64,q.origin)
+            self.assertEqual((ng,ne),(1,1))
+            self.assertEqual(digest,sha256(path.read_bytes()))
+            self.assertTrue(shape.covers(Point(.1,.1)))
+            self.assertFalse(shape.covers(Point(4.1,.1)))
+            self.assertAlmostEqual(shape.area,.5)
+            manifest["parts"][0]["payload_sha256"]="b"*64
+            path.write_text(json.dumps(manifest))
+            with self.assertRaises(ValueError):building_mask(road,"a"*64,q.origin)
