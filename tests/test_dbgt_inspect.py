@@ -35,3 +35,23 @@ class RegionalInspectionLayerTests(unittest.TestCase):
         self.assertIsNone(inspection_layer(ds,"ALBERO","ALBERO",omissions,stats))
         self.assertEqual(omissions["ALBERO"],"unexpected source CRS")
         self.assertEqual(stats["ALBERO"]["authority_code"],"4326")
+
+    def test_exact_join_and_ambiguity(self):
+        from geo.dbgt_inspect import unique_attribute_index,resolve_attributes
+        rows=[{"CLASSID":"a","MU_DIV_QE":4.0},{"CLASSID":"b"},{"CLASSID":"b"},{"CLASSID":None}]
+        index,ambiguous=unique_attribute_index(rows)
+        self.assertEqual(ambiguous,{"b"})
+        self.assertEqual(resolve_attributes("MU_DIV_MU_DIV_SUP",{"CLASSREF":"a"},index),rows[0])
+        for ref in ("b"," a",None,"missing"):
+            with self.assertRaises(ValueError):
+                resolve_attributes("MU_DIV_MU_DIV_SUP",{"CLASSREF":ref},index)
+
+    def test_documented_building_extrusions(self):
+        from geo.dbgt_inspect import building_extrusion
+        self.assertEqual(building_extrusion({"UN_VOL_EX":"01","UN_VOL_POR":"01","UN_VOL_QE":370.0}),(370.0,False))
+        self.assertEqual(building_extrusion({"UN_VOL_EX":"02","UN_VOL_POR":"01","UN_VOL_QE":12.0}),(12.0,True))
+        for attrs in ({"UN_VOL_EX":"02","UN_VOL_POR":"02","UN_VOL_QE":12.0},
+                      {"UN_VOL_EX":"02","UN_VOL_POR":"01","UN_VOL_AV":12.0},
+                      {"UN_VOL_EX":"02","UN_VOL_POR":"01","UN_VOL_QE":float("nan")}):
+            with self.assertRaises(ValueError):
+                building_extrusion(attrs)

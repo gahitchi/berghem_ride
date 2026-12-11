@@ -6,6 +6,7 @@ Use whole source polygons, retain independent features even when they overlap.
 visible as outlines when the 3D compiler rejects a feature. Never a ride bundle.
 """
 import argparse
+from collections import Counter
 import json
 import math
 import os
@@ -27,7 +28,8 @@ from geo.world_collection import DBGT,rebase
 # Engineering selection in EPSG:7791 near Colle Aperto. Not a surveyed route
 # or district boundary. Coordinates may be overridden explicitly.
 DEFAULT_BOUNDS=(550950.,5061380.,551550.,5062000.)
-SURFACES={"AC_VEI":"road","AC_PED":"pedestrian","UN_VOL":"buildings","MU_DIV":"walls","MU_SOS":"retaining"}
+SURFACES={"AC_VEI":"road","AC_PED":"pedestrian","UN_VOL":"buildings","MU_DIV_MU_DIV_SUP":"walls","MU_SOS_MSOS_SUP":"retaining"}
+ATTRIBUTE_TABLES={"MU_DIV_MU_DIV_SUP":"MU_DIV","MU_SOS_MSOS_SUP":"MU_SOS"}
 MAX_SCAN=12000
 MAX_VERTICES=400000
 MAX_TRIANGLES=800000
@@ -75,17 +77,74 @@ def polygon_outline(flat,origin):
         result.append(rings)
     return result
 
-def compile_feature(layer,f,g,origin):
+def attributes(f):
     names={f.GetDefnRef().GetFieldDefn(i).GetName().upper():f.GetDefnRef().GetFieldDefn(i).GetName() for i in range(f.GetFieldCount())}
+    return {key:f.GetField(name) for key,name in names.items()}
+
+def source_id(value):
+    # Exact nonempty identifiers; never coerce numeric IDs or trim them.
+    if not isinstance(value,str) or not value.strip() or len(value)>512:
+        raise ValueError("invalid source class identifier")
+    return value
+
+def unique_attribute_index(rows):
+    index={}
+    ambiguous=set()
+    for row in rows:
+        try:
+            key=source_id(row.get("CLASSID"))
+        except ValueError:
+            continue
+        if key in index:
+            ambiguous.add(key)
+        index[key]=row
+    for key in ambiguous:
+        del index[key]
+    return index,ambiguous
+
+def read_attribute_index(ds,name):
+    l=ds.GetLayerByName(name)
+    if l is None or l.GetGeomType()!=ogr.wkbNone:
+        raise ValueError("expected separate nonspatial attribute table: "+name)
+    rows=[]
+    for f in l:
+        if len(rows)>=MAX_SCAN:
+            raise ValueError("attribute table scan budget")
+        row=attributes(f)
+        row["_attribute_fid"]=f.GetFID()
+        rows.append(row)
+    index,ambiguous=unique_attribute_index(rows)
+    return index,{"attribute_table":name,"attribute_rows":len(rows),
+                  "unique_ids":len(index),"ambiguous_ids":len(ambiguous),
+                  "invalid_ids":len(rows)-sum(1 for r in rows if isinstance(r.get("CLASSID"),str) and r["CLASSID"].strip() and len(r["CLASSID"])<=512)}
+
+def resolve_attributes(layer,geometry_attrs,index):
+    if layer not in ATTRIBUTE_TABLES:
+        return geometry_attrs
+    ref=source_id(geometry_attrs.get("CLASSREF"))
+    if ref not in index:
+        raise ValueError("missing or ambiguous exact CLASSREF/CLASSID join")
+    return index[ref]
+
+def building_extrusion(attrs):
+    # Current regional documented domain: 01 absolute, 02 relative height.
+    # Historical code compatibility remains a candidate, not an admission.
+    ex=code(attrs.get("UN_VOL_EX"))
+    por=code(attrs.get("UN_VOL_POR"))
+    if por!="01" or ex not in ("01","02"):
+        raise ValueError("unsupported building extrusion/portion: "+ex+"/"+por)
+    height=attrs.get("UN_VOL_QE")
+    if type(height) not in (int,float) or not math.isfinite(height):
+        raise ValueError("missing numeric extrusion")
+    return float(height),ex=="02"
+
+def compile_feature(layer,attrs,g,origin):
     def field(name):
-        if name not in names:raise ValueError("missing source field "+name)
-        return f.GetField(names[name])
+        if name not in attrs:raise ValueError("missing source field "+name)
+        return attrs[name]
     if layer=="UN_VOL":
-        if code(field("UN_VOL_EX"))!="01" or code(field("UN_VOL_POR"))!="01":
-            raise ValueError("unsupported building extrusion/portion")
-        height=field("UN_VOL_QE")
-        if type(height) not in (int,float):raise ValueError("missing numeric extrusion")
-        return [shell(p,origin,float(height)) for p in polygon_parts(g)]
+        height,relative=building_extrusion(attrs)
+        return [shell(p,origin,height,relative=relative) for p in polygon_parts(g)]
     if layer=="MU_DIV":
         ty=code(field("MU_DIV_TY"));ex=code(field("MU_DIV_EX"))
         if ty not in ("01","02","0201","0202","06") or ex not in ("01","02") or field("MU_DIV_LIV")!=0:
@@ -128,8 +187,17 @@ def build(archive,output,bounds):
                 l=inspection_layer(ds,layer,key,omissions,stats)
                 if l is None:
                     continue
+                table=ATTRIBUTE_TABLES.get(layer)
+                index={}
+                if table is not None:
+                    try:
+                        index,join_stats=read_attribute_index(ds,table)
+                        stats[layer].update(join_stats)
+                    except ValueError as exc:
+                        stats[layer]["attribute_join_error"]=str(exc)
                 l.SetSpatialFilterRect(*bounds)
                 group=[];outline=[];count=selected=accepted=outline_only=0
+                modes=Counter();reasons=Counter()
                 for f in l:
                     scanned+=1;count+=1
                     if scanned>MAX_SCAN:raise ValueError("feature scan budget; reduce bounds")
@@ -147,12 +215,17 @@ def build(archive,output,bounds):
                         rejected.append({"layer":layer,"fid":fid,"reason":str(exc)[:240],"outline":False})
                         continue
                     try:
-                        meshes=compile_feature(layer,f,g,origin)
+                        geometry_attrs=attributes(f)
+                        attrs=resolve_attributes(layer,geometry_attrs,index)
+                        if layer=="UN_VOL":
+                            modes[(code(attrs.get("UN_VOL_EX")),code(attrs.get("UN_VOL_POR")))]+=1
+                        meshes=compile_feature(table or layer,attrs,g,origin)
                         if not meshes:raise ValueError("empty compiled feature")
                     except (ValueError,RuntimeError,shapely.errors.GEOSException) as exc:
                         outline_vertices+=sum(len(r) for p in rings for r in p)
                         if outline_vertices>MAX_OUTLINE_VERTICES:raise ValueError("outline budget; reduce bounds")
                         outline.extend(rings);outline_only+=1
+                        reasons[str(exc)[:240]]+=1
                         rejected.append({"layer":layer,"fid":fid,"reason":str(exc)[:240],"outline":True})
                         continue
                     vertices+=sum(len(q.vertices) for q in meshes)
@@ -163,12 +236,22 @@ def build(archive,output,bounds):
                     for pi,q in enumerate(meshes):
                         name=f"{layer}-{fid}-{pi}"
                         group.append((name,q))
-                        records.append({"id":name,"layer":layer,"fid":fid,"part":pi,
-                                        "vertices":len(q.vertices),"triangles":len(q.triangles)})
+                        record={"id":name,"layer":layer,"fid":fid,"part":pi,
+                                "vertices":len(q.vertices),"triangles":len(q.triangles)}
+                        if table is not None:
+                            record.update(attribute_table=table,attribute_fid=attrs["_attribute_fid"],
+                                          classref=geometry_attrs["CLASSREF"],classid=attrs["CLASSID"])
+                        if layer=="UN_VOL":
+                            record.update(extrusion_type=code(attrs.get("UN_VOL_EX")),
+                                          portion=code(attrs.get("UN_VOL_POR")),extrusion_value=attrs.get("UN_VOL_QE"))
+                        records.append(record)
                     accepted+=1
                 groups[key]=group
                 outlines[key]=outline
-                stats[layer].update(scanned=count,selected=selected,**{"3d_features":accepted},outline_only=outline_only)
+                stats[layer].update(scanned=count,selected=selected,**{"3d_features":accepted},outline_only=outline_only,
+                                    rejection_reason_counts=dict(reasons))
+                if layer=="UN_VOL":
+                    stats[layer]["extrusion_portion_counts"]=[{"extrusion":a,"portion":b,"count":c} for (a,b),c in sorted(modes.items())]
                 if outline_only:omissions[key]=f"{outline_only} source features shown as outlines only"
                 elif not group:omissions[key]="no usable features in window"
                 l.SetSpatialFilter(None)
