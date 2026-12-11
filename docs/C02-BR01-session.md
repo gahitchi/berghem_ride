@@ -36,3 +36,15 @@ The existing BR-01 road workflow runs synthetic gap, height-step, slope, ambiguo
 The route diagnostic now tests centered strips of total width 0.70, 1.50 and 3.00 m against the union of serialized road triangles. These are engineering probe widths, not surveyed lanes or accepted motorcycle clearances. Reports include missing area, coverage fraction, full coverage and failed narrow-strip segments. Flat ends and polygonal round joins are explicit; the tests do not imply continuous 3D wheel support.
 
 The BR-01 workflow acquires the pinned regional DBGT even if municipal acquisition fails, and runs an independent regional spawn qualification when the DBGT is available. Named-route qualification still requires municipal geometry; its failure remains visible. C01 geography now installs the same pinned Shapely dependency as C02, rather than silently skipping or failing imports. No new runtime or source-data dependency was introduced.
+
+## Native motorcycle motion diagnostics
+
+The existing `br_jolt_bike_runner` now accepts an explicit `--road-spawn=X,Z,DX,DZ` (v1 road mesh and candidate Zontes powertrain) and `--every-tick`. Its default synthetic comparison remains unchanged. The road bundle identity is checked by the Python driver before native execution.
+
+```sh
+python3 -m geo.br01_native_motion output/regional-ride build-road/br_jolt_bike_runner --output receipts/regional-motion
+```
+
+Three independent 480-tick runs at 240 Hz: stationary with both brakes at 35% and lean assist, neutral coasting at 2 m/s with assist, and the same coast without assist. The native chassis and wheel states are captured at every tick, with no repositioning, scripted path tracking or fallback collision. Metrics after 60 settling ticks include contact fractions, longest contact loss, chassis attitude, forward/lateral displacement, and geometrically correlated source-part transitions (not native subshape identification). Experimental gates are explicit: at least 90% contact per wheel, chassis within approximately 30 degrees of upright, at most 0.5 m lateral deviation, and stationary displacement <=0.5 m or coasting progress >=1 m. These are engineering probe thresholds, not calibrated acceptance limits.
+
+CI checks the execution/trace contract and retains the JSONL traces and report; physical gate failures remain explicitly visible in the report without discarding evidence. Regional DBGT compilation is independent of municipal acquisition. This does not yet test a powered start, curved route following, every seam, pedestrian/facade collision, terrain collision or user-visible gameplay.
