@@ -185,6 +185,10 @@ def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=N
     if output.exists():raise ValueError("output exists; choose a fresh directory")
     origin=(math.floor((e0+e1)/2),math.floor((n0+n1)/2),0.)
     window=box(*bounds)
+    inventory=None
+    if zone_binding is not None:
+        from geo.zone_landmarks import Inventory
+        inventory=Inventory(zone,origin)
     groups={};outlines={};points=[];omissions={};stats={};rejected=[];records=[]
     scanned=vertices=triangles=outline_vertices=part_count=0
     output.parent.mkdir(parents=True,exist_ok=True)
@@ -228,9 +232,14 @@ def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=N
                     except (ValueError,RuntimeError,shapely.errors.GEOSException) as exc:
                         rejected.append({"layer":layer,"fid":fid,"reason":str(exc)[:240],"outline":False})
                         continue
+                    candidate=None
+                    geometry_attrs=attributes(f)
+                    if inventory is not None:
+                        candidate=inventory.add(layer,fid,shape,g,geometry_attrs,rings)
                     try:
-                        geometry_attrs=attributes(f)
                         attrs=resolve_attributes(layer,geometry_attrs,index)
+                        if candidate is not None and table is not None:
+                            candidate['resolved_attributes']={k:str(v) if v is not None else None for k,v in attrs.items()}
                         if layer=="UN_VOL":
                             modes[(code(attrs.get("UN_VOL_EX")),code(attrs.get("UN_VOL_POR")))]+=1
                         meshes=compile_feature(table or layer,attrs,g,origin)
@@ -241,6 +250,9 @@ def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=N
                         outline.extend(rings);outline_only+=1
                         reasons[str(exc)[:240]]+=1
                         rejected.append({"layer":layer,"fid":fid,"reason":str(exc)[:240],"outline":True})
+                        if candidate is not None:
+                            candidate["status"]="outline_only"
+                            candidate["rejection_reason"]=str(exc)[:240]
                         continue
                     vertices+=sum(len(q.vertices) for q in meshes)
                     triangles+=sum(len(q.triangles) for q in meshes)
@@ -262,6 +274,8 @@ def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=N
                             record.update(extrusion_type=code(attrs.get("UN_VOL_EX")),
                                           portion=code(attrs.get("UN_VOL_POR")),extrusion_value=attrs.get("UN_VOL_QE"))
                         records.append(record)
+                        if candidate is not None:candidate["compiled_parts"].append(name)
+                    if candidate is not None:candidate["status"]="compiled_coarse_geometry"
                     accepted+=1
                 groups[key]=group
                 outlines[key]=outline
@@ -326,6 +340,13 @@ def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=N
                    survey_points=[{"p":p["p"],"kind":p["kind"],"id":p["id"]} for p in linear["points"]])
         if any(groups.values()):
             write_glb(stage/"map.glb",groups)
+        if inventory is not None:
+            evidence=inventory.report()
+            evidence["zone_manifest_sha256"]=zone_binding["manifest_sha256"]
+            raw=(json.dumps(evidence,sort_keys=True,allow_nan=False)+"\n").encode()
+            if len(raw)>16*1024*1024:raise ValueError("zone feature evidence byte budget")
+            (stage/"zone-features.json").write_bytes(raw)
+            zone_binding["feature_inventory_sha256"]=sha256(raw)
         receipt={"scope":"regional_dbgt_visual_inspection_only","source_member_sha256":DBGT,
                  "source_crs":"EPSG:7791","source_archive_sha256":source["archive_sha256"],
                  "selection_bounds":list(bounds),"origin_east_north_height":list(origin),
