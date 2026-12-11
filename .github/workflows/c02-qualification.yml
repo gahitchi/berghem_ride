@@ -69,6 +69,11 @@ jobs:
           set -o pipefail
           timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --fixed-fps 60 --path game --script res://qualify_jolt_scene.gd -- "$PWD/output/engineering-ground" 8 --lean-assist 2>&1 | tee receipts/scene.log
           python3 -c 'import json; from pathlib import Path; rows=[json.loads(l) for l in Path("receipts/scene.log").read_text().splitlines() if l.startswith("{")]; hits=[r for r in rows if r.get("scope")=="godot_jolt_scene_smoke"]; assert len(hits)==1 and hits[0]["passed"] is True; Path("receipts/scene.json").write_text(json.dumps(hits[0],indent=2)+"\n")'
+      - name: Free-flight inspection camera contract
+        if: always() && steps.godot.outcome == 'success' && steps.parity.outcome == 'success'
+        run: |
+          set -o pipefail
+          timeout 45s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --script res://qualify_inspection_fly.gd 2>&1 | tee receipts/inspection-fly.log
       - name: Package qualified C02 diagnostic
         id: package
         if: success() && steps.scene.outcome == 'success'
