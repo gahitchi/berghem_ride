@@ -173,7 +173,7 @@ def main():
         if a.dbgt_archive:prepare_regional(a.road,a.dbgt_archive,a.output)
         report.update(regional(a.executable,a.road,a.output) if a.road else fixture(a.executable,a.output))
         report["execution_passed"]=True
-    except (OSError,ValueError,TypeError,KeyError,RuntimeError,subprocess.TimeoutExpired) as e:
+    except (OSError,ValueError,TypeError,KeyError,RuntimeError,OverflowError,subprocess.TimeoutExpired) as e:
         report.update(execution_passed=False,error=str(e))
     (a.output/"report.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
     print(json.dumps(report,allow_nan=False))
