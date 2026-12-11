@@ -77,6 +77,8 @@ struct WheelState {
     Pose pose;bool contact{},evaluated{};
     double spin{},steer{},suspension{},normal_lambda{},longitudinal_lambda{},lateral_lambda{};
     br::Vec3 point,normal;
+    unsigned contact_surface{}; // 0 none, 1 road/fixture ground, 2 pedestrian support
+    std::uint32_t contact_triangle{}; // canonical triangle index within that surface
 };
 struct Snapshot {
     std::uint64_t tick{};
@@ -507,6 +509,15 @@ public:
             if(out.contact){
                 out.normal_lambda=w->GetSuspensionLambda();out.longitudinal_lambda=w->GetLongitudinalLambda();out.lateral_lambda=w->GetLateralLambda();
                 out.point=vector(w->GetContactPosition());out.normal=vector(w->GetContactNormal());
+                const auto id=w->GetContactBodyID();
+                out.contact_surface=id==ground?1u:id==support?2u:0u;
+                if(out.contact_surface==0)throw std::runtime_error("unexpected native wheel contact body");
+                BodyLockRead lock(system.GetBodyLockInterface(),id);
+                if(!lock.Succeeded())throw std::runtime_error("native wheel contact body unavailable");
+                // These two bodies are created exclusively by
+                // make_canonical_static_shape, with per-triangle user data.
+                const auto* shape=static_cast<const MeshShape*>(lock.GetBody().GetShape());
+                out.contact_triangle=shape->GetTriangleUserData(w->GetContactSubShapeID());
             }
             for(double x:{out.spin,out.steer,out.suspension,out.normal_lambda,out.longitudinal_lambda,out.lateral_lambda})
                 if(!std::isfinite(x))throw std::runtime_error("nonfinite baseline wheel state");
