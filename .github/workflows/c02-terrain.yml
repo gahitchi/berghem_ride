@@ -4,6 +4,9 @@ on:
     paths:
       - 'geo/br01_terrain_residuals.py'
       - 'geo/br01_terrain_overlay.py'
+      - 'geo/br01_pedestrian_overlay.py'
+      - 'geo/br01_environment.py'
+      - 'tests/test_br01_pedestrian_overlay.py'
       - 'geo/br01_buildings.py'
       - 'geo/br01_visual_stream.py'
       - 'geo/br01_inspect.py'
@@ -42,6 +45,7 @@ jobs:
         run: |
           set -o pipefail
           .venv-geo/bin/python -m unittest discover -s tests -p 'test_br01_terrain*.py' -v 2>&1 | tee receipts/terrain-tests.log
+          .venv-geo/bin/python -m unittest discover -s tests -p 'test_br01_pedestrian_overlay.py' -v 2>&1 | tee receipts/pedestrian-tests.log
       - name: Acquire official municipal elevation archive
         id: dtm
         if: always() && steps.deps.outcome == 'success'

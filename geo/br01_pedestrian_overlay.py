@@ -2,7 +2,8 @@
 """Bounded visual pedestrian surfaces from the pinned AC_PED survey layer.
 
 No invented kerbs, stairs, material, road access, or collision.
-Reject unresolved positive-area overlap rather than pick a level.
+Reject unresolved overlap; registered zones may clip a small road-only
+edge conflict under explicit area and quantization budgets.
 """
 import argparse
 import json
@@ -22,6 +23,70 @@ MAX_VERTS=250000
 MAX_BYTES=16*1024*1024
 MAX_BATCHES=64
 MAX_PAIRS=100000
+# Candidate geometry policy, not a surveyed tolerance or evidence of
+# seamless support. A small clearance prevents float32 edge re-overlap.
+MAX_ROAD_OVERLAP_M2=.005
+CLIP_CLEARANCE_M=.002
+MAX_CLIP_LOSS_M2=.10
+MAX_CLIP_LOSS_FRACTION=.005
+MAX_TOTAL_CLIP_LOSS_M2=.50
+
+def clip_small_road_conflict(staged,road_shape,overlaps):
+    """Repair only a bounded road-only conflict, preserving source planes.
+
+    Return new serialized parts and a provenance receipt, or fail closed.
+    Each part is clipped separately using the existing canonical TIN
+    clipping implementation. Never mask conflicts with other pedestrians.
+    """
+    if not overlaps or any(r["other"]!="road" for r in overlaps):
+        raise ValueError("not a road-only pedestrian conflict")
+    overlap=math.fsum(r["area_m2"] for r in overlaps)
+    if not 0<overlap<=MAX_ROAD_OVERLAP_M2:
+        raise ValueError("pedestrian overlap exceeds clip policy")
+    # Local import avoids a module initialization cycle; clipped_tile
+    # already preserves original planar triangle heights on every cut.
+    from geo.br01_terrain_overlay import clipped_tile
+    mask=road_shape.buffer(CLIP_CLEARANCE_M)
+    original=shapely.union_all([footprint(q) for _,q,_ in staged])
+    if original.intersection(road_shape).area<=0:
+        raise ValueError("clip conflict does not match source geometry")
+    parts=[];details=[]
+    for pi,q,original_sha in staged:
+        before=footprint(q)
+        if before.intersection(mask).area<=0:
+            parts.append((pi,q,original_sha))
+            continue
+        data,counts=clipped_tile(q,q.origin,mask)
+        if data is None:raise ValueError("clip would erase a pedestrian part")
+        out=decode(data)
+        after=footprint(out)
+        if after.intersection(road_shape).area>0:
+            raise ValueError("serialized pedestrian clip still overlaps road")
+        if not before.buffer(.001).covers(after):
+            raise ValueError("serialized pedestrian clip extends outside source")
+        details.append({"source_part":pi,"original_payload_sha256":original_sha,
+                        "original_rebased_sha256":sha256(encode(q)),
+                        "clipped_payload_sha256":sha256(data),
+                        "original_area_m2":before.area,"retained_area_m2":after.area,
+                        "counts":counts})
+        parts.append((pi,out,original_sha))
+    shapes=[footprint(q) for _,q,_ in parts]
+    after=shapely.union_all(shapes)
+    if abs(math.fsum(s.area for s in shapes)-after.area)>max(1e-8,after.area*1e-10):
+        raise ValueError("clipped multipart overlap")
+    if after.intersection(road_shape).area>0:
+        raise ValueError("serialized feature still overlaps road")
+    # Measure actual lost footprint, not just net area. Small float32
+    # boundary motion cannot cancel a real deletion.
+    loss=original.difference(after).area
+    if not 0<loss<=min(MAX_CLIP_LOSS_M2,MAX_CLIP_LOSS_FRACTION*original.area):
+        raise ValueError("pedestrian clip loss exceeds policy")
+    if not details:raise ValueError("no clipped pedestrian parts")
+    return parts,{"overlap_m2":overlap,"lost_area_m2":loss,
+                  "original_area_m2":original.area,"retained_area_m2":after.area,
+                  "clearance_m":CLIP_CLEARANCE_M,"parts":details,
+                  "source_plane_preserved":True,"seam_continuity_verified":False}
+
 
 def footprint(mesh):
     triangles=[Polygon([(mesh.vertices[i][0],mesh.vertices[i][2]) for i in t[:3]]) for t in mesh.triangles]
@@ -156,8 +221,40 @@ def build(road,archive,radius=35.):
             shapes.append(joined)
         ds=None
     bad=conflicts(shapes,road_shape)
+    repairs={};repair_failures={};total_loss=0.
+    if "detailed_zone" in m:
+        # Keep the original ambiguity set: no feature with a pedestrian
+        # conflict may be admitted merely because another feature is cut.
+        for i,rows in sorted(bad.items()):
+            if any(r["other"]!="road" for r in rows):continue
+            fid,attrs,staged=candidates[i]
+            try:
+                fixed,receipt=clip_small_road_conflict(staged,road_shape,rows)
+                if total_loss+receipt["lost_area_m2"]>MAX_TOTAL_CLIP_LOSS_M2:
+                    raise ValueError("aggregate pedestrian clip loss budget")
+                new_shape=shapely.union_all([footprint(q) for _,q,_ in fixed])
+                # Even microscopic new conflicts remain disallowed.
+                if any(new_shape.intersection(other).area>0 for j,other in enumerate(shapes)
+                       if j!=i and new_shape.intersects(other)):
+                    raise ValueError("clip creates pedestrian conflict")
+                new_vertices=sum(len(q.vertices) for _,q,_ in fixed)
+                old_vertices=sum(len(q.vertices) for _,q,_ in staged)
+                if total_vertices+new_vertices-old_vertices>MAX_VERTS:
+                    raise ValueError("clipped pedestrian vertex budget")
+                total_vertices+=new_vertices-old_vertices
+                total_loss+=receipt["lost_area_m2"]
+                candidates[i]=(fid,attrs,fixed);shapes[i]=new_shape
+                repairs[i]={"feature_id":fid,**receipt}
+            except (ValueError,RuntimeError,shapely.errors.GEOSException) as exc:
+                repair_failures[i]=str(exc)[:240]
+        # Check all serialized results again; never ignore an overlap.
+        remaining=conflicts(shapes,road_shape)
+        if any(i in remaining for i in repairs):
+            raise ValueError("accepted pedestrian clip failed final overlap audit")
+        bad={i:rows for i,rows in bad.items() if i not in repairs}
     for i,rows in sorted(bad.items()):
         rejected.append({"feature_id":candidates[i][0],"reason":"unresolved_positive_area_overlap",
+                         "clip_rejection":repair_failures.get(i),
                          "overlaps":[{"other_feature_id":None if r["other"]=="road" else candidates[r["other"]][0],
                                       "with_road":r["other"]=="road","area_m2":r["area_m2"]} for r in rows]})
     staging=Path(tempfile.mkdtemp(prefix=".pedestrian-",dir=road))
@@ -187,12 +284,19 @@ def build(road,archive,radius=35.):
                 tris.extend((first+t[0],first+t[1],first+t[2],0,len(features)) for t in q.triangles)
                 features.append({"feature_id":fid,"source_part":pi,"vertex_start":first,"vertex_count":len(q.vertices),
                                  "triangle_start":start,"triangle_count":len(q.triangles),"original_payload_sha256":original_sha,
-                                 "source_attributes":attrs})
+                                 "source_attributes":attrs,
+                                 "bounded_road_clip":i in repairs and any(d["source_part"]==pi for d in repairs[i]["parts"])})
         flush()
         report={"schema_version":1,"kind":"br01_pedestrian_overlay","source_layer":"AC_PED",
                 "source_member_sha256":DBGT,"source_crs":"EPSG:7791","road_payload_sha256":m["payload_sha256"],
                 "origin_east_north_height":list(road_mesh.origin),"radius_m":radius,"scanned_features":scanned,
                 "selected_features":selected,"accepted_features":accepted,"rejected_features":rejected,
+                "bounded_road_clip_enabled":"detailed_zone" in m,
+                "bounded_road_clip_features":[repairs[i] for i in sorted(repairs)],
+                "bounded_road_clip_total_loss_m2":total_loss,
+                "bounded_road_clip_policy":{"max_road_overlap_m2":MAX_ROAD_OVERLAP_M2,
+                    "clearance_m":CLIP_CLEARANCE_M,"max_loss_m2":MAX_CLIP_LOSS_M2,
+                    "max_loss_fraction":MAX_CLIP_LOSS_FRACTION,"max_total_loss_m2":MAX_TOTAL_CLIP_LOSS_M2},
                 "scenery_selection":selection_info,
                 "parts":batches,"payload_bytes":total,"visual_only":True,"collision_enabled":False,
                 "production_admitted":False,"geographic_accuracy_verified":False,"vertical_datum_verified":False,

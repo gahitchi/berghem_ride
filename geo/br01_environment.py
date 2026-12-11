@@ -38,6 +38,9 @@ def select_support(q,rows):
             raise ValueError("unexpected pedestrian source keys")
         nv+=n;nt+=m
         ident={"feature_id":row["feature_id"],"source_part":row["source_part"]}
+        if row.get("bounded_road_clip",False) is True:
+            rejected.append({**ident,"reason":"bounded_road_clip_visual_only_pending_seam_qualification"})
+            continue
         if not all(grade_ok(q.vertices,t) for t in tt):
             rejected.append({**ident,"reason":"nonupward_or_grade_above_candidate_limit"})
             continue
