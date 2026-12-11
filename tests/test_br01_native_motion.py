@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import copy
 import unittest
-from geo.br01_native_motion import analyze, validate_trace
-from geo.world_mesh import Mesh
+from geo.br01_native_motion import analyze, validate_trace, analyze_tracking, fixture_payload
+from geo.world_mesh import Mesh, decode
 
 
 def test_mesh():
@@ -79,3 +79,32 @@ class NativeMotionReceipt(unittest.TestCase):
         rows[60]["wheels"][0]["contact_triangle"]=99
         with self.assertRaises(ValueError):
             analyze(rows,mesh,[.25,1.,1.,0.],2.,True)
+
+    def test_endpoint_braking_vs_premature_abort(self):
+        mesh=decode(fixture_payload())
+        path=[(0.,0.),(8.,0.)]
+        spawn=[0.,0.,1.,0.]
+        base=trace()[1]
+        for endpoint in (True,False):
+            rows=[]
+            for tick in range(2401):
+                row=copy.deepcopy(base)
+                # Isolate report logic, not a physical trajectory.
+                x=.6775+((6.5 if endpoint else 4.)-.6775)*max(0.,min(1.,(tick-600)/900.))
+                row.update(tick=tick,position=[x,.8,0.],
+                           linear_velocity=[1.5 if 600<tick<=1500 else .03,0.,0.],
+                           ignition={"firing":tick>=290,"starter_active":0<tick<290,
+                                     "starter_interlocked":False,"battery_v":12.})
+                for w in row["wheels"]:
+                    w.update(contact=tick>0,evaluated=tick>0,point=[x,0.,0.],
+                             contact_surface=1,contact_triangle=0 if x<=2 else 2)
+                if tick>=601:
+                    row["route"]={"steer":0.,"along_m":x,"remaining_m":8.-x,
+                                  "offset_m":0.,"stop":tick>=1501}
+                if tick>=1501:
+                    row["controls"]={"throttle":0.,"clutch":0.,"front_brake":.5,"rear_brake":.35}
+                rows.append(row)
+            result=analyze_tracking(rows,mesh,spawn,path)
+            self.assertEqual(result["brake_onset_tick"],1500)
+            self.assertEqual(result["endpoint_stop_observed"],endpoint)
+            self.assertEqual(result["candidate_motion_passed"],endpoint)
