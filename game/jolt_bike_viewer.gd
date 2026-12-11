@@ -79,6 +79,7 @@ var surface_diagnostic:=false
 var roadside
 var roadside_evidence:=false
 var route_guide: Control
+var navigation_guide_sha: String=""
 var ride_audio
 var perf_elapsed := 0.0
 var perf_text := ""
@@ -102,6 +103,11 @@ func _ready() -> void:
             facades_requested=true
         elif flag=="--pedestrian-support" and not support_requested:
             support_requested=true
+        elif flag.begins_with("--navigation-guide=") and navigation_guide_sha.is_empty():
+            navigation_guide_sha=flag.trim_prefix("--navigation-guide=")
+            if navigation_guide_sha.length()!=64:
+                _fail("Invalid navigation guide digest")
+                return
         elif flag.begins_with("--visual-stream=") and visual_stream_sha.is_empty():
             visual_stream_sha=flag.trim_prefix("--visual-stream=")
             if visual_stream_sha.length()!=64:
@@ -140,7 +146,7 @@ func _ready() -> void:
     if (support_requested or facades_requested) and not (road_preview and powertrain_candidate):
         _fail("Environmental collision requires candidate road mode")
         return
-    if (terrain_preview or not visual_stream_sha.is_empty()) and not road_preview:
+    if (terrain_preview or not visual_stream_sha.is_empty() or not navigation_guide_sha.is_empty()) and not road_preview:
         _fail("Terrain preview requires road-preview mode")
         return
     if args.size()<1 or args.size()>2:
@@ -302,12 +308,21 @@ func _ready() -> void:
         hud.add_child(ride_hud)
         ride_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
         label.hide()
-        if m.has("route_guide"):
+        var guide_data: Variant=m.get("route_guide",null)
+        if not navigation_guide_sha.is_empty():
+            if guide_data!=null or m.get("selection_method")!="regional_source_seam_component":
+                _fail("Regional navigation guide cannot replace a municipal guide")
+                return
+            guide_data=_read_navigation_guide(folder,m)
+            if guide_data==null:
+                _fail("Regional navigation guide identity rejected")
+                return
+        if guide_data!=null:
             route_guide=RouteGuide.new()
-            if not route_guide.configure(m["route_guide"],Vector2(float(road_spawn[0]),float(road_spawn[1]))):
+            if not route_guide.configure(guide_data,Vector2(float(road_spawn[0]),float(road_spawn[1]))):
                 route_guide.free()
                 route_guide=null
-                _fail("Invalid municipal route guide")
+                _fail("Invalid route guide")
                 return
             hud.add_child(route_guide)
             route_guide.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -326,6 +341,22 @@ func _ready() -> void:
     _mirror()
     if visual_stream!=null:
         visual_stream.update_focus(Vector2(chassis.position.x,chassis.position.z))
+
+func _read_navigation_guide(folder: String,road_manifest: Dictionary) -> Variant:
+    var file:=FileAccess.open(folder.path_join("navigation/guide.json"),FileAccess.READ)
+    if file==null or file.get_length()>1024*1024:
+        return null
+    var raw:=file.get_buffer(file.get_length())
+    file.close()
+    var hash:=HashingContext.new()
+    hash.start(HashingContext.HASH_SHA256)
+    hash.update(raw)
+    if hash.finish().hex_encode()!=navigation_guide_sha:
+        return null
+    var guide: Variant=JSON.parse_string(raw.get_string_from_utf8())
+    if not guide is Dictionary or guide.get("guide_kind")!="regional_diagnostic_path" or guide.get("road_payload_sha256")!=checksum or guide.get("origin_east_north_height")!=road_manifest.get("origin_east_north_height"):
+        return null
+    return guide
 
 # The overlay is optional and visual-only. It shares the road origin but
 # is never registered in the motorcycle physics world.
