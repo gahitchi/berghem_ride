@@ -38,7 +38,7 @@ def prepare(a):
     named=ROOT/"cache/san-vigilio/streets.json"
     junction=ROOT/"cache/route-topology/junction.json"
     archive=ROOT/"cache/dbgt-probe/bergamo-dbgt.zip"
-    required=[named,junction,archive]
+    required=[archive] if a.regional else [named,junction,archive]
     mosaic=ROOT/"cache/dtm-probe/source-mosaic.tif"
     mosaic_receipt=ROOT/"cache/dtm-probe/mosaic-audit.json"
     if a.terrain:
@@ -51,7 +51,7 @@ def prepare(a):
     logs.mkdir()
     receipt={"schema_version":1,"scope":"br01_local_session_preparation",
              "status":"blocked","production_admitted":False,"gameplay_verified":False,
-             "source_rights_reviewed":False,"stages":[],"terrain_requested":a.terrain}
+             "source_rights_reviewed":False,"stages":[],"terrain_requested":a.terrain,"regional_only":a.regional}
     def stage(name,args,required_stage=True):
         argv=[sys.executable,"-m",*map(str,args)]
         print(name,flush=True)
@@ -68,10 +68,13 @@ def prepare(a):
         return result["passed"]
     try:
         receipt["source_commit"]=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
-        stage("preview",["geo.br01_preview","--named",named,"--junction",junction,"--dbgt-archive",archive,
-                         "--output",target/"preview","--start-m",a.start_m,"--length-m",a.length_m])
         road=target/"ride"
-        stage("road",["geo.br01_ride_bundle",target/"preview","--named",named,"--junction",junction,"--output",road])
+        if a.regional:
+            stage("road",["geo.regional_ride","--dbgt-archive",archive,"--output",road])
+        else:
+            stage("preview",["geo.br01_preview","--named",named,"--junction",junction,"--dbgt-archive",archive,
+                             "--output",target/"preview","--start-m",a.start_m,"--length-m",a.length_m])
+            stage("road",["geo.br01_ride_bundle",target/"preview","--named",named,"--junction",junction,"--output",road])
         if not a.road_only:
             stage("pedestrian",["geo.br01_pedestrian_overlay",road,"--dbgt-archive",archive],False)
             stage("roadside",["geo.br01_roadside",road,"--dbgt-archive",archive],False)
@@ -141,6 +144,7 @@ def main():
     a.add_argument("--start-m",type=float,default=0.)
     a.add_argument("--length-m",type=float,default=200.)
     a.add_argument("--road-only",action="store_true")
+    a.add_argument("--regional",action="store_true",help="select a bounded source road patch without municipal street service")
     a.add_argument("--terrain",action="store_true",help="opt in to unverified numeric terrain registration")
     a=sub.add_parser("launch")
     a.add_argument("session")

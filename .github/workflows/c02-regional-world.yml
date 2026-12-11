@@ -21,6 +21,7 @@ jobs:
           set -o pipefail
           .venv-geo/bin/python -m unittest discover -s tests -p 'test_dbgt*.py' -v 2>&1 | tee receipts/dbgt-tests.log
           .venv-geo/bin/python -m unittest discover -s tests -p 'test_br01_inspect.py' -v 2>&1 | tee receipts/inspect-tests.log
+          .venv-geo/bin/python -m unittest discover -s tests -p 'test_regional_ride.py' -v 2>&1 | tee receipts/regional-ride-tests.log
       - name: Acquire pinned regional and terrain archives
         run: |
           python3 -m geo.dbgt_probe --output cache/dbgt-probe --pinned
@@ -31,6 +32,12 @@ jobs:
           .venv-geo/bin/python -m geo.dbgt_inspect --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --dtm-archive cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip --assume-numeric-alignment --output output/inspection 2>&1 | tee receipts/inspection.log
           cp output/inspection/receipt.json receipts/inspection.json
           python3 -c 'import json; r=json.load(open("receipts/inspection.json")); assert r["source_features"]["AC_VEI"]["3d_features"]>0 and r["source_features"]["UN_VOL"]["3d_features"]>0 and r["terrain"]["triangle_count"]>0 and r["terrain"]["comparison"]["road"]["source_minus_dtm"]["count"]>0 and r["production_admitted"] is False'
+      - name: Compile independent regional riding patch
+        run: |
+          set -o pipefail
+          .venv-geo/bin/python -m geo.regional_ride --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --output output/ride 2>&1 | tee receipts/regional-ride.log
+          cp output/ride/manifest.json receipts/regional-ride.json
+          python3 -c 'import json; r=json.load(open("receipts/regional-ride.json")); assert r["triangle_count"]>0 and len(r["spawn"])==4 and not r["municipal_route_used"] and not r["production_admitted"]'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
