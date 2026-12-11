@@ -70,6 +70,15 @@ def prepare(a):
         except (OSError,subprocess.TimeoutExpired) as exc:
             result["error"]=str(exc)
         receipt["stages"].append(result)
+        if not result["passed"]:
+            # Retain exact stage logs, and surface the tail in CI/terminal
+            # so the first failure is visible without downloading artifacts.
+            log=logs/(name+".log")
+            if log.is_file():
+                with log.open("rb") as f:
+                    f.seek(max(0,log.stat().st_size-4096))
+                    print(f.read().decode("utf-8",errors="replace"),flush=True)
+            print("STAGE_FAILED",name,result["exit_code"],flush=True)
         if required_stage and not result["passed"]:
             raise RuntimeError("required stage failed: "+name)
         return result["passed"]

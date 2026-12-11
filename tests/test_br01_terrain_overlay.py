@@ -71,3 +71,14 @@ class TerrainCorridorSelection(unittest.TestCase):
         raw,counts=clipped_tile(mesh,mesh.origin,mask,box(3,3,4,4))
         self.assertIsNone(raw)
         self.assertEqual(counts["removed"],1)
+
+    def test_polygonal_coverage_and_real_gap_rejection(self):
+        from shapely.geometry import GeometryCollection,LineString,Polygon
+        from geo.br01_terrain_overlay import polygon_pieces,triangulation_coverage
+        a=Polygon([(0,0),(0,1),(1,0)])
+        remainder=GeometryCollection([a,LineString([(2,0),(3,0)])])
+        self.assertEqual(triangulation_coverage(list(polygon_pieces(remainder)),[a]),0.)
+        with self.assertRaises(ValueError):
+            triangulation_coverage([a],[Polygon([(0,0),(0,.5),(.5,0)])])
+        with self.assertRaises(ValueError):
+            triangulation_coverage([a],[a,a])

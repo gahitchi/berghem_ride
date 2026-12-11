@@ -121,6 +121,9 @@ def build(road,archive,radius=75,layer_name="UN_VOL"):
         raise ValueError("overlay output already exists")
     staging=Path(tempfile.mkdtemp(prefix="."+prefix+"-overlay-",dir=road))
     rows=[];rejected=[];parts=[];verts=[];tris=[];features=[];total_bytes=0;total_vertices=0;scanned=0;selected=0
+    geometry_layer={"MU_DIV":"MU_DIV_MU_DIV_SUP","MU_SOS":"MU_SOS_MSOS_SUP"}.get(layer_name,layer_name)
+    join_info=None
+    allow_underpass="detailed_zone" in manifest
     def flush():
         nonlocal verts,tris,features,total_bytes,total_vertices
         if not tris:return
@@ -144,16 +147,18 @@ def build(road,archive,radius=75,layer_name="UN_VOL"):
             if source["sha256"]!=DBGT:raise ValueError("DBGT member changed")
             ds=gdal.OpenEx(str(gpkg),gdal.OF_VECTOR|gdal.OF_READONLY,allowed_drivers=["GPKG"])
             if ds is None:raise ValueError("DBGT unavailable")
-            layer=get_layer(ds,layer_name)
-            definition=layer.GetLayerDefn()
-            names={definition.GetFieldDefn(i).GetName().upper():definition.GetFieldDefn(i).GetName() for i in range(definition.GetFieldCount())}
-            required=({"MU_DIV_EX","MU_DIV_TY","MU_DIV_LIV"} if wall else {"MSOS_TY"} if retaining else {"UN_VOL_EX","UN_VOL_QE","UN_VOL_POR"})
-            if not required<=names.keys():
-                raise ValueError("historical "+layer_name+" schema not compatible with documented fields")
-            # MU_DIV_QE is the formal reference-surface extrusion field.
-            # Do not silently substitute MU_DIV_CPQ (cover extrusion).
-            if wall and "MU_DIV_QE" not in names:
-                raise ValueError("wall reference-surface extrusion field absent")
+            # Same exact CLASSREF/CLASSID join as the qualified inspection
+            # compiler; the class tables themselves are nonspatial.
+            from geo.dbgt_inspect import attributes,read_attribute_index,resolve_attributes
+            layer=get_layer(ds,geometry_layer)
+            index={}
+            if geometry_layer!=layer_name:
+                index,join_info=read_attribute_index(ds,layer_name)
+            else:
+                definition=layer.GetLayerDefn()
+                names={definition.GetFieldDefn(i).GetName().upper() for i in range(definition.GetFieldCount())}
+                if not {"UN_VOL_EX","UN_VOL_QE","UN_VOL_POR"}<=names:
+                    raise ValueError("historical UN_VOL schema not compatible with documented fields")
             # Ask the provider for the actual buffered road shape, not its
             # rectangular envelope (which includes unrelated city blocks).
             selection_geometry=ogr.CreateGeometryFromWkb(bytes(area.wkb))
@@ -172,8 +177,11 @@ def build(road,archive,radius=75,layer_name="UN_VOL"):
                     if not area.intersects(footprint):continue
                     selected+=1
                     if selected>MAX_FEATURES:raise OverflowError("building intersecting-feature budget")
+                    raw_attrs=attributes(feature)
+                    attrs=resolve_attributes(geometry_layer,raw_attrs,index)
+                    underside=False
                     if retaining:
-                        ty=code(feature.GetField(names["MSOS_TY"]))
+                        ty=code(attrs.get("MSOS_TY"))
                         if ty not in ("04","06"):
                             raise ValueError("not a supported retaining wall type: "+ty)
                         ex="none";qe=None
@@ -187,21 +195,24 @@ def build(road,archive,radius=75,layer_name="UN_VOL"):
                                            for i,v in enumerate(raw))
                             compiled.append(decode(encode(Mesh(mesh.origin,vertices,source_mesh.triangles,2))))
                     else:
-                        ex=code(feature.GetField(names["MU_DIV_EX" if wall else "UN_VOL_EX"]))
-                        ty=code(feature.GetField(names["MU_DIV_TY" if wall else "UN_VOL_POR"]))
+                        ex=code(attrs.get("MU_DIV_EX" if wall else "UN_VOL_EX"))
+                        ty=code(attrs.get("MU_DIV_TY" if wall else "UN_VOL_POR"))
                         if wall:
-                            if ty not in ("01","02","0201","0202","06") or ex not in ("01","02") or feature.GetField(names["MU_DIV_LIV"])!=0:
+                            if ty not in ("01","02","0201","0202","06") or ex not in ("01","02") or attrs.get("MU_DIV_LIV")!=0:
                                 raise ValueError("unsupported wall type, extrusion or level: "+ty+"/"+ex)
                         if wall:
-                            qe=feature.GetField(names["MU_DIV_QE"])
+                            qe=attrs.get("MU_DIV_QE")
                             if isinstance(qe,bool) or not isinstance(qe,(int,float)) or not math.isfinite(qe):
                                 raise ValueError("missing numeric extrusion elevation")
                             qe=float(qe)
                             relative=ex=="02"
                         else:
-                            qe,relative=building_extrusion({"UN_VOL_EX":ex,"UN_VOL_POR":ty,
-                                "UN_VOL_QE":feature.GetField(names["UN_VOL_QE"])})
-                        compiled=[shell(poly,mesh.origin,qe,relative=relative) for poly in polygon_parts(g)]
+                            underside=allow_underpass and ty=="04"
+                            if underside and not ogr.GT_HasZ(g.GetGeometryType()):
+                                raise ValueError("underpass missing surveyed intrados Z")
+                            qe,relative=building_extrusion({"UN_VOL_EX":ex,"UN_VOL_POR":"01" if underside else ty,
+                                "UN_VOL_QE":attrs.get("UN_VOL_QE")})
+                        compiled=[shell(poly,mesh.origin,qe,relative=relative,include_underside=underside) for poly in polygon_parts(g)]
                     if not compiled:raise ValueError("empty volume")
                     if any(len(q.vertices)>MAX_VERTICES or len(q.triangles)>MAX_TRIANGLES for q in compiled):
                         raise ValueError("building part exceeds mesh budget")
@@ -213,14 +224,19 @@ def build(road,archive,radius=75,layer_name="UN_VOL"):
                     first=len(verts);start=len(tris)
                     verts.extend((*v[:3],first+i) for i,v in enumerate(q.vertices))
                     tris.extend((first+t[0],first+t[1],first+t[2],0,len(features)) for t in q.triangles)
-                    features.append({"feature_id":fid,"source_part":pi,"vertex_start":first,"vertex_count":len(q.vertices),
-                                     "triangle_start":start,"triangle_count":len(q.triangles),"source_type":ty,
-                                     "extrusion_type":ex,"extrusion_value":None if qe is None else float(qe)})
+                    entry={"feature_id":fid,"source_part":pi,"vertex_start":first,"vertex_count":len(q.vertices),
+                           "triangle_start":start,"triangle_count":len(q.triangles),"source_type":ty,
+                           "extrusion_type":ex,"extrusion_value":None if qe is None else float(qe),
+                           "underpass_intrados_visual_only":underside}
+                    if join_info is not None:
+                        entry.update(attribute_fid=attrs["_attribute_fid"],classref=raw_attrs["CLASSREF"],classid=attrs["CLASSID"])
+                    features.append(entry)
                 rows.append(fid)
             ds=None
         flush()
         report={"schema_version":1,"kind":kind,"source_member_sha256":DBGT,
-                "source_layer":layer_name,"source_schema_reference":WALL_SCHEMA if wall or retaining else SCHEMA_URL,
+                "source_layer":layer_name,"geometry_layer":geometry_layer,"attribute_join":join_info,
+                "source_schema_reference":WALL_SCHEMA if wall or retaining else SCHEMA_URL,
                 "historical_code_mapping_verified":False,"road_payload_sha256":sha256(payload),
                 "origin_east_north_height":list(mesh.origin),"radius_m":radius,
                 "scanned_features":scanned,"selected_features":selected,"compiled_features":rows,

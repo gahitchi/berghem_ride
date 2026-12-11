@@ -24,9 +24,12 @@ def extract_faces(q,row,index):
     v,n,t,m=(row[k] for k in ("vertex_start","vertex_count","triangle_start","triangle_count"))
     if any(type(x) is not int for x in (v,n,t,m)) or min(v,t)<0 or min(n,m)<1 or v+n>len(q.vertices) or t+m>len(q.triangles):
         raise ValueError("invalid building ranges")
-    if row.get("source_type")!="01" or row.get("extrusion_type") not in ("01","02"):
+    elevated=row.get("source_type")=="04" and row.get("underpass_intrados_visual_only") is True
+    if (row.get("source_type")!="01" and not elevated) or row.get("extrusion_type") not in ("01","02"):
         raise ValueError("unsupported building source class")
-    roof=[];walls=[]
+    if row.get("source_type")=="01" and row.get("underpass_intrados_visual_only",False) is not False:
+        raise ValueError("ground-supported shell incorrectly marked elevated")
+    roof=[];walls=[];underside=[]
     for face in q.triangles[t:t+m]:
         if any(i<v or i>=v+n for i in face[:3]) or face[3]!=0 or face[4]!=index:
             raise ValueError("building source range/key mismatch")
@@ -37,12 +40,18 @@ def extract_faces(q,row,index):
             roof.append(Polygon([(p[0],p[2]) for p in (a,b,c)]))
         elif normal[1]==0 and math.hypot(normal[0],normal[2])>0:
             walls.append(face)
+        elif normal[1]<0 and elevated:
+            underside.append(Polygon([(p[0],p[2]) for p in (a,b,c)]))
         else:
             raise ValueError("unexpected shell face orientation")
-    if not roof or not walls:raise ValueError("incomplete extrusion shell")
+    if not roof or not walls or (elevated and not underside):raise ValueError("incomplete extrusion shell")
     shape=shapely.union_all(roof)
     if not shape.is_valid or shape.is_empty or abs(math.fsum(p.area for p in roof)-shape.area)>max(1e-8,shape.area*1e-10):
         raise ValueError("invalid building footprint")
+    if elevated:
+        base=shapely.union_all(underside)
+        if not base.equals(shape) or abs(math.fsum(p.area for p in underside)-base.area)>max(1e-8,base.area*1e-10):
+            raise ValueError("underpass underside footprint mismatch")
     # Require every vertical face to lie on the actual exterior/courtyard
     # boundary. No inferred base or collision surface behind the rendered wall.
     from shapely.geometry import LineString
@@ -102,6 +111,9 @@ def build(road):
             # footprint must not silently disappear from overlap analysis.
             shape,faces=extract_faces(q,f,index)
             nv+=f["vertex_count"];nt+=f["triangle_count"]
+            if f.get("underpass_intrados_visual_only") is True:
+                rejected.append({**key,"reasons":["elevated_underpass_visual_only"]})
+                continue
             candidates.append((key,q,faces));shapes.append(shape)
             if len(candidates)>MAX_FEATURES:raise ValueError("building feature budget")
         if nv!=len(q.vertices) or nt!=len(q.triangles):raise ValueError("incomplete shell inventory")
