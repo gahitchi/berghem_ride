@@ -16,6 +16,8 @@ on:
       - 'geo/br01_route_surface.py'
       - 'geo/br01_native_motion.py'
       - 'geo/br01_native_seams.py'
+      - 'geo/br01_navigation.py'
+      - 'tests/test_br01_navigation.py'
       - 'tests/test_br01_native_seams.py'
       - 'geo/br01_native_environment.py'
       - 'geo/br01_environment.py'
@@ -109,6 +111,10 @@ jobs:
         if: always() && steps.regional.outcome == 'success' && steps.bike_build.outcome == 'success'
         run: |
           .venv-geo/bin/python -m geo.br01_native_seams output/regional-ride build-road/br_jolt_bike_runner --output receipts/regional-seams
+      - name: Plan and drive clearance-aware regional route
+        if: always() && steps.regional.outcome == 'success' && steps.bike_build.outcome == 'success'
+        run: |
+          .venv-geo/bin/python -m geo.br01_navigation output/regional-ride --executable build-road/br_jolt_bike_runner --output receipts/regional-navigation
       - name: Compile and execute combined regional environment
         if: always() && steps.regional.outcome == 'success' && steps.bike_build.outcome == 'success'
         run: |
@@ -158,6 +164,7 @@ jobs:
         run: |
           .venv-geo/bin/python -m unittest discover -s tests -p test_br01_native_motion.py -v
           .venv-geo/bin/python -m unittest discover -s tests -p test_br01_native_seams.py -v
+          .venv-geo/bin/python -m unittest discover -s tests -p test_br01_navigation.py -v
           .venv-geo/bin/python -m geo.br01_native_motion unused build-road/br_jolt_bike_runner --fixture --output receipts/fixture-motion
       - name: Native environment collision fixture
         if: always() && steps.build.outcome == 'success'
