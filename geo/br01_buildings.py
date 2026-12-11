@@ -28,7 +28,7 @@ MAX_OVERLAY_VERTICES=500000
 SCHEMA_URL="https://www.cartografia.servizirl.it/arcgis5/rest/services/BaseMap/DBGT_Tema0201_Edificato/MapServer/0"
 WALL_SCHEMA="https://www.geoportale.regione.lombardia.it/documents/10180/0/Specifiche_Contenuto_Regionali_DBGT.pdf/19458997-44c0-4d54-b07d-d26ae5d4c6d8?t=1681218372225"
 
-def shell(poly,origin,top,relative=False):
+def shell(poly,origin,top,relative=False,include_underside=False):
     # Reuse the canonical road constrained triangulator and exact source rings.
     data,source,_=compile_polygon(poly,0)
     points=[tuple(r["source_xyz"]) for r in source["source_vertex_table"]]
@@ -50,6 +50,14 @@ def shell(poly,origin,top,relative=False):
         vertex(position(i,tops[i]))
     for t in roof.triangles:
         triangles.append((*t[:3],0,0))
+    if include_underside:
+        # The source base of POR 04 is the intrados, not the ground.
+        # Preserve its original vertex heights and face down into the passage.
+        base=len(vertices)
+        for i,p in enumerate(points):
+            vertex(position(i,p[2]))
+        for t in roof.triangles:
+            triangles.append((base+t[0],base+t[2],base+t[1],0,0))
     for ri,ring in enumerate(source["ring_source_keys"]):
         # Normalize exterior CCW and hole CW in source east/north axes.
         xy=[(points[i][0]-e,points[i][1]-n) for i in ring]
