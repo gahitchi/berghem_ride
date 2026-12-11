@@ -17,6 +17,7 @@ from shapely.geometry import Polygon,box
 from geo.terrain_mesh import open_mosaic,read_open_tile,GRID,SHAPE,TILE,MOSAIC_SHA,ARCHIVE_SHA
 from geo.world_mesh import Mesh,encode,decode,sha256,publish,MAX_PAYLOAD,MAX_VERTICES,MAX_TRIANGLES
 from geo.world_collection import read_bounded,DBGT
+from geo.br01_pedestrian_overlay import read_pedestrian
 
 MAX_TILES=64
 MAX_BYTES=32*1024*1024
@@ -112,7 +113,9 @@ def build(road,mosaic,receipt,radius,clearance):
     if not road_shape.is_valid or road_shape.is_empty:raise ValueError("invalid road footprint")
     # Small explicit gap in visual mesh prevents quantized overlap and z-fighting.
     # No road edge movement, elevation edit or implicit terrain/road fusion.
-    mask=road_shape.buffer(clearance)
+    pedestrian=read_pedestrian(road,sha256(payload),mesh.origin)
+    occupied=road_shape if pedestrian is None else shapely.union_all([road_shape,pedestrian[0]])
+    mask=occupied.buffer(clearance)
     shapely.prepare(mask)
     xmin,zmin,xmax,zmax=road_shape.bounds
     # Pixel centers, integer cell ownership; all chosen tiles are preserved.
@@ -143,8 +146,8 @@ def build(road,mosaic,receipt,radius,clearance):
             decoded=decode(out)
             # Verify actual serialized terrain triangles do not enter road footprint.
             triangles=[Polygon([(decoded.vertices[i][0],decoded.vertices[i][2]) for i in t[:3]]) for t in decoded.triangles]
-            if any(road_shape.intersection(t).area>0 for t in triangles if road_shape.intersects(t)):
-                raise ValueError("quantized terrain overlaps road")
+            if any(occupied.intersection(t).area>0 for t in triangles if occupied.intersects(t)):
+                raise ValueError("quantized terrain overlaps accepted road or pedestrian surfaces")
             total_bytes+=len(out);total_vertices+=len(decoded.vertices)
             if total_bytes>MAX_BYTES or total_vertices>MAX_OVERLAY_VERTICES:
                 raise ValueError("terrain overlay aggregate budget")
@@ -161,6 +164,7 @@ def build(road,mosaic,receipt,radius,clearance):
         report={"schema_version":1,"kind":"br01_visual_terrain_overlay",
                 "source_archive_sha256":ARCHIVE_SHA,"source_mosaic_sha256":MOSAIC_SHA,
                 "road_payload_sha256":sha256(payload),"origin_east_north_height":list(mesh.origin),
+                "pedestrian_manifest_sha256":None if pedestrian is None else pedestrian[1],
                 "radius_m":radius,"road_visual_clearance_m":clearance,"parts":parts,"empty_tiles":empty,
                 "payload_bytes":total_bytes,"horizontal_hypothesis":"numeric_identity_only",
                 "crs_assigned":False,"vertical_datum_verified":False,"vertical_offset_fitted":False,

@@ -53,6 +53,7 @@ var preload_override := false
 var candidate_abs := true
 var terrain_preview := false
 var terrain_visible := false
+var pedestrian_manifest_sha := ""
 var road_spawn: Array = []
 var road_bounds := AABB()
 var road_instance: MeshInstance3D
@@ -180,6 +181,7 @@ func _ready() -> void:
         _load_overlay(folder,checksum,"buildings","br01_volumetric_building_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.67,.61,.52))
         _load_overlay(folder,checksum,"walls","br01_wall_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.53,.49,.42))
         _load_overlay(folder,checksum,"retaining","br01_retaining_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.46,.45,.40))
+        _load_overlay(folder,checksum,"pedestrian","br01_pedestrian_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.53,.51,.48))
         if terrain_preview:
             terrain_visible=_load_overlay(folder,checksum,"terrain","br01_visual_terrain_overlay","source_mosaic_sha256","77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b",Color(.30,.39,.24))
     if road_preview:
@@ -270,15 +272,29 @@ func _load_overlay(folder: String, road_sha: String, layer: String, kind: String
     if mf==null or mf.get_length()>4*1024*1024:
         push_warning(layer+" overlay manifest rejected")
         return false
-    var m=JSON.parse_string(mf.get_as_text())
+    var raw:=mf.get_buffer(mf.get_length())
     mf.close()
+    var m=JSON.parse_string(raw.get_string_from_utf8())
     if not m is Dictionary or m.get("kind","")!=kind or m.get("road_payload_sha256","")!=road_sha or m.get(source_field,"")!=source_sha or m.get("production_admitted",true)!=false or m.get("visual_only",false)!=true:
         push_warning(layer+" overlay identity rejected")
         return false
     if layer=="terrain" and (m.get("horizontal_hypothesis","")!="numeric_identity_only" or m.get("vertical_datum_verified",true)!=false or m.get("collision_enabled",true)!=false):
         push_warning("Terrain hypothesis not explicitly declared")
         return false
+    if layer=="terrain":
+        var expected: Variant=m.get("pedestrian_manifest_sha256",null)
+        if (expected==null and not pedestrian_manifest_sha.is_empty()) or (expected!=null and (pedestrian_manifest_sha.is_empty() or expected!=pedestrian_manifest_sha)):
+            push_warning("Terrain pedestrian mask identity rejected")
+            return false
+    if layer=="pedestrian" and m.get("collision_enabled",true)!=false:
+        return false
     var rows=m.get("parts",[])
+    if layer=="pedestrian" and rows is Array and rows.is_empty() and m.get("payload_bytes",-1)==0:
+        var empty_hash:=HashingContext.new()
+        empty_hash.start(HashingContext.HASH_SHA256)
+        empty_hash.update(raw)
+        pedestrian_manifest_sha=empty_hash.finish().hex_encode()
+        return true
     if not rows is Array or rows.size()>64 or rows.is_empty():
         push_warning(layer+" overlay budget rejected or empty")
         return false
@@ -317,6 +333,11 @@ func _load_overlay(folder: String, road_sha: String, layer: String, kind: String
         instance.material_override=SurfaceAppearance.surface(tint,grain,macro,.09)
         staged.add_child(instance)
     add_child(staged)
+    if layer=="pedestrian":
+        var hash:=HashingContext.new()
+        hash.start(HashingContext.HASH_SHA256)
+        hash.update(raw)
+        pedestrian_manifest_sha=hash.finish().hex_encode()
     return true
 
 func _material(color: Color) -> StandardMaterial3D:

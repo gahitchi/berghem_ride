@@ -73,6 +73,7 @@ def prepare(a):
         road=target/"ride"
         stage("road",["geo.br01_ride_bundle",target/"preview","--named",named,"--junction",junction,"--output",road])
         if not a.road_only:
+            stage("pedestrian",["geo.br01_pedestrian_overlay",road,"--dbgt-archive",archive],False)
             for name,layer in [("buildings","UN_VOL"),("walls","MU_DIV"),("retaining","MU_SOS")]:
                 stage(name,["geo.br01_buildings",road,"--dbgt-archive",archive,"--layer",layer],False)
         if a.terrain:
