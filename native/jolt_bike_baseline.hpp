@@ -8,6 +8,7 @@
 #include <Jolt/Physics/PhysicsSystem.h>
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
 #include <Jolt/Physics/Body/Body.h>
+#include <Jolt/Physics/Body/BodyLock.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/Physics/Collision/RayCast.h>
 #include <Jolt/Physics/Collision/CastResult.h>
@@ -25,6 +26,7 @@
 #include "zontes_electrical_candidate.hpp"
 #include "zontes_chassis_candidate.hpp"
 #include "zontes_road_load_candidate.hpp"
+#include "zontes_foot_support.hpp"
 #include <algorithm>
 #include <cmath>
 #include <array>
@@ -62,10 +64,10 @@ struct Control {
     double steer{},throttle{},front{},rear{},clutch{};
     unsigned gear{};
     bool powered{true},kill_enabled{true},starter{},stand_down{};
-    unsigned lamps{};
+    unsigned lamps{},feet{};
     void validate() const{
         const auto unit=[](double x){return std::isfinite(x)&&x>=0&&x<=1;};
-        if(!std::isfinite(steer)||std::abs(steer)>1||!unit(throttle)||!unit(front)||!unit(rear)||!unit(clutch)||gear>6||(lamps&~br::zontes_candidate::lamp_mask))
+        if(!std::isfinite(steer)||std::abs(steer)>1||!unit(throttle)||!unit(front)||!unit(rear)||!unit(clutch)||gear>6||(lamps&~br::zontes_candidate::lamp_mask)||feet>3)
             throw std::invalid_argument("invalid baseline controls");
     }
 };
@@ -114,6 +116,7 @@ class Baseline {
     br::zontes_candidate::ThermalState thermal;
     br::zontes_candidate::IgnitionState ignition;
     br::zontes_candidate::ElectricalState electrical;
+    std::array<br::zontes_candidate::RoadFootState,2> feet_support{};
     br::zontes_candidate::ChassisSetup chassis_setup{};
     br::zontes_candidate::AbsController abs_controller;
     bool abs_enabled{};
@@ -121,6 +124,48 @@ class Baseline {
     std::array<double,2> rolling_torque_nm{};
     std::array<br::zontes_candidate::GripBudget,2> grip_limits{};
     MotorcycleController* controller(){return static_cast<MotorcycleController*>(constraint->GetController());}
+    void update_feet(const Control& in){
+        auto& bi=system.GetBodyInterface();
+        const auto q=bi.GetRotation(bike);
+        const auto pos=bi.GetPosition(bike);
+        const auto v=bi.GetLinearVelocity(bike);
+        const double speed=std::hypot(v.GetX(),v.GetZ());
+        const bool upright=(q*Vec3::sAxisY()).GetY()>.65f;
+        for(unsigned i=0;i<feet_support.size();++i){
+            auto& f=feet_support[i];
+            const bool requested=(in.feet&(1u<<i))!=0 || (lean_assist&&speed<br::foot_deploy_speed_m_s);
+            const auto gate=br::advance_foot(f.gate.deployment,requested,speed,upright,dt);
+            f={};f.gate=gate;
+            const double side=i==0?1.:-1.;
+            const double a=gate.deployment;
+            f.sole_local={side*(.15+.18*a),-.35-.48*a,-.095};
+            if(a<=0.||!upright||speed>=br::foot_retract_speed_m_s)continue;
+            const RVec3 sole=pos+q*Vec3(static_cast<float>(f.sole_local[0]),
+                static_cast<float>(f.sole_local[1]),static_cast<float>(f.sole_local[2]));
+            const RRayCast ray(sole+RVec3(0,.25,0),Vec3(0,-.35f,0));
+            RayCastResult hit;
+            if(!system.GetNarrowPhaseQuery().CastRay(ray,hit)||hit.mBodyID!=ground)continue;
+            const RVec3 point=ray.GetPointOnRay(hit.mFraction);
+            Vec3 normal;
+            {
+                BodyLockRead lock(system.GetBodyLockInterface(),ground);
+                if(!lock.Succeeded())continue;
+                normal=lock.GetBody().GetWorldSpaceSurfaceNormal(hit.mSubShapeID2,point);
+            }
+            if(normal.GetY()<.65f)continue;
+            f.surface_hit=true;
+            f.compression_m=std::max(0.,static_cast<double>(Vec3(point-sole).Dot(normal)));
+            const Vec3 velocity=bi.GetPointVelocity(bike,point);
+            const float vn=velocity.Dot(normal);
+            const Vec3 tangent=velocity-vn*normal;
+            const double ts=tangent.Length();
+            const auto load=br::zontes_candidate::foot_contact(f.compression_m,vn,ts,a);
+            f.normal_n=load.normal_n;f.tangent_n=load.tangent_n;
+            Vec3 force=normal*static_cast<float>(load.normal_n);
+            if(ts>1.e-6)force-=tangent*static_cast<float>(load.tangent_n/ts);
+            if(load.normal_n>0.)bi.AddForce(bike,force,point);
+        }
+    }
     void clear(){
         if(listening)system.RemoveStepListener(constraint.GetPtr());
         if(attached)system.RemoveConstraint(constraint.GetPtr());
@@ -342,6 +387,7 @@ public:
             }
         }
         if(candidate_powertrain){
+            update_feet(in);
             grip_limits={};
             const auto v=system.GetBodyInterface().GetLinearVelocity(bike);
             const float airspeed=v.Length();
@@ -379,6 +425,7 @@ public:
     const br::zontes_candidate::ThermalState& thermal_state() const{return thermal;}
     const br::zontes_candidate::IgnitionState& ignition_state() const{return ignition;}
     const br::zontes_candidate::ElectricalState& electrical_state() const{return electrical;}
+    const auto& foot_support_state() const{return feet_support;}
     const br::zontes_candidate::ChassisSetup& suspension_setup() const{return chassis_setup;}
     const br::zontes_candidate::AbsController& abs_state() const{return abs_controller;}
     bool candidate_abs_enabled() const{return abs_enabled;}

@@ -22,6 +22,8 @@ var accepted_braking := false
 var electrical_lamps := 0
 var kill_enabled := true
 var stand_down := false
+var fallen := false
+var fallen_ticks := 0
 var ride_camera: RefCounted
 var ride_hud: Control
 var last_position := Vector3.ZERO
@@ -326,6 +328,8 @@ func _reset() -> bool:
     electrical_lamps=0
     kill_enabled=true
     stand_down=false
+    fallen=false
+    fallen_ticks=0
     electrics.restart_preview()
     if bike_visual!=null:
         bike_visual.reset_instruments()
@@ -403,7 +407,12 @@ func _physics_process(_delta: float) -> void:
     var before:=Time.get_ticks_usec()
     var accepted: bool
     if powertrain_candidate:
-        accepted=world.step_ticks(expected,ticks,steer,throttle,front,rear,gear,next_clutch,not electrics.ack,kill_enabled,Input.is_physical_key_pressed(KEY_Y),stand_down,electrical_lamps)
+        var feet:=0
+        if Input.is_physical_key_pressed(KEY_F):
+            feet|=1
+        if Input.is_physical_key_pressed(KEY_G):
+            feet|=2
+        accepted=world.step_ticks(expected,ticks,steer,throttle,front,rear,gear,next_clutch,not electrics.ack,kill_enabled,Input.is_physical_key_pressed(KEY_Y),stand_down,electrical_lamps,feet)
     else:
         accepted=world.step_ticks(expected,ticks,steer,throttle,front,rear,gear,next_clutch)
     if not accepted:
@@ -423,6 +432,16 @@ func _physics_process(_delta: float) -> void:
     last_position=p
     if powertrain_candidate and float(state.get("thermal_candidate",{}).get("fuel_l",1.0))<=0.0:
         notice="Fuel exhausted; combustion disabled. Reset to refuel."
+    if powertrain_candidate:
+        var orientation: Quaternion=state["chassis"]["rotation"]
+        if (orientation*Vector3.UP).y<.45:
+            fallen_ticks+=ticks
+        else:
+            fallen_ticks=0
+        if fallen_ticks>=120:
+            fallen=true
+            running=false
+            notice="Motorcycle fallen. R resets the session."
     if road_preview:
         if p.x<road_bounds.position.x-2 or p.x>road_bounds.end.x+2 or p.z<road_bounds.position.z-2 or p.z>road_bounds.end.z+2 or p.y<road_bounds.position.y-2:
             running=false
@@ -484,7 +503,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
         return
     match event.physical_keycode:
         KEY_P:
-            running=not running
+            if not fallen:
+                running=not running
         KEY_TAB:
             if presentation_ready:
                 ride_camera.cycle()

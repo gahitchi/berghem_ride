@@ -306,7 +306,18 @@ func update_pose(state: Dictionary) -> void:
         hands[i].quaternion=steering.quaternion
         var hip:=Vector3(s*.125,.265,-.25)
         var foot:=Vector3(s*.15,-.28,-.15)
-        var knee:=_bend(hip,foot,Vector3(s*.6,0,1),.42,.42)
+        var support: Array=state.get("foot_support_candidate",[])
+        var leg_length:=.42
+        if support.size()==2:
+            # Native support is left (+X) first; this rig loops right first.
+            var f: Dictionary=support[1-i]
+            var deployment:=float(f.get("deployment",0.0))
+            var sole: Vector3=f.get("sole_local",Vector3.ZERO)
+            if deployment>0.0:
+                foot=foot.lerp(sole+Vector3(0,.07,-.055),deployment)
+                # Provisional visual reach for the reduced support model.
+                leg_length=maxf(.42,hip.distance_to(foot)*.51)
+        var knee:=_bend(hip,foot,Vector3(s*.6,0,1),leg_length,leg_length)
         _place_link(thighs[i],hip,knee)
         _place_link(shins[i],knee,foot)
         boots[i].position=foot+Vector3(0,-.025,.055)

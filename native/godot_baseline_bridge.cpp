@@ -16,7 +16,7 @@ namespace br {
 void BRJoltBike::_bind_methods(){
     ClassDB::bind_method(D_METHOD("load_ground","data","sha","speed","assist"),&BRJoltBike::load_ground);
     ClassDB::bind_method(D_METHOD("load_road_preview","data","sha","speed","assist","rear_x","rear_z","forward_x","forward_z","powertrain_candidate","rear_preload_m","use_abs"),&BRJoltBike::load_road_preview,DEFVAL(false),DEFVAL(.010),DEFVAL(true));
-    ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","throttle","front","rear","gear","clutch","powered","kill_enabled","starter","stand_down","lamps"),&BRJoltBike::step_ticks,DEFVAL(true),DEFVAL(true),DEFVAL(false),DEFVAL(false),DEFVAL(0));
+    ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","throttle","front","rear","gear","clutch","powered","kill_enabled","starter","stand_down","lamps","feet"),&BRJoltBike::step_ticks,DEFVAL(true),DEFVAL(true),DEFVAL(false),DEFVAL(false),DEFVAL(0),DEFVAL(0));
     ClassDB::bind_method(D_METHOD("snapshot"),&BRJoltBike::snapshot);
     ClassDB::bind_method(D_METHOD("render_ground"),&BRJoltBike::render_ground);
     ClassDB::bind_method(D_METHOD("render_road_overlay","data","sha"),&BRJoltBike::render_road_overlay);
@@ -40,10 +40,10 @@ bool BRJoltBike::load_road_preview(const PackedByteArray& data,const String& sha
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Road preview load rejected: ")+String(e.what()));return false;}
 }
-bool BRJoltBike::step_ticks(int64_t expected_tick,int count,double steer,double throttle,double front,double rear,int gear,double clutch,bool powered,bool kill_enabled,bool starter,bool stand_down,int lamps){
-    if(!world_||faulted_||expected_tick<0||count<1||count>240||gear<0||gear>6||lamps<0||lamps>7||
+bool BRJoltBike::step_ticks(int64_t expected_tick,int count,double steer,double throttle,double front,double rear,int gear,double clutch,bool powered,bool kill_enabled,bool starter,bool stand_down,int lamps,int feet){
+    if(!world_||faulted_||expected_tick<0||count<1||count>240||gear<0||gear>6||lamps<0||lamps>7||feet<0||feet>3||
        expected_tick>std::numeric_limits<int64_t>::max()-count)return false;
-    const br_baseline::Control input{steer,throttle,front,rear,clutch,static_cast<unsigned>(gear),powered,kill_enabled,starter,stand_down,static_cast<unsigned>(lamps)};
+    const br_baseline::Control input{steer,throttle,front,rear,clutch,static_cast<unsigned>(gear),powered,kill_enabled,starter,stand_down,static_cast<unsigned>(lamps),static_cast<unsigned>(feet)};
     try{input.validate();}catch(const std::invalid_argument&){return false;}
     if(world_->current_tick()!=static_cast<std::uint64_t>(expected_tick))return false;
     try{
@@ -102,6 +102,19 @@ Dictionary BRJoltBike::snapshot() const{
             }
             chassis_candidate["axles"]=axles;
             d["chassis_candidate"]=chassis_candidate;
+            Array feet;
+            for(const auto& f:world_->foot_support_state()){
+                Dictionary row;
+                row["deployment"]=f.gate.deployment;
+                row["requested"]=f.gate.requested;
+                row["surface_hit"]=f.surface_hit;
+                row["compression_m"]=f.compression_m;
+                row["normal_n"]=f.normal_n;
+                row["tangent_n"]=f.tangent_n;
+                row["sole_local"]=Vector3(f.sole_local[0],f.sole_local[1],f.sole_local[2]);
+                feet.append(row);
+            }
+            d["foot_support_candidate"]=feet;
             const auto& i=world_->ignition_state();
             Dictionary electrical;
             electrical["engine_running"]=i.firing;electrical["powered"]=i.powered;
