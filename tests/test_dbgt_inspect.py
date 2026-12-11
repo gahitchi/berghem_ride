@@ -55,3 +55,18 @@ class RegionalInspectionLayerTests(unittest.TestCase):
                       {"UN_VOL_EX":"02","UN_VOL_POR":"01","UN_VOL_QE":float("nan")}):
             with self.assertRaises(ValueError):
                 building_extrusion(attrs)
+
+    def test_registered_colle_aperto_zone(self):
+        from geo.dbgt_inspect import load_zone
+        zone,checksum=load_zone("colle-aperto-01")
+        self.assertEqual(len(checksum),64)
+        self.assertEqual(zone["bounds"],[551120,5061520,551340,5061740])
+        self.assertFalse(zone["production_admitted"])
+        self.assertFalse(any(zone["acceptance"]["gates"].values()))
+        e0,n0,e1,n1=zone["bounds"]
+        for landmark in zone["landmarks"]:
+            if "locator_projected_east_north" in landmark:
+                e,n=landmark["locator_projected_east_north"]
+                self.assertTrue(e0<=e<=e1 and n0<=n<=n1)
+        with self.assertRaises(ValueError):
+            load_zone("../unknown")
