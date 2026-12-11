@@ -281,6 +281,18 @@ def execute(exe,road,mesh,spawn,route,path,out):
     validate_trace(rows,LONG_TICKS,True)
     result=analyze_tracking(rows,mesh,spawn,route["points_xz_m"])
     gates=result["experimental_gates"]
+    onset=result["brake_onset_tick"]
+    paced=rows[841:onset+1]
+    if not paced or any(type(r.get("route_target_speed_m_s")) not in (int,float)
+                        or not math.isfinite(r["route_target_speed_m_s"])
+                        or not 1.5<=r["route_target_speed_m_s"]<=2.4 for r in paced):
+        raise ValueError("missing or invalid route pace telemetry")
+    speeds=[math.hypot(r["linear_velocity"][0],r["linear_velocity"][2]) for r in rows[601:]]
+    result["peak_speed_m_s"]=max(speeds)
+    result["pace_control_ticks"]=len(paced)
+    result["pace_target_range_m_s"]=[min(r["route_target_speed_m_s"] for r in paced),
+                                      max(r["route_target_speed_m_s"] for r in paced)]
+    gates["regulated_speed_at_most_three_m_s"]=result["peak_speed_m_s"]<=3.
     gates["route_progress_at_least_ten_metres"]=result["max_route_chainage_m"]>=10.
     if len(route["source_part_indices"])>1:
         gates["native_source_crossing_observed"]=any(result["native_source_part_transitions"])
