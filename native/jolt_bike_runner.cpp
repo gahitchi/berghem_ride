@@ -9,7 +9,7 @@ namespace {
 using br_baseline::Baseline;
 using br_baseline::Control;
 void vec(br::Vec3 v){std::cout<<'['<<v.x<<','<<v.y<<','<<v.z<<']';}
-void emit(const br_baseline::Snapshot& s,bool road=false){
+void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=nullptr){
     std::cout<<"{\"scope\":\""<<(road?"jolt_road_candidate":"jolt_vehicle_comparison")<<"\",\"gameplay_verified\":false,\"zontes_admitted\":false"
         <<",\"tick\":"<<s.tick<<",\"station\":"<<(road?0:1)<<",\"mass_kg\":"<<(road?br_baseline::zontes_running_mass+br_baseline::zontes_rider_mass:br_baseline::mass)
         <<",\"lean_assist\":"<<(s.assist?"true":"false")<<",\"pitch_roll_limit\":false"
@@ -22,7 +22,16 @@ void emit(const br_baseline::Snapshot& s,bool road=false){
         <<",\"gear\":"<<s.gear<<",\"clutch\":"<<s.clutch
         <<",\"controls\":{\"steer\":"<<s.command.steer<<",\"throttle\":"<<s.command.throttle
         <<",\"front_brake\":"<<s.command.front<<",\"rear_brake\":"<<s.command.rear
-        <<",\"gear\":"<<s.command.gear<<",\"clutch\":"<<s.command.clutch<<"},\"wheels\":[";
+        <<",\"gear\":"<<s.command.gear<<",\"clutch\":"<<s.command.clutch<<"}";
+    if(road&&world){
+        const auto& ignition=world->ignition_state();
+        const auto& electrical=world->electrical_state();
+        std::cout<<",\"ignition\":{\"firing\":"<<(ignition.firing?"true":"false")
+            <<",\"starter_active\":"<<(ignition.starter_active?"true":"false")
+            <<",\"starter_interlocked\":"<<(ignition.starter_interlocked?"true":"false")
+            <<",\"battery_v\":"<<electrical.bus_v<<"}";
+    }
+    std::cout<<",\"wheels\":[";
     for(unsigned i=0;i<2;++i){
         const auto& w=s.wheels[i];if(i)std::cout<<',';
         std::cout<<"{\"contact\":"<<(w.contact?"true":"false")<<",\"evaluated\":"<<(w.evaluated?"true":"false")
@@ -42,12 +51,13 @@ double number(const char* x){
 }
 int main(int argc,char** argv){
     try{
-        bool assist=false,road=false,every_tick=false;
+        bool assist=false,road=false,every_tick=false,powered_cycle=false;
         br_baseline::RoadSpawn spawn{};
         while(argc>1){
             const std::string flag=argv[argc-1];
             if(flag=="--lean-assist"&&!assist){assist=true;--argc;}
             else if(flag=="--every-tick"&&!every_tick){every_tick=true;--argc;}
+            else if(flag=="--powered-cycle"&&!powered_cycle){powered_cycle=true;--argc;}
             else if(flag.starts_with("--road-spawn=")&&!road){
                 std::istringstream input(flag.substr(13));
                 std::string token;
@@ -60,9 +70,11 @@ int main(int argc,char** argv){
                 road=true;--argc;
             }else break;
         }
-        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick]");
+        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--powered-cycle]");
         const double count=number(argv[2]),speed=number(argv[3]);
         if(count<0||count>2400||std::floor(count)!=count)throw std::invalid_argument("tick count outside budget");
+        if(powered_cycle&&(!road||argc!=4||count!=1440||speed!=0.||!assist))
+            throw std::invalid_argument("powered cycle requires road spawn, 1440 ticks, zero speed and lean assist");
         Control input;
         if(argc==10){
             const auto gear=number(argv[8]);
@@ -82,9 +94,21 @@ int main(int argc,char** argv){
         br::ensure_jolt_runtime();
         Baseline world(br::decode_diagnostic_mesh(bytes),speed,assist,road?&spawn:nullptr,road);
         std::cout.imbue(std::locale::classic());std::cout<<std::setprecision(17);
-        emit(world.snapshot(),road);
+        emit(world.snapshot(),road,&world);
         for(unsigned i=0;i<static_cast<unsigned>(count);++i){
-            auto c=input;if(i==0)c.clutch=0;
+            auto c=input;
+            if(powered_cycle){
+                // Fixed control sequence; never inject velocity or force.
+                // 0-2 s start in neutral, 2-2.5 s select first with
+                // clutch disengaged, 2.5-3.5 s ramp clutch, 3.5-5 s
+                // drive, 5-6 s disengage and brake.
+                if(i<480){c.starter=true;c.front=.35;c.rear=.35;c.feet=3;}
+                else if(i<600){c.gear=1;c.front=.35;c.rear=.35;c.feet=3;}
+                else if(i<840){c.gear=1;c.throttle=.35;c.clutch=static_cast<double>(i-600)/240.;}
+                else if(i<1200){c.gear=1;c.throttle=.35;c.clutch=1.;}
+                else{c.gear=1;c.front=.5;c.rear=.35;}
+            }
+            if(i==0)c.clutch=0;
             world.step(c);
             if(every_tick||(i+1)%24==0||i+1==static_cast<unsigned>(count))emit(world.snapshot());
         }
