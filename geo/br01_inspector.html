@@ -17,6 +17,11 @@ const visible={};let center=[0,0],zoom=1,w=0,h=0,ratio=1,drag=null;
 const ext=[Infinity,Infinity,-Infinity,-Infinity];
 function bound(x,z){ext[0]=Math.min(ext[0],x);ext[1]=Math.min(ext[1],z);ext[2]=Math.max(ext[2],x);ext[3]=Math.max(ext[3],z)}
 const paths={},outlinePaths={};
+const surveyPath=new Path2D();
+const surveyLines=D.survey_lines||[],surveyPoints=D.survey_points||[];
+colors.survey="#e6c576";
+for(const line of surveyLines){if(line.length<2)continue;for(const p of line)bound(...p);surveyPath.moveTo(...line[0]);for(const p of line.slice(1))surveyPath.lineTo(...p);}
+for(const p of surveyPoints)bound(p.p[0],p.p[2]);
 let terrainImage=null;
 const tg=D.terrain_grid;
 if(tg){
@@ -44,6 +49,7 @@ function toggle(key){visible[key]=true;const label=document.createElement("label
 for(const key of order)if(paths[key]||outlinePaths[key]||(key==="terrain"&&terrainImage))toggle(key);
 if(D.route.length)toggle("route");
 if(D.points.length)toggle("roadside");
+if(surveyLines.length||surveyPoints.length)toggle("survey");
 function fit(){center=[(ext[0]+ext[2])/2,(ext[1]+ext[3])/2];zoom=Math.max(.001,Math.min((w-40)/Math.max(ext[2]-ext[0],1),(h-40)/Math.max(ext[3]-ext[1],1)));draw()}
 function draw(){
  if(!w||!h)return;
@@ -53,6 +59,7 @@ function draw(){
  for(const key of order)if(visible[key]&&paths[key]){ctx.fillStyle=colors[key];ctx.fill(paths[key]);}
  for(const key of order)if(visible[key]&&outlinePaths[key]){ctx.strokeStyle=colors[key];ctx.lineWidth=1.3/zoom;ctx.stroke(outlinePaths[key]);}
  if(visible.route&&D.route.length){ctx.beginPath();ctx.moveTo(...D.route[0]);for(const p of D.route.slice(1))ctx.lineTo(...p);ctx.strokeStyle=colors.route;ctx.lineWidth=2/zoom;ctx.stroke()}
+ if(visible.survey){ctx.strokeStyle=colors.survey;ctx.lineWidth=1.5/zoom;ctx.stroke(surveyPath);for(const row of surveyPoints){ctx.fillStyle=colors.survey;ctx.fillRect(row.p[0]-2/zoom,row.p[2]-2/zoom,4/zoom,4/zoom)}}
  if(visible.roadside){for(const row of D.points){ctx.fillStyle=row.kind==="tree"?colors.roadside:"#ebbd69";ctx.beginPath();ctx.arc(row.p[0],row.p[2],3/zoom,0,Math.PI*2);ctx.fill()}}
  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle="#e9eef0";ctx.font="13px system-ui";ctx.fillText("N ↑",18,22);
  const meters=10**Math.floor(Math.log10(100/zoom));const px=meters*zoom;

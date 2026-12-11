@@ -149,7 +149,7 @@ def compile_feature(layer,attrs,g,origin):
         out.append(q)
     return out
 
-def build(archive,output,bounds,dtm_archive=None):
+def build(archive,output,bounds,dtm_archive=None,spatial_package=False):
     deps=dependency_check()
     if len(bounds)!=4 or not all(math.isfinite(v) for v in bounds):
         raise ValueError("invalid bounds")
@@ -268,6 +268,9 @@ def build(archive,output,bounds,dtm_archive=None):
                     if len(points)>MAX_POINTS:raise ValueError("point budget; reduce bounds")
                 stats[layer]["accepted_points"]=len(points)-point_start
                 l.SetSpatialFilter(None)
+            from geo.dbgt_linear import collect as collect_linear
+            print("INSPECT dividing lines and poles",flush=True)
+            linear=collect_linear(ds,bounds,origin)
             ds=None
         if not any(groups.values()) and not any(outlines.values()) and not points:
             raise ValueError("no usable source geometry")
@@ -282,7 +285,16 @@ def build(archive,output,bounds,dtm_archive=None):
             groups["terrain"]=terrain
             omissions["terrain"]="unverified registration; independent layer, no road fusion"
         omissions["route"]="municipal source unavailable; no route inferred"
-        write_html(stage/"map.html",groups,points,[],omissions,footprints=outlines,regional_only=True,terrain_grid=terrain_grid)
+        linear_data=(json.dumps(linear,sort_keys=True,separators=(",",":"),allow_nan=False)+"\n").encode()
+        if len(linear_data)>16*1024*1024:raise ValueError("linear evidence file budget")
+        (stage/"linear-evidence.json").write_bytes(linear_data)
+        spatial=None
+        if spatial_package:
+            from geo.regional_spatial import pack
+            spatial=pack(stage/"stream",groups,origin,source["archive_sha256"],terrain_report)
+        write_html(stage/"map.html",groups,points,[],omissions,footprints=outlines,regional_only=True,terrain_grid=terrain_grid,
+                   survey_lines=[[[p[0],p[2]] for p in part["local_xyz"]] for row in linear["lines"] for part in row["parts"]],
+                   survey_points=[{"p":p["p"],"kind":p["kind"],"id":p["id"]} for p in linear["points"]])
         if any(groups.values()):
             write_glb(stage/"map.glb",groups)
         receipt={"scope":"regional_dbgt_visual_inspection_only","source_member_sha256":DBGT,
@@ -290,7 +302,9 @@ def build(archive,output,bounds,dtm_archive=None):
                  "selection_bounds":list(bounds),"origin_east_north_height":list(origin),
                  "source_features":stats,"compiled_parts":records,"rejected_3d_or_source":rejected,
                  "vertices":vertices,"triangles":triangles,"outline_vertices":outline_vertices,
-                 "terrain":terrain_report,
+                 "terrain":terrain_report,"spatial_package":spatial,
+                 "linear_evidence":{"lines":len(linear["lines"]),"pole_points":len(linear["points"]),
+                    "rejected":len(linear["rejected"]),"missing_layers":linear["missing_layers"],"sha256":sha256(linear_data)},
                  "roadside_points":len(points),"omissions":omissions,
                  "overlap_resolution_performed":False,"terrain_road_fusion":False,"municipal_route_used":False,
                  "production_admitted":False,"gameplay_verified":False,"source_rights_reviewed":False,
@@ -311,11 +325,12 @@ def main():
     p.add_argument("--bounds",type=float,nargs=4,default=DEFAULT_BOUNDS,metavar=("E_MIN","N_MIN","E_MAX","N_MAX"))
     p.add_argument("--dtm-archive",type=Path,help="optional exact pinned original ASC archive")
     p.add_argument("--assume-numeric-alignment",action="store_true",help="opt in to unverified DTM/DBGT registration")
+    p.add_argument("--spatial-package",action="store_true",help="also compile bounded visual streaming batches")
     a=p.parse_args()
     if bool(a.dtm_archive)!=a.assume_numeric_alignment:
         p.error("--dtm-archive and --assume-numeric-alignment must be supplied together")
-    r=build(a.dbgt_archive,a.output,a.bounds,a.dtm_archive)
-    summary={k:r[k] for k in ("scope","source_features","vertices","triangles","outline_vertices","roadside_points","omissions","artifacts")}
+    r=build(a.dbgt_archive,a.output,a.bounds,a.dtm_archive,a.spatial_package)
+    summary={k:r[k] for k in ("scope","source_features","vertices","triangles","outline_vertices","roadside_points","omissions","artifacts","linear_evidence","spatial_package")}
     if r["terrain"] is not None:
         summary["terrain"]={k:v for k,v in r["terrain"].items() if k not in ("tiles","source_members")}
     print(json.dumps(summary,indent=2,sort_keys=True))
