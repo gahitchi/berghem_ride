@@ -25,5 +25,15 @@ int main(){
     bool rejected=false;
     try{br::RouteFollower bad({{0,0},{0,0}});}catch(const std::invalid_argument&){rejected=true;}
     require(rejected);
+    br::RouteCommand cruise{0.,0.,0.,30.,false};
+    const auto slow=br::route_pace(cruise,1.);
+    require(slow.target_m_s==2.4&&slow.throttle==.35&&slow.front==0.&&slow.clutch==1.);
+    const auto overspeed=br::route_pace(cruise,6.);
+    require(overspeed.throttle==0.&&overspeed.front==.35&&overspeed.rear>0.&&overspeed.clutch==0.);
+    auto turn=cruise;turn.steer=.35;
+    require(br::route_pace(turn,2.).target_m_s<slow.target_m_s);
+    auto end=cruise;end.remaining_m=1.5;
+    require(br::route_pace(end,2.).target_m_s<slow.target_m_s);
+    require(br::route_pace(turn,2.).front>0.);
     std::cout<<"route follower control contract passed\n";
 }
