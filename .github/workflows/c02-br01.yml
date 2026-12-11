@@ -15,6 +15,7 @@ on:
       - 'geo/br01_route_guide.py'
       - 'geo/br01_route_surface.py'
       - 'geo/br01_native_motion.py'
+      - 'tests/test_br01_native_motion.py'
       - 'native/jolt_bike_runner.cpp'
       - 'native/jolt_bike_baseline.hpp'
       - 'CMakeLists.txt'
@@ -51,7 +52,7 @@ jobs:
         if: always() && steps.deps.outcome == 'success'
         run: |
           .venv-geo/bin/python -m unittest discover -s tests -p test_dbgt_probe.py -v
-          .venv-geo/bin/python -m geo.dbgt_probe --output cache/dbgt-probe --pinned
+          .venv-geo/bin/python -m geo.dbgt_probe --output cache/dbgt-probe --pinned --known-package
       - name: Bounded Mura road preview
         id: preview
         if: always() && steps.municipal.outcome == 'success' && steps.source.outcome == 'success'
@@ -81,12 +82,20 @@ jobs:
           set -o pipefail
           .venv-geo/bin/python -m geo.regional_ride --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip --output output/regional-ride 2>&1 | tee receipts/regional-ride.log
           .venv-geo/bin/python -m geo.br01_route_surface output/regional-ride --output receipts/regional-spawn-surface.json
-      - name: Native regional motorcycle motion diagnostic
-        if: always() && steps.regional.outcome == 'success'
+      - name: Build native motorcycle independently of geographical sources
+        id: bike_build
+        if: always() && steps.deps.outcome == 'success'
         run: |
-          set -o pipefail
           cmake -S . -B build-road -G Ninja -DCMAKE_BUILD_TYPE=Release -DBR_JOLT=ON -DBR_GODOT=OFF
           cmake --build build-road --target br_jolt_bike_runner --parallel 2
+      - name: Synthetic native motion qualification
+        if: always() && steps.bike_build.outcome == 'success'
+        run: |
+          .venv-geo/bin/python -m unittest discover -s tests -p test_br01_native_motion.py -v
+          .venv-geo/bin/python -m geo.br01_native_motion unused build-road/br_jolt_bike_runner --fixture --output receipts/fixture-motion
+      - name: Native regional motorcycle motion diagnostic
+        if: always() && steps.regional.outcome == 'success' && steps.bike_build.outcome == 'success'
+        run: |
           .venv-geo/bin/python -m geo.br01_native_motion output/regional-ride build-road/br_jolt_bike_runner --output receipts/regional-motion
       - name: Inspect exact real route support and elevation
         if: always() && steps.preview.outcome == 'success'
