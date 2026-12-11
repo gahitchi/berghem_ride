@@ -3,7 +3,8 @@
 """Exercise the same native road candidate as the Godot game, without GPU.
 
 Report actual physics observations separately from qualification thresholds.
-No steering controller, teleportation, source repairs, or claim of gameplay.
+Optional bounded route following sends ordinary controls only; no teleportation,
+source repairs, or claim of gameplay.
 """
 import argparse
 import hashlib
@@ -13,7 +14,8 @@ from pathlib import Path
 import subprocess
 import sys
 
-from shapely.geometry import Point
+from shapely.geometry import Point, LineString
+from shapely import union_all
 from geo.br01_pedestrian_overlay import road_identity
 from geo.br01_route_surface import Surface
 from geo.world_mesh import Mesh, encode, decode, sha256, publish
@@ -156,6 +158,49 @@ def analyze_powered(rows,mesh,spawn):
     return r
 
 
+def tracking_path(mesh,spawn,fixture):
+    x,z,dx,dz=spawn
+    points=[(x,z),(x+8*dx,z+8*dz)]
+    if fixture:
+        # Broad engineering surface, gentle turn to the left.
+        points=[(0.,0.),(4.,0.),(8.,-.6),(12.,-1.6),(18.,-3.)]
+    line=LineString(points)
+    strip=line.buffer(.35,cap_style="flat")
+    surface=union_all(Surface(mesh).polygons)
+    if not surface.covers(strip):
+        raise ValueError("tracking path lacks centered planar strip support")
+    return points
+
+
+def analyze_tracking(rows,mesh,spawn,points):
+    report=analyze_powered(rows,mesh,spawn)
+    line=LineString(points)
+    active=rows[601:]
+    offsets=[];chainages=[];stops=[]
+    for row in active:
+        t=row.get("route")
+        if (not isinstance(t,dict) or not all(number(t.get(k)) for k in ("steer","along_m","offset_m","remaining_m"))
+                or type(t.get("stop")) is not bool or abs(t["steer"])>.350001
+                or not 0<=t["along_m"]<=line.length+1e-5 or t["offset_m"]<0
+                or abs(t["along_m"]+t["remaining_m"]-line.length)>1e-5):
+            raise ValueError("invalid native route telemetry")
+        x,_,z=row["position"]
+        p=Point(x,z)
+        offsets.append(line.distance(p))
+        chainages.append(line.project(p))
+        if t["stop"]:stops.append(row["tick"])
+    if stops and stops!=list(range(stops[0],rows[-1]["tick"]+1)):
+        raise ValueError("route stop not latched")
+    gates=report["experimental_gates"]
+    gates.pop("lateral_deviation_at_most_half_metre",None)
+    gates["route_offset_at_most_half_metre"]=max(offsets)<=.5
+    gates["route_chainage_progress_at_least_one_metre"]=max(chainages)-chainages[0]>=1.
+    report.update(route_length_m=line.length,max_route_offset_m=max(offsets),
+                  max_route_chainage_m=max(chainages),route_stop_tick=min(stops,default=None),
+                  candidate_motion_passed=all(gates.values()),route_tracking_verified=False)
+    return report
+
+
 def run(road,exe,out,fixture=False):
     if fixture:
         payload=fixture_payload()
@@ -178,18 +223,26 @@ def run(road,exe,out,fixture=False):
             "road_spawn":spawn,"tick_rate_hz":240,"settling_ticks":SETTLE,
             "scenarios":[],"production_admitted":False,"gameplay_verified":False,
             "geographic_accuracy_verified":False,"terrain_collision_enabled":False}
-    for name,speed,assist,front,rear in (*SCENARIOS,("powered_start_drive_brake",0.,True,0.,0.)):
-        powered=name=="powered_start_drive_brake"
+    for name,speed,assist,front,rear in (*SCENARIOS,("powered_start_drive_brake",0.,True,0.,0.),
+                                         ("powered_tracked",0.,True,0.,0.)):
+        tracked=name=="powered_tracked"
+        powered=name in ("powered_start_drive_brake","powered_tracked")
         ticks=1440 if powered else TICKS
         row={"name":name,"initial_speed_m_s":speed,"lean_assist":assist,
              "front_brake":None if powered else front,"rear_brake":None if powered else rear,
-             "control_profile":"powered_cycle" if powered else "constant","execution_passed":False}
+             "control_profile":"powered_tracked" if tracked else "powered_cycle" if powered else "constant","execution_passed":False}
         try:
             argv=[str(exe.resolve()),str((road/"mesh.brmesh").resolve()),str(ticks),str(speed)]
             if powered:argv.append("--powered-cycle")
             else:argv.extend(["0","0",str(front),str(rear),"0","0"])
             argv.extend(["--road-spawn="+",".join(map(str,spawn)),"--every-tick"])
             if assist:argv.append("--lean-assist")
+            if tracked:
+                points=tracking_path(mesh,spawn,fixture)
+                path=out/"tracking-path.txt"
+                path.write_text("".join(f"{x:.17g} {z:.17g}\n" for x,z in points))
+                row["tracking_path_sha256"]=sha256(path.read_bytes())
+                argv.append("--track-path="+str(path.resolve()))
             p=subprocess.run(argv,capture_output=True,timeout=60)
             (out/(name+".stderr.txt")).write_bytes(p.stderr)
             if len(p.stdout)>8*1024*1024:raise ValueError("trace budget exceeded")
@@ -198,7 +251,7 @@ def run(road,exe,out,fixture=False):
             if p.returncode!=0:raise ValueError("native execution rejected")
             rows=[json.loads(line) for line in p.stdout.splitlines()]
             validate_trace(rows,ticks,assist)
-            row.update(analyze_powered(rows,mesh,spawn) if powered else analyze(rows,mesh,spawn,speed))
+            row.update(analyze_tracking(rows,mesh,spawn,points) if tracked else analyze_powered(rows,mesh,spawn) if powered else analyze(rows,mesh,spawn,speed))
             row["execution_passed"]=True
         except (OSError,ValueError,KeyError,TypeError,subprocess.TimeoutExpired) as exc:
             row["error"]=str(exc)
