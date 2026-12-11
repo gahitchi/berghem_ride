@@ -46,20 +46,44 @@
         "roof and relief",
         "fortification junctions",
         "street-level clearance"
+      ],
+      "additional_locators": [
+        {
+          "id": "commons-object-location",
+          "lon_lat": [
+            9.657083,
+            45.70625
+          ],
+          "source": "https://commons.wikimedia.org/wiki/Category:Porta_Sant%27Alessandro_(Bergamo)",
+          "kind": "conflicting approximate object location; not measured control"
+        }
       ]
     },
     {
       "id": "la-marianna",
       "name": "La Marianna",
       "address": "Largo Colle Aperto 4, Bergamo, Italy",
-      "locator_source": "https://lamarianna.it/dove-siamo/",
+      "locator_source": "https://mapcarta.com/N4745269931",
       "geometry_status": "unqualified",
       "required": [
         "building footprint",
         "facade composition and openings",
         "roof",
         "terrace and public frontage"
-      ]
+      ],
+      "locator_wgs84_lon_lat": [
+        9.65824,
+        45.7063
+      ],
+      "locator_kind": "approximate OSM POI via Mapcarta; not building boundary or surveyed control",
+      "address_source": "https://lamarianna.it/dove-siamo/citta-alta/",
+      "other_locator": {
+        "lon_lat": [
+          9.6580251,
+          45.7063621
+        ],
+        "source": "https://it.near-place.com/la-marianna-largo-colle-aperto-4-bergamo"
+      }
     },
     {
       "id": "torre-adalberto",
