@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import unittest
 from shapely.geometry import Polygon, LineString
-from geo.br01_navigation import plan, graph, reachable, simplify, directed_paths, turn_angles
+from geo.br01_navigation import plan, graph, reachable, simplify, directed_paths, turn_angles, guide
 from geo.br01_native_motion import fixture_payload
 from geo.world_mesh import decode, Mesh
 
@@ -64,3 +64,17 @@ class RegionalNavigation(unittest.TestCase):
             self.assertGreaterEqual(line.length,20.)
             self.assertLessEqual(max(turn_angles(points)),.785399)
             self.assertEqual(points[:2],[(0.,0.),(3.,0.)])
+
+    def test_guide_source_binding(self):
+        mesh=decode(fixture_payload())
+        manifest={"spawn":[0.,0.,1.,0.],"payload_sha256":"a"*64}
+        route=plan(mesh,manifest["spawn"])["route"]
+        raw=guide(mesh,manifest,route)
+        self.assertEqual(raw["guide_kind"],"regional_diagnostic_path")
+        self.assertEqual(raw["road_payload_sha256"],manifest["payload_sha256"])
+        self.assertEqual(raw["origin_east_north_height"],list(mesh.origin))
+        self.assertNotIn("street",raw)
+        self.assertTrue(all(s["covered"] for s in raw["segments"]))
+        self.assertFalse(raw["continuous_ride_verified"])
+        invalid=dict(route,points_xz_m=[[0.,0.],[20.,10.]])
+        with self.assertRaises(ValueError):guide(mesh,manifest,invalid)
