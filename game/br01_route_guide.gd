@@ -13,11 +13,18 @@ var deviation_m:=0.0
 var player:=Vector2.ZERO
 var heading:=Vector2.ZERO
 var has_position:=false
+var guide_title:="VIALE DELLE MURA  |  N ↑"
 
 func configure(raw: Variant,spawn: Vector2) -> bool:
     if not raw is Dictionary:
         return false
-    if raw.get("schema_version",0)!=1 or raw.get("street","")!="Viale delle Mura":
+    if raw.get("schema_version",0)!=1:
+        return false
+    var regional: bool=raw.get("guide_kind","")=="regional_diagnostic_path"
+    if regional:
+        if raw.get("production_admitted",true)!=false or raw.has("street"):
+            return false
+    elif raw.get("street","")!="Viale delle Mura" or raw.has("guide_kind"):
         return false
     if raw.get("projection_only",false)!=true or raw.get("continuous_ride_verified",true)!=false:
         return false
@@ -63,6 +70,9 @@ func configure(raw: Variant,spawn: Vector2) -> bool:
         return false
     if total>500.05 or absf(total-float(declared))>.05 or absf(supported-float(declared_covered))>.05:
         return false
+    if regional and (total<19.95 or total>100.05 or flags.has(0)):
+        return false
+    guide_title="REGIONAL TEST PATH  |  N ↑" if regional else "VIALE DELLE MURA  |  N ↑"
     points=ps
     covered=flags
     cumulative=distances
@@ -110,7 +120,7 @@ func _draw() -> void:
     var fg:=Color(.92,.94,.97)
     var font:=ThemeDB.fallback_font
     draw_rect(Rect2(Vector2.ZERO,size),bg)
-    draw_string(font,Vector2(12,21),"VIALE DELLE MURA  |  N ↑",HORIZONTAL_ALIGNMENT_LEFT,-1,13,fg)
+    draw_string(font,Vector2(12,21),guide_title,HORIZONTAL_ALIGNMENT_LEFT,-1,13,fg)
     for i in range(points.size()-1):
         var color:=Color(.35,.76,.62) if covered[i]==1 else Color(.96,.64,.26)
         draw_line(_map(points[i]),_map(points[i+1]),color,3.0,true)
