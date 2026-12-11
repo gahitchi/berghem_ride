@@ -277,7 +277,9 @@ def launch(a):
                     if isinstance(row,dict) and row.get("scope")=="colle_aperto_runtime_smoke":rows.append(row)
             valid=(p.returncode==0 and len(rows)==1 and rows[0].get("passed") is True
                    and rows[0].get("road_sha256")==m["payload_sha256"]
-                   and rows[0].get("gameplay_verified") is False)
+                   and rows[0].get("gameplay_verified") is False
+                   and rows[0].get("powered_drive_verified") is True
+                   and rows[0].get("brake_stop_verified") is True)
             info["runtime_smoke_passed"]=valid
             if valid:info["runtime_smoke"]=rows[0]
             print(log.read_text(encoding="utf-8",errors="replace")[-12000:],flush=True)

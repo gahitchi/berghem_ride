@@ -30,6 +30,20 @@ func _check(condition: bool,caption: String) -> bool:
     quit(1)
     return false
 
+func _step_ride() -> bool:
+    var before: int=scene.state["tick"]
+    scene._physics_process(1.0/60.0)
+    scene._process(1.0/60.0)
+    return not scene.failed and scene.running and not scene.fallen and not scene.left_available_surface and scene.state.get("valid",false) and int(scene.state["tick"])==before+4
+
+func _both_wheels_supported() -> bool:
+    var wheels: Array=scene.state["wheels"]
+    return wheels.size()==2 and wheels[0].get("evaluated",false) and wheels[1].get("evaluated",false) and wheels[0].get("contact",false) and wheels[1].get("contact",false)
+
+func _horizontal_speed() -> float:
+    var velocity: Vector3=scene.state["velocity"]
+    return Vector2(velocity.x,velocity.z).length()
+
 func _qualify() -> void:
     var packed:=load("res://jolt_bike_viewer.tscn") as PackedScene
     if not _check(packed!=null,"scene_resource"):
@@ -80,6 +94,72 @@ func _qualify() -> void:
     _hold(KEY_Y,false)
     if not _check(starter_seen and engine_started,"native_engine_started"):
         return
+    # Real keyboard control path: no direct torque, gear or velocity writes.
+    # Stabilize in neutral, then select first with the clutch disengaged.
+    _hold(KEY_S,true)
+    _hold(KEY_X,true)
+    for i in range(30):
+        if not _check(_step_ride(),"neutral_settle_%02d"%i):
+            return
+    var shift:=InputEventKey.new()
+    shift.keycode=KEY_E
+    shift.physical_keycode=KEY_E
+    shift.pressed=true
+    scene._unhandled_key_input(shift)
+    if not _check(_step_ride() and scene.state["gear"]==1 and scene.clutch==0,"native_first_gear"):
+        return
+    _hold(KEY_S,false)
+    _hold(KEY_X,false)
+    _hold(KEY_F,false)
+    _hold(KEY_G,false)
+    var start: Vector3=scene.state["chassis"]["position"]
+    var heading:=Vector2(float(scene.road_spawn[2]),float(scene.road_spawn[3])).normalized()
+    var progress:=0.0
+    var drive_samples:=0
+    var supported:=0
+    var peak_speed:=0.0
+    # Progressive clutch is the normal assisted keyboard setting. A bounded
+    # throttle duty cycle uses actual held-key events, not analog injection.
+    _hold(KEY_V,true)
+    for i in range(240):
+        _hold(KEY_W,i%6<2 and _horizontal_speed()<2.5)
+        if not _check(_step_ride(),"drive_step_%03d"%i):
+            return
+        drive_samples+=1
+        supported+=int(_both_wheels_supported())
+        var pos: Vector3=scene.state["chassis"]["position"]
+        progress=Vector2(pos.x-start.x,pos.z-start.z).dot(heading)
+        peak_speed=maxf(peak_speed,_horizontal_speed())
+        if progress>=1.5 and _horizontal_speed()>=0.8 and scene.clutch>=0.99:
+            break
+        if not _check(progress<6.0,"drive_inside_initial_corridor_%03d"%i):
+            return
+    _hold(KEY_W,false)
+    _hold(KEY_V,false)
+    var before_brake:=_horizontal_speed()
+    var contact_fraction:=float(supported)/maxf(1.0,float(drive_samples))
+    print("COLLE_APERTO_DRIVE "+JSON.stringify({"forward_m":progress,"peak_speed_m_s":peak_speed,"before_brake_m_s":before_brake,"drive_samples":drive_samples,"both_wheel_contact_fraction":contact_fraction,"clutch":scene.clutch}))
+    if not _check(progress>=1.5 and before_brake>=0.8 and scene.clutch>=0.99 and contact_fraction>=0.90,"powered_forward_movement"):
+        return
+    # Normal keyboard clutch release and both brakes. No reset or artificial
+    # velocity clamp is permitted until after the observed stop.
+    _hold(KEY_C,true)
+    _hold(KEY_S,true)
+    _hold(KEY_X,true)
+    for i in range(180):
+        if not _check(_step_ride(),"brake_step_%03d"%i):
+            return
+        if scene.clutch<=0.001 and _horizontal_speed()<=0.15 and _both_wheels_supported():
+            break
+    var after_brake:=_horizontal_speed()
+    var stopped_position: Vector3=scene.state["chassis"]["position"]
+    var total_forward:=Vector2(stopped_position.x-start.x,stopped_position.z-start.z).dot(heading)
+    print("COLLE_APERTO_BRAKE "+JSON.stringify({"after_brake_m_s":after_brake,"total_forward_m":total_forward,"clutch":scene.clutch}))
+    if not _check(after_brake<=0.15 and after_brake<before_brake*0.25 and scene.clutch<=0.001 and _both_wheels_supported() and total_forward>=1.0 and total_forward<=9.0,"native_braking_and_stop"):
+        return
+    _hold(KEY_C,false)
+    _hold(KEY_S,false)
+    _hold(KEY_X,false)
     var tick_before_pause: int=scene.state["tick"]
     scene.request_pause()
     scene._physics_process(1.0/60.0)
@@ -90,6 +170,6 @@ func _qualify() -> void:
     scene.session_menu.restart_button.pressed.emit()
     if not _check(not scene.failed and not scene.running and scene.state["tick"]==0 and scene.state["gear"]==0 and scene.session_menu.visible,"native_restart_at_spawn"):
         return
-    print(JSON.stringify({"scope":"colle_aperto_runtime_smoke","passed":true,"checks":checks,"road_sha256":scene.checksum,"residency":residency,"starter_observed":starter_seen,"engine_started":engine_started,"graphical_verified":false,"gameplay_verified":false}))
+    print(JSON.stringify({"scope":"colle_aperto_runtime_smoke","passed":true,"checks":checks,"road_sha256":scene.checksum,"residency":residency,"starter_observed":starter_seen,"engine_started":engine_started,"powered_drive_verified":true,"brake_stop_verified":true,"forward_m":progress,"total_forward_m":total_forward,"before_brake_m_s":before_brake,"after_brake_m_s":after_brake,"both_wheel_contact_fraction":contact_fraction,"graphical_verified":false,"gameplay_verified":false}))
     scene.free()
     quit(0)
