@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import unittest
 import numpy as np
-from geo.br01_terrain_residuals import surface_heights,sample,compare,GRID
+from geo.br01_terrain_residuals import surface_heights,sample,compare,GRID,distributed_indices
 
 class Identity:
     def TransformPoint(self,x,y):
@@ -43,3 +43,18 @@ class LocalResidualTests(unittest.TestCase):
         self.assertEqual(g["survey_boundary"]["road_minus_canonical_terrain"]["median_signed"],2.)
         self.assertEqual(g["canonical_road_interior"]["road_minus_canonical_terrain"]["median_signed"],-1.)
         self.assertFalse(r[1]["operation_available"])
+
+    def test_sparse_spatial_blocks(self):
+        raster=Raster(np.full((1100,1100),10.,dtype=np.float64))
+        samples=[("survey_boundary",(GRID[0]+1,GRID[3]-1,12.)),
+                 ("survey_boundary",(GRID[0]+1098,GRID[3]-1098,14.))]
+        r=compare(raster,samples,{7791:Identity()})[0]
+        self.assertEqual(r["read_blocks"],2)
+        g=r["groups"]["survey_boundary"]
+        self.assertEqual(g["road_minus_canonical_terrain"]["count"],2)
+        self.assertEqual(g["road_minus_canonical_terrain"]["median_signed"],3.)
+    def test_deterministic_sample_budget(self):
+        self.assertEqual(distributed_indices(10,4),[0,2,5,7])
+        self.assertEqual(distributed_indices(3,10),[0,1,2])
+        self.assertEqual(distributed_indices(0,10),[])
+        with self.assertRaises(ValueError):distributed_indices(3,-1)
