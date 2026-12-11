@@ -9,3 +9,5 @@ Software foundation and acquisition are separate from production data admission.
 ## Outstanding source-specific information to request
 Identify dataset j5ii-5h6k, DTM_ComBG.zip, survey 2013, SHA-256 6ff0d37eb80582a32f3fe0b51ec404f114cdcd76e6d94a5b2868332a0b72f291.
 Request exact horizontal CRS and coordinate epoch, vertical datum and geoid model, elevation units, survey acquisition date and accuracy report, ground classification/interpolation method and whether bridge decks or tunnel openings are preserved; any newer municipal DTM or vector revisions and their reuse terms. Request documentation, not personal measurements. Until evidence is available do not mark production admission, even if residual statistics are favorable.
+
+See [C02 aerial and street-level cross-reference](C02-aerial-reference-review.md) and data/catalog/imagery-review.json for native UTM municipal imagery metadata, newer regional imagery and explicit permitted-use gates. No imagery admitted.

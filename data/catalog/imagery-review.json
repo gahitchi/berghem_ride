@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "reviewed": "2026-12-11",
+  "scope": "Independent horizontal and street-level source review; no imagery admitted into the game",
+  "sources": [
+    {
+      "id": "bergamo-ortofoto-2023-cgr",
+      "provider": "Comune di Bergamo / CGR",
+      "service": "https://territorio.comune.bergamo.it/arcgis/rest/services/AtlanteBG/Ortofoto2023_CGR/MapServer",
+      "wms_advertised": "https://territorio.comune.bergamo.it/arcgis/services/AtlanteBG/Ortofoto2023_CGR/MapServer/WMSServer",
+      "alternate_service": "https://territorio.comune.bergamo.it/arcgis/rest/services/AtlanteBG/Ortofoto2023_CGR_WGS84webmercator/MapServer",
+      "reported_crs": "EPSG:32632",
+      "source_ground_pixel_m": 0.1,
+      "finest_native_cache_pixel_m": 0.13229193125052918,
+      "listed_raster_tiles": 60,
+      "copyright_text": "Comune di Bergamo",
+      "rights": "Reuse/derivation not established; view in provider interfaces only pending rights review",
+      "status": "service_metadata_inspected",
+      "imagery_acquired": false
+    },
+    {
+      "id": "lombardia-ortofoto-2024",
+      "provider": "MASAF; Regione Lombardia Geoportale",
+      "landing_page": "https://www.geoportale.regione.lombardia.it/",
+      "rights_reference": "https://www.geoportale.regione.lombardia.it/consultazione-e-distribuzione",
+      "rights": "Consultation via viewer/WMS/WMTS; owner terms govern reuse, extraction rights not established for project",
+      "status": "reference_discovered",
+      "imagery_acquired": false
+    },
+    {
+      "id": "google-maps-earth-street-view",
+      "provider": "Google and third-party rights holders",
+      "rights_reference": "https://about.google/brand-resource-center/products-and-services/geo-guidelines/",
+      "additional_terms": "https://maps.google.com/intl/en_all/help/terms_maps-earth/",
+      "platform_faq": "https://developers.google.com/maps/faq",
+      "rights": "Ordinary manual consultation only; do not capture or trace imagery, extract coordinates/features, derive reconstruction, bulk download or ship content without express applicable permission",
+      "status": "reference_only",
+      "imagery_acquired": false
+    },
+    {
+      "id": "mapillary",
+      "provider": "Mapillary contributors",
+      "landing_page": "https://www.mapillary.com/",
+      "rights_reference": "https://help.mapillary.com/hc/en-us/articles/115001770409-CC-BY-SA-license-for-open-data",
+      "license_reported": "CC-BY-SA",
+      "rights": "Check particular image terms, API access, attribution and share-alike before acquiring or adapting; no assumption of coverage",
+      "status": "candidate",
+      "imagery_acquired": false
+    },
+    {
+      "id": "openstreetmap",
+      "provider": "OpenStreetMap contributors",
+      "landing_page": "https://www.openstreetmap.org/",
+      "rights_reference": "https://www.openstreetmap.org/copyright",
+      "license_reported": "ODbL",
+      "rights": "Preserve attribution and database share-alike obligations; keep separately attributable provenance before any DBGT combination",
+      "status": "candidate",
+      "data_acquired": false
+    }
+  ],
+  "production_admitted": false
+}
