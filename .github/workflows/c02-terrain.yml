@@ -4,6 +4,9 @@ on:
     paths:
       - 'geo/br01_terrain_residuals.py'
       - 'geo/br01_terrain_overlay.py'
+      - 'geo/br01_buildings.py'
+      - 'geo/br01_visual_stream.py'
+      - 'geo/br01_inspect.py'
       - 'geo/zone_scenery.py'
       - 'geo/regional_ride.py'
       - 'tools/br01_session.py'

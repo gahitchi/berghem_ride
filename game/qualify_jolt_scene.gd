@@ -83,6 +83,28 @@ func _qualify() -> void:
     var neutral: ShaderMaterial=appearance.scenery("buildings",Color(.67,.61,.52),false)
     if not _check(roof.shader==wall.shader and wall.shader==terrain.shader and int(roof.get_shader_parameter("architecture_mode"))==1 and int(wall.get_shader_parameter("architecture_mode"))==2 and int(terrain.get_shader_parameter("architecture_mode"))==0 and int(neutral.get_shader_parameter("architecture_mode"))==0,"shared_architectural_material_contract"):
         return
+    # The source-feature palette must not alter positions, normals or
+    # indices. Invalid feature identity cannot be given landmark shading.
+    var arrays: Array=[]
+    arrays.resize(Mesh.ARRAY_MAX)
+    arrays[Mesh.ARRAY_VERTEX]=PackedVector3Array([Vector3.ZERO,Vector3.UP,Vector3.RIGHT,Vector3(2,0,0),Vector3(2,1,0),Vector3(3,0,0)])
+    arrays[Mesh.ARRAY_NORMAL]=PackedVector3Array([Vector3.BACK,Vector3.BACK,Vector3.BACK,Vector3.BACK,Vector3.BACK,Vector3.BACK])
+    arrays[Mesh.ARRAY_INDEX]=PackedInt32Array([0,1,2,3,4,5])
+    var input_mesh:=ArrayMesh.new()
+    input_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+    var landmark: Dictionary={"vertex_start":3,"vertex_count":3,"triangle_start":1,"triangle_count":1,"feature_id":26619,"source_type":"01","extrusion_type":"02","source_geometry_wkb_sha256":"fee1a3a844f099defd2d19ada02939f131dc4dfdcb79c91a322e04c16005108c","appearance_candidate":"torre_adalberto_stone_candidate","landmark_identity_confirmed":false}
+    var row: Dictionary={"vertex_count":6,"triangle_count":2,"features":[{"vertex_start":0,"vertex_count":3,"triangle_start":0,"triangle_count":1},landmark]}
+    var colored: ArrayMesh=appearance.building_palette(input_mesh,row,Color(.67,.61,.52))
+    if not _check(colored!=null,"source_feature_palette_build"):
+        return
+    var output: Array=colored.surface_get_arrays(0)
+    var input_arrays: Array=input_mesh.surface_get_arrays(0)
+    var colors: PackedColorArray=output[Mesh.ARRAY_COLOR]
+    if not _check(output[Mesh.ARRAY_VERTEX]==input_arrays[Mesh.ARRAY_VERTEX] and output[Mesh.ARRAY_INDEX]==input_arrays[Mesh.ARRAY_INDEX] and output[Mesh.ARRAY_NORMAL]==input_arrays[Mesh.ARRAY_NORMAL] and colors[0].a>.99 and absf(colors[3].a-.25)<.01,"source_feature_palette_preserves_geometry"):
+        return
+    landmark["feature_id"]=1
+    if not _check(appearance.building_palette(input_mesh,row,Color.WHITE)==null,"source_feature_palette_rejects_wrong_identity"):
+        return
     # The presentation menu itself is checked without pretending this
     # synthetic ground has a geographical identity.
     var menu=preload("res://ride_session_menu.gd").new()

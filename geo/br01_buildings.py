@@ -228,6 +228,13 @@ def build(road,archive,radius=75,layer_name="UN_VOL"):
                            "triangle_start":start,"triangle_count":len(q.triangles),"source_type":ty,
                            "extrusion_type":ex,"extrusion_value":None if qe is None else float(qe),
                            "underpass_intrados_visual_only":underside}
+                    if layer_name=="UN_VOL" and manifest.get("detailed_zone",{}).get("id")=="colle-aperto-01":
+                        # Only the exact pinned surveyed feature is eligible.
+                        # POI containment supports a candidate, not an accepted identity.
+                        digest=sha256(bytes(g.ExportToIsoWkb()))
+                        entry["source_geometry_wkb_sha256"]=digest
+                        if fid==26619 and digest=="fee1a3a844f099defd2d19ada02939f131dc4dfdcb79c91a322e04c16005108c" and ty=="01" and ex=="02":
+                            entry.update(appearance_candidate="torre_adalberto_stone_candidate",landmark_identity_confirmed=False)
                     if join_info is not None:
                         entry.update(attribute_fid=attrs["_attribute_fid"],classref=raw_attrs["CLASSREF"],classid=attrs["CLASSID"])
                     features.append(entry)

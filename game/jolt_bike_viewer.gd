@@ -427,6 +427,10 @@ func _load_overlay(folder: String, road_sha: String, layer: String, kind: String
     var total:=0
     var seen: Dictionary={}
     var scenery_material:=SurfaceAppearance.scenery(layer,tint,ride_location=="Colle Aperto")
+    var feature_palette:=layer=="buildings" and ride_location=="Colle Aperto"
+    if feature_palette:
+        scenery_material.set_shader_parameter("vertex_palette",true)
+        scenery_material.set_shader_parameter("building_feature_palette",true)
     for row in rows:
         if not row is Dictionary:
             staged.free()
@@ -451,6 +455,12 @@ func _load_overlay(folder: String, road_sha: String, layer: String, kind: String
         if mesh==null:
             staged.free()
             return false
+        if feature_palette:
+            mesh=SurfaceAppearance.building_palette(mesh,row,tint)
+            if mesh==null:
+                staged.free()
+                push_warning("Building feature palette rejected")
+                return false
         var instance:=MeshInstance3D.new()
         instance.mesh=mesh
         # Share the same material resource across the layer's batches.

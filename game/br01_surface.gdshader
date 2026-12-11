@@ -10,6 +10,7 @@ uniform float macro_per_m = 0.7;
 uniform float macro_strength : hint_range(0.0,0.3) = 0.10;
 // 0: existing neutral surface, 1: generic building envelope, 2: stone wall.
 uniform int architecture_mode = 0;
+uniform bool building_feature_palette = false;
 uniform vec4 roof_color : source_color = vec4(0.52,0.28,0.18,1.0);
 uniform vec4 underside_color : source_color = vec4(0.43,0.40,0.36,1.0);
 varying vec3 local_position;
@@ -41,7 +42,8 @@ void fragment() {
     float grain=(noise3(p*grain_per_m)-0.5)*2.0*grain_strength*fade;
     float macro=(noise3(p*macro_per_m)-0.5)*2.0*macro_strength;
     vec3 base=vertex_palette?COLOR.rgb:base_color.rgb;
-    if (architecture_mode == 1) {
+    bool tower=architecture_mode==1 && building_feature_palette && COLOR.a<0.5;
+    if (architecture_mode == 1 && !tower) {
         // Roof envelope surfaces, not surveyed roof pitches or tile layout.
         // Downward faces are intrados, not terracotta roofs.
         float ny=normalize(local_normal).y;
@@ -49,7 +51,7 @@ void fragment() {
         base=mix(base,underside_color.rgb,smoothstep(0.65,0.95,-ny));
         // Broad variation in plaster tones, stable in the shared local frame.
         macro+=(noise3(p*0.16)-0.5)*0.12;
-    } else if (architecture_mode == 2) {
+    } else if (architecture_mode == 2 || tower) {
         // Provisional horizontal stone courses; no surveyed masonry joints.
         // Use derivatives to fade the pattern before it aliases at distance.
         vec3 n=normalize(local_normal);
@@ -62,6 +64,11 @@ void fragment() {
         float tone=(noise3(vec3(p.x*1.6,floor(row),p.z*1.6))-0.5)*0.12;
         base*=1.0+tone*vertical;
         base=mix(base,base*0.73,mortar*0.75);
+        // Dark neutral roof envelope for the stone tower candidate.
+        // No inferred roof geometry, individual joint dimensions or openings.
+        if (tower) {
+            base=mix(base,vec3(0.13,0.12,0.10),smoothstep(0.65,0.95,n.y));
+        }
     }
     ALBEDO=clamp(base*(1.0+grain+macro),vec3(0.0),vec3(1.0));
     ROUGHNESS=clamp(roughness_base+grain*0.12,0.0,1.0);

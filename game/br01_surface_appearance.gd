@@ -34,6 +34,54 @@ static func scenery(layer: String,tint: Color,architecture: bool=false) -> Shade
         mat.set_shader_parameter("architecture_mode",2)
     return mat
 
+# Preserve the exact native indexed geometry. Color alpha is a discrete
+# per-shell visual selector, never output transparency or physical material.
+static func building_palette(mesh: ArrayMesh,row: Dictionary,tint: Color) -> ArrayMesh:
+    if mesh==null or mesh.get_surface_count()!=1:
+        return null
+    var arrays:=mesh.surface_get_arrays(0)
+    var vertices: PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+    var indices: PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+    var features: Variant=row.get("features")
+    if not features is Array or features.is_empty() or features.size()>4096 or vertices.is_empty() or indices.is_empty() or indices.size()%3!=0:
+        return null
+    if row.get("vertex_count")!=vertices.size() or row.get("triangle_count")!=indices.size()/3:
+        return null
+    var colors:=PackedColorArray()
+    colors.resize(vertices.size())
+    var next_vertex:=0
+    var next_triangle:=0
+    for f in features:
+        if not f is Dictionary:
+            return null
+        var span: Array=[f.get("vertex_start"),f.get("vertex_count"),f.get("triangle_start"),f.get("triangle_count")]
+        for n in span:
+            if not (n is int or n is float) or not is_finite(float(n)) or floor(float(n))!=float(n) or n<0 or n>131072:
+                return null
+        var nv:=int(span[1])
+        var nt:=int(span[3])
+        if int(span[0])!=next_vertex or int(span[2])!=next_triangle or nv<1 or nt<1 or next_vertex+nv>vertices.size() or (next_triangle+nt)*3>indices.size():
+            return null
+        for i in range(next_triangle*3,(next_triangle+nt)*3):
+            if indices[i]<next_vertex or indices[i]>=next_vertex+nv:
+                return null
+        var color:=tint
+        color.a=1.0
+        if f.has("appearance_candidate"):
+            if f.get("appearance_candidate")!="torre_adalberto_stone_candidate" or f.get("feature_id")!=26619 or f.get("source_geometry_wkb_sha256")!="fee1a3a844f099defd2d19ada02939f131dc4dfdcb79c91a322e04c16005108c" or f.get("source_type")!="01" or f.get("extrusion_type")!="02" or f.get("landmark_identity_confirmed")!=false:
+                return null
+            color=Color(.57,.52,.43,.25)
+        for i in range(next_vertex,next_vertex+nv):
+            colors[i]=color
+        next_vertex+=nv
+        next_triangle+=nt
+    if next_vertex!=vertices.size() or next_triangle*3!=indices.size():
+        return null
+    arrays[Mesh.ARRAY_COLOR]=colors
+    var out:=ArrayMesh.new()
+    out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+    return out
+
 func configure(mesh: ArrayMesh,manifest: Dictionary) -> bool:
     if mesh==null or mesh.get_surface_count()!=1:
         return false
