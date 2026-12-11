@@ -16,7 +16,7 @@ import sys
 from shapely.geometry import Point
 from geo.br01_pedestrian_overlay import road_identity
 from geo.br01_route_surface import Surface
-from geo.world_collection import read_bounded
+from geo.world_mesh import Mesh, encode, decode, sha256, publish
 
 TICKS=480
 SETTLE=60
@@ -121,24 +121,74 @@ def analyze(rows,mesh,spawn,speed):
             "experimental_gates":gates,"candidate_motion_passed":all(gates.values())}
 
 
-def run(road,exe,out):
-    m,mesh=road_identity(road)
+def fixture_payload():
+    # Separate local engineering surface; no DBGT identity or CRS.
+    vertices=[];triangles=[]
+    for part,(a,b) in enumerate(((-10.,2.),(2.,40.))):
+        i=len(vertices)
+        vertices.extend([(a,0.,-5.,i),(a,0.,5.,i+1),(b,0.,-5.,i+2),(b,0.,5.,i+3)])
+        triangles.extend([(i,i+1,i+2,0,part),(i+2,i+1,i+3,0,part)])
+    return encode(Mesh((0.,0.,0.),tuple(vertices),tuple(triangles)))
+
+
+def analyze_powered(rows,mesh,spawn):
+    r=analyze(rows,mesh,spawn,2.)
+    for row in rows:
+        i=row.get("ignition")
+        if (not isinstance(i,dict) or not all(type(i.get(k)) is bool for k in
+                ("firing","starter_active","starter_interlocked")) or not number(i.get("battery_v"))):
+            raise ValueError("invalid ignition telemetry")
+    firing=[row["tick"] for row in rows[:481] if row["ignition"]["firing"]]
+    starter=[row["tick"] for row in rows[:481] if row["ignition"]["starter_active"]]
+    def speed(row):return math.hypot(row["linear_velocity"][0],row["linear_velocity"][2])
+    a,b=rows[600]["position"],rows[1200]["position"]
+    forward=(b[0]-a[0])*spawn[2]+(b[2]-a[2])*spawn[3]
+    before=speed(rows[1200]);after=speed(rows[-1])
+    gates={k:v for k,v in r["experimental_gates"].items() if k!="motion_target"}
+    gates.update(starter_observed=bool(starter),ignition_started_in_neutral=bool(firing),
+                 powered_phase_forward_m_at_least_one=forward>=1.,
+                 powered_phase_speed_at_least_one_m_s=before>=1.,
+                 braking_reduced_speed=before>=1. and after<=before*.75)
+    r.update(first_firing_tick=min(firing,default=None),starter_active_ticks=len(starter),
+             powered_phase_forward_m=forward,speed_before_brake_m_s=before,
+             speed_after_brake_m_s=after,experimental_gates=gates,
+             candidate_motion_passed=all(gates.values()))
+    return r
+
+
+def run(road,exe,out,fixture=False):
+    if fixture:
+        payload=fixture_payload()
+        mesh=decode(payload)
+        m={"payload_sha256":sha256(payload),"spawn":[0.,0.,1.,0.],
+           "kind":"synthetic_native_motion_fixture","production_admitted":False}
+    else:
+        m,mesh=road_identity(road)
     spawn=m["spawn"]
     if not vector(spawn,4) or not math.isclose(math.hypot(*spawn[2:]),1,abs_tol=1e-5):
         raise ValueError("invalid authenticated spawn")
     out.mkdir(parents=True,exist_ok=False)
-    report={"scope":"br01_native_road_motion_diagnostic","road_payload_sha256":m["payload_sha256"],
+    if fixture:
+        road=out/"fixture"
+        publish(road,payload,m)
+    report={"scope":"br01_native_road_motion_diagnostic",
+            "source_kind":"synthetic_engineering_fixture" if fixture else "pinned_regional_road_bundle",
+            "road_payload_sha256":m["payload_sha256"],
             "executable_sha256":hashlib.sha256(exe.read_bytes()).hexdigest(),
             "road_spawn":spawn,"tick_rate_hz":240,"settling_ticks":SETTLE,
             "scenarios":[],"production_admitted":False,"gameplay_verified":False,
             "geographic_accuracy_verified":False,"terrain_collision_enabled":False}
-    for name,speed,assist,front,rear in SCENARIOS:
+    for name,speed,assist,front,rear in (*SCENARIOS,("powered_start_drive_brake",0.,True,0.,0.)):
+        powered=name=="powered_start_drive_brake"
+        ticks=1440 if powered else TICKS
         row={"name":name,"initial_speed_m_s":speed,"lean_assist":assist,
-             "front_brake":front,"rear_brake":rear,"execution_passed":False}
+             "front_brake":None if powered else front,"rear_brake":None if powered else rear,
+             "control_profile":"powered_cycle" if powered else "constant","execution_passed":False}
         try:
-            argv=[str(exe.resolve()),str((road/"mesh.brmesh").resolve()),str(TICKS),str(speed),
-                  "0","0",str(front),str(rear),"0","0",
-                  "--road-spawn="+",".join(map(str,spawn)),"--every-tick"]
+            argv=[str(exe.resolve()),str((road/"mesh.brmesh").resolve()),str(ticks),str(speed)]
+            if powered:argv.append("--powered-cycle")
+            else:argv.extend(["0","0",str(front),str(rear),"0","0"])
+            argv.extend(["--road-spawn="+",".join(map(str,spawn)),"--every-tick"])
             if assist:argv.append("--lean-assist")
             p=subprocess.run(argv,capture_output=True,timeout=60)
             (out/(name+".stderr.txt")).write_bytes(p.stderr)
@@ -147,8 +197,8 @@ def run(road,exe,out):
             row["native_exit"]=p.returncode
             if p.returncode!=0:raise ValueError("native execution rejected")
             rows=[json.loads(line) for line in p.stdout.splitlines()]
-            validate_trace(rows,TICKS,assist)
-            row.update(analyze(rows,mesh,spawn,speed))
+            validate_trace(rows,ticks,assist)
+            row.update(analyze_powered(rows,mesh,spawn) if powered else analyze(rows,mesh,spawn,speed))
             row["execution_passed"]=True
         except (OSError,ValueError,KeyError,TypeError,subprocess.TimeoutExpired) as exc:
             row["error"]=str(exc)
@@ -166,11 +216,12 @@ def run(road,exe,out):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("road",type=Path)
+    p.add_argument("road",type=Path,help="road bundle; ignored with --fixture")
+    p.add_argument("--fixture",action="store_true",help="generate distinct synthetic v1 engineering surface")
     p.add_argument("executable",type=Path)
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
-    return run(a.road,a.executable,a.output)
+    return run(a.road,a.executable,a.output,a.fixture)
 
 
 if __name__=="__main__":
