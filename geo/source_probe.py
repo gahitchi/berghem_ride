@@ -69,6 +69,34 @@ def fetch(url, path, limit, seconds):
     if path.stat().st_size>limit:
         raise ValueError("download exceeds budget")
 
+# Retry only small municipal JSON requests, leaving large archive retry
+# policy and transfer limits unchanged. Publish complete, valid responses.
+def fetch_municipal_json(url, path, limit, seconds, transfer=fetch, sleep=None):
+    import os
+    import tempfile
+    import time
+    if sleep is None:
+        sleep=time.sleep
+    path=Path(path)
+    for attempt in range(3):
+        with tempfile.TemporaryDirectory(prefix=".municipal-",dir=path.parent) as tmp:
+            candidate=Path(tmp)/"response.json"
+            try:
+                transfer(url,candidate,limit,seconds)
+            except subprocess.CalledProcessError as exc:
+                if attempt==2 or exc.returncode not in {5,6,7,18,28,52,55,56,92}:
+                    raise
+            else:
+                data=candidate.read_bytes()
+                if not 0<len(data)<=limit:
+                    raise ValueError("municipal response byte budget")
+                response=json.loads(data)
+                if not isinstance(response,dict) or response.get("error") or response.get("exceededTransferLimit"):
+                    raise ValueError("invalid or incomplete municipal response")
+                os.replace(candidate,path)
+                return
+        sleep(2**(attempt+1))
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--output",type=Path,required=True)

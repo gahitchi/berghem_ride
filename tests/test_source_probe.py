@@ -47,3 +47,39 @@ class ProbeTests(unittest.TestCase):
         meta={"id":VIEW,"displayType":"blob","blobFilename":PORTAL_FILENAME,
               "blobId":"b_example","blobMimeType":"text/html"}
         with self.assertRaises(ValueError): distribution(meta)
+
+class MunicipalTransferTests(unittest.TestCase):
+    def test_reset_retries_then_publishes(self):
+        import subprocess
+        import tempfile
+        from pathlib import Path
+        from geo.source_probe import fetch_municipal_json
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"streets.json"
+            path.write_text('{"old":true}')
+            calls=[];delays=[]
+            def transfer(url,p,limit,seconds):
+                calls.append(p)
+                self.assertEqual(path.read_text(),'{"old":true}')
+                p.write_text('{"partial":')
+                if len(calls)<3:
+                    raise subprocess.CalledProcessError(56,["curl"])
+                p.write_text('{"features":[]}')
+            fetch_municipal_json("https://example.invalid",path,1024,60,transfer,delays.append)
+            self.assertEqual(len(calls),3)
+            self.assertEqual(delays,[2,4])
+            self.assertEqual(path.read_text(),'{"features":[]}')
+    def test_failure_leaves_existing_cache(self):
+        import subprocess
+        import tempfile
+        from pathlib import Path
+        from geo.source_probe import fetch_municipal_json
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"streets.json"
+            path.write_text('{"old":true}')
+            def transfer(url,p,limit,seconds):
+                p.write_text('{"partial":')
+                raise subprocess.CalledProcessError(56,["curl"])
+            with self.assertRaises(subprocess.CalledProcessError):
+                fetch_municipal_json("https://example.invalid",path,1024,60,transfer,lambda _:None)
+            self.assertEqual(path.read_text(),'{"old":true}')

@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 import re
 from urllib.parse import urlencode
-from geo.source_probe import fetch
+from geo.source_probe import fetch_municipal_json
 
 LAYER="https://territorio.comune.bergamo.it/arcgis/rest/services/SiCo/AreePredefinite_ArchiWeb/MapServer/2"
 QUERY=LAYER+"/query?"+urlencode({"where":"UPPER(toponimo) LIKE '%SAN VIGILIO%' OR UPPER(toponimo) LIKE '%CASTELLO%' OR UPPER(toponimo) LIKE '%CAVAGNIS%' OR UPPER(toponimo) LIKE '%VITTORIO EMANUELE%' OR UPPER(toponimo) LIKE '%MURA%' OR UPPER(toponimo) LIKE '%BELTRAMI%' OR UPPER(toponimo) LIKE '%AGOSTINO%'","outFields":"OBJECTID,comune,toponimo,Codice","returnGeometry":"true","returnZ":"true","returnM":"false","outSR":"32632","f":"json"})
@@ -127,7 +127,7 @@ def main():
     r={"source_layer":LAYER,"query":QUERY,"source_inspected":False}
     try:
         raw=a.output/"streets.json"
-        fetch(QUERY,raw,16*1024*1024,60)
+        fetch_municipal_json(QUERY,raw,16*1024*1024,60)
         content=raw.read_bytes()
         r["response_sha256"]=hashlib.sha256(content).hexdigest()
         r.update(audit(json.loads(content)))

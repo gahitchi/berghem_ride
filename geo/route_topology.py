@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 from geo.san_vigilio import LAYER,PRIMARY,TARGETS,normalize,audit as audit_names,path_metrics
 from geo.road_reference import named_paths,projection
-from geo.source_probe import fetch
+from geo.source_probe import fetch_municipal_json
 
 # Fixed query envelope from the observed Mura/Beltrami endpoint diagnostic.
 # The padding is a search boundary, not a reconstruction tolerance.
@@ -251,7 +251,7 @@ def main():
     r=dict(query=query(),source_inspected=False)
     try:
         raw=a.output/"junction.json"
-        fetch(query(),raw,16*1024*1024,60)
+        fetch_municipal_json(query(),raw,16*1024*1024,60)
         content=raw.read_bytes()
         r.update(audit(json.loads(a.named.read_text()),json.loads(content)))
         r.update(source_inspected=True,junction_response_sha256=hashlib.sha256(content).hexdigest(),
