@@ -46,6 +46,8 @@ def prepare(a):
     missing=[str(p) for p in required if not p.is_file()]
     if missing:
         raise ValueError("missing existing source cache: "+", ".join(missing))
+    if a.pedestrian_support and a.road_only:
+        raise ValueError("pedestrian support requires pedestrian overlay")
     target.mkdir(parents=True)
     logs=target/"logs"
     logs.mkdir()
@@ -77,6 +79,8 @@ def prepare(a):
             stage("road",["geo.br01_ride_bundle",target/"preview","--named",named,"--junction",junction,"--output",road])
         if not a.road_only:
             stage("pedestrian",["geo.br01_pedestrian_overlay",road,"--dbgt-archive",archive],False)
+            if a.pedestrian_support:
+                stage("support",["geo.br01_environment",road],True)
             stage("roadside",["geo.br01_roadside",road,"--dbgt-archive",archive],False)
             for name,layer in [("buildings","UN_VOL"),("walls","MU_DIV"),("retaining","MU_SOS")]:
                 stage(name,["geo.br01_buildings",road,"--dbgt-archive",archive,"--layer",layer],False)
@@ -119,6 +123,8 @@ def launch(a):
         flags.extend(["--lean-assist","--progressive-clutch"])
     if any(s["name"]=="terrain" and s["passed"] for s in receipt["stages"]):
         flags.append("--terrain-preview")
+    if any(s["name"]=="support" and s["passed"] for s in receipt["stages"]):
+        flags.append("--pedestrian-support")
     if a.brake_assets:
         flags.append("--brake-assets="+str(Path(a.brake_assets).resolve()))
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -144,6 +150,7 @@ def main():
     a.add_argument("--start-m",type=float,default=0.)
     a.add_argument("--length-m",type=float,default=200.)
     a.add_argument("--road-only",action="store_true")
+    a.add_argument("--pedestrian-support",action="store_true",help="explicit experimental collision for accepted pedestrian surfaces")
     a.add_argument("--regional",action="store_true",help="select a bounded source road patch without municipal street service")
     a.add_argument("--terrain",action="store_true",help="opt in to unverified numeric terrain registration")
     a=sub.add_parser("launch")

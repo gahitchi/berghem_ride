@@ -9,6 +9,7 @@
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
 #include <Jolt/Physics/Body/Body.h>
 #include <Jolt/Physics/Body/BodyLock.h>
+#include <Jolt/Physics/Body/BodyFilter.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/Physics/Collision/RayCast.h>
 #include <Jolt/Physics/Collision/CastResult.h>
@@ -107,7 +108,7 @@ class Baseline {
     TempAllocatorImpl temp{16*1024*1024};
     JobSystemThreadPool jobs{cMaxPhysicsJobs,cMaxPhysicsBarriers,1};
     PhysicsSystem system;
-    BodyID ground, bike;
+    BodyID ground, bike, support;
     Ref<VehicleConstraint> constraint;
     bool attached{},listening{},lean_assist{},candidate_powertrain{};
     std::uint64_t tick{};
@@ -144,11 +145,13 @@ class Baseline {
                 static_cast<float>(f.sole_local[1]),static_cast<float>(f.sole_local[2]));
             const RRayCast ray(sole+RVec3(0,.25,0),Vec3(0,-.35f,0));
             RayCastResult hit;
-            if(!system.GetNarrowPhaseQuery().CastRay(ray,hit)||hit.mBodyID!=ground)continue;
+            const IgnoreSingleBodyFilter ignore_bike(bike);
+            if(!system.GetNarrowPhaseQuery().CastRay(ray,hit,{}, {},ignore_bike)||
+               (hit.mBodyID!=ground&&hit.mBodyID!=support))continue;
             const RVec3 point=ray.GetPointOnRay(hit.mFraction);
             Vec3 normal;
             {
-                BodyLockRead lock(system.GetBodyLockInterface(),ground);
+                BodyLockRead lock(system.GetBodyLockInterface(),hit.mBodyID);
                 if(!lock.Succeeded())continue;
                 normal=lock.GetBody().GetWorldSpaceSurfaceNormal(hit.mSubShapeID2,point);
             }
@@ -171,7 +174,7 @@ class Baseline {
         if(attached)system.RemoveConstraint(constraint.GetPtr());
         constraint=nullptr;
         auto& bi=system.GetBodyInterface();
-        for(const auto body:{bike,ground})if(!body.IsInvalid()){bi.RemoveBody(body);bi.DestroyBody(body);}
+        for(const auto body:{bike,support,ground})if(!body.IsInvalid()){bi.RemoveBody(body);bi.DestroyBody(body);}
     }
 public:
     Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true):lean_assist(assist),candidate_powertrain(powertrain_candidate),abs_enabled(powertrain_candidate&&use_abs){
@@ -337,6 +340,30 @@ public:
             system.OptimizeBroadPhase();
         }catch(...){clear();throw;}
     }
+    // Only at initialization, never mutate the world during a simulation step.
+    void add_pedestrian_support(const br::WorldMesh& mesh){
+        if(!candidate_powertrain||tick!=0||!support.IsInvalid()||mesh.version!=2||mesh.triangles.empty())
+            throw std::invalid_argument("support requires a fresh road candidate");
+        br::validate_diagnostic_mesh(mesh);
+        for(double x:mesh.bounds)if(std::abs(x)>10000.)throw std::invalid_argument("support extent");
+        for(const auto& t:mesh.triangles){
+            const auto& a=mesh.vertices[t.indices[0]].position;
+            const auto& b=mesh.vertices[t.indices[1]].position;
+            const auto& c=mesh.vertices[t.indices[2]].position;
+            const double ux=b.x-a.x,uy=b.y-a.y,uz=b.z-a.z;
+            const double vx=c.x-a.x,vy=c.y-a.y,vz=c.z-a.z;
+            const double x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;
+            if(t.material!=0||y<=0||std::hypot(x,z)>.50*y)
+                throw std::invalid_argument("support slope or material rejected");
+        }
+        const auto shape=br::make_canonical_static_shape(mesh);
+        BodyCreationSettings settings(shape.GetPtr(),RVec3::sZero(),Quat::sIdentity(),EMotionType::Static,ground_layer);
+        settings.mFriction=.65f;settings.mRestitution=0;
+        support=system.GetBodyInterface().CreateAndAddBody(settings,EActivation::DontActivate);
+        if(support.IsInvalid())throw std::runtime_error("support allocation failed");
+        system.OptimizeBroadPhase();
+    }
+    bool has_pedestrian_support() const{return !support.IsInvalid();}
     ~Baseline(){clear();}
     Baseline(const Baseline&)=delete;
     Baseline& operator=(const Baseline&)=delete;

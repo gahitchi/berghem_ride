@@ -55,6 +55,10 @@ var candidate_abs := true
 var terrain_preview := false
 var terrain_visible := false
 var pedestrian_manifest_sha := ""
+var support_requested := false
+var support_payload: PackedByteArray
+var support_sha := ""
+var support_visual_sha := ""
 var road_spawn: Array = []
 var road_bounds := AABB()
 var road_instance: MeshInstance3D
@@ -82,6 +86,8 @@ func _ready() -> void:
             progressive=true
         elif flag=="--road-preview" and not road_preview:
             road_preview=true
+        elif flag=="--pedestrian-support" and not support_requested:
+            support_requested=true
         elif flag=="--terrain-preview" and not terrain_preview:
             terrain_preview=true
         elif flag=="--powertrain-candidate" and not powertrain_candidate:
@@ -111,6 +117,9 @@ func _ready() -> void:
         return
     if powertrain_candidate and not road_preview:
         _fail("Candidate powertrain requires road-preview mode")
+        return
+    if support_requested and not (road_preview and powertrain_candidate):
+        _fail("Pedestrian support requires candidate road mode")
         return
     if terrain_preview and not road_preview:
         _fail("Terrain preview requires road-preview mode")
@@ -163,6 +172,9 @@ func _ready() -> void:
         _fail("Native baseline extension unavailable")
         return
     world=ClassDB.instantiate("BRJoltBike")
+    if support_requested and not _read_support(folder,m):
+        _fail("Pedestrian support identity rejected")
+        return
     if not _reset():
         return
     var ground:=MeshInstance3D.new()
@@ -171,6 +183,12 @@ func _ready() -> void:
         _fail("Ground presentation unavailable")
         return
     road_bounds=ground.get_aabb()
+    if support_requested:
+        var support_mesh: ArrayMesh=world.render_road_overlay(support_payload,support_sha)
+        if support_mesh==null:
+            _fail("Support bounds unavailable")
+            return
+        road_bounds=road_bounds.merge(support_mesh.get_aabb())
     ground.material_override=_material(Color(0.24,0.25,0.26) if road_preview else Color(0.35,0.40,0.37))
     add_child(ground)
     if road_preview:
@@ -184,7 +202,10 @@ func _ready() -> void:
         _load_overlay(folder,checksum,"buildings","br01_volumetric_building_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.67,.61,.52))
         _load_overlay(folder,checksum,"walls","br01_wall_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.53,.49,.42))
         _load_overlay(folder,checksum,"retaining","br01_retaining_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.46,.45,.40))
-        _load_overlay(folder,checksum,"pedestrian","br01_pedestrian_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.53,.51,.48))
+        var pedestrian_ok:=_load_overlay(folder,checksum,"pedestrian","br01_pedestrian_overlay","source_member_sha256","48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",Color(.53,.51,.48))
+        if support_requested and (not pedestrian_ok or pedestrian_manifest_sha!=support_visual_sha):
+            _fail("Support requires matching visible pedestrian geometry")
+            return
         if terrain_preview:
             terrain_visible=_load_overlay(folder,checksum,"terrain","br01_visual_terrain_overlay","source_mosaic_sha256","77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b",Color(.30,.39,.24))
     if road_preview and FileAccess.file_exists(folder.path_join("roadside.json")):
@@ -351,6 +372,33 @@ func _load_overlay(folder: String, road_sha: String, layer: String, kind: String
         pedestrian_manifest_sha=hash.finish().hex_encode()
     return true
 
+func _read_support(folder: String,road_manifest: Dictionary) -> bool:
+    var root:=folder.path_join("support")
+    var mf:=FileAccess.open(root.path_join("manifest.json"),FileAccess.READ)
+    if mf==null or mf.get_length()>4*1024*1024:
+        return false
+    var m=JSON.parse_string(mf.get_as_text())
+    mf.close()
+    if not m is Dictionary or m.get("kind")!="br01_experimental_pedestrian_support" or m.get("road_payload_sha256")!=checksum or m.get("source_member_sha256")!=road_manifest.get("source_member_sha256") or m.get("origin_east_north_height")!=road_manifest.get("origin_east_north_height") or m.get("collision_candidate",false)!=true or m.get("production_admitted",true)!=false or m.get("surface_overlap_checked",false)!=true:
+        return false
+    var visual:=FileAccess.open(folder.path_join("pedestrian/pedestrian.json"),FileAccess.READ)
+    if visual==null or visual.get_length()>4*1024*1024:
+        return false
+    var hash:=HashingContext.new()
+    hash.start(HashingContext.HASH_SHA256)
+    hash.update(visual.get_buffer(visual.get_length()))
+    visual.close()
+    support_visual_sha=hash.finish().hex_encode()
+    if support_visual_sha!=m.get("pedestrian_manifest_sha256"):
+        return false
+    var file:=FileAccess.open(root.path_join("mesh.brmesh"),FileAccess.READ)
+    if file==null or file.get_length()>MAX_PAYLOAD or file.get_length()!=int(m.get("payload_bytes",-1)):
+        return false
+    support_payload=file.get_buffer(file.get_length())
+    file.close()
+    support_sha=str(m.get("payload_sha256",""))
+    return not support_payload.is_empty() and support_sha.length()==64
+
 func _material(color: Color) -> StandardMaterial3D:
     var mat:=StandardMaterial3D.new()
     mat.albedo_color=color
@@ -396,6 +444,9 @@ func _reset() -> bool:
     if not loaded:
         _fail("Native baseline rejected")
         return false
+    if support_requested and not world.load_pedestrian_support(support_payload,support_sha):
+        _fail("Native pedestrian support rejected")
+        return false
     state=world.snapshot()
     if not state.get("valid",false):
         _fail("Invalid initial snapshot")
@@ -422,7 +473,7 @@ func _mirror() -> void:
         bike_visual.set_cockpit(ride_camera.mode_name()=="Cockpit")
         bike_visual.update_instruments(state,trip_m)
         ride_hud.set_instruments_visible(external_hud and ride_camera.mode_name()!="Cockpit")
-        ride_hud.update_state(state,running,assist,progressive,trip_m,notice,terrain_visible,ride_camera.mode_name())
+        ride_hud.update_state(state,running,assist,progressive,trip_m,notice+(" | pedestrian support candidate" if support_requested else ""),terrain_visible,ride_camera.mode_name())
         return
     camera.position=chassis.position+Vector3(-2.8,1.8,3.8)
     camera.look_at(chassis.position)
