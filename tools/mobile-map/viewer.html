@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BergamoRide | 3D inspection</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18222c;color:#f5f7fa;font:14px system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh}
+header{padding:8px 12px;background:#17212b;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:16px;margin:0}#status{font-size:12px;color:#d4dfeb}
+main{position:relative;flex:1;min-height:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+button,summary{font:inherit;cursor:pointer}button{border:1px solid #c6d1de66;border-radius:9px;background:#18232ddd;color:#fff;padding:11px 15px;touch-action:none}
+#stick{position:absolute;left:16px;bottom:18px;width:110px;height:110px;border:2px solid #ffffff88;border-radius:50%;background:#17212b66;touch-action:none;display:grid;place-items:center}
+#stick-knob{width:44px;height:44px;border-radius:50%;background:#edf1f9b0;border:1px solid white;pointer-events:none}
+#vertical{position:absolute;right:16px;bottom:18px;display:grid;gap:8px}
+#vertical button{min-width:76px}#tools{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+#speed{align-self:center;background:#18232ddd;border-radius:6px;padding:8px}
+#position{position:absolute;right:12px;top:12px;padding:6px;background:#18232dbb;border-radius:6px;font-size:12px;pointer-events:none}
+footer{padding:7px 12px;background:#17212b;font-size:12px;color:#d4dfeb;overflow:auto;max-height:28dvh}
+details{margin-top:5px}#layers{display:flex;flex-wrap:wrap;gap:12px;padding:8px 0}#layers label{display:flex;align-items:center;gap:4px}a{color:#b9dafb}
+@media(max-width:600px){#position{top:58px}#tools button{padding:9px}#stick{width:98px;height:98px}}
+</style></head>
+<body><header><h1>BergamoRide · 3D map</h1><span id="status">Initializing…</span></header>
+<main><canvas id="viewport" aria-label="Regional 3D map"></canvas>
+<div id="tools"><button id="home">Reset view</button><button id="slower" aria-label="Decrease speed">−</button><span id="speed">15 m/s</span><button id="faster" aria-label="Increase speed">+</button></div>
+<span id="position"></span><div id="stick" role="application" aria-label="Touch joystick for flight"><div id="stick-knob"></div></div>
+<div id="vertical"><button id="up">Ascend</button><button id="down">Descend</button></div></main>
+<footer>Drag the map to look around · joystick to fly · use landscape for more space.
+<details><summary>Layers and source attribution</summary><div id="layers"></div>
+<div>Source: Regione Lombardia, <a href="https://www.geoportale.regione.lombardia.it/web/geoportale/metadati?_detailSheetMetadata_WAR_gptmetadataportlet_identifier=r_lombar%3A0092b7ba-c697-433b-b5f2-9f9d9b8694e3&amp;p_p_id=detailSheetMetadata_WAR_gptmetadataportlet&amp;p_p_lifecycle=0&amp;p_p_mode=view&amp;p_p_state=normal">Database Geo-Topografico (DBGT)</a>; Comune di Bergamo / Regione Lombardia, <a href="https://www.dati.lombardia.it/d/j5ii-5h6k">2013 DTM</a> (where present). Both <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Derived triangulated, selected and colored geometry; no endorsement. Terrain registration remains unverified. No gameplay, imagery, or certified geographic accuracy.</div>
+<p id="source-info"><!-- SOURCE_INFO --></p></details></footer>
+<script id="map-data" type="application/octet-stream">/* MAP_DATA */</script>
+<script>/* VIEWER_BUNDLE */</script>
+</body></html>
