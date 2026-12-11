@@ -66,12 +66,15 @@ def prepare(root,case):
         for x,y in sorted(coordinates):
             out.write(f"{ORIGIN[0]+x:.3f} {ORIGIN[1]+y:.3f} {height(x,y,case):.6f}\n")
     domain=[[x+ORIGIN[0],y+ORIGIN[1]] for x,y in list(DOMAIN.exterior.coords)[:-1]]
+    influence=box(-30.,-20.,30.,20.)
+    assert DOMAIN.contains(influence) and influence.covers(BUILDING)
+    influence_coords=[[x+ORIGIN[0],y+ORIGIN[1]] for x,y in list(influence.exterior.coords)[:-1]]
     config={"point_clouds":{"ground":"ground.xyz"},
             "polygons":[{"type":"Building","path":"building.geojson","unique_id":"id",
                          "height_attribute":"height","height_attribute_advantage":True},
                         {"type":"SurfaceLayer","path":"road.geojson","layer_name":"Road"},
                         {"type":"SurfaceLayer","path":"pavement.geojson","layer_name":"Pavement"}],
-            "reconstruction_regions":[{"influence_region":50,"lod":"1.2"}],
+            "reconstruction_regions":[{"influence_region":influence_coords,"lod":"1.2"}],
             "point_of_interest":list(ORIGIN),"domain_bnd":domain,"top_height":100.,
             "buffer_region":5,"reconstruct_boundaries":False,"terrain_thinning":0,
             "building_percentile":90,"edge_max_len":1,

@@ -1,0 +1,35 @@
+name: C04 constrained ground feasibility
+on:
+  push:
+    paths:
+      - 'tools/c04/city4cfd_benchmark.py'
+      - 'tools/c04/constrained_ground_benchmark.py'
+      - '.github/workflows/c04-constrained-ground.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [smooth, curb]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run common independent auditor and constrained mesh benchmark
+        run: |
+          python -m pip install shapely==2.1.2
+          python tools/c04/city4cfd_benchmark.py self-test
+          python tools/c04/constrained_ground_benchmark.py output/c04-geos-${{ matrix.case }} --case ${{ matrix.case }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c04-geos-${{ matrix.case }}-receipts
+          path: output/c04-geos-${{ matrix.case }}/
+          retention-days: 14
+          if-no-files-found: warn

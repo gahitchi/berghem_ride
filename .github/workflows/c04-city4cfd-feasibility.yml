@@ -30,8 +30,9 @@ jobs:
         working-directory: output/c04-${{ matrix.case }}
         run: |
           set -euo pipefail
-          docker pull tudelft3d/city4cfd:0.8.2
-          docker image inspect tudelft3d/city4cfd:0.8.2 > image-inspect.json
+          image=tudelft3d/city4cfd@sha256:a6539f7d261ea86b00adb4832c966010793b3ae84140682c761fd0cac1861baa
+          docker pull "$image"
+          docker image inspect "$image" > image-inspect.json
           python - <<'PY'
           import json
           from pathlib import Path
