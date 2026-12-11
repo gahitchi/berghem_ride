@@ -26,6 +26,8 @@ void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=n
         <<",\"front_brake\":"<<s.command.front<<",\"rear_brake\":"<<s.command.rear
         <<",\"gear\":"<<s.command.gear<<",\"clutch\":"<<s.command.clutch<<"}";
     if(road&&world){
+        std::cout<<",\"pedestrian_support_loaded\":"<<(world->has_pedestrian_support()?"true":"false")
+            <<",\"facade_collision_loaded\":"<<(world->has_facade_collision()?"true":"false");
         const auto& ignition=world->ignition_state();
         const auto& electrical=world->electrical_state();
         std::cout<<",\"ignition\":{\"firing\":"<<(ignition.firing?"true":"false")
@@ -61,12 +63,22 @@ int main(int argc,char** argv){
     try{
         bool assist=false,road=false,every_tick=false,powered_cycle=false;
         br_baseline::RoadSpawn spawn{};
-        std::string route_path;
+        std::string route_path,support_path,facade_path;
         while(argc>1){
             const std::string flag=argv[argc-1];
             if(flag=="--lean-assist"&&!assist){assist=true;--argc;}
             else if(flag=="--every-tick"&&!every_tick){every_tick=true;--argc;}
             else if(flag=="--powered-cycle"&&!powered_cycle){powered_cycle=true;--argc;}
+            else if(flag.starts_with("--support-mesh=")&&support_path.empty()){
+                support_path=flag.substr(15);
+                if(support_path.empty())throw std::invalid_argument("empty support path");
+                --argc;
+            }
+            else if(flag.starts_with("--facade-mesh=")&&facade_path.empty()){
+                facade_path=flag.substr(14);
+                if(facade_path.empty())throw std::invalid_argument("empty facade path");
+                --argc;
+            }
             else if(flag.starts_with("--track-path=")&&route_path.empty()){
                 route_path=flag.substr(13);
                 if(route_path.empty())throw std::invalid_argument("empty route path");
@@ -84,7 +96,7 @@ int main(int argc,char** argv){
                 road=true;--argc;
             }else break;
         }
-        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--powered-cycle] [--track-path=FILE]");
+        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--powered-cycle] [--track-path=FILE] [--support-mesh=FILE] [--facade-mesh=FILE]");
         const double count=number(argv[2]),speed=number(argv[3]);
         if(count<0||count>2400||std::floor(count)!=count)throw std::invalid_argument("tick count outside budget");
         if(powered_cycle&&(!road||argc!=4||(count!=1440&&count!=2400)||speed!=0.||!assist))
@@ -114,7 +126,9 @@ int main(int argc,char** argv){
             input={number(argv[4]),number(argv[5]),number(argv[6]),number(argv[7]),number(argv[9]),static_cast<unsigned>(gear)};
         }
         input.validate();
-        std::ifstream in(argv[1],std::ios::binary|std::ios::ate);
+        if(!road&&(!support_path.empty()||!facade_path.empty()))throw std::invalid_argument("environment requires road spawn");
+        const auto read_mesh=[](const std::string& path){
+        std::ifstream in(path,std::ios::binary|std::ios::ate);
         if(!in)throw std::runtime_error("cannot open mesh");
         const auto n=in.tellg();
         if(n<static_cast<std::streamoff>(br::mesh_header_bytes)||n>static_cast<std::streamoff>(br::mesh_max_bytes))
@@ -123,8 +137,19 @@ int main(int argc,char** argv){
         in.seekg(0);
         if(!in.read(reinterpret_cast<char*>(bytes.data()),static_cast<std::streamsize>(bytes.size())))
             throw std::runtime_error("mesh read failed");
+        return br::decode_diagnostic_mesh(bytes);
+        };
+        const auto mesh=read_mesh(argv[1]);
         br::ensure_jolt_runtime();
-        Baseline world(br::decode_diagnostic_mesh(bytes),speed,assist,road?&spawn:nullptr,road);
+        Baseline world(mesh,speed,assist,road?&spawn:nullptr,road);
+        const auto overlay=[&](const std::string& path){
+            auto q=read_mesh(path);
+            if(q.origin.east!=mesh.origin.east||q.origin.north!=mesh.origin.north||q.origin.height!=mesh.origin.height)
+                throw std::invalid_argument("environment frame mismatch");
+            return q;
+        };
+        if(!support_path.empty())world.add_pedestrian_support(overlay(support_path));
+        if(!facade_path.empty())world.add_facade_collision(overlay(facade_path));
         std::cout.imbue(std::locale::classic());std::cout<<std::setprecision(17);
         emit(world.snapshot(),road,&world);
         bool route_stopped=false;
