@@ -22,3 +22,11 @@ Pedestrian circulation overlay is now prepared before terrain, with source overl
 Roadside source points and optional visual proxies are generated before terrain; see [roadside inventory](C02-BR01-roadside.md).
 
 For a no-native-build overhead map and Blender GLB export, see [local map inspection](C02-BR01-map-inspection.md).
+
+## Road and terrain registration diagnostic
+
+Named-route session preparation now records `route-surface.json` and binds its SHA-256 to the session receipt. The diagnostic intersects every original named route segment with the actual serialized road triangles, accounts for all supported, missing and ambiguous-height intervals, and reports piecewise grades and height jumps at shared boundaries (1 mm numerical comparison tolerance, not a motorcycle acceptance limit). A continuous centreline does not establish lane width, usable collision support, or rideability. A report with gaps is still a successfully generated diagnostic; it does not certify the route.
+
+When terrain is requested, the diagnostic additionally compares road elevations with the pinned native-grid mosaic at intervals no greater than one nominal metre, using the canonical NE-SW triangle interpolation and requiring all four source samples. Missing/ambiguous road elevations, outside-grid samples and nodata are reported separately. Residuals are numeric comparisons only; CRS, datum and units remain unverified. No offset fitting, resampling, terrain collision or geometry editing. Regional-only patches have no municipal route guide and skip this diagnostic.
+
+The existing BR-01 road workflow runs synthetic gap, height-step, slope, ambiguous-surface and terrain interpolation fixtures, then generates a real-route diagnostic when the source preview succeeds. Mosaic comparison is available in local preparation; CI terrain-data acquisition is not wired into this workflow. Neither successful diagnostic execution nor a clean centreline is gameplay qualification.
