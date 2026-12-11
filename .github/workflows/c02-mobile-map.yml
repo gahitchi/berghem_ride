@@ -5,6 +5,9 @@ on:
       - 'tools/mobile-map/**'
       - 'data/zones/**'
       - 'geo/zone_landmarks.py'
+      - 'geo/zone_visual_terrain.py'
+      - 'geo/br01_terrain_overlay.py'
+      - 'tests/test_zone_visual_terrain.py'
       - 'geo/dbgt_inspect.py'
       - 'geo/br01_buildings.py'
       - 'tests/test_dbgt_inspect.py'
@@ -37,7 +40,9 @@ jobs:
           tools/mobile-map/node_modules/.bin/esbuild tools/mobile-map/viewer.js --bundle --format=iife --minify --legal-comments=inline --outfile=output/viewer.js
       - name: Test focused landmark and underpass compilation
         if: steps.deps.outcome == 'success'
-        run: .venv-geo/bin/python -m unittest discover -s tests -p test_dbgt_inspect.py -v
+        run: |
+          .venv-geo/bin/python -m unittest discover -s tests -p test_dbgt_inspect.py -v
+          .venv-geo/bin/python -m unittest discover -s tests -p test_zone_visual_terrain.py -v
       - name: Acquire pinned regional map source
         id: dbgt
         if: always() && steps.deps.outcome == 'success'
@@ -58,7 +63,7 @@ jobs:
           set -o pipefail
           args=()
           if [ "$DTM_RESULT" = success ]; then
-            args=(--dtm-archive cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip --assume-numeric-alignment)
+            args=(--dtm-archive cache/dtm-probe/comune_bergamo_modello_digitale_del_terreno_dtm.zip --assume-numeric-alignment --surface-preview)
           else
             echo "Terrain acquisition failed; export explicitly excludes terrain." | tee receipts/terrain-omission.txt
           fi
