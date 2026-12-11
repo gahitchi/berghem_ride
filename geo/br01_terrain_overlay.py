@@ -111,8 +111,8 @@ def select_tiles(road_shape,origin,radius):
     row0=math.floor(GRID[3]-(n-zmin)-.5)
     row1=math.ceil(GRID[3]-(n-zmax)-.5)
     width,height=SHAPE
-    c0,c1=max(0,col0),min(width-2,col1)
-    r0,r1=max(0,row0),min(height-2,row1)
+    c0,c1=max(0,col0-1),min(width-2,col1)
+    r0,r1=max(0,row0-1),min(height-2,row1)
     if c0>c1 or r0>r1:raise ValueError("no terrain tiles in hypothesis window")
     candidate_count=(c1//TILE-c0//TILE+1)*(r1//TILE-r0//TILE+1)
     if candidate_count>4096:raise ValueError("terrain candidate tile scan budget")
