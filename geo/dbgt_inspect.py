@@ -179,7 +179,9 @@ def load_zone(zone_id):
     return zone,sha256(raw)
 
 
-def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=None):
+def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=None,surface_preview=False):
+    if surface_preview and (zone_id is None or dtm_archive is None):
+        raise ValueError('surface preview requires registered zone and DTM')
     zone_binding=None
     if zone_id is not None:
         zone,zone_sha=load_zone(zone_id)
@@ -338,6 +340,11 @@ def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=N
             terrain,terrain_grid,terrain_report=build_terrain(dtm_archive,bounds,origin,groups,stage)
             groups["terrain"]=terrain
             omissions["terrain"]="unverified registration; independent layer, no road fusion"
+            if surface_preview:
+                from geo.zone_visual_terrain import build as build_visual_terrain
+                groups["terrain"],visual_report=build_visual_terrain(groups,origin,records)
+                terrain_report["visual_surface_preview"]=visual_report
+                omissions["terrain"]="visual footprint exclusion only; gaps and elevation disagreements unresolved; 2D hillshade remains original"
         omissions["route"]="municipal source unavailable; no route inferred"
         linear_data=(json.dumps(linear,sort_keys=True,separators=(",",":"),allow_nan=False)+"\n").encode()
         if len(linear_data)>16*1024*1024:raise ValueError("linear evidence file budget")
@@ -391,11 +398,12 @@ def main():
     p.add_argument("--dtm-archive",type=Path,help="optional exact pinned original ASC archive")
     p.add_argument("--assume-numeric-alignment",action="store_true",help="opt in to unverified DTM/DBGT registration")
     p.add_argument("--spatial-package",action="store_true",help="also compile bounded visual streaming batches")
+    p.add_argument("--surface-preview",action="store_true",help="exclude terrain from surveyed zone footprints for visual inspection only")
     a=p.parse_args()
     if bool(a.dtm_archive)!=a.assume_numeric_alignment:
         p.error("--dtm-archive and --assume-numeric-alignment must be supplied together")
     bounds=load_zone(a.zone)[0]["bounds"] if a.zone else a.bounds or DEFAULT_BOUNDS
-    r=build(a.dbgt_archive,a.output,bounds,a.dtm_archive,a.spatial_package,zone_id=a.zone)
+    r=build(a.dbgt_archive,a.output,bounds,a.dtm_archive,a.spatial_package,zone_id=a.zone,surface_preview=a.surface_preview)
     summary={k:r[k] for k in ("scope","source_features","vertices","triangles","outline_vertices","roadside_points","omissions","artifacts","linear_evidence","spatial_package")}
     if "detailed_zone" in r:summary["detailed_zone"]=r["detailed_zone"]
     if r["terrain"] is not None:
