@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BergamoRide — BR-01 inspection</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191e23;color:#eef0f2;font:14px system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}header{padding:10px 16px;background:#232a30}h1{font-size:18px;margin:0 0 4px}small{color:#bdc6cc}.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 16px;background:#293139}label{cursor:pointer}button{background:#39434c;color:#fff;border:1px solid #72818d;border-radius:4px;padding:5px 10px;cursor:pointer}canvas{width:100%;flex:1;min-height:0;touch-action:none;cursor:grab}footer{padding:8px 16px;color:#cbd2d7;background:#232a30;max-height:24vh;overflow:auto}#missing{color:#e4bb83}#scale{font-variant-numeric:tabular-nums}
+</style></head><body>
+<header><h1>BergamoRide | BR-01 map inspection</h1><small>North up • actual compiled geometry • diagnostic only • drag to pan, wheel to zoom</small></header>
+<div class="controls" id="controls"><button id="fit">Fit map</button><button id="plus">+</button><button id="minus">−</button><span id="scale"></span></div>
+<canvas id="map" aria-label="Compiled local map"></canvas><footer><div id="status"></div><div id="missing"></div><small>Source: Regione Lombardia DBGT; municipal named route. Optional DTM is unverified alignment. Local inspection only; rights and accuracy not admitted.</small></footer>
+<script>
+"use strict";
+const D=/* BR01_DATA */;
+const colors={terrain:"#59724a",road:"#737b83",pedestrian:"#bdb5a8",buildings:"#c6a988",walls:"#a68f74",retaining:"#807963",route:"#68c9e8",roadside:"#86d18a"};
+const order=["terrain","road","pedestrian","buildings","walls","retaining"];
+const cv=document.getElementById("map"),ctx=cv.getContext("2d"),controls=document.getElementById("controls");
+const visible={};let center=[0,0],zoom=1,w=0,h=0,ratio=1,drag=null;
+const ext=[Infinity,Infinity,-Infinity,-Infinity];
+function bound(x,z){ext[0]=Math.min(ext[0],x);ext[1]=Math.min(ext[1],z);ext[2]=Math.max(ext[2],x);ext[3]=Math.max(ext[3],z)}
+const paths={};
+for(const key of order){
+ if(!D.layers[key])continue;
+ const path=new Path2D();
+ for(const mesh of D.layers[key]){
+  for(const p of mesh.v)bound(...p);
+  for(const tri of mesh.t){const a=mesh.v[tri[0]],b=mesh.v[tri[1]],c=mesh.v[tri[2]];path.moveTo(...a);path.lineTo(...b);path.lineTo(...c);path.closePath()}
+ }
+ paths[key]=path;
+}
+for(const p of D.points)bound(p.p[0],p.p[2]);
+for(const p of D.route)bound(...p);
+function toggle(key){visible[key]=true;const label=document.createElement("label"),input=document.createElement("input");input.type="checkbox";input.checked=true;input.addEventListener("change",()=>{visible[key]=input.checked;draw()});label.append(input,document.createTextNode(" "+key));label.style.color=colors[key];controls.append(label)}
+for(const key of order)if(paths[key])toggle(key);
+if(D.route.length)toggle("route");
+if(D.points.length)toggle("roadside");
+function fit(){center=[(ext[0]+ext[2])/2,(ext[1]+ext[3])/2];zoom=Math.max(.001,Math.min((w-40)/Math.max(ext[2]-ext[0],1),(h-40)/Math.max(ext[3]-ext[1],1)));draw()}
+function draw(){
+ if(!w||!h)return;
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle="#151a20";ctx.fillRect(0,0,w,h);
+ ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-center[0],-center[1]);
+ for(const key of order)if(visible[key]&&paths[key]){ctx.fillStyle=colors[key];ctx.fill(paths[key]);}
+ if(visible.route&&D.route.length){ctx.beginPath();ctx.moveTo(...D.route[0]);for(const p of D.route.slice(1))ctx.lineTo(...p);ctx.strokeStyle=colors.route;ctx.lineWidth=2/zoom;ctx.stroke()}
+ if(visible.roadside){for(const row of D.points){ctx.fillStyle=row.kind==="tree"?colors.roadside:"#ebbd69";ctx.beginPath();ctx.arc(row.p[0],row.p[2],3/zoom,0,Math.PI*2);ctx.fill()}}
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle="#e9eef0";ctx.font="13px system-ui";ctx.fillText("N ↑",18,22);
+ const meters=10**Math.floor(Math.log10(100/zoom));const px=meters*zoom;
+ ctx.strokeStyle="#e9eef0";ctx.beginPath();ctx.moveTo(20,h-22);ctx.lineTo(20+px,h-22);ctx.stroke();ctx.fillText(meters+" m",20,h-28);
+ document.getElementById("scale").textContent=zoom.toFixed(2)+" px/m";
+}
+function resize(){const b=cv.getBoundingClientRect();ratio=Math.min(window.devicePixelRatio||1,2);w=b.width;h=b.height;cv.width=Math.max(1,Math.round(w*ratio));cv.height=Math.max(1,Math.round(h*ratio));draw()}
+function change(f,x=w/2,y=h/2){const old=zoom;zoom=Math.max(.001,Math.min(100,zoom*f));center[0]+=(x-w/2)*(1/old-1/zoom);center[1]+=(y-h/2)*(1/old-1/zoom);draw()}
+cv.addEventListener("wheel",e=>{e.preventDefault();const b=cv.getBoundingClientRect();change(Math.exp(-Math.max(-100,Math.min(100,e.deltaY))*.008),e.clientX-b.left,e.clientY-b.top)},{passive:false});
+cv.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!drag)return;center[0]-=(e.clientX-drag[0])/zoom;center[1]-=(e.clientY-drag[1])/zoom;drag=[e.clientX,e.clientY];draw()});
+for(const event of ["pointerup","pointercancel","lostpointercapture"])cv.addEventListener(event,()=>drag=null);
+document.getElementById("fit").onclick=fit;document.getElementById("plus").onclick=()=>change(1.5);document.getElementById("minus").onclick=()=>change(1/1.5);
+document.getElementById("status").textContent=Object.entries(D.layers).map(([k,v])=>k+": "+v.reduce((n,m)=>n+m.t.length,0)+" triangles").join(" | ")+" | roadside: "+D.points.length+" points";
+document.getElementById("missing").textContent=Object.entries(D.omissions).map(([k,v])=>k+": "+v).join(" | ");
+new ResizeObserver(resize).observe(cv);resize();fit();
+</script></body></html>

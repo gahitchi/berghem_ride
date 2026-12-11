@@ -20,3 +20,5 @@ Source acquisition when missing follows .github/workflows/c02-br01.yml; no autom
 Pedestrian circulation overlay is now prepared before terrain, with source overlap rejection and exact mask linkage; see [pedestrian overlay](C02-BR01-pedestrian-overlay.md).
 
 Roadside source points and optional visual proxies are generated before terrain; see [roadside inventory](C02-BR01-roadside.md).
+
+For a no-native-build overhead map and Blender GLB export, see [local map inspection](C02-BR01-map-inspection.md).
