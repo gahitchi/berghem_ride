@@ -4,13 +4,14 @@
 #include <iomanip>
 #include <iostream>
 #include <locale>
+#include <sstream>
 namespace {
 using br_baseline::Baseline;
 using br_baseline::Control;
 void vec(br::Vec3 v){std::cout<<'['<<v.x<<','<<v.y<<','<<v.z<<']';}
-void emit(const br_baseline::Snapshot& s){
-    std::cout<<"{\"scope\":\"jolt_vehicle_comparison\",\"gameplay_verified\":false,\"zontes_admitted\":false"
-        <<",\"tick\":"<<s.tick<<",\"station\":1,\"mass_kg\":"<<br_baseline::mass
+void emit(const br_baseline::Snapshot& s,bool road=false){
+    std::cout<<"{\"scope\":\""<<(road?"jolt_road_candidate":"jolt_vehicle_comparison")<<"\",\"gameplay_verified\":false,\"zontes_admitted\":false"
+        <<",\"tick\":"<<s.tick<<",\"station\":"<<(road?0:1)<<",\"mass_kg\":"<<(road?br_baseline::zontes_running_mass+br_baseline::zontes_rider_mass:br_baseline::mass)
         <<",\"lean_assist\":"<<(s.assist?"true":"false")<<",\"pitch_roll_limit\":false"
         <<",\"position\":";vec(s.chassis.position);
     std::cout<<",\"linear_velocity\":";vec(s.velocity);
@@ -41,9 +42,25 @@ double number(const char* x){
 }
 int main(int argc,char** argv){
     try{
-        bool assist=false;
-        if(argc>1&&std::string(argv[argc-1])=="--lean-assist"){assist=true;--argc;}
-        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist]");
+        bool assist=false,road=false,every_tick=false;
+        br_baseline::RoadSpawn spawn{};
+        while(argc>1){
+            const std::string flag=argv[argc-1];
+            if(flag=="--lean-assist"&&!assist){assist=true;--argc;}
+            else if(flag=="--every-tick"&&!every_tick){every_tick=true;--argc;}
+            else if(flag.starts_with("--road-spawn=")&&!road){
+                std::istringstream input(flag.substr(13));
+                std::string token;
+                for(double* v:{&spawn.rear_x,&spawn.rear_z,&spawn.forward_x,&spawn.forward_z}){
+                    if(!std::getline(input,token,','))throw std::invalid_argument("missing road spawn value");
+                    *v=number(token.c_str());
+                }
+                if(input.peek()!=std::char_traits<char>::eof()||flag.back()==',')
+                    throw std::invalid_argument("extra road spawn value");
+                road=true;--argc;
+            }else break;
+        }
+        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick]");
         const double count=number(argv[2]),speed=number(argv[3]);
         if(count<0||count>2400||std::floor(count)!=count)throw std::invalid_argument("tick count outside budget");
         Control input;
@@ -63,13 +80,13 @@ int main(int argc,char** argv){
         if(!in.read(reinterpret_cast<char*>(bytes.data()),static_cast<std::streamsize>(bytes.size())))
             throw std::runtime_error("mesh read failed");
         br::ensure_jolt_runtime();
-        Baseline world(br::decode_diagnostic_mesh(bytes),speed,assist);
+        Baseline world(br::decode_diagnostic_mesh(bytes),speed,assist,road?&spawn:nullptr,road);
         std::cout.imbue(std::locale::classic());std::cout<<std::setprecision(17);
-        emit(world.snapshot());
+        emit(world.snapshot(),road);
         for(unsigned i=0;i<static_cast<unsigned>(count);++i){
             auto c=input;if(i==0)c.clutch=0;
             world.step(c);
-            if((i+1)%24==0||i+1==static_cast<unsigned>(count))emit(world.snapshot());
+            if(every_tick||(i+1)%24==0||i+1==static_cast<unsigned>(count))emit(world.snapshot());
         }
     }catch(const std::exception& e){std::cerr<<"baseline rejected: "<<e.what()<<'\n';return 1;}
 }
