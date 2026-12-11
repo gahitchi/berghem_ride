@@ -77,6 +77,13 @@ def prepare(a):
             stage("preview",["geo.br01_preview","--named",named,"--junction",junction,"--dbgt-archive",archive,
                              "--output",target/"preview","--start-m",a.start_m,"--length-m",a.length_m])
             stage("road",["geo.br01_ride_bundle",target/"preview","--named",named,"--junction",junction,"--output",road])
+        if not a.regional:
+            audit=["geo.br01_route_surface",road,"--output",target/"route-surface.json"]
+            if a.terrain:
+                audit.extend(["--mosaic",mosaic,"--mosaic-receipt",mosaic_receipt])
+            stage("route-surface",audit,True)
+            diagnostic=target/"route-surface.json"
+            receipt["route_surface_sha256"]=hashlib.sha256(diagnostic.read_bytes()).hexdigest()
         if not a.road_only:
             stage("pedestrian",["geo.br01_pedestrian_overlay",road,"--dbgt-archive",archive],False)
             if a.pedestrian_support:
@@ -122,6 +129,15 @@ def launch(a):
         data=f.read(4*1024*1024+1)
     if len(data)>4*1024*1024 or len(data)!=m.get("payload_bytes") or hashlib.sha256(data).hexdigest()!=m["payload_sha256"]:
         raise ValueError("road payload mismatch")
+    if "route_surface_sha256" in receipt:
+        diagnostic=target/"route-surface.json"
+        with diagnostic.open("rb") as f:
+            raw=f.read(64*1024*1024+1)
+        if len(raw)>64*1024*1024 or hashlib.sha256(raw).hexdigest()!=receipt["route_surface_sha256"]:
+            raise ValueError("route surface diagnostic changed")
+        audit=json.loads(raw)
+        if audit.get("road_payload_sha256")!=m["payload_sha256"] or audit.get("production_admitted") is not False:
+            raise ValueError("route surface diagnostic identity mismatch")
     godot=Path(a.godot).expanduser().resolve()
     version=subprocess.check_output([str(godot),"--version"],text=True,timeout=15).strip()
     if version!="4.4.1.stable.official.49a5bc7b6":
