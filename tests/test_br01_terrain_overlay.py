@@ -52,3 +52,22 @@ class TerrainCorridorSelection(unittest.TestCase):
         q=decode(raw)
         for x,y,z,_ in q.vertices:
             self.assertAlmostEqual(y,10.+2.*(x-500.)+z,places=5)
+
+    def test_bounded_visual_terrain_preserves_source_plane(self):
+        from shapely.geometry import Polygon
+        mesh=Mesh((0.,0.,0.),((0.,10.,0.,0),(0.,12.,2.,1),(2.,14.,0.,2)),
+                  ((0,1,2,0,9),))
+        keep=box(.25,.25,1.25,1.25)
+        mask=box(.5,.4,.75,.6)
+        raw,counts=clipped_tile(mesh,mesh.origin,mask,keep)
+        q=decode(raw)
+        shapes=[Polygon([(q.vertices[i][0],q.vertices[i][2]) for i in t[:3]]) for t in q.triangles]
+        expected=Polygon([(0,0),(0,2),(2,0)]).intersection(keep).difference(mask)
+        self.assertAlmostEqual(union_all(shapes).symmetric_difference(expected).area,0.,places=6)
+        self.assertEqual(counts["clipped"],1)
+        self.assertTrue(all(t[4]==9 for t in q.triangles))
+        for x,y,z,_ in q.vertices:
+            self.assertAlmostEqual(y,10.+2.*x+z,places=5)
+        raw,counts=clipped_tile(mesh,mesh.origin,mask,box(3,3,4,4))
+        self.assertIsNone(raw)
+        self.assertEqual(counts["removed"],1)

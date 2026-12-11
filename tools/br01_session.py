@@ -121,7 +121,9 @@ def prepare(a):
         if a.facade_collision:
             stage("facades",["geo.br01_facades",road],True)
         if a.terrain:
-            stage("terrain",["geo.br01_terrain_overlay",road,mosaic,mosaic_receipt,"--assume-numeric-alignment"],False)
+            terrain_args=["geo.br01_terrain_overlay",road,mosaic,mosaic_receipt,"--assume-numeric-alignment"]
+            if a.zone:terrain_args.extend(["--radius-m","25","--clip-to-selection"])
+            stage("terrain",terrain_args,False)
         if a.stream_visuals:
             argv=["geo.br01_visual_stream",road]
             if a.facade_collision:argv.append("--keep-buildings")

@@ -4,6 +4,10 @@ on:
     paths:
       - 'geo/br01_terrain_residuals.py'
       - 'geo/br01_terrain_overlay.py'
+      - 'geo/zone_scenery.py'
+      - 'geo/regional_ride.py'
+      - 'tools/br01_session.py'
+      - 'data/zones/colle-aperto-01.json'
       - 'geo/terrain_mesh.py'
       - 'geo/mosaic.py'
       - 'geo/source_probe.py'
@@ -77,8 +81,27 @@ jobs:
         if: always() && steps.pedestrian.outcome == 'success' && steps.residuals.outcome == 'success'
         run: |
           set -o pipefail
-          .venv-geo/bin/python -m geo.br01_terrain_overlay output/ride cache/dtm-probe/source-mosaic.tif cache/dtm-probe/mosaic-audit.json --assume-numeric-alignment --radius-m 25 2>&1 | tee receipts/terrain-overlay.log
+          .venv-geo/bin/python -m geo.br01_terrain_overlay output/ride cache/dtm-probe/source-mosaic.tif cache/dtm-probe/mosaic-audit.json --assume-numeric-alignment --radius-m 25 --clip-to-selection 2>&1 | tee receipts/terrain-overlay.log
           cp output/ride/terrain/terrain.json receipts/terrain-overlay.json
+      - name: Prepare actual Colle Aperto ride session
+        if: always() && steps.mosaic.outcome == 'success' && steps.dbgt.outcome == 'success'
+        run: |
+          set -o pipefail
+          .venv-geo/bin/python tools/br01_session.py prepare output/colle-aperto-ride --zone colle-aperto-01 --terrain --pedestrian-support --facade-collision --stream-visuals 2>&1 | tee receipts/colle-aperto-prepare.log
+      - name: Preserve focused session qualification evidence
+        if: always()
+        run: |
+          mkdir -p receipts/colle-aperto
+          if test -f output/colle-aperto-ride/session.json; then
+            cp output/colle-aperto-ride/session.json receipts/colle-aperto/
+            cp -a output/colle-aperto-ride/logs receipts/colle-aperto/
+            for f in manifest.json terrain/terrain.json buildings/buildings.json pedestrian/pedestrian.json roadside.json walls/walls.json retaining/retaining.json support/manifest.json facades/manifest.json stream/manifest.json; do
+              if test -f "output/colle-aperto-ride/ride/$f"; then
+                mkdir -p "receipts/colle-aperto/ride/$(dirname "$f")"
+                cp "output/colle-aperto-ride/ride/$f" "receipts/colle-aperto/ride/$f"
+              fi
+            done
+          fi
       - name: Preserve source and qualification receipts only
         if: always()
         uses: actions/upload-artifact@v4

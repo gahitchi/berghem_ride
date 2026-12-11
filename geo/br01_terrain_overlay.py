@@ -36,7 +36,7 @@ def polygon_pieces(g):
     elif g.geom_type in ("MultiPolygon","GeometryCollection"):
         for p in g.geoms:yield from polygon_pieces(p)
 
-def clipped_tile(mesh,origin,road_mask):
+def clipped_tile(mesh,origin,road_mask,keep=None):
     e,n,h=origin
     de,dn,dh=mesh.origin
     points=[(de+v[0]-e,dh+v[1]-h,n-dn+v[2],v[3]) for v in mesh.vertices]
@@ -76,16 +76,25 @@ def clipped_tile(mesh,origin,road_mask):
     for t in mesh.triangles:
         a,b,c=(points[i] for i in t[:3])
         footprint=Polygon([(p[0],p[2]) for p in (a,b,c)])
-        if not road_mask.intersects(footprint):
-            emit(a,b,c,t[4]);counts["retained_whole"]+=1
+        # Optional bounded presentation: clip only at the selected scenery
+        # edge, retaining the original planar source-triangle interpolation.
+        candidate=footprint
+        if keep is not None and not keep.covers(footprint):
+            if not keep.intersects(footprint):
+                counts["removed"]+=1
+                continue
+            candidate=footprint.intersection(keep)
+        if candidate.is_empty or candidate.area==0:
+            counts["removed"]+=1
             continue
-        overlap=footprint.intersection(road_mask)
-        if overlap.area==0:
-            emit(a,b,c,t[4]);counts["retained_whole"]+=1
-            continue
-        remainder=footprint.difference(road_mask)
+        remainder=candidate
+        if road_mask.intersects(candidate) and candidate.intersection(road_mask).area>0:
+            remainder=candidate.difference(road_mask)
         if remainder.is_empty or remainder.area==0:
             counts["removed"]+=1
+            continue
+        if candidate is footprint and remainder is candidate:
+            emit(a,b,c,t[4]);counts["retained_whole"]+=1
             continue
         counts["clipped"]+=1
         # Interpolate solely on the original canonical terrain triangle.
@@ -156,7 +165,7 @@ def select_tiles(road_shape,origin,radius,selection=None):
     return tiles,candidate_count
 
 
-def build(road,mosaic,receipt,radius,clearance):
+def build(road,mosaic,receipt,radius,clearance,clip_to_selection=False):
     if shapely.__version__!="2.1.2":
         raise RuntimeError("requires pinned Shapely 2.1.2")
     if not math.isfinite(radius) or not 25<=radius<=250 or not math.isfinite(clearance) or not .005<=clearance<=.20:
@@ -181,6 +190,10 @@ def build(road,mosaic,receipt,radius,clearance):
     from geo.zone_scenery import selection
     area,selection_info=selection(road_shape,radius,manifest,mesh.origin)
     tiles,candidate_count=select_tiles(road_shape,mesh.origin,radius,area)
+    bounded=clip_to_selection or "detailed_zone" in manifest
+    keep=area if bounded else None
+    if keep is not None:shapely.prepare(keep)
+    shapely.prepare(occupied)
     ds=open_mosaic(mosaic,json.loads(read_bounded(receipt,2*1024*1024)))
     output=road/"terrain"
     if output.exists():raise ValueError("terrain overlay already exists")
@@ -191,7 +204,7 @@ def build(road,mosaic,receipt,radius,clearance):
         for x,y in tiles:
             data,source=read_open_tile(ds,x,y)
             q=decode(data)
-            out,counts=clipped_tile(q,mesh.origin,mask)
+            out,counts=clipped_tile(q,mesh.origin,mask,keep)
             omitted_area+=counts["quantization_omitted_area_nominal"]
             omissions+=len(counts["quantization_omissions"])
             if omitted_area>MAX_OVERLAY_OMITTED_AREA or omissions>MAX_OMISSIONS:
@@ -205,6 +218,14 @@ def build(road,mosaic,receipt,radius,clearance):
             triangles=[Polygon([(decoded.vertices[i][0],decoded.vertices[i][2]) for i in t[:3]]) for t in decoded.triangles]
             if any(occupied.intersection(t).area>0 for t in triangles if occupied.intersects(t)):
                 raise ValueError("quantized terrain overlaps accepted road or pedestrian surfaces")
+            if keep is not None:
+                # The canonical float32 coordinate contract allows 1 mm.
+                # Check the emitted footprint against that envelope, without
+                # expanding the actual clipping boundary.
+                envelope=keep.buffer(.002)
+                shapely.prepare(envelope)
+                if any(not envelope.covers(t) for t in triangles):
+                    raise ValueError("quantized terrain exceeds scenery boundary tolerance")
             total_bytes+=len(out);total_vertices+=len(decoded.vertices)
             if total_bytes>MAX_BYTES or total_vertices>MAX_OVERLAY_VERTICES:
                 raise ValueError("terrain overlay aggregate budget")
@@ -225,6 +246,7 @@ def build(road,mosaic,receipt,radius,clearance):
                 "radius_m":radius,"road_visual_clearance_m":clearance,"parts":parts,"empty_tiles":empty,
                 "tile_selection":"whole_source_tiles_intersecting_scenery_selection",
                 "scenery_selection":selection_info,
+                "clip_to_scenery_selection":bounded,"scenery_boundary_float_tolerance_m":.002 if bounded else None,
                 "candidate_tile_count":candidate_count,"selected_tile_count":len(tiles),
                 "payload_bytes":total_bytes,"horizontal_hypothesis":"numeric_identity_only",
                 "crs_assigned":False,"vertical_datum_verified":False,"vertical_offset_fitted":False,
@@ -255,8 +277,9 @@ def main():
                    help="explicitly opt in to an unverified visual alignment")
     p.add_argument("--radius-m",type=float,default=100)
     p.add_argument("--road-clearance-m",type=float,default=.02)
+    p.add_argument("--clip-to-selection",action="store_true",help="bound visual terrain to selected scenery instead of full source tiles; automatic for registered zones")
     a=p.parse_args()
-    r=build(a.road,a.mosaic,a.mosaic_receipt,a.radius_m,a.road_clearance_m)
+    r=build(a.road,a.mosaic,a.mosaic_receipt,a.radius_m,a.road_clearance_m,a.clip_to_selection)
     print(json.dumps({k:r[k] for k in ("kind","payload_bytes","horizontal_hypothesis","visual_only","collision_enabled","production_admitted")},sort_keys=True))
 
 if __name__=="__main__":
