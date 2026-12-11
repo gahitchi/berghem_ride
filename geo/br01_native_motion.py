@@ -214,7 +214,10 @@ def analyze_tracking(rows,mesh,spawn,points):
     endpoint=False
     if stops:
         t=rows[stops[0]]["route"]
-        endpoint=t["remaining_m"]<=1.50001 and t["offset_m"]<=.5
+        x,_,z=rows[stops[0]-1]["position"]
+        p=Point(x,z)
+        endpoint=(t["remaining_m"]<=1.50001 and t["offset_m"]<=.5
+                  and line.length-line.project(p)<=1.51 and line.distance(p)<=.5)
         for row in rows[stops[0]:]:
             c=row.get("controls",{})
             if c.get("throttle")!=0 or c.get("clutch")!=0 or c.get("front_brake")!=.5 or c.get("rear_brake")!=.35:
