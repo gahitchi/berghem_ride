@@ -14,6 +14,7 @@ const RegionalStream = preload("res://regional_stream.gd")
 var visual_stream
 var visual_stream_sha := ""
 var streamed_layers: Dictionary={}
+var stream_expected_pedestrian: Variant=null
 var stream_status: Label
 const MAX_PAYLOAD := 96 + 65536*16 + 131072*20
 var metrics = Metrics.new()
@@ -233,6 +234,9 @@ func _ready() -> void:
         if support_requested and (not pedestrian_ok or pedestrian_manifest_sha!=support_visual_sha):
             _fail("Support requires matching visible pedestrian geometry")
             return
+        if streamed_layers.has("terrain") and ((stream_expected_pedestrian==null and not pedestrian_manifest_sha.is_empty()) or (stream_expected_pedestrian!=null and (not pedestrian_ok or pedestrian_manifest_sha!=stream_expected_pedestrian))):
+            _fail("Stream terrain requires accepted permanent pedestrian mask")
+            return
         if terrain_preview:
             terrain_visible=_load_overlay(folder,checksum,"terrain","br01_visual_terrain_overlay","source_mosaic_sha256","77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b",Color(.30,.39,.24))
     if road_preview and FileAccess.file_exists(folder.path_join("roadside.json")):
@@ -320,6 +324,8 @@ func _ready() -> void:
     light.rotation_degrees=Vector3(-50,-30,0)
     light.shadow_enabled=true
     _mirror()
+    if visual_stream!=null:
+        visual_stream.update_focus(Vector2(chassis.position.x,chassis.position.z))
 
 # The overlay is optional and visual-only. It shares the road origin but
 # is never registered in the motorcycle physics world.
@@ -443,6 +449,7 @@ func _configure_visual_stream(folder: String,road_manifest: Dictionary,hud: Canv
         if (expected==null and not actual.is_empty()) or (expected!=null and actual!=expected):
             return false
     streamed_layers=layers
+    stream_expected_pedestrian=expected
     stream_status=Label.new()
     stream_status.position=Vector2(12,12)
     stream_status.mouse_filter=Control.MOUSE_FILTER_IGNORE
