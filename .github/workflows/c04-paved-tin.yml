@@ -4,6 +4,7 @@ on:
     paths:
       - 'tools/c04/paved_tin.py'
       - 'tools/c04/transition_probe.py'
+      - 'tools/c04/survey_controls.py'
       - 'tests/test_c04_paved_tin.py'
       - '.github/workflows/c04-paved-tin.yml'
   workflow_dispatch:
@@ -65,9 +66,14 @@ jobs:
       - name: Capture actual terrain boundary residuals and exact local samples
         run: |
           .venv-geo/bin/python -m tools.c04.paved_tin terrain-controls output/c04-paved cache/dtm-probe/source-mosaic.tif cache/dtm-probe/mosaic-audit.json output/c04-terrain-controls
-      - name: Evaluate common full-ground topology and constrained height alternatives
+      - name: Install pinned offline numerical dependency
+        run: .venv-geo/bin/python -m pip install scipy==1.17.0
+      - name: Recover actual spot heights, level codes and building outlines
         run: |
-          .venv-geo/bin/python -m pip install scipy==1.17.0
+          .venv-geo/bin/python -m tools.c04.survey_controls cache/dbgt-probe/bergamo-dbgt.zip output/c04-paved output/c04-terrain-controls output/c04-survey-evidence
+      - name: Evaluate common full-ground topology and constrained height alternatives
+        if: success() || failure()
+        run: |
           .venv-geo/bin/python -m tools.c04.transition_probe output/c04-paved output/c04-terrain-controls output/c04-transition-probe
       - uses: actions/upload-artifact@v4
         if: always()
@@ -79,6 +85,7 @@ jobs:
             output/c04-paved/
             output/c04-terrain-controls/
             output/c04-transition-probe/
+            output/c04-survey-evidence/
             cache/dbgt-probe/receipt.json
             cache/dtm-probe/mosaic-audit.json
           retention-days: 14

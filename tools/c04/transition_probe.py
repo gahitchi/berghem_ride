@@ -26,7 +26,7 @@ from tools.c04.paved_tin import plane, stats
 
 SIDE=220
 STEP=2
-GRID=.0001
+GRID=.00005
 SCREEN=(2.,5.,10.)
 MAX_NPZ=2*1024*1024
 MAX_META=4*1024*1024
@@ -110,7 +110,7 @@ def common_topology(q):
     paved_union=shapely.union_all(polys)
     new_paved=shapely.union_all([p for p,k in zip(projected,labels) if k>=0])
     paved_error=paved_union.symmetric_difference(new_paved).area
-    if max(missing,outside,overlap)>1e-6 or paved_error>.03:raise ValueError("coverage budget")
+    if max(missing,outside,overlap)>1e-6 or paved_error>.03:raise ValueError(f"coverage budget: missing={missing}, outside={outside}, overlap={overlap}, paved_difference={paved_error}")
     edges=Counter();directions=Counter()
     for a,b,c in tri:
         for i,j in ((a,b),(b,c),(c,a)):
