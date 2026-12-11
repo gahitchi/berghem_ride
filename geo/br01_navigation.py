@@ -10,12 +10,14 @@ import json
 import math
 from pathlib import Path
 import sys
+import subprocess
 
 import shapely
 from shapely.geometry import LineString, Point
 from shapely.strtree import STRtree
 from geo.br01_pedestrian_overlay import road_identity
 from geo.br01_route_surface import Surface, audit_route
+from geo.br01_native_motion import analyze_tracking, validate_trace
 from geo.world_mesh import sha256
 
 CLEARANCE=.35
@@ -25,6 +27,8 @@ MAX_LENGTH=100.
 MAX_NAV_TRIANGLES=32768
 MAX_TARGETS=24
 MAX_PATH_NODES=4096
+MAX_VISIBILITY_CHECKS=8192
+LONG_TICKS=7200
 MAX_TURN_RAD=math.pi/3
 
 
@@ -87,10 +91,13 @@ def simplify(component,points):
     clean=[points[0]]
     for p in points[1:]:
         if math.dist(p,clean[-1])>1e-7:clean.append(p)
-    result=[clean[0]];i=0
+    result=[clean[0]];i=0;checks=0
     while i<len(clean)-1:
         j=len(clean)-1
-        while j>i+1 and not component.covers(LineString([clean[i],clean[j]])):
+        while j>i+1:
+            checks+=1
+            if checks>MAX_VISIBILITY_CHECKS:raise ValueError("navigation visibility budget")
+            if component.covers(LineString([clean[i],clean[j]])):break
             j-=1
         if not component.covers(LineString([clean[i],clean[j]])):
             raise ValueError("navigation shortcut escaped domain")
@@ -142,7 +149,9 @@ def plan(mesh,spawn):
             parent,portal=prev[cur]
             tail.extend((portal,centers[parent]));cur=parent
             if len(tail)>MAX_PATH_NODES:raise ValueError("route reconstruction budget")
-        points=[start]+simplify(component,[anchor]+list(reversed(tail)))
+        try:points=[start]+simplify(component,[anchor]+list(reversed(tail)))
+        except ValueError:
+            reject("visibility_path");continue
         line=LineString(points)
         if not MIN_LENGTH<=line.length<=MAX_LENGTH or not line.is_simple:
             reject("length_or_self_intersection");continue
@@ -173,10 +182,32 @@ def plan(mesh,spawn):
             "physical_route_verified":False}
 
 
+def execute(exe,road,mesh,spawn,route,path,out):
+    argv=[str(exe.resolve()),str((road/"mesh.brmesh").resolve()),str(LONG_TICKS),"0",
+          "--powered-cycle","--road-spawn="+",".join(map(str,spawn)),"--every-tick",
+          "--lean-assist","--track-path="+str(path.resolve())]
+    p=subprocess.run(argv,capture_output=True,timeout=120)
+    (out/"long-ride.stderr.txt").write_bytes(p.stderr)
+    if len(p.stdout)>32*1024*1024:raise ValueError("long native trace budget")
+    (out/"long-ride.jsonl").write_bytes(p.stdout)
+    if p.returncode!=0:raise ValueError("long native route execution rejected")
+    rows=[json.loads(line) for line in p.stdout.splitlines()]
+    validate_trace(rows,LONG_TICKS,True)
+    result=analyze_tracking(rows,mesh,spawn,route["points_xz_m"])
+    gates=result["experimental_gates"]
+    gates["route_progress_at_least_ten_metres"]=result["max_route_chainage_m"]>=10.
+    result["candidate_motion_passed"]=all(gates.values())
+    result["execution_passed"]=True
+    result["full_route_completed"]=result.get("endpoint_stop_observed") is True
+    result["source_part_crossing_observed"]=any(result["native_source_part_transitions"])
+    return result
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("road",type=Path)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--executable",type=Path,help="exercise generated route for up to 30 seconds in native physics")
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=False)
     report={"scope":"br01_regional_navigation_diagnostic","production_admitted":False,
@@ -190,9 +221,12 @@ def main():
             path=a.output/"route.txt"
             path.write_text("".join(f"{x:.17g} {z:.17g}\n" for x,z in route["points_xz_m"]))
             report["route_text_sha256"]=sha256(path.read_bytes())
+            if a.executable:
+                report["executable_sha256"]=sha256(a.executable.read_bytes())
+                report["native_motion"]=execute(a.executable,a.road,mesh,m["spawn"],route,path,a.output)
         report["execution_passed"]=True
         report["route_available"]=route is not None
-    except (ValueError,TypeError,KeyError,RuntimeError,OSError,shapely.errors.GEOSException) as exc:
+    except (ValueError,TypeError,KeyError,RuntimeError,OSError,subprocess.TimeoutExpired,shapely.errors.GEOSException) as exc:
         report.update(execution_passed=False,error=str(exc),route_available=False)
     (a.output/"report.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
     print(json.dumps({**{k:v for k,v in report.items() if k!="route"},
