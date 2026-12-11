@@ -113,6 +113,62 @@ def read_samples(preview):
         raise ValueError("incomplete preview sample inventory")
     return samples,sha256(data)
 
+def distributed_indices(count,budget):
+    """Deterministic evenly spaced sample indices, without replacement."""
+    if type(count) is not int or type(budget) is not int or min(count,budget)<0:
+        raise ValueError("invalid sample budget")
+    n=min(count,budget)
+    return [i*count//n for i in range(n)] if n else []
+
+
+def read_regional_samples(road):
+    from geo.br01_pedestrian_overlay import road_identity
+    m,mesh=road_identity(road)
+    if m.get("selection_method")!="regional_source_seam_component":
+        raise ValueError("regional road bundle required")
+    parts=m["parts"]
+    if not isinstance(parts,list) or not 1<=len(parts)<=512:
+        raise ValueError("regional terrain sample part budget")
+    source=[];interior=[];nv=nt=0;seen=set()
+    e,n,h=mesh.origin
+    for i,row in enumerate(parts):
+        ident=row["id"]
+        import re
+        if not isinstance(ident,str) or not re.fullmatch(r"AC_VEI-[0-9]+-[0-9]+",ident) or ident in seen:
+            raise ValueError("invalid regional terrain part identity")
+        seen.add(ident)
+        original=read_part(road/"originals"/ident)
+        if (original["name"]!=ident or original["family"]!=("road",DBGT,"AC_VEI")
+                or sha256(original["manifest_raw"])!=row["original_manifest_sha256"]
+                or sha256(original["payload"])!=row["original_payload_sha256"]):
+            raise ValueError("regional terrain original identity mismatch")
+        if row["vertex_start"]!=nv or row["triangle_start"]!=nt or row["vertex_count"]!=len(original["mesh"].vertices) or row["triangle_count"]!=len(original["mesh"].triangles):
+            raise ValueError("regional terrain source range mismatch")
+        src=road_source_vertices(original["mesh"],original["manifest"])
+        source.extend(tuple(p) for _,p in sorted(src.items()))
+        end=nt+row["triangle_count"]
+        if end>len(mesh.triangles):raise ValueError("regional terrain triangle span")
+        for t in mesh.triangles[nt:end]:
+            if t[4]!=i or any(not nv<=j<nv+row["vertex_count"] for j in t[:3]):
+                raise ValueError("regional terrain triangle identity mismatch")
+            vertices=[mesh.vertices[j] for j in t[:3]]
+            p=tuple(math.fsum(v[k] for v in vertices)/3 for k in range(3))
+            interior.append((e+p[0],n-p[2],h+p[1]))
+        nv+=row["vertex_count"];nt=end
+    if nv!=len(mesh.vertices) or nt!=len(mesh.triangles):
+        raise ValueError("regional terrain incomplete source inventory")
+    # Shared surveyed vertices occur in more than one source part. Count
+    # each distinct XYZ exactly once; retain deterministic source order.
+    source=list(dict.fromkeys(source))
+    ns=distributed_indices(len(source),MAX_SAMPLES//2)
+    ni=distributed_indices(len(interior),MAX_SAMPLES-len(ns))
+    samples=[("survey_boundary",source[i]) for i in ns]+[("canonical_road_interior",interior[i]) for i in ni]
+    return samples,{"road_payload_sha256":m["payload_sha256"],
+                    "survey_boundary_available":len(source),"canonical_road_interior_available":len(interior),
+                    "survey_boundary_sampled":len(ns),"canonical_road_interior_sampled":len(ni),
+                    "sample_selection":"deterministic_even_index_stratified_by_sample_kind"}
+
+
 def compare(ds,samples,transforms):
     results=[]
     for epsg,tr in sorted(transforms.items()):
@@ -161,10 +217,15 @@ def main():
     p.add_argument("mosaic",type=Path)
     p.add_argument("mosaic_receipt",type=Path)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--regional",action="store_true",help="compare authenticated regional ride bundle instead of named preview")
     a=p.parse_args()
-    samples,digest=read_samples(a.preview)
+    if a.regional:
+        samples,identity=read_regional_samples(a.preview)
+    else:
+        samples,digest=read_samples(a.preview)
+        identity={"collection_manifest_sha256":digest}
     ds=open_mosaic(a.mosaic,json.loads(read_bounded(a.mosaic_receipt,2*1024*1024)))
-    result={"scope":"br01_local_road_terrain_residuals","collection_manifest_sha256":digest,
+    result={"scope":"br01_local_road_terrain_residuals",**identity,
             "dtm_mosaic_sha256":MOSAIC_SHA,"sample_count":len(samples),
             "candidate_results":compare(ds,samples,transformations()),
             "crs_assigned":False,"vertical_datum_verified":False,"offset_fitted":False,
