@@ -148,7 +148,7 @@ def fixture_payload():
     return encode(Mesh((0.,0.,0.),tuple(vertices),tuple(triangles)))
 
 
-def analyze_powered(rows,mesh,spawn,require_native_identity=False):
+def analyze_powered(rows,mesh,spawn,require_native_identity=False,brake_tick=None):
     r=analyze(rows,mesh,spawn,2.,require_native_identity)
     for row in rows:
         i=row.get("ignition")
@@ -158,7 +158,8 @@ def analyze_powered(rows,mesh,spawn,require_native_identity=False):
     firing=[row["tick"] for row in rows[:481] if row["ignition"]["firing"]]
     starter=[row["tick"] for row in rows[:481] if row["ignition"]["starter_active"]]
     def speed(row):return math.hypot(row["linear_velocity"][0],row["linear_velocity"][2])
-    brake_tick=len(rows)-1-240
+    if brake_tick is None:brake_tick=len(rows)-1-240
+    if not 600<=brake_tick<len(rows)-1:raise ValueError("invalid braking onset")
     a,b=rows[600]["position"],rows[brake_tick]["position"]
     forward=(b[0]-a[0])*spawn[2]+(b[2]-a[2])*spawn[3]
     before=speed(rows[brake_tick]);after=speed(rows[-1])
@@ -167,7 +168,7 @@ def analyze_powered(rows,mesh,spawn,require_native_identity=False):
                  powered_phase_forward_m_at_least_one=forward>=1.,
                  powered_phase_speed_at_least_one_m_s=before>=1.,
                  braking_reduced_speed=before>=1. and after<=before*.75)
-    r.update(first_firing_tick=min(firing,default=None),starter_active_ticks=len(starter),
+    r.update(brake_onset_tick=brake_tick,first_firing_tick=min(firing,default=None),starter_active_ticks=len(starter),
              powered_phase_forward_m=forward,speed_before_brake_m_s=before,
              speed_after_brake_m_s=after,experimental_gates=gates,
              candidate_motion_passed=all(gates.values()))
@@ -189,7 +190,6 @@ def tracking_path(mesh,spawn,fixture):
 
 
 def analyze_tracking(rows,mesh,spawn,points):
-    report=analyze_powered(rows,mesh,spawn,True)
     line=LineString(points)
     active=rows[601:]
     offsets=[];chainages=[];stops=[]
@@ -207,12 +207,28 @@ def analyze_tracking(rows,mesh,spawn,points):
         if t["stop"]:stops.append(row["tick"])
     if stops and stops!=list(range(stops[0],rows[-1]["tick"]+1)):
         raise ValueError("route stop not latched")
+    scheduled=len(rows)-1-240
+    # Commands in row N were applied during the step from N-1 to N.
+    onset=min(scheduled,stops[0]-1) if stops else scheduled
+    report=analyze_powered(rows,mesh,spawn,True,onset)
+    endpoint=False
+    if stops:
+        t=rows[stops[0]]["route"]
+        endpoint=t["remaining_m"]<=1.50001 and t["offset_m"]<=.5
+        for row in rows[stops[0]:]:
+            c=row.get("controls",{})
+            if c.get("throttle")!=0 or c.get("clutch")!=0 or c.get("front_brake")!=.5 or c.get("rear_brake")!=.35:
+                raise ValueError("route stop did not apply braking controls")
     gates=report["experimental_gates"]
+    gates["no_premature_route_abort"]=not stops or endpoint
+    if endpoint and onset<scheduled:
+        gates["endpoint_rest_within_speed_limit"]=report["final_speed_m_s"]<=.2
     gates.pop("lateral_deviation_at_most_half_metre",None)
     gates["route_offset_at_most_half_metre"]=max(offsets)<=.5
     gates["route_chainage_progress_at_least_one_metre"]=max(chainages)-chainages[0]>=1.
     report.update(route_length_m=line.length,max_route_offset_m=max(offsets),
                   max_route_chainage_m=max(chainages),route_stop_tick=min(stops,default=None),
+                  endpoint_stop_observed=endpoint,
                   candidate_motion_passed=all(gates.values()),route_tracking_verified=False)
     return report
 
