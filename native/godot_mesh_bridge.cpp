@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "godot_mesh_bridge.hpp"
+#include <cmath>
 #include <godot_cpp/classes/hashing_context.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/array.hpp>
@@ -12,6 +13,7 @@ namespace br {
 void BRDiagnosticMesh::_bind_methods(){
     ClassDB::bind_method(D_METHOD("load_payload","data","expected_sha256"),&BRDiagnosticMesh::load_payload);
     ClassDB::bind_method(D_METHOD("render_mesh"),&BRDiagnosticMesh::render_mesh);
+    ClassDB::bind_method(D_METHOD("render_visual_payload","data","sha","origin"),&BRDiagnosticMesh::render_visual_payload);
     ClassDB::bind_method(D_METHOD("describe"),&BRDiagnosticMesh::describe);
     ClassDB::bind_method(D_METHOD("raycast","origin","displacement"),&BRDiagnosticMesh::raycast);
 }
@@ -32,6 +34,16 @@ bool BRDiagnosticMesh::load_payload(const PackedByteArray& data,const String& ex
 }
 Ref<ArrayMesh> BRDiagnosticMesh::render_mesh() const{
     return world_?build_render_mesh(world_->mesh()):Ref<ArrayMesh>();
+}
+Ref<ArrayMesh> BRDiagnosticMesh::render_visual_payload(const PackedByteArray& data,const String& sha,const PackedFloat64Array& origin) const{
+    try{
+        const auto q=decode_checked_payload(data,sha);
+        if(origin.size()!=3||q.origin.east!=origin[0]||q.origin.north!=origin[1]||q.origin.height!=origin[2]||
+           q.version!=2||q.triangles.empty())
+            throw std::invalid_argument("visual payload frame/version mismatch");
+        for(double b:q.bounds)if(std::abs(b)>10000.)throw std::invalid_argument("visual extent budget");
+        return build_render_mesh(q);
+    }catch(const std::exception& e){UtilityFunctions::push_error(String("Visual payload rejected: ")+String(e.what()));return {};}
 }
 Ref<ArrayMesh> build_render_mesh(const WorldMesh& mesh){
     PackedVector3Array positions,normals;PackedInt32Array indices;

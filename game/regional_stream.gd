@@ -1,0 +1,186 @@
+# SPDX-License-Identifier: GPL-3.0-only
+extends Node3D
+# Visual-only bounded spatial residency. No Jolt bodies are created.
+const CELL:=128.0
+const LOAD_RADIUS:=180.0
+const RETAIN_RADIUS:=240.0
+const MAX_BYTES:=32*1024*1024
+const MAX_RESIDENT:=96
+const MAX_PAYLOAD:=96+65536*16+131072*20
+const MAX_LOADS:=2
+const COLORS={"road":Color(.25,.26,.28),"pedestrian":Color(.55,.53,.49),
+    "buildings":Color(.67,.61,.52),"walls":Color(.53,.49,.42),
+    "retaining":Color(.46,.45,.40),"terrain":Color(.25,.36,.19)}
+var rows: Dictionary={}
+var grid: Dictionary={}
+var resident: Dictionary={}
+var materials: Dictionary={}
+var decoder: RefCounted
+var origin:=PackedFloat64Array()
+var root: String
+var failed:=false
+var load_count:=0
+var unload_count:=0
+var resident_bytes:=0
+var pending:=0
+var omitted_by_budget:=0
+
+func _number(x: Variant) -> bool:
+    return (x is int or x is float) and is_finite(float(x))
+
+func _extent(v: Variant) -> bool:
+    if not v is Array or v.size()!=4:
+        return false
+    for x in v:
+        if not _number(x) or absf(float(x))>10000.0:
+            return false
+    return v[0]<=v[2] and v[1]<=v[3]
+
+func _cells(b: Array) -> Array:
+    var out: Array=[]
+    for x in range(floori(float(b[0])/CELL),floori(float(b[2])/CELL)+1):
+        for z in range(floori(float(b[1])/CELL),floori(float(b[3])/CELL)+1):
+            out.append("%d,%d" % [x,z])
+    return out
+
+func configure(folder: String) -> Dictionary:
+    root=folder
+    var file:=FileAccess.open(root.path_join("manifest.json"),FileAccess.READ)
+    if file==null or file.get_length()>4*1024*1024:
+        return {}
+    var m=JSON.parse_string(file.get_as_text())
+    file.close()
+    if not m is Dictionary or m.get("kind")!="regional_visual_spatial_package" or m.get("source_member_sha256")!="48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e" or m.get("production_admitted",true)!=false or m.get("collision_enabled",true)!=false or m.get("terrain_road_fusion",true)!=false or m.get("cell_size_m")!=CELL:
+        return {}
+    var o: Variant=m.get("origin_east_north_height")
+    if not o is Array or o.size()!=3:
+        return {}
+    for value in o:
+        if not _number(value):
+            return {}
+        origin.append(float(value))
+    if not _extent(m.get("bounds_xz")) or not _number(m.get("view_height_candidate")):
+        return {}
+    var batches: Variant=m.get("batches")
+    if not batches is Array or batches.is_empty() or batches.size()>512:
+        return {}
+    var pattern:=RegEx.new()
+    pattern.compile("^batch-[0-9]{4}$")
+    var refs:=0
+    var total:=0
+    for b in batches:
+        if not b is Dictionary:
+            return {}
+        var id:=str(b.get("id",""))
+        var layer:=str(b.get("layer",""))
+        if pattern.search(id)==null or rows.has(id) or not COLORS.has(layer) or not _extent(b.get("bounds_xz")):
+            return {}
+        var size: Variant=b.get("payload_bytes")
+        if not _number(size) or size!=floorf(float(size)) or size<96 or size>MAX_PAYLOAD or str(b.get("payload_sha256","")).length()!=64:
+            return {}
+        total+=int(size)
+        if total>128*1024*1024:
+            return {}
+        rows[id]=b
+        # Independently derive membership from every complete batch extent.
+        for cell in _cells(b["bounds_xz"]):
+            if not grid.has(cell):
+                grid[cell]=[]
+            grid[cell].append(id)
+            refs+=1
+            if grid.size()>4096 or refs>32768:
+                return {}
+    var source_grid: Variant=m.get("cells")
+    if total!=m.get("total_payload_bytes") or not source_grid is Dictionary or grid.size()!=source_grid.size():
+        return {}
+    for cell in grid:
+        if not source_grid.has(cell) or grid[cell]!=source_grid[cell]:
+            return {}
+    if not ClassDB.class_exists("BRDiagnosticMesh"):
+        return {}
+    decoder=ClassDB.instantiate("BRDiagnosticMesh")
+    if not decoder.has_method("render_visual_payload"):
+        return {}
+    for layer in COLORS:
+        var mat:=StandardMaterial3D.new()
+        mat.albedo_color=COLORS[layer]
+        mat.roughness=.9
+        materials[layer]=mat
+    return m
+
+func _distance(b: Array,p: Vector2) -> float:
+    return Vector2(maxf(maxf(float(b[0])-p.x,0.0),p.x-float(b[2])),
+        maxf(maxf(float(b[1])-p.y,0.0),p.y-float(b[3]))).length()
+
+func update_focus(p: Vector2) -> void:
+    if failed or decoder==null:
+        return
+    var ids: Dictionary={}
+    for cell in _cells([p.x-RETAIN_RADIUS,p.y-RETAIN_RADIUS,p.x+RETAIN_RADIUS,p.y+RETAIN_RADIUS]):
+        for id in grid.get(cell,[]):
+            ids[id]=true
+    var candidates: Array=[]
+    for id in ids:
+        var d:=_distance(rows[id]["bounds_xz"],p)
+        if d<=LOAD_RADIUS or (resident.has(id) and d<=RETAIN_RADIUS):
+            candidates.append({"id":id,"distance":d})
+    candidates.sort_custom(func(a,b): return a["id"]<b["id"] if a["distance"]==b["distance"] else a["distance"]<b["distance"])
+    var wanted: Dictionary={}
+    var bytes:=0
+    omitted_by_budget=0
+    for item in candidates:
+        var id: String=item["id"]
+        var size:=int(rows[id]["payload_bytes"])
+        if wanted.size()>=MAX_RESIDENT or bytes+size>MAX_BYTES:
+            omitted_by_budget+=1
+            continue
+        wanted[id]=true
+        bytes+=size
+    for id in resident.keys():
+        if not wanted.has(id):
+            resident[id].free()
+            resident.erase(id)
+            resident_bytes-=int(rows[id]["payload_bytes"])
+            unload_count+=1
+    var loads:=0
+    pending=0
+    for id in wanted:
+        if resident.has(id):
+            continue
+        if loads>=MAX_LOADS:
+            pending+=1
+            continue
+        if not _load(id):
+            failed=true
+            push_error("Regional visual batch rejected: "+id)
+            return
+        loads+=1
+
+func _load(id: String) -> bool:
+    var row: Dictionary=rows[id]
+    var f:=FileAccess.open(root.path_join(id+".brmesh"),FileAccess.READ)
+    if f==null or f.get_length()!=int(row["payload_bytes"]):
+        return false
+    var data:=f.get_buffer(f.get_length())
+    f.close()
+    var mesh: ArrayMesh=decoder.render_visual_payload(data,str(row["payload_sha256"]),origin)
+    if mesh==null:
+        return false
+    var a:=mesh.get_aabb()
+    var observed=[a.position.x,a.position.z,a.end.x,a.end.z]
+    for j in range(4):
+        if absf(float(observed[j])-float(row["bounds_xz"][j]))>.002:
+            return false
+    var node:=MeshInstance3D.new()
+    node.mesh=mesh
+    node.material_override=materials[row["layer"]]
+    add_child(node)
+    resident[id]=node
+    resident_bytes+=int(row["payload_bytes"])
+    load_count+=1
+    return true
+
+func stats() -> Dictionary:
+    return {"resident_batches":resident.size(),"resident_payload_bytes":resident_bytes,
+        "loads":load_count,"unloads":unload_count,"pending":pending,
+        "omitted_by_budget":omitted_by_budget,"failed":failed,"collision_enabled":false}
