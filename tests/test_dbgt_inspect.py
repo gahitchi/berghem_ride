@@ -106,3 +106,25 @@ class RegionalInspectionLayerTests(unittest.TestCase):
         self.assertEqual(report["landmarks"][0]["candidates"][0]["distances_m"][0],0.)
         self.assertFalse(report["identity_confirmed"])
         self.assertEqual(report["features"][0]["source_z_range"],[372.,372.])
+
+    def test_all_zone_features_and_layer_rankings(self):
+        from geo.dbgt_inspect import load_zone
+        from geo.zone_landmarks import Inventory
+        from shapely.geometry import box
+        zone,_=load_zone("colle-aperto-01")
+        inventory=Inventory(zone,(551230.,5061630.,0.))
+        self.assertEqual(len(inventory.locators["porta-sant-alessandro"]),3)
+        self.assertEqual(len(inventory.locators["la-marianna"]),2)
+        e,n=inventory.locators["porta-sant-alessandro"][0]["east_north"]
+        g=ogr.CreateGeometryFromWkt("POLYGON Z ((0 0 372,4 0 372,4 4 372,0 4 372,0 0 372))")
+        for i in range(12):
+            inventory.add("AC_VEI",i,box(e-1,n-1,e+1,n+1),g,{},[])
+        inventory.add("UN_VOL",123,box(e+5,n+5,e+8,n+8),g,{"UN_VOL_POR":"04"},[])
+        inventory.add("UN_VOL",124,box(e+1000,n+1000,e+1001,n+1001),g,{},[])
+        report=inventory.report()
+        self.assertEqual(len(report["features"]),14)
+        gate=report["landmarks"][0]
+        self.assertEqual(gate["candidate_counts_by_layer"],{"AC_VEI":12,"UN_VOL":1})
+        self.assertEqual(gate["candidates_by_layer"]["UN_VOL"][0]["fid"],123)
+        self.assertEqual(report["features"][-1]["locator_distances_m"],{})
+        self.assertEqual(report["feature_inventory_scope"],"all_valid_selected_polygons")
