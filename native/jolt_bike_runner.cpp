@@ -11,7 +11,7 @@ namespace {
 using br_baseline::Baseline;
 using br_baseline::Control;
 void vec(br::Vec3 v){std::cout<<'['<<v.x<<','<<v.y<<','<<v.z<<']';}
-void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=nullptr,const br::RouteCommand* route=nullptr){
+void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=nullptr,const br::RouteCommand* route=nullptr,const br::RoutePace* pace=nullptr){
     std::cout<<"{\"scope\":\""<<(road?"jolt_road_candidate":"jolt_vehicle_comparison")<<"\",\"gameplay_verified\":false,\"zontes_admitted\":false"
         <<",\"tick\":"<<s.tick<<",\"station\":"<<(road?0:1)<<",\"mass_kg\":"<<(road?br_baseline::zontes_running_mass+br_baseline::zontes_rider_mass:br_baseline::mass)
         <<",\"lean_assist\":"<<(s.assist?"true":"false")<<",\"pitch_roll_limit\":false"
@@ -38,6 +38,7 @@ void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=n
     if(route)std::cout<<",\"route\":{\"steer\":"<<route->steer<<",\"along_m\":"<<route->along_m
         <<",\"offset_m\":"<<route->offset_m<<",\"remaining_m\":"<<route->remaining_m
         <<",\"stop\":"<<(route->stop?"true":"false")<<"}";
+    if(pace)std::cout<<",\"route_target_speed_m_s\":"<<pace->target_m_s;
     std::cout<<",\"wheels\":[";
     for(unsigned i=0;i<2;++i){
         const auto& w=s.wheels[i];if(i)std::cout<<',';
@@ -167,6 +168,7 @@ int main(int argc,char** argv){
                 else{c.gear=1;c.front=.5;c.rear=.35;}
             }
             std::optional<br::RouteCommand> track;
+            std::optional<br::RoutePace> pace;
             if(follower&&i>=600){
                 const auto state=world.snapshot();
                 const auto& q=state.chassis.rotation;
@@ -178,11 +180,15 @@ int main(int argc,char** argv){
                 if(route_stopped)track->steer=0.;
                 c.steer=track->steer;
                 if(route_stopped){c.throttle=0.;c.clutch=0.;c.front=.5;c.rear=.35;}
+                else if(count==7200&&i>=840&&i<static_cast<unsigned>(count)-240){
+                    pace=br::route_pace(*track,std::hypot(state.velocity.x,state.velocity.z));
+                    c.throttle=pace->throttle;c.clutch=pace->clutch;c.front=pace->front;c.rear=pace->rear;
+                }
             }
             if(i==0)c.clutch=0;
             world.step(c);
             if(every_tick||(i+1)%24==0||i+1==static_cast<unsigned>(count))
-                emit(world.snapshot(),road,&world,track?&*track:nullptr);
+                emit(world.snapshot(),road,&world,track?&*track:nullptr,pace?&*pace:nullptr);
         }
     }catch(const std::exception& e){std::cerr<<"baseline rejected: "<<e.what()<<'\n';return 1;}
 }
