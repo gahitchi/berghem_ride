@@ -101,7 +101,8 @@ def build(road,archive,radius=35.):
         raise ValueError("pedestrian selection radius")
     m,road_mesh=road_identity(road)
     road_shape=footprint(road_mesh)
-    area=road_shape.buffer(radius)
+    from geo.zone_scenery import selection
+    area,selection_info=selection(road_shape,radius,m,road_mesh.origin)
     if area.area>1_000_000:raise ValueError("pedestrian extent budget")
     e,n,h=road_mesh.origin
     xmin,zmin,xmax,zmax=area.bounds
@@ -192,6 +193,7 @@ def build(road,archive,radius=35.):
                 "source_member_sha256":DBGT,"source_crs":"EPSG:7791","road_payload_sha256":m["payload_sha256"],
                 "origin_east_north_height":list(road_mesh.origin),"radius_m":radius,"scanned_features":scanned,
                 "selected_features":selected,"accepted_features":accepted,"rejected_features":rejected,
+                "scenery_selection":selection_info,
                 "parts":batches,"payload_bytes":total,"visual_only":True,"collision_enabled":False,
                 "production_admitted":False,"geographic_accuracy_verified":False,"vertical_datum_verified":False,
                 "source_rights_reviewed":False,"pedestrian_navigation_verified":False,

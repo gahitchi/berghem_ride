@@ -119,14 +119,14 @@ def clipped_tile(mesh,origin,road_mask):
     data=encode(Mesh(origin,tuple(verts),tuple(tris),2))
     return data,counts
 
-def select_tiles(road_shape,origin,radius):
+def select_tiles(road_shape,origin,radius,selection=None):
     """Select complete source-cell tiles by intersection with road corridor.
 
     Tile ownership remains the original integer grid; the corridor is a
     selection filter only, not a resampling or clipping boundary.
     """
     e,n,_=origin
-    selection=road_shape.buffer(radius)
+    if selection is None:selection=road_shape.buffer(radius)
     if selection.is_empty or not selection.is_valid:
         raise ValueError("invalid terrain selection corridor")
     xmin,zmin,xmax,zmax=selection.bounds
@@ -178,7 +178,9 @@ def build(road,mosaic,receipt,radius,clearance):
     occupied=road_shape if pedestrian is None else shapely.union_all([road_shape,pedestrian[0]])
     mask=occupied.buffer(clearance)
     shapely.prepare(mask)
-    tiles,candidate_count=select_tiles(road_shape,mesh.origin,radius)
+    from geo.zone_scenery import selection
+    area,selection_info=selection(road_shape,radius,manifest,mesh.origin)
+    tiles,candidate_count=select_tiles(road_shape,mesh.origin,radius,area)
     ds=open_mosaic(mosaic,json.loads(read_bounded(receipt,2*1024*1024)))
     output=road/"terrain"
     if output.exists():raise ValueError("terrain overlay already exists")
@@ -221,7 +223,8 @@ def build(road,mosaic,receipt,radius,clearance):
                 "road_payload_sha256":sha256(payload),"origin_east_north_height":list(mesh.origin),
                 "pedestrian_manifest_sha256":None if pedestrian is None else pedestrian[1],
                 "radius_m":radius,"road_visual_clearance_m":clearance,"parts":parts,"empty_tiles":empty,
-                "tile_selection":"whole_source_tiles_intersecting_buffered_road_shape",
+                "tile_selection":"whole_source_tiles_intersecting_scenery_selection",
+                "scenery_selection":selection_info,
                 "candidate_tile_count":candidate_count,"selected_tile_count":len(tiles),
                 "payload_bytes":total_bytes,"horizontal_hypothesis":"numeric_identity_only",
                 "crs_assigned":False,"vertical_datum_verified":False,"vertical_offset_fitted":False,

@@ -112,7 +112,8 @@ def build(road,archive,radius=75,layer_name="UN_VOL"):
         raise ValueError("road bundle identity mismatch")
     e,n,h=mesh.origin
     road_shape=shapely.union_all([Polygon([(e+mesh.vertices[i][0],n-mesh.vertices[i][2]) for i in t[:3]]) for t in mesh.triangles])
-    area=road_shape.buffer(radius)
+    from geo.zone_scenery import selection
+    area,selection_info=selection(road_shape,radius,manifest,mesh.origin,projected=True)
     if not area.is_valid or area.is_empty or area.area>2_000_000:
         raise ValueError("overlay selection exceeds spatial budget")
     output=road/prefix
@@ -223,7 +224,8 @@ def build(road,archive,radius=75,layer_name="UN_VOL"):
                 "historical_code_mapping_verified":False,"road_payload_sha256":sha256(payload),
                 "origin_east_north_height":list(mesh.origin),"radius_m":radius,
                 "scanned_features":scanned,"selected_features":selected,"compiled_features":rows,
-                "selection_filter":"buffered_road_shape_with_exact_intersection_postfilter",
+                "selection_filter":"scenery_selection_with_exact_intersection_postfilter",
+                "scenery_selection":selection_info,
                 "scan_budget":MAX_SCANNED_FEATURES,"selected_feature_budget":MAX_FEATURES,
                 "rejected_features":rejected,"parts":parts,"payload_bytes":total_bytes,
                 "visual_only":True,"production_admitted":False,"geographic_accuracy_verified":False,

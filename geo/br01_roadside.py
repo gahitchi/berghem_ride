@@ -46,7 +46,8 @@ def build(road,archive,radius=60.):
         raise ValueError("invalid point selection radius")
     m,mesh=road_identity(road)
     surface=footprint(mesh)
-    area=surface.buffer(radius)
+    from geo.zone_scenery import selection
+    area,selection_info=selection(surface,radius,m,mesh.origin)
     if area.area>2_000_000:raise ValueError("point selection extent")
     e,n,_=mesh.origin
     xmin,zmin,xmax,zmax=area.bounds
@@ -115,6 +116,7 @@ def build(road,archive,radius=60.):
             "source_crs":"EPSG:7791","road_payload_sha256":m["payload_sha256"],
             "origin_east_north_height":list(mesh.origin),"radius_m":radius,"scanned":scanned,
             "missing_layers":missing,"rejected":rejected,"points":rows,
+            "scenery_selection":selection_info,
             "proxy_dimensions_measured":False,"historical_schema_verified":False,
             "vertical_datum_verified":False,"geographic_accuracy_verified":False,
             "source_rights_reviewed":False,"visual_only":True,"collision_enabled":False,
