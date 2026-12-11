@@ -1,0 +1,47 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+OpenGL API 4.6 (Core Profile) Mesa 26.3.1-arch1.3 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 23.1.5, 256 bits)
+
+res://Front-wheel_rubber original microrelief.png: Texture detected as used as a normal map in 3D. Enabling red-green texture compression to reduce memory usage (blue channel is discarded).
+res://Front-wheel_rubber original microrelief.png: Texture detected as used as a roughness map in 3D. Enabling roughness limiter based on the detected associated normal map at res://Front-wheel_rubber original microrelief.png.
+res://Front-wheel_rubber original microrelief.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://motorcycle_rubber original microrelief.png: Texture detected as used as a normal map in 3D. Enabling red-green texture compression to reduce memory usage (blue channel is discarded).
+res://motorcycle_rubber original microrelief.png: Texture detected as used as a roughness map in 3D. Enabling roughness limiter based on the detected associated normal map at res://motorcycle_rubber original microrelief.png.
+res://motorcycle_rubber original microrelief.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://motorcycle_R-fender.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://motorcycle_L-fender.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://motorcycle_R-badge.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://motorcycle_L-badge.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://motorcycle_R-tail.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://motorcycle_L-tail.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://motorcycle_R-tank.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://motorcycle_L-tank.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://motorcycle_R-duct.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://motorcycle_L-duct.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://motorcycle_R-belly.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://motorcycle_L-belly.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://motorcycle_saddle original microrelief.png: Texture detected as used as a normal map in 3D. Enabling red-green texture compression to reduce memory usage (blue channel is discarded).
+res://motorcycle_saddle original microrelief.png: Texture detected as used as a roughness map in 3D. Enabling roughness limiter based on the detected associated normal map at res://motorcycle_saddle original microrelief.png.
+res://motorcycle_saddle original microrelief.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://Rear-wheel_rubber original microrelief.png: Texture detected as used as a normal map in 3D. Enabling red-green texture compression to reduce memory usage (blue channel is discarded).
+res://Rear-wheel_rubber original microrelief.png: Texture detected as used as a roughness map in 3D. Enabling roughness limiter based on the detected associated normal map at res://Rear-wheel_rubber original microrelief.png.
+res://Rear-wheel_rubber original microrelief.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://ZT125-U_R-badge.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://ZT125-U_L-badge.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://ZT125-U_R-tail.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://ZT125-U_L-tail.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://ZT125-U_R-tank.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://ZT125-U_L-tank.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://ZT125-U_R-duct.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://ZT125-U_L-duct.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://ZT125-U_R-belly.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://ZT125-U_L-belly.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://ZT125-U_saddle original microrelief.png: Texture detected as used as a normal map in 3D. Enabling red-green texture compression to reduce memory usage (blue channel is discarded).
+res://ZT125-U_saddle original microrelief.png: Texture detected as used as a roughness map in 3D. Enabling roughness limiter based on the detected associated normal map at res://ZT125-U_saddle original microrelief.png.
+res://ZT125-U_saddle original microrelief.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://ZT125-U_rubber original microrelief.png: Texture detected as used as a normal map in 3D. Enabling red-green texture compression to reduce memory usage (blue channel is discarded).
+res://ZT125-U_rubber original microrelief.png: Texture detected as used as a roughness map in 3D. Enabling roughness limiter based on the detected associated normal map at res://ZT125-U_rubber original microrelief.png.
+res://ZT125-U_rubber original microrelief.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://ZT125-U_R-fender.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).
+res://ZT125-U_L-fender.png: Texture detected as used in 3D. Enabling mipmap generation and setting the texture compression mode to VRAM Compressed (S3TC/ETC/BPTC).

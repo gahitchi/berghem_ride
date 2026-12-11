@@ -1,0 +1,61 @@
+{
+  "status": "pass",
+  "tests": {
+    "BR_FRONT_WHEEL moves Front five-spoke cast web": true,
+    "BR_FRONT_WHEEL leaves Front caliper bridge fixed": true,
+    "BR_REAR_WHEEL moves Rear five-spoke cast web": true,
+    "BR_REAR_WHEEL leaves Rear caliper bridge fixed": true,
+    "BR_STEERING moves BR_FRONT_AXLE": true,
+    "BR_STEERING leaves BR_REAR_AXLE fixed": true,
+    "BR_FORK_LOWER moves Front caliper bridge": true,
+    "BR_FORK_LOWER leaves BR_STEER_TOP fixed": true,
+    "BR_SWINGARM moves BR_REAR_AXLE": true,
+    "BR_SWINGARM leaves BR_FRONT_AXLE fixed": true,
+    "Clutch lever L moves Forged hand lever L": true,
+    "Clutch lever L leaves BR_LEFT_GRIP fixed": true,
+    "four requested camera directions": true,
+    "four studio area lights": true,
+    "studio current camera": true,
+    "motorcycle collection groups": true,
+    "materials assigned throughout": true,
+    "all 14 named livery and normal maps packed": true,
+    "progress.blend matches archived milestone": true,
+    "progress.png matches archived milestone": true
+  },
+  "cameras": [
+    "Three-quarter front",
+    "Front",
+    "Side left",
+    "Side right",
+    "Rear",
+    "Three-quarter rear",
+    "Cockpit"
+  ],
+  "lights": [
+    "Key softbox",
+    "Cool edge",
+    "Front strip",
+    "Tail strip"
+  ],
+  "collections": [
+    "Chain drive",
+    "Chassis",
+    "Cooling",
+    "Engine and transmission",
+    "Exhaust",
+    "Fork sliders and front brake",
+    "Fork uppers and yokes",
+    "Frame and footrests",
+    "Front lighting",
+    "Front wheel and brake rotor",
+    "Instruments",
+    "Mirrors",
+    "Rear suspension",
+    "Rear wheel and sprocket",
+    "Seating",
+    "Steering and controls",
+    "Swingarm and rear brake",
+    "Tail assembly",
+    "Tank and bodywork"
+  ]
+}

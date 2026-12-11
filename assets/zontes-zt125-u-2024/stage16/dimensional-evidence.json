@@ -1,0 +1,152 @@
+{
+ "scope": "Stage 16 (export/stage16; geometry of the tank top changed, all extremes unchanged from Stage 15). Manual values: Italian owner manual nominal dimensions. Mesh values from the exported model. Stage 15 file kept unchanged in stage15/dimensional-evidence.json.",
+ "measurement_convention": {
+  "decision": "Owner decision 2026-12-11: mirrors are kept at their Stage 15 geometry; qualification uses the EU regulatory convention (width and height exclude rear-view mirror assemblies), and complete physical dimensions including mirrors are reported alongside, never used to waive the regulatory check.",
+  "regulatory_evidence": {
+   "instrument": "Commission Delegated Regulation (EU) No 44/2014 of 21 November 2013 supplementing Regulation (EU) No 168/2013 with regard to the vehicle construction and general requirements for the approval of two- or three-wheel vehicles and quadricycles",
+   "publication": "OJ L 25, 28.1.2014, p. 1-102",
+   "celex": "32014R0044",
+   "eli": "http://data.europa.eu/eli/reg_del/2014/44/oj",
+   "owner_supplied_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014R0044",
+   "retrieved_from": "https://eur-lex.europa.eu/eli/reg_del/2014/44/oj/eng (HTTP 200, 2026-12-11; the CELEX URL returned an empty 202 response to the automated client)",
+   "provisions": {
+    "Annex XI 3.1.2": "width of the vehicle, which means the distance between two planes parallel to the longitudinal plane of the vehicle and tangent to the vehicle on either side of that plane;",
+    "Annex XI 3.1.3": "height of the vehicle, which means the distance between the plane supporting the vehicle and a parallel plane tangent to the upper part of the vehicle;",
+    "Annex XI Appendix 1, 1.4": "With regard to the width of a vehicle, all components of the vehicle and, in particular, all fixed components extending sideways shall be included within the two planes referred to in point 3.1.2 of Annex XI, with the exception of the rear view mirror(s).",
+    "Annex XI Appendix 1, 1.5": "With regard to the height of a vehicle, all fixed components of the vehicle shall be included within the two planes referred to in point 3.1.3 of Annex XI, with the exception of the rear view mirror(s)."
+   },
+   "measurement_conditions": "Annex XI Appendix 1 point 1.1: vehicle in running order on a flat horizontal surface, tyres at the recommended pressure, upright, front wheel straight ahead (paraphrase; see the retrieved text). The asset is a static upright model with straight steering, which matches these conditions geometrically; mass-dependent stance is not simulated.",
+   "tolerance_note": "The regulation allows a type-approval measurement tolerance; the project keeps its stricter +/-2 mm tolerance against the manual values (owner instruction).",
+   "status": "documented (primary legal text, verbatim extract)"
+  },
+  "tolerance_m": 0.002,
+  "excluded_components": "Rear-view mirror assemblies only: every object below BR_MIRRORS and the mirror housing, glass, stem, adjuster and ball socket nodes. Bar-end weights, levers, grips and the LCD housing remain included."
+ },
+ "dimensions": {
+  "length_m": {
+   "manual_nominal_m": 2.0,
+   "mesh_m": 1.9983040308949953,
+   "convention": "overall, mirrors do not reach the length planes"
+  },
+  "wheelbase_m": {
+   "manual_nominal_m": 1.355,
+   "mesh_m": 1.3550002079930907
+  },
+  "width_m": {
+   "manual_nominal_m": 0.845,
+   "regulatory_excluding_mirrors_m": 0.845,
+   "physical_including_mirrors_m": 0.845,
+   "widest_regulatory_part": "bar-end weights (+/-0.4225 m); mirrors reach +/-0.410 m and do not set the width",
+   "status": "within +/-2 mm"
+  },
+  "height_m": {
+   "manual_nominal_m": 1.105,
+   "regulatory_excluding_mirrors_m": 1.095,
+   "physical_including_mirrors_m": 1.2291,
+   "regulatory_delta_m": -0.01,
+   "highest_non_mirror_parts": [
+    {
+     "name": "Rectangular LCD housing",
+     "height_m": 1.095,
+     "at": [
+      0.0586,
+      -1.1191,
+      1.095
+     ]
+    },
+    {
+     "name": "Raised display bezel",
+     "height_m": 1.0935,
+     "at": [
+      0.0574,
+      -1.1146,
+      1.0935
+     ]
+    },
+    {
+     "name": "Unlit LCD window",
+     "height_m": 1.0862,
+     "at": [
+      0.0442,
+      -1.108,
+      1.0862
+     ]
+    },
+    {
+     "name": "Tell-tale window",
+     "height_m": 1.0814,
+     "at": [
+      -0.0553,
+      -1.1035,
+      1.0814
+     ]
+    },
+    {
+     "name": "Tell-tale window.003",
+     "height_m": 1.0814,
+     "at": [
+      0.0552,
+      -1.1035,
+      1.0814
+     ]
+    },
+    {
+     "name": "Reservoir lid screw head",
+     "height_m": 1.0734,
+     "at": [
+      -0.2192,
+      -0.926,
+      1.0734
+     ]
+    }
+   ],
+   "status": "FAILS the +/-2 mm tolerance by design-of-evidence: unresolved -10 mm discrepancy, recorded, not compensated"
+  }
+ },
+ "height_investigation": {
+  "instruction": "Investigate the -10 mm (excluding mirrors) through visor, handlebars, suspension stance and tyre geometry; no global rescale.",
+  "findings": [
+   {
+    "item": "LCD cluster / visor (highest non-mirror part, z 1.095)",
+    "evidence": "fit/lcd-top.json: photo-mask top minus model top over LCD columns where no mirror overlaps; calibrated fit views",
+    "result": {
+     "1": 104.3,
+     "20": -117.2,
+     "21": 82.5,
+     "37": 31.4,
+     "30": -5.2,
+     "31": -6.9,
+     "29": -5.2,
+     "28": 0.0,
+     "4": 1.9,
+     "16": 3.8,
+     "17": 3.8,
+     "22": 9.0
+    },
+    "reading": "Front views 28-31 put the photographed cluster top 0 to 7 mm BELOW the model; quarter views 4, 16, 17 +2 to +4 mm; 22 +9 mm. Side views 1, 20, 21, 37 are contaminated by photographed mirror heads above the cluster and are not used. The views do not support raising the cluster by 10 mm."
+   },
+   {
+    "item": "Handlebar and grips",
+    "result": "highest handlebar point is below the cluster (see highest_non_mirror_parts); raising the bar cannot change the regulatory height unless it exceeds 1.105, which no calibrated view supports."
+   },
+   {
+    "item": "Suspension stance and tyres",
+    "result": "Axle heights are fitted to calibrated side views (front axle z 0.2929, rear 0.3069). A stance change of 10 mm would move every calibrated landmark by about 5 px in side views; the Stage 15 fit residuals do not show such an offset. Not changed."
+   },
+   {
+    "item": "Manual convention",
+    "result": "The manual does not state its measurement conditions (load, tyre pressure, whether the windscreen/visor top or a fitted accessory is the top). A 10 mm difference is within the 3 percent type-approval tolerance but outside the project +/-2 mm; it remains a legitimate unresolved discrepancy."
+   }
+  ],
+  "conclusion": "Unresolved. No geometry was changed to meet the manual height. Candidate explanations ranked: (1) manual figure measured in a different condition or rounded; (2) cluster/visor top a few mm low in quarter views (+2 to +9 mm) but contradicted by front views; (3) stance. Elevated, calibrated photographs of the cockpit would be needed to separate (2) from (1)."
+ },
+ "clearance": {
+  "manual_nominal_m": 0.185,
+  "sampled_engine_exhaust_cowl_minimum_m": 0.19300000369548798,
+  "scope": "Upright static model. Sampled principal underbody meshes. OEM clearance measurement conditions unknown."
+ },
+ "baseline_reference": {
+  "stage15_file": "stage15/dimensional-evidence.json (unchanged)",
+  "stage15_failed_receipts": "stage15/receipts/qualification-stage15 (unchanged; height gate failed under the mirror-inclusive convention)"
+ }
+}

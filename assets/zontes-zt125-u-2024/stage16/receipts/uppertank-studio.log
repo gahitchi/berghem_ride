@@ -1,0 +1,9 @@
+00:00.182  blend            | Read blend: "/home/blob/BergamoRide/assets/zontes-zt125-u-2024/stage16/export/uppertank/ZT125-U.blend"
+studio.py:49: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+studio.py:59: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+00:14.373  render           | Saved: '/home/blob/BergamoRide/assets/zontes-zt125-u-2024/stage16/studio/uppertank/three-quarter.png'
+Info: Saved as "inspection.blend"
+Published /home/blob/BergamoRide/assets/zontes-zt125-u-2024/stage16/studio/uppertank
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 15:18:44)
+
+Blender quit

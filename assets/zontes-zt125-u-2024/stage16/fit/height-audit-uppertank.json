@@ -1,0 +1,176 @@
+{
+ "ground_z": -8.94069742685133e-08,
+ "physical_height_m": 1.2291203439235758,
+ "regulatory_height_m": 1.094978302717216,
+ "highest_non_mirror": [
+  {
+   "name": "Rectangular LCD housing",
+   "height_m": 1.095,
+   "at": [
+    0.0586,
+    -1.1191,
+    1.095
+   ]
+  },
+  {
+   "name": "Raised display bezel",
+   "height_m": 1.0935,
+   "at": [
+    0.0574,
+    -1.1146,
+    1.0935
+   ]
+  },
+  {
+   "name": "Unlit LCD window",
+   "height_m": 1.0862,
+   "at": [
+    0.0442,
+    -1.108,
+    1.0862
+   ]
+  },
+  {
+   "name": "Tell-tale window",
+   "height_m": 1.0814,
+   "at": [
+    -0.0553,
+    -1.1035,
+    1.0814
+   ]
+  },
+  {
+   "name": "Tell-tale window.003",
+   "height_m": 1.0814,
+   "at": [
+    0.0552,
+    -1.1035,
+    1.0814
+   ]
+  },
+  {
+   "name": "Reservoir lid screw head",
+   "height_m": 1.0734,
+   "at": [
+    -0.2192,
+    -0.926,
+    1.0734
+   ]
+  },
+  {
+   "name": "Reservoir lid screw head.001",
+   "height_m": 1.0734,
+   "at": [
+    -0.2192,
+    -0.958,
+    1.0734
+   ]
+  },
+  {
+   "name": "Reservoir lid screw washer",
+   "height_m": 1.0718,
+   "at": [
+    -0.2186,
+    -0.926,
+    1.0718
+   ]
+  },
+  {
+   "name": "Reservoir lid screw washer.001",
+   "height_m": 1.0718,
+   "at": [
+    -0.2186,
+    -0.958,
+    1.0718
+   ]
+  },
+  {
+   "name": "Reservoir casting",
+   "height_m": 1.0703,
+   "at": [
+    -0.2191,
+    -0.9287,
+    1.0703
+   ]
+  },
+  {
+   "name": "Switchgear housing R",
+   "height_m": 1.068,
+   "at": [
+    -0.267,
+    -0.901,
+    1.068
+   ]
+  },
+  {
+   "name": "Switchgear housing L",
+   "height_m": 1.068,
+   "at": [
+    0.267,
+    -0.901,
+    1.068
+   ]
+  },
+  {
+   "name": "Tell-tale window.001",
+   "height_m": 1.0673,
+   "at": [
+    -0.0553,
+    -1.0937,
+    1.0673
+   ]
+  },
+  {
+   "name": "Tell-tale window.004",
+   "height_m": 1.0673,
+   "at": [
+    0.0552,
+    -1.0937,
+    1.0673
+   ]
+  },
+  {
+   "name": "Meter mounting stay",
+   "height_m": 1.0656,
+   "at": [
+    -0.052,
+    -1.1001,
+    1.0656
+   ]
+  }
+ ],
+ "highest_overall": [
+  {
+   "name": "Angular mirror housing R",
+   "height_m": 1.2291
+  },
+  {
+   "name": "Angular mirror housing L",
+   "height_m": 1.2291
+  },
+  {
+   "name": "Reflective mirror face R",
+   "height_m": 1.225
+  },
+  {
+   "name": "Reflective mirror face L",
+   "height_m": 1.225
+  },
+  {
+   "name": "Mirror head ball socket L",
+   "height_m": 1.1663
+  }
+ ],
+ "axles": {
+  "front": [
+   1.312695641075834e-08,
+   -1.3550002574920654,
+   0.2929001450538635
+  ],
+  "rear": [
+   6.335844915383859e-08,
+   0.0,
+   0.30689993500709534
+  ]
+ }
+}

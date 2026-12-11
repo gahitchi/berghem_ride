@@ -1,0 +1,97 @@
+{
+ "source": "fit/tank-shoulder.json (views 1,2,19,20,21,37,38,4,16,17,22)",
+ "status": "measured: boundary height and fore-aft position from calibrated lateral fitting views; lateral position from the Stage 15 cover surface at that height (surface-dependent)",
+ "stations": [
+  {
+   "y": -0.85,
+   "x": 0.1075,
+   "z": 0.9283,
+   "points": 7,
+   "x_iqr": 0.0044
+  },
+  {
+   "y": -0.83,
+   "x": 0.1106,
+   "z": 0.9294,
+   "points": 13,
+   "x_iqr": 0.0039
+  },
+  {
+   "y": -0.81,
+   "x": 0.1147,
+   "z": 0.9294,
+   "points": 22,
+   "x_iqr": 0.0035
+  },
+  {
+   "y": -0.79,
+   "x": 0.1165,
+   "z": 0.9314,
+   "points": 16,
+   "x_iqr": 0.0034
+  },
+  {
+   "y": -0.77,
+   "x": 0.1152,
+   "z": 0.935,
+   "points": 25,
+   "x_iqr": 0.0045
+  },
+  {
+   "y": -0.75,
+   "x": 0.1108,
+   "z": 0.9371,
+   "points": 36,
+   "x_iqr": 0.0042
+  },
+  {
+   "y": -0.73,
+   "x": 0.1017,
+   "z": 0.9363,
+   "points": 39,
+   "x_iqr": 0.0067
+  },
+  {
+   "y": -0.71,
+   "x": 0.0921,
+   "z": 0.9303,
+   "points": 29,
+   "x_iqr": 0.0047
+  },
+  {
+   "y": -0.69,
+   "x": 0.0864,
+   "z": 0.9181,
+   "points": 35,
+   "x_iqr": 0.005
+  },
+  {
+   "y": -0.67,
+   "x": 0.0822,
+   "z": 0.9043,
+   "points": 20,
+   "x_iqr": 0.0042
+  },
+  {
+   "y": -0.65,
+   "x": 0.0781,
+   "z": 0.8896,
+   "points": 20,
+   "x_iqr": 0.0045
+  },
+  {
+   "y": -0.63,
+   "x": 0.0731,
+   "z": 0.8734,
+   "points": 10,
+   "x_iqr": 0.0019
+  },
+  {
+   "y": -0.61,
+   "x": 0.0649,
+   "z": 0.8603,
+   "points": 8,
+   "x_iqr": 0.0072
+  }
+ ]
+}

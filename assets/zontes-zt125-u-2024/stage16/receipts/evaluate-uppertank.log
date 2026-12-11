@@ -1,0 +1,33 @@
+{
+ "summary": {
+  "fit": {
+   "frames": 28,
+   "mean_iou": 0.8736193212185517
+  },
+  "withheld": {
+   "frames": 8,
+   "mean_iou": 0.8786751988739664
+  },
+  "alternate exposure": {
+   "frames": 2,
+   "mean_iou": 0.8045478944612507
+  },
+  "all": {
+   "frames": 38,
+   "mean_iou": 0.8710483782640445
+  }
+ },
+ "components": {
+  "23": {
+   "Passenger pad": 0.8125937031484258,
+   "Rider pad": 0.8228365384615385,
+   "Tank upper and covers": 0.8093707713125846
+  },
+  "36": {
+   "Passenger pad": 0.8757444504602058,
+   "Rider pad": 0.8184894259818731,
+   "Tank upper and covers": 0.8758831277691295,
+   "Outlet and joint shield": 0.8077370940613274
+  }
+ }
+}

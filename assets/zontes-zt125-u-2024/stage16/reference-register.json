@@ -1,0 +1,102 @@
+{
+ "no_ai_images": "No AI-generated images are used as evidence.",
+ "overhead_search": "No genuine overhead photograph of a complete 2024 blue/orange U LCD has been found yet; search continues.",
+ "sources": [
+  {
+   "id": "A",
+   "source": "Studio Valencia horizontal rotation (38 frames, target 2024 U LCD blue/orange)",
+   "access": "local",
+   "use": "primary; fit and evaluation partitions unchanged (withheld 3,8,14,18,23,27,32,36; alternates 11,29)",
+   "variant": "target",
+   "status": "admitted"
+  },
+  {
+   "id": "B",
+   "source": "AutoScout24 older ZT125-U",
+   "access": "HTTP 403 to the automated client; not retrieved",
+   "use": "none",
+   "status": "not admitted"
+  },
+  {
+   "id": "C",
+   "source": "AutoScout24 2024 black/red MY24",
+   "access": "HTTP 403; not retrieved",
+   "use": "none",
+   "status": "not admitted"
+  },
+  {
+   "id": "D",
+   "source": "1000PS used ZT125-U",
+   "access": "HTTP 403; not retrieved",
+   "use": "none",
+   "status": "not admitted"
+  },
+  {
+   "id": "E",
+   "source": "Matt Williamson ZT125-U1 LCD (16 photos, Sony ZV-1, 4864x3648, f about 3243 px)",
+   "access": "local (stage16/local/web/img/mattw)",
+   "variant": "U1 (UK)",
+   "use": "shared-part context only per compatibility register; elevated photos #11, #6, #8, #9 reserved for independent evaluation",
+   "status": "admitted with restrictions"
+  },
+  {
+   "id": "F",
+   "source": "Road and Trials U1",
+   "access": "HTTP 429 (rate limited); not retrieved",
+   "use": "none",
+   "status": "not admitted"
+  },
+  {
+   "id": "G",
+   "source": "Otomoto 2025",
+   "access": "HTTP 410 (listing removed)",
+   "use": "none; 2024-2025 continuity not established",
+   "status": "not admitted"
+  },
+  {
+   "id": "H",
+   "source": "Garaje Moteras matte blue",
+   "access": "local (4 marketing images + azul-mate-11 frame)",
+   "variant": "identity not confirmed as 2024 U LCD",
+   "use": "none for geometry pending identity and calibration",
+   "status": "held"
+  },
+  {
+   "id": "I",
+   "source": "Gigs dismantled 2024 U (clicmotor, 99 listings, VIN year R=2024)",
+   "access": "local (stage16/local/clicmotor)",
+   "variant": "target model and year",
+   "use": "primary component-level evidence (isolated parts); tank top cover planform from IMG_8275",
+   "status": "admitted"
+  },
+  {
+   "id": "J",
+   "source": "YouTube SJ5QgcSA2Ug, WSiaY-DBZBc",
+   "access": "not inspected: no downloader installed (yt-dlp needs owner approval)",
+   "use": "none",
+   "status": "pending"
+  },
+  {
+   "id": "T",
+   "source": "Target marketing images 125U-apertura (tank top, elevated) and 125U-5 (LCD cockpit)",
+   "access": "local (studio-refinement/local/additional)",
+   "variant": "target",
+   "use": "independent evaluation only (not used to fit)",
+   "status": "evaluation"
+  },
+  {
+   "id": "EU",
+   "source": "Commission Delegated Regulation (EU) No 44/2014 Annex XI",
+   "access": "retrieved (ELI)",
+   "use": "measurement convention",
+   "status": "documented"
+  },
+  {
+   "id": "MP",
+   "source": "Motoplanete 125 U Roadster 2024 specification",
+   "access": "retrieved",
+   "use": "inverted fork 47 mm (third-party, provisional); dimensions agree with the manual",
+   "status": "provisional"
+  }
+ ]
+}

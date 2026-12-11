@@ -1,0 +1,9 @@
+00:00.184  blend            | Read blend: "/home/blob/BergamoRide/assets/zontes-zt125-u-2024/stage16/studio/uppertank/inspection.blend"
+00:15.579  render           | Saved: 'comparison/ortho/uppertank/top.png'
+00:29.052  render           | Saved: 'comparison/ortho/uppertank/front.png'
+00:42.313  render           | Saved: 'comparison/ortho/uppertank/rear.png'
+01:00.485  render           | Saved: 'comparison/ortho/uppertank/right.png'
+01:16.354  render           | Saved: 'comparison/ortho/uppertank/top-front-quarter.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 15:18:44)
+
+Blender quit

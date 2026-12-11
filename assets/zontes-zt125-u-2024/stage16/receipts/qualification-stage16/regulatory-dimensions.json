@@ -1,0 +1,45 @@
+{
+  "convention": "EU 44/2014 Annex XI Appendix 1 points 1.4 (width) and 1.5 (height): rear-view mirrors excluded; tolerance +/-2 mm (project)",
+  "manual_m": {
+    "length_m": 2.0,
+    "width_m": 0.845,
+    "height_m": 1.105
+  },
+  "regulatory_excluding_mirrors_m": {
+    "length_m": 1.9983040308949953,
+    "width_m": 0.8450002032758495,
+    "height_m": 1.0949790659081053
+  },
+  "physical_including_mirrors_m": {
+    "length_m": 1.9983040308949953,
+    "width_m": 0.8450002032758495,
+    "height_m": 1.229121314574326
+  },
+  "delta_regulatory_m": {
+    "length_m": -0.001695969105004691,
+    "width_m": 2.0327584948631738e-07,
+    "height_m": -0.01002093409189464
+  },
+  "tests": {
+    "length_m": true,
+    "width_m": true,
+    "height_m": false,
+    "wheelbase_m": true,
+    "seat_height_m": true
+  },
+  "archived_audit_raw": {
+    "height_including_mirrors_pass": false,
+    "other_failed_checks": []
+  },
+  "excluded_mirror_nodes": 8,
+  "excluded_examples": [
+    "Angular mirror housing L",
+    "Angular mirror housing R",
+    "Mirror head ball socket L",
+    "Mirror head ball socket R",
+    "Mirror stem L",
+    "Mirror stem R",
+    "Reflective mirror face L",
+    "Reflective mirror face R"
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "scope": "Static assembly, serialized GLB geometry, hierarchy and isolated wheel contract",
+  "tests": {
+    "nominal modelling fit within 2 mm / length_m": true,
+    "nominal modelling fit within 2 mm / width_m": true,
+    "nominal modelling fit within 2 mm / height_m": false,
+    "nominal modelling fit within 2 mm / wheelbase_m": true,
+    "nominal modelling fit within 2 mm / seat_height_m": true,
+    "chassis identity": true,
+    "same mesh set in packaging export": true,
+    "same static world positions in packaging export": true,
+    "Front wheel Y is assembled +X": true,
+    "Front isolated axle at origin": true,
+    "Front nominal free tyre geometry": true,
+    "Front tyre ground": true,
+    "Front wheel has moving suspension parent": true,
+    "Front caliper independent of wheel": true,
+    "Front isolated geometry and materials present": true,
+    "Front directional tyre closed orientable mesh and intended apertures": true,
+    "Front drilled friction band closed orientable mesh and intended apertures": true,
+    "Front ABS pulse ring 60 closed orientable mesh and intended apertures": true,
+    "Rear wheel Y is assembled +X": true,
+    "Rear isolated axle at origin": true,
+    "Rear nominal free tyre geometry": true,
+    "Rear tyre ground": true,
+    "Rear wheel has moving suspension parent": true,
+    "Rear caliper independent of wheel": true,
+    "Rear isolated geometry and materials present": true,
+    "Rear directional tyre closed orientable mesh and intended apertures": true,
+    "Rear drilled friction band closed orientable mesh and intended apertures": true,
+    "Rear ABS pulse ring 60 closed orientable mesh and intended apertures": true,
+    "all exported triangles above numerical collapse threshold": true,
+    "all glTF normals finite and unit": true,
+    "embedded original microrelief maps": true,
+    "studio excluded from mechanical exports": true,
+    "project packaging hashes": true
+  },
+  "files": {
+    "ZT125-U.glb": {
+      "sha256": "6d51e4e8f5d30528c979ae7e498f876d1880517f6f46ce6b05649f2792492e78",
+      "mesh_nodes": 809,
+      "nodes": 854,
+      "triangles": 525390,
+      "triangles_below_1e-14_m2": 0,
+      "smallest_triangle_area_m2": 3.066299531524678e-10,
+      "max_unit_normal_error": 1.1920928955078125e-07,
+      "bounds_godot_m": [
+        [
+          -0.4225000761824404,
+          -7.950769668751967e-07,
+          -0.35040527023375034
+        ],
+        [
+          0.4225001270934091,
+          1.2291205194973591,
+          1.647898760661245
+        ]
+      ],
+      "embedded_images": [
+        "rubber original microrelief",
+        "L-fender",
+        "R-fender",
+        "saddle original microrelief",
+        "L-belly",
+        "R-belly",
+        "L-duct",
+        "R-duct",
+        "L-tank",
+        "R-tank",
+        "L-tail",
+        "R-tail",
+        "L-badge",
+        "R-badge"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    "BergamoRide/motorcycle.glb": {
+      "sha256": "1d878319e423f685f900f807380293b3f87a4b1934790df2540ae06788f86eab",
+      "mesh_nodes": 809,
+      "nodes": 854,
+      "triangles": 525390,
+      "triangles_below_1e-14_m2": 0,
+      "smallest_triangle_area_m2": 3.066299531524678e-10,
+      "max_unit_normal_error": 1.1920928955078125e-07,
+      "bounds_godot_m": [
+        [
+          -0.4225000761824404,
+          -7.239855414065133e-07,
+          -0.35040527023375034
+        ],
+        [
+          0.4225001270934091,
+          1.2291204854846,
+          1.6478988019499183
+        ]
+      ],
+      "embedded_images": [
+        "saddle original microrelief",
+        "L-belly",
+        "R-belly",
+        "L-duct",
+        "R-duct",
+        "L-tank",
+        "R-tank",
+        "L-tail",
+        "R-tail",
+        "L-badge",
+        "R-badge",
+        "L-fender",
+        "R-fender",
+        "rubber original microrelief"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    "Front-wheel.glb": {
+      "sha256": "8990591cfafc22c4a563281172ac8ffd11e985a1d6323e9c117a57a8eff96671",
+      "mesh_nodes": 41,
+      "nodes": 43,
+      "triangles": 97084,
+      "triangles_below_1e-14_m2": 0,
+      "smallest_triangle_area_m2": 8.360495358102578e-10,
+      "max_unit_normal_error": 1.1920928955078125e-07,
+      "bounds_godot_m": [
+        [
+          -0.29289853572864866,
+          -0.06542002517068128,
+          -0.2928991317745321
+        ],
+        [
+          0.2929015159604759,
+          0.0550000623807704,
+          0.2929008603099703
+        ]
+      ],
+      "embedded_images": [
+        "rubber original microrelief"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    },
+    "Rear-wheel.glb": {
+      "sha256": "8b4820ed51af30572a0aa443d59cb0aa63cc9ea4c0b1f7aa9e755f9ddfd9d09b",
+      "mesh_nodes": 52,
+      "nodes": 54,
+      "triangles": 104996,
+      "triangles_below_1e-14_m2": 0,
+      "smallest_triangle_area_m2": 3.066299531524678e-10,
+      "max_unit_normal_error": 1.1920928955078125e-07,
+      "bounds_godot_m": [
+        [
+          -0.3068999648099642,
+          -0.08042001086552834,
+          -0.30689993500709056
+        ],
+        [
+          0.3069000244135005,
+          0.0912500108671496,
+          0.3069000244140673
+        ]
+      ],
+      "embedded_images": [
+        "rubber original microrelief"
+      ],
+      "generator": "Khronos glTF Blender I/O v5.3.43"
+    }
+  },
+  "dimensions": {
+    "length_m": {
+      "manual_nominal_m": 2,
+      "mesh_m": 1.9983040308949953,
+      "delta_m": -0.001695969105004691
+    },
+    "width_m": {
+      "manual_nominal_m": 0.845,
+      "mesh_m": 0.8450002032758495,
+      "delta_m": 2.0327584948631738e-07
+    },
+    "height_m": {
+      "manual_nominal_m": 1.105,
+      "mesh_m": 1.229121314574326,
+      "delta_m": 0.12412131457432607
+    },
+    "wheelbase_m": {
+      "manual_nominal_m": 1.355,
+      "mesh_m": 1.3550002079930907,
+      "delta_m": 2.0799309075059114e-07
+    },
+    "seat_height_m": {
+      "manual_nominal_m": 0.79,
+      "mesh_m": 0.790770157149759,
+      "delta_m": 0.000770157149758921
+    }
+  },
+  "clearance": {
+    "manual_nominal_m": 0.185,
+    "sampled_engine_exhaust_cowl_minimum_m": 0.19300000369548798,
+    "scope": "Upright static model. Sampled principal underbody meshes. OEM clearance measurement conditions unknown."
+  },
+  "topology": {
+    "Front directional tyre": {
+      "euler": 0,
+      "edges_without_two_faces": 0,
+      "winding_errors": 0
+    },
+    "Front drilled friction band": {
+      "euler": -128,
+      "edges_without_two_faces": 0,
+      "winding_errors": 0
+    },
+    "Front ABS pulse ring 60": {
+      "euler": -120,
+      "edges_without_two_faces": 0,
+      "winding_errors": 0
+    },
+    "Rear directional tyre": {
+      "euler": 0,
+      "edges_without_two_faces": 0,
+      "winding_errors": 0
+    },
+    "Rear drilled friction band": {
+      "euler": -128,
+      "edges_without_two_faces": 0,
+      "winding_errors": 0
+    },
+    "Rear ABS pulse ring 60": {
+      "euler": -120,
+      "edges_without_two_faces": 0,
+      "winding_errors": 0
+    }
+  },
+  "status": "failed"
+}

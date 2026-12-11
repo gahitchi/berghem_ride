@@ -1,0 +1,3445 @@
+00:00.178  blend            | Read blend: "/home/blob/BergamoRide/assets/zontes-zt125-u-2024/stage15/export/stage15/ZT125-U.blend"
+Info: Saved as "ZT125-U.blend"
+INFO Draco is available, use library at /usr/lib/blender/5.3/scripts/addons_core/io_scene_gltf2/libbf_intern_draco_bridge.so
+ERROR MeshOptimizer is not available because library could not be found at /usr/lib/blender/5.3/scripts/addons_core/io_scene_gltf2/libbf_intern_meshopt_bridge.so
+02:25:07 | INFO: Starting glTF 2.0 export
+02:25:07 | INFO: Extracting primitive: Airbox and battery cover
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Catalyst and silencer box
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Chamber pressed transverse rib
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Chamber pressed transverse rib.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Chamber pressed transverse rib.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Chamber pressed transverse rib.003
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Chamber pressed transverse rib.004
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Chamber rolled side seam
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Chamber rolled side seam.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Collector underside pressing
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Collector underside pressing.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Collector underside pressing.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Collector underside pressing.003
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Collector underside pressing.004
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Collector underside pressing.005
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Collector underside pressing.006
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Concave pierced outlet baffle 12
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Concave pierced outlet baffle 18
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Deep exhaust shadow.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Exhaust primary
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Fine rolled outlet lip.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Heat shield screw head.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Heat shield screw washer.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Oblique short silencer envelope.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Rolled inner exhaust passage
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Shield stamped finger recess.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Shield stamped finger recess.003
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Short exhaust joint shield.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Damper body
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Damper piston
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lower spring seat
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Preload collar groove
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Preload collar groove.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Preload collar groove.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Preload collar groove.003
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Rear monoshock spring
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Shock bolt head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Shock bolt head.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Shock bolt washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Shock bolt washer.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Shock eye
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Shock eye.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Top spring seat
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Adjustable mirror locknut left
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Adjustable mirror locknut right
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Bar clamp L head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Bar clamp L washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Bar clamp R head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Bar clamp R washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Bar end weight L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Bar end weight R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Amber fork reflector L.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Amber fork reflector R.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Axle clamp L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Axle clamp R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Back mudguard boss left head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Back mudguard boss left head.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Back mudguard boss left washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Back mudguard boss left washer.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Back mudguard boss right head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Back mudguard boss right head.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Back mudguard boss right washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Back mudguard boss right washer.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front ABS pulse ring 60
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front bearing web 1
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front bearing web -1
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front cast rim
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front casting brake boss 0
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front casting brake boss 1
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front casting brake boss 2
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front casting brake boss 3
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front casting brake boss 4
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front directional tyre
+02:25:07 | INFO: Primitives created: 2
+02:25:07 | INFO: Extracting primitive: Front disc 0 head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front disc 0 washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front disc 1 head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front disc 1 washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front disc 2 head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front disc 2 washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front disc 3 head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front disc 3 washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front disc 4 head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front disc 4 washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front drilled friction band
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front five-arm carrier
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front five-arm carrier.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front five-arm carrier.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front five-arm carrier.003
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front five-arm carrier.004
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front five-spoke cast web
+02:25:07 | INFO: Primitives created: 2
+02:25:07 | INFO: Extracting primitive: Front inward rotor lug 0
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front inward rotor lug 1
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front inward rotor lug 2
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front inward rotor lug 3
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front inward rotor lug 4
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front moulded sidewall ridge left
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front moulded sidewall ridge right
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front stepped wheel hub
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front tone ring web 0
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front tone ring web 1
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front tone ring web 2
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front tone ring web 3
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front tone ring web 4
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front valve stem
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Chromed fork slider L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Chromed fork slider R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Fork break-line hose guide
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Fork break-line hose guide.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front axle ABS pickup lead left
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front axle ABS pickup lead right
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front axle L head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front axle L washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front axle R head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front axle R washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front brake hose
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front caliper bridge
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front caliper pin 1 head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front caliper pin 1 washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front caliper pin -1 head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front caliper pin -1 washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front caliper piston 1
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front caliper piston -1
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front caliper stay 1
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front caliper stay -1
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front mudguard crown L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front mudguard crown R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mudguard boss L head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mudguard boss L head.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mudguard boss L washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mudguard boss L washer.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mudguard boss R head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mudguard boss R head.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mudguard boss R washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mudguard boss R washer.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mudguard pierced side stay L.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mudguard pierced side stay R.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mudguard recessed boss surround left
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mudguard recessed boss surround left.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mudguard recessed boss surround right
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mudguard recessed boss surround right.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Rear splash tongue flange left
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Rear splash tongue flange right
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Reflector mount L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Reflector mount R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Forged triple clamp
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Forged triple clamp.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Fork cap L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Fork cap R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Fork collar L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Fork collar R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Fork dust lip L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Fork dust lip R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper fork barrel L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper fork barrel R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Yoke pinch bolt head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Yoke pinch bolt head.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Yoke pinch bolt head.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Yoke pinch bolt head.003
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Yoke pinch bolt washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Yoke pinch bolt washer.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Yoke pinch bolt washer.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Yoke pinch bolt washer.003
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: LCD rear mounting shroud
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Meter mounting stay
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Meter mounting stay.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Raised display bezel
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Rectangular LCD housing
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Tell-tale window
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Tell-tale window.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Tell-tale window.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Tell-tale window.003
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Tell-tale window.004
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Tell-tale window.005
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Unlit LCD window
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front flasher protective rib L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front flasher protective rib L.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front flasher protective rib L.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front flasher protective rib L.003
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front flasher protective rib L.004
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front flasher protective rib R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front flasher protective rib R.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front flasher protective rib R.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front flasher protective rib R.003
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front flasher protective rib R.004
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front signal flex stem L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front signal flex stem R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front signal prismatic lens L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Front signal prismatic lens R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Headlamp chin return L.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Headlamp chin return R.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Headlamp outer lower compartment left.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Headlamp outer lower compartment right.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lower convex projector optic
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lower dark optical cavity
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lower emitter wafer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lower emitter wafer.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lower emitter wafer.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lower graphite projector boot
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lower inset graphite lens bezel
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lower lens guide
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lower lens guide.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lower reflector flute
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lower reflector flute.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lower reflector flute.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lower reflector flute.003
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lower stepped projector cup
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mask stay L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mask stay R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optic lower case fixing left head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optic lower case fixing left washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optic lower case fixing right head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optic lower case fixing right washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optical access screw left head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optical access screw left washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optical access screw right head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optical access screw right washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optical mask cheek lower spear left
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optical mask cheek lower spear right
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optical mask cheek upper flange left
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optical mask cheek upper flange right
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optics mounting screw L head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optics mounting screw L washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optics mounting screw R head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optics mounting screw R washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Optics rear harness enclosure
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Position light guide left
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Position light guide right
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Projecting scalloped headlamp visor
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Projector cooling fin L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Projector cooling fin L.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Projector cooling fin L.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Projector cooling fin L.003
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Projector cooling fin R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Projector cooling fin R.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Projector cooling fin R.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Projector cooling fin R.003
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Side moulding cover left
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Side moulding cover right
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Smoke signal shell L.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Smoke signal shell R.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Stepped centre optical bridge
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper convex projector optic
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper dark optical cavity
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper emitter wafer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper emitter wafer.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper emitter wafer.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper graphite projector boot
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper inset graphite lens bezel
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper lens guide
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper lens guide.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper reflector flute
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper reflector flute.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper reflector flute.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper reflector flute.003
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Upper stepped projector cup
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Angular mirror housing L.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mirror head ball socket L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mirror stem L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Reflective mirror face L.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Angular mirror housing R.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mirror head ball socket R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mirror stem R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Reflective mirror face R.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Grip groove land L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Grip groove land L.001
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Grip groove land L.002
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Grip groove land L.003
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Grip groove land L.004
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Grip groove land L.005
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Grip groove land L.006
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Grip groove land L.007
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Grip groove land L.008
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Grip groove land L.009
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Grip groove land L.010
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Grip groove land L.011
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Grip groove land L.012
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Grip groove land L.013
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Grip rubber L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Forged hand lever L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Cockpit harness L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Cockpit harness R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Forged hand lever R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Handlebar riser L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Handlebar riser R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lever fulcrum L head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lever fulcrum L washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lever fulcrum R head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lever fulcrum R washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lever perch mirror outrigger L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lever perch mirror outrigger R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lever pivot perch left
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lever pivot perch right
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lever protector L
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lever protector R
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lever split clamp left
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Lever split clamp right
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mirror clamp boss left
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Mirror clamp boss right
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Perch pinch left head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Perch pinch left washer
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Perch pinch right head
+02:25:07 | INFO: Primitives created: 1
+02:25:07 | INFO: Extracting primitive: Perch pinch right washer
+02:25:07 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Reservoir casting
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Reservoir lid screw head
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Reservoir lid screw head.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Reservoir lid screw washer
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Reservoir lid screw washer.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Steering stem
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Switch push button L
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Switch push button L.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Switch push button L.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Switch push button R
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Switch push button R.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Switch push button R.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Switchgear housing L
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Switchgear housing R
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Tapered handlebar
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Grip groove land R
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Grip groove land R.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Grip groove land R.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Grip groove land R.003
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Grip groove land R.004
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Grip groove land R.005
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Grip groove land R.006
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Grip groove land R.007
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Grip groove land R.008
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Grip groove land R.009
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Grip groove land R.010
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Grip groove land R.011
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Grip groove land R.012
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Grip groove land R.013
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Grip rubber R
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth L
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth L.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth L.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth L.003
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth L.004
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth L.005
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth L.006
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth L.007
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth R
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth R.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth R.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth R.003
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth R.004
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth R.005
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth R.006
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster indexing tooth R.007
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster screw L.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Adjuster screw R.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Axle adjuster locknut L
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Axle adjuster locknut L.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Axle adjuster locknut R
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Axle adjuster locknut R.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Axle adjustment block L.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Axle adjustment block R.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear ABS pulse ring 60
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear bearing web 1
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear bearing web -1
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear cast rim
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear casting brake boss 0
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear casting brake boss 1
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear casting brake boss 2
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear casting brake boss 3
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear casting brake boss 4
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel retainer head
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel retainer head.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel retainer head.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel retainer head.003
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel retainer head.004
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel retainer washer
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel retainer washer.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel retainer washer.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel retainer washer.003
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel retainer washer.004
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel spider
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel spider.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel spider.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel spider.003
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear chainwheel spider.004
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear directional tyre
+02:25:08 | INFO: Primitives created: 2
+02:25:08 | INFO: Extracting primitive: Rear disc 0 head
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear disc 0 washer
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear disc 1 head
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear disc 1 washer
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear disc 2 head
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear disc 2 washer
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear disc 3 head
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear disc 3 washer
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear disc 4 head
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear disc 4 washer
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear drilled friction band
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear five-spoke cast web
+02:25:08 | INFO: Primitives created: 2
+02:25:08 | INFO: Extracting primitive: Rear inward rotor lug 0
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear inward rotor lug 1
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear inward rotor lug 2
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear inward rotor lug 3
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear inward rotor lug 4
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear moulded sidewall ridge left
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear moulded sidewall ridge right
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear stepped wheel hub
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear tone ring web 0
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear tone ring web 1
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear tone ring web 2
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear tone ring web 3
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear tone ring web 4
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear valve stem
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Cast box swingarm L.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Cast box swingarm R.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Cast swingarm relief pocket L 1
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Cast swingarm relief pocket L 2
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Cast swingarm relief pocket L 3
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Cast swingarm relief pocket R 1
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Cast swingarm relief pocket R 2
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Cast swingarm relief pocket R 3
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Chain guard top.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear caliper bridge
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear caliper hose
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear caliper pin 1 head
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear caliper pin 1 washer
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear caliper pin -1 head
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear caliper pin -1 washer
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear caliper piston 1
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear caliper piston -1
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear caliper stay 1
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear caliper stay -1
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear spindle L head
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear spindle L washer
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear spindle R head
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear spindle R washer
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear splash guard side flare L
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear splash guard side flare R
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear wheel harness left
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear wheel harness right
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Rear wheel hugger.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Swingarm cross bridge.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Swingarm sleeve boss L
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Swingarm sleeve boss R
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Pedal lever R
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Toe peg R
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Coolant hose
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Coolant hose.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Fan guard rail
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Fan guard rail.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.003
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.004
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.005
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.006
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.007
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.008
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.009
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.010
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.011
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.012
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.013
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.014
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.015
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.016
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.017
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.018
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.019
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.020
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.021
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.022
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.023
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.024
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.025
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.026
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator aluminium tube.027
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator core
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.003
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.004
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.005
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.006
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.007
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.008
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.009
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.010
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.011
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.012
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.013
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.014
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.015
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.016
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.017
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator grille rib.018
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator header tank
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Radiator header tank.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Airbox rubber elbow
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cap dimple
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cap dimple.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cap dimple.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cap dimple.003
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cap dimple.004
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cap dimple.005
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cover.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cover flange head.007
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cover flange head.008
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cover flange head.009
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cover flange head.010
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cover flange head.011
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cover flange head.012
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cover flange washer.007
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cover flange washer.008
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cover flange washer.009
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cover flange washer.010
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cover flange washer.011
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator cover flange washer.012
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Alternator stepped inspection boss
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Asymmetric right crankcase
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Cam cover
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw head
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw head.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw head.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw head.003
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw head.004
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw head.005
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw head.006
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw head.007
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw washer
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw washer.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw washer.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw washer.003
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw washer.004
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw washer.005
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw washer.006
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Clutch-case flange screw washer.007
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Concentric cover bead right
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Crankcase centre medallion right
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Crankcase split casting
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Cylinder casting rib
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Cylinder casting rib.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Cylinder casting rib.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Cylinder casting rib.003
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Cylinder casting rib.004
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Cylinder head
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Domed clutch cover
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Engine mount stud left
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Engine mount stud left.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Engine mount stud left.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Engine mount stud right
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Engine mount stud right.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Engine mount stud right.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Ignition lead
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Liquid cooled cylinder barrel
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Spark plug boot
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Sprocket guard fixing head
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Sprocket guard fixing head.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Sprocket guard fixing head.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Sprocket guard fixing head.003
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Sprocket guard fixing washer
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Sprocket guard fixing washer.001
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Sprocket guard fixing washer.002
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Sprocket guard fixing washer.003
+02:25:08 | INFO: Primitives created: 1
+02:25:08 | INFO: Extracting primitive: Starter motor body
+02:25:08 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Three screw inspection boss
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Throttle body and inlet
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Transmission reduction case.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Water pump
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Alternating roller chain side plates
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion retainer head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion retainer head.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion retainer head.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion retainer head.003
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion retainer head.004
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion retainer washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion retainer washer.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion retainer washer.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion retainer washer.003
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion retainer washer.004
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion spider
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion spider.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion spider.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion spider.003
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Countershaft pinion spider.004
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Roller chain barrels
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Roller chain pin ends
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger cast folding platform L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger pad tread L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger pad tread L.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger pad tread L.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger pad tread L.003
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger pad tread L.004
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger rubber foot pad L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger cast folding platform R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger pad tread R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger pad tread R.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger pad tread R.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger pad tread R.003
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger pad tread R.004
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger rubber foot pad R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger seat pan.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Passenger strap.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Pillion pan latch loop
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Pillion pan rubber stop
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Pillion pan rubber stop.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Pillion pan rubber stop.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Pillion pan rubber stop.003
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Raised passenger cushion.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Pivot through spindle
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Stand foot
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Stand leg
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rider cast folding platform L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rider pad tread L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rider pad tread L.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rider pad tread L.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rider pad tread L.003
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rider pad tread L.004
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rider rubber foot pad L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rider cast folding platform R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rider pad tread R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rider pad tread R.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rider pad tread R.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rider pad tread R.003
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rider pad tread R.004
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rider rubber foot pad R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rider saddle foam.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Seat latch tongue
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Pedal lever L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Toe peg L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Blank plate.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Clear tail lamp lens
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Number plate carrier spar
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Number plate carrier spar.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Pillion pan side bracket left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Pillion pan side bracket right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Plate illuminator
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear indicator bridge
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear indicator guard rib L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear indicator guard rib L.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear indicator guard rib L.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear indicator guard rib R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear indicator guard rib R.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear indicator guard rib R.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear indicator lens L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear indicator lens R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear indicator shell L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear indicator shell R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear indicator stalk
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear indicator stalk.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear red reflector
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Registration plate backing.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Registration plate fixing head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Registration plate fixing head.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Registration plate fixing washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Registration plate fixing washer.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp black housing
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.003
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.004
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.005
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.006
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.007
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.008
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.009
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.010
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.011
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.012
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.013
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.014
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.015
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.016
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.017
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.018
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.019
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lamp LED die.020
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail rear valance left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail rear valance right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Belly front moulding crease left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Belly front moulding crease right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Belly inlet horizontal louvre.007
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Belly inlet horizontal louvre.008
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Belly inlet horizontal louvre.009
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Belly inlet horizontal louvre.010
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Belly inlet horizontal louvre.011
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Belly inlet horizontal louvre.012
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Belly pan side left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Belly pan side right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Black radiator duct and badge left.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Black radiator duct and badge right.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Black shoulder trim left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Black shoulder trim right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Cowl forward bevel L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Cowl forward bevel R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Cowl recessed inner flank left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Cowl recessed inner flank right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Dorsal keyless filler surround keyhole cover
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Dorsal keyless filler surround lid housing
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Fairing fixing left head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Fairing fixing left head.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Fairing fixing left head.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Fairing fixing left washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Fairing fixing left washer.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Fairing fixing left washer.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Fairing fixing right head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Fairing fixing right head.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Fairing fixing right head.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Fairing fixing right washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Fairing fixing right washer.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Fairing fixing right washer.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Lower radiator blade left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Lower radiator blade right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Lower tank seam moulding left.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Lower tank seam moulding right.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Painted knee and tank cover left.001
+02:25:09 | INFO: Primitives created: 2
+02:25:09 | INFO: Extracting primitive: Painted knee and tank cover right.001
+02:25:09 | INFO: Primitives created: 2
+02:25:09 | INFO: Extracting primitive: Radiator frame fastener left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Radiator frame fastener left.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Radiator frame fastener right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Radiator frame fastener right.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Six notch filler lid
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lower moulded return left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail lower moulded return right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail painted side panel left.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tail painted side panel right.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tank dorsal pressing dark top
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tank shoulder forward reveal left.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tank shoulder forward reveal right.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tank shroud front return left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tank shroud front return right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tank shroud underside left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Tank shroud underside right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Under-engine grille backing
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Underseat side cover left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Underseat side cover right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Upper inset badge plate left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Upper inset badge plate right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Upper radiator cowl rim left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Upper radiator cowl rim right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Cast passenger hanger with window L.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Cast passenger hanger with window R.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Engine hanger frame collar
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Engine hanger frame collar.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Engine hanger hex head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Engine hanger hex head.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Engine hanger hex head.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Engine hanger hex head.003
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Engine hanger hex head.004
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Engine hanger hex head.005
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Engine hanger hex head.006
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Engine hanger hex head.007
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Footrest hanger pivot boss L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Footrest hanger pivot boss R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Frame pivot L head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Frame pivot L head.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Frame pivot L head.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Frame pivot L washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Frame pivot L washer.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Frame pivot L washer.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Frame pivot R head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Frame pivot R head.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Frame pivot R head.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Frame pivot R washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Frame pivot R washer.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Frame pivot R washer.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Frame transverse bridge
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Frame transverse bridge.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Frame transverse bridge.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front down tube L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front down tube R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front engine hanger folded flange L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front engine hanger folded flange R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front engine hanger pierced web
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front engine hanger through bolt
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front engine hanger through bolt.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front engine hanger through bolt.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front engine hanger through bolt.003
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger and pivot bolt L head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger and pivot bolt L head.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger and pivot bolt L head.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger and pivot bolt L washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger and pivot bolt L washer.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger and pivot bolt L washer.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger and pivot bolt R head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger and pivot bolt R head.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger and pivot bolt R head.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger and pivot bolt R washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger and pivot bolt R washer.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger and pivot bolt R washer.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger main spindle L head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger main spindle L washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger main spindle R head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Hanger main spindle R washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Midframe pivot column L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Midframe pivot column R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Motor mount link L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Motor mount link R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Pressed main spar L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Pressed main spar R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Pressed swingarm pivot plate L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Pressed swingarm pivot plate R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Seat rail diagonal L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Seat rail diagonal R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Steering head lower gusset L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Steering head lower gusset R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Subframe upper hoop L
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Subframe upper hoop R
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Underseat bridge rail
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Underseat bridge rail.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Finished glTF 2.0 export in 1.8187179565429688 s
+<string>:16: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+
+02:25:09 | INFO: Starting glTF 2.0 export
+02:25:09 | INFO: Extracting primitive: Front ABS pulse ring 60
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front bearing web 1
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front bearing web -1
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front cast rim
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front casting brake boss 0
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front casting brake boss 1
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front casting brake boss 2
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front casting brake boss 3
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front casting brake boss 4
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front directional tyre
+02:25:09 | INFO: Primitives created: 2
+02:25:09 | INFO: Extracting primitive: Front disc 0 head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front disc 0 washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front disc 1 head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front disc 1 washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front disc 2 head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front disc 2 washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front disc 3 head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front disc 3 washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front disc 4 head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front disc 4 washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front drilled friction band
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front five-arm carrier
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front five-arm carrier.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front five-arm carrier.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front five-arm carrier.003
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front five-arm carrier.004
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front five-spoke cast web
+02:25:09 | INFO: Primitives created: 2
+02:25:09 | INFO: Extracting primitive: Front inward rotor lug 0
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front inward rotor lug 1
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front inward rotor lug 2
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front inward rotor lug 3
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front inward rotor lug 4
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front moulded sidewall ridge left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front moulded sidewall ridge right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front stepped wheel hub
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front tone ring web 0
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front tone ring web 1
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front tone ring web 2
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front tone ring web 3
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front tone ring web 4
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Front valve stem
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Finished glTF 2.0 export in 0.14077234268188477 s
+
+02:25:09 | INFO: Starting glTF 2.0 export
+02:25:09 | INFO: Extracting primitive: Rear ABS pulse ring 60
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear bearing web 1
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear bearing web -1
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear cast rim
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear casting brake boss 0
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear casting brake boss 1
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear casting brake boss 2
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear casting brake boss 3
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear casting brake boss 4
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel retainer head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel retainer head.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel retainer head.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel retainer head.003
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel retainer head.004
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel retainer washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel retainer washer.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel retainer washer.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel retainer washer.003
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel retainer washer.004
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel spider
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel spider.001
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel spider.002
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel spider.003
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear chainwheel spider.004
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear directional tyre
+02:25:09 | INFO: Primitives created: 2
+02:25:09 | INFO: Extracting primitive: Rear disc 0 head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear disc 0 washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear disc 1 head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear disc 1 washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear disc 2 head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear disc 2 washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear disc 3 head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear disc 3 washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear disc 4 head
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear disc 4 washer
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear drilled friction band
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear five-spoke cast web
+02:25:09 | INFO: Primitives created: 2
+02:25:09 | INFO: Extracting primitive: Rear inward rotor lug 0
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear inward rotor lug 1
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear inward rotor lug 2
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear inward rotor lug 3
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear inward rotor lug 4
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear moulded sidewall ridge left
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear moulded sidewall ridge right
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear stepped wheel hub
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear tone ring web 0
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear tone ring web 1
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear tone ring web 2
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear tone ring web 3
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear tone ring web 4
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Extracting primitive: Rear valve stem
+02:25:09 | INFO: Primitives created: 1
+02:25:09 | INFO: Finished glTF 2.0 export in 0.13464879989624023 s
+
+Info: Saved as "Packaging.blend"
+02:25:10 | INFO: Starting glTF 2.0 export
+02:25:10 | INFO: Extracting primitive: Airbox and battery cover
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Pedal lever R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Toe peg R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Coolant hose
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Coolant hose.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fan guard rail
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fan guard rail.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.005
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.006
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.007
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.008
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.009
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.010
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.011
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.012
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.013
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.014
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.015
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.016
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.017
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.018
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.019
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.020
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.021
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.022
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.023
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.024
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.025
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.026
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator aluminium tube.027
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator core
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.005
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.006
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.007
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.008
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.009
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.010
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.011
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.012
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.013
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.014
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.015
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.016
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.017
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator grille rib.018
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator header tank
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator header tank.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Airbox rubber elbow
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cap dimple
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cap dimple.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cap dimple.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cap dimple.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cap dimple.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cap dimple.005
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cover.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cover flange head.007
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cover flange head.008
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cover flange head.009
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cover flange head.010
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cover flange head.011
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cover flange head.012
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cover flange washer.007
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cover flange washer.008
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cover flange washer.009
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cover flange washer.010
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cover flange washer.011
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator cover flange washer.012
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternator stepped inspection boss
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Asymmetric right crankcase
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Cam cover
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw head.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw head.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw head.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw head.005
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw head.006
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw head.007
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw washer.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw washer.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw washer.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw washer.005
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw washer.006
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clutch-case flange screw washer.007
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Concentric cover bead right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Crankcase centre medallion right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Crankcase split casting
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Cylinder casting rib
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Cylinder casting rib.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Cylinder casting rib.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Cylinder casting rib.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Cylinder casting rib.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Cylinder head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Domed clutch cover
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine mount stud left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine mount stud left.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine mount stud left.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine mount stud right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine mount stud right.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine mount stud right.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Ignition lead
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Liquid cooled cylinder barrel
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Spark plug boot
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Sprocket guard fixing head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Sprocket guard fixing head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Sprocket guard fixing head.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Sprocket guard fixing head.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Sprocket guard fixing washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Sprocket guard fixing washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Sprocket guard fixing washer.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Sprocket guard fixing washer.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Starter motor body
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Three screw inspection boss
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Throttle body and inlet
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Transmission reduction case.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Water pump
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Alternating roller chain side plates
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion retainer head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion retainer head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion retainer head.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion retainer head.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion retainer head.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion retainer washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion retainer washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion retainer washer.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion retainer washer.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion retainer washer.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion spider
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion spider.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion spider.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion spider.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Countershaft pinion spider.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Roller chain barrels
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Roller chain pin ends
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger cast folding platform L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger pad tread L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger pad tread L.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger pad tread L.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger pad tread L.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger pad tread L.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger rubber foot pad L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger cast folding platform R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger pad tread R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger pad tread R.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger pad tread R.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger pad tread R.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger pad tread R.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger rubber foot pad R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger seat pan.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Passenger strap.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Pillion pan latch loop
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Pillion pan rubber stop
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Pillion pan rubber stop.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Pillion pan rubber stop.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Pillion pan rubber stop.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Raised passenger cushion.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Pivot through spindle
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Stand foot
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Stand leg
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rider cast folding platform L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rider pad tread L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rider pad tread L.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rider pad tread L.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rider pad tread L.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rider pad tread L.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rider rubber foot pad L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rider cast folding platform R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rider pad tread R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rider pad tread R.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rider pad tread R.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rider pad tread R.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rider pad tread R.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rider rubber foot pad R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rider saddle foam.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Seat latch tongue
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Pedal lever L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Toe peg L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Blank plate.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Clear tail lamp lens
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Number plate carrier spar
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Number plate carrier spar.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Pillion pan side bracket left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Pillion pan side bracket right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Plate illuminator
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear indicator bridge
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear indicator guard rib L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear indicator guard rib L.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear indicator guard rib L.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear indicator guard rib R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear indicator guard rib R.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear indicator guard rib R.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear indicator lens L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear indicator lens R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear indicator shell L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear indicator shell R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear indicator stalk
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear indicator stalk.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear red reflector
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Registration plate backing.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Registration plate fixing head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Registration plate fixing head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Registration plate fixing washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Registration plate fixing washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp black housing
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.005
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.006
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.007
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.008
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.009
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.010
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.011
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.012
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.013
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.014
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.015
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.016
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.017
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.018
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.019
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lamp LED die.020
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail rear valance left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail rear valance right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Belly front moulding crease left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Belly front moulding crease right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Belly inlet horizontal louvre.007
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Belly inlet horizontal louvre.008
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Belly inlet horizontal louvre.009
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Belly inlet horizontal louvre.010
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Belly inlet horizontal louvre.011
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Belly inlet horizontal louvre.012
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Belly pan side left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Belly pan side right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Black radiator duct and badge left.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Black radiator duct and badge right.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Black shoulder trim left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Black shoulder trim right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Cowl forward bevel L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Cowl forward bevel R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Cowl recessed inner flank left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Cowl recessed inner flank right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Dorsal keyless filler surround keyhole cover
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Dorsal keyless filler surround lid housing
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fairing fixing left head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fairing fixing left head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fairing fixing left head.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fairing fixing left washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fairing fixing left washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fairing fixing left washer.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fairing fixing right head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fairing fixing right head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fairing fixing right head.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fairing fixing right washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fairing fixing right washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fairing fixing right washer.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower radiator blade left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower radiator blade right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower tank seam moulding left.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower tank seam moulding right.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Painted knee and tank cover left.001
+02:25:10 | INFO: Primitives created: 2
+02:25:10 | INFO: Extracting primitive: Painted knee and tank cover right.001
+02:25:10 | INFO: Primitives created: 2
+02:25:10 | INFO: Extracting primitive: Radiator frame fastener left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator frame fastener left.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator frame fastener right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Radiator frame fastener right.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Six notch filler lid
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lower moulded return left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail lower moulded return right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail painted side panel left.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tail painted side panel right.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tank dorsal pressing dark top
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tank shoulder forward reveal left.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tank shoulder forward reveal right.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tank shroud front return left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tank shroud front return right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tank shroud underside left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tank shroud underside right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Under-engine grille backing
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Underseat side cover left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Underseat side cover right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper inset badge plate left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper inset badge plate right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper radiator cowl rim left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper radiator cowl rim right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Cast passenger hanger with window L.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Cast passenger hanger with window R.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine hanger frame collar
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine hanger frame collar.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine hanger hex head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine hanger hex head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine hanger hex head.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine hanger hex head.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine hanger hex head.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine hanger hex head.005
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine hanger hex head.006
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Engine hanger hex head.007
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Footrest hanger pivot boss L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Footrest hanger pivot boss R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Frame pivot L head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Frame pivot L head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Frame pivot L head.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Frame pivot L washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Frame pivot L washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Frame pivot L washer.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Frame pivot R head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Frame pivot R head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Frame pivot R head.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Frame pivot R washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Frame pivot R washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Frame pivot R washer.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Frame transverse bridge
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Frame transverse bridge.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Frame transverse bridge.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front down tube L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front down tube R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front engine hanger folded flange L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front engine hanger folded flange R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front engine hanger pierced web
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front engine hanger through bolt
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front engine hanger through bolt.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front engine hanger through bolt.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front engine hanger through bolt.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger and pivot bolt L head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger and pivot bolt L head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger and pivot bolt L head.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger and pivot bolt L washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger and pivot bolt L washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger and pivot bolt L washer.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger and pivot bolt R head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger and pivot bolt R head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger and pivot bolt R head.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger and pivot bolt R washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger and pivot bolt R washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger and pivot bolt R washer.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger main spindle L head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger main spindle L washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger main spindle R head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Hanger main spindle R washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Midframe pivot column L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Midframe pivot column R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Motor mount link L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Motor mount link R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Pressed main spar L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Pressed main spar R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Pressed swingarm pivot plate L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Pressed swingarm pivot plate R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Seat rail diagonal L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Seat rail diagonal R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Steering head lower gusset L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Steering head lower gusset R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Subframe upper hoop L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Subframe upper hoop R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Underseat bridge rail
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Underseat bridge rail.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Catalyst and silencer box
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Chamber pressed transverse rib
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Chamber pressed transverse rib.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Chamber pressed transverse rib.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Chamber pressed transverse rib.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Chamber pressed transverse rib.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Chamber rolled side seam
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Chamber rolled side seam.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Collector underside pressing
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Collector underside pressing.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Collector underside pressing.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Collector underside pressing.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Collector underside pressing.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Collector underside pressing.005
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Collector underside pressing.006
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Concave pierced outlet baffle 12
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Concave pierced outlet baffle 18
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Deep exhaust shadow.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Exhaust primary
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fine rolled outlet lip.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Heat shield screw head.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Heat shield screw washer.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Oblique short silencer envelope.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rolled inner exhaust passage
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Shield stamped finger recess.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Shield stamped finger recess.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Short exhaust joint shield.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Amber fork reflector L.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Amber fork reflector R.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Axle clamp L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Axle clamp R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Back mudguard boss left head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Back mudguard boss left head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Back mudguard boss left washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Back mudguard boss left washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Back mudguard boss right head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Back mudguard boss right head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Back mudguard boss right washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Back mudguard boss right washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Chromed fork slider L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Chromed fork slider R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fork break-line hose guide
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fork break-line hose guide.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front axle ABS pickup lead left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front axle ABS pickup lead right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front axle L head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front axle L washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front axle R head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front axle R washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front brake hose
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front caliper bridge
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front caliper pin 1 head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front caliper pin 1 washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front caliper pin -1 head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front caliper pin -1 washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front caliper piston 1
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front caliper piston -1
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front caliper stay 1
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front caliper stay -1
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front mudguard crown L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front mudguard crown R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mudguard boss L head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mudguard boss L head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mudguard boss L washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mudguard boss L washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mudguard boss R head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mudguard boss R head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mudguard boss R washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mudguard boss R washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mudguard pierced side stay L.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mudguard pierced side stay R.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mudguard recessed boss surround left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mudguard recessed boss surround left.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mudguard recessed boss surround right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mudguard recessed boss surround right.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear splash tongue flange left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear splash tongue flange right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Reflector mount L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Reflector mount R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Forged triple clamp
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Forged triple clamp.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fork cap L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fork cap R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fork collar L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fork collar R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fork dust lip L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Fork dust lip R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper fork barrel L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper fork barrel R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Yoke pinch bolt head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Yoke pinch bolt head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Yoke pinch bolt head.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Yoke pinch bolt head.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Yoke pinch bolt washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Yoke pinch bolt washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Yoke pinch bolt washer.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Yoke pinch bolt washer.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front ABS pulse ring 60
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front bearing web 1
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front bearing web -1
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front cast rim
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front casting brake boss 0
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front casting brake boss 1
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front casting brake boss 2
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front casting brake boss 3
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front casting brake boss 4
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front directional tyre
+02:25:10 | INFO: Primitives created: 2
+02:25:10 | INFO: Extracting primitive: Front disc 0 head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front disc 0 washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front disc 1 head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front disc 1 washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front disc 2 head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front disc 2 washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front disc 3 head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front disc 3 washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front disc 4 head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front disc 4 washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front drilled friction band
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front five-arm carrier
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front five-arm carrier.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front five-arm carrier.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front five-arm carrier.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front five-arm carrier.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front five-spoke cast web
+02:25:10 | INFO: Primitives created: 2
+02:25:10 | INFO: Extracting primitive: Front inward rotor lug 0
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front inward rotor lug 1
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front inward rotor lug 2
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front inward rotor lug 3
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front inward rotor lug 4
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front moulded sidewall ridge left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front moulded sidewall ridge right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front stepped wheel hub
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front tone ring web 0
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front tone ring web 1
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front tone ring web 2
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front tone ring web 3
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front tone ring web 4
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front valve stem
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: LCD rear mounting shroud
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Meter mounting stay
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Meter mounting stay.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Raised display bezel
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rectangular LCD housing
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tell-tale window
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tell-tale window.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tell-tale window.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tell-tale window.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tell-tale window.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Tell-tale window.005
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Unlit LCD window
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front flasher protective rib L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front flasher protective rib L.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front flasher protective rib L.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front flasher protective rib L.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front flasher protective rib L.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front flasher protective rib R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front flasher protective rib R.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front flasher protective rib R.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front flasher protective rib R.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front flasher protective rib R.004
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front signal flex stem L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front signal flex stem R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front signal prismatic lens L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Front signal prismatic lens R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Headlamp chin return L.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Headlamp chin return R.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Headlamp outer lower compartment left.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Headlamp outer lower compartment right.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower convex projector optic
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower dark optical cavity
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower emitter wafer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower emitter wafer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower emitter wafer.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower graphite projector boot
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower inset graphite lens bezel
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower lens guide
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower lens guide.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower reflector flute
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower reflector flute.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower reflector flute.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower reflector flute.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower stepped projector cup
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mask stay L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mask stay R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optic lower case fixing left head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optic lower case fixing left washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optic lower case fixing right head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optic lower case fixing right washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optical access screw left head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optical access screw left washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optical access screw right head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optical access screw right washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optical mask cheek lower spear left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optical mask cheek lower spear right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optical mask cheek upper flange left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optical mask cheek upper flange right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optics mounting screw L head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optics mounting screw L washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optics mounting screw R head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optics mounting screw R washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Optics rear harness enclosure
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Position light guide left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Position light guide right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Projecting scalloped headlamp visor
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Projector cooling fin L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Projector cooling fin L.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Projector cooling fin L.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Projector cooling fin L.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Projector cooling fin R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Projector cooling fin R.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Projector cooling fin R.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Projector cooling fin R.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Side moulding cover left
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Side moulding cover right
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Smoke signal shell L.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Smoke signal shell R.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Stepped centre optical bridge
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper convex projector optic
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper dark optical cavity
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper emitter wafer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper emitter wafer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper emitter wafer.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper graphite projector boot
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper inset graphite lens bezel
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper lens guide
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper lens guide.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper reflector flute
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper reflector flute.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper reflector flute.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper reflector flute.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Upper stepped projector cup
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Angular mirror housing L.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mirror head ball socket L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mirror stem L
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Reflective mirror face L.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Angular mirror housing R.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mirror head ball socket R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Mirror stem R
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Reflective mirror face R.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Damper body
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Damper piston
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Lower spring seat
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Preload collar groove
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Preload collar groove.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Preload collar groove.002
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Preload collar groove.003
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear monoshock spring
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Shock bolt head
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Shock bolt head.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Shock bolt washer
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Shock bolt washer.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Shock eye
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Shock eye.001
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Top spring seat
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear ABS pulse ring 60
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear bearing web 1
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear bearing web -1
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear cast rim
+02:25:10 | INFO: Primitives created: 1
+02:25:10 | INFO: Extracting primitive: Rear casting brake boss 0
+02:25:10 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear casting brake boss 1
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear casting brake boss 2
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear casting brake boss 3
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear casting brake boss 4
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel retainer head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel retainer head.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel retainer head.002
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel retainer head.003
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel retainer head.004
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel retainer washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel retainer washer.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel retainer washer.002
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel retainer washer.003
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel retainer washer.004
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel spider
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel spider.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel spider.002
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel spider.003
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear chainwheel spider.004
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear directional tyre
+02:25:11 | INFO: Primitives created: 2
+02:25:11 | INFO: Extracting primitive: Rear disc 0 head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear disc 0 washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear disc 1 head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear disc 1 washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear disc 2 head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear disc 2 washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear disc 3 head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear disc 3 washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear disc 4 head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear disc 4 washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear drilled friction band
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear five-spoke cast web
+02:25:11 | INFO: Primitives created: 2
+02:25:11 | INFO: Extracting primitive: Rear inward rotor lug 0
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear inward rotor lug 1
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear inward rotor lug 2
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear inward rotor lug 3
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear inward rotor lug 4
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear moulded sidewall ridge left
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear moulded sidewall ridge right
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear stepped wheel hub
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear tone ring web 0
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear tone ring web 1
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear tone ring web 2
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear tone ring web 3
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear tone ring web 4
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear valve stem
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjustable mirror locknut left
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjustable mirror locknut right
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Bar clamp L head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Bar clamp L washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Bar clamp R head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Bar clamp R washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Bar end weight L
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Bar end weight R
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land L
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land L.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land L.002
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land L.003
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land L.004
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land L.005
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land L.006
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land L.007
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land L.008
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land L.009
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land L.010
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land L.011
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land L.012
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land L.013
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip rubber L
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Forged hand lever L
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Cockpit harness L
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Cockpit harness R
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Forged hand lever R
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Handlebar riser L
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Handlebar riser R
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Lever fulcrum L head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Lever fulcrum L washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Lever fulcrum R head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Lever fulcrum R washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Lever perch mirror outrigger L
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Lever perch mirror outrigger R
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Lever pivot perch left
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Lever pivot perch right
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Lever protector L
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Lever protector R
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Lever split clamp left
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Lever split clamp right
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Mirror clamp boss left
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Mirror clamp boss right
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Perch pinch left head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Perch pinch left washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Perch pinch right head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Perch pinch right washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Reservoir casting
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Reservoir lid screw head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Reservoir lid screw head.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Reservoir lid screw washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Reservoir lid screw washer.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Steering stem
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Switch push button L
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Switch push button L.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Switch push button L.002
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Switch push button R
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Switch push button R.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Switch push button R.002
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Switchgear housing L
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Switchgear housing R
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Tapered handlebar
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land R
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land R.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land R.002
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land R.003
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land R.004
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land R.005
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land R.006
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land R.007
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land R.008
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land R.009
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land R.010
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land R.011
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land R.012
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip groove land R.013
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Grip rubber R
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth L
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth L.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth L.002
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth L.003
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth L.004
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth L.005
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth L.006
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth L.007
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth R
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth R.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth R.002
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth R.003
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth R.004
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth R.005
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth R.006
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster indexing tooth R.007
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster screw L.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Adjuster screw R.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Axle adjuster locknut L
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Axle adjuster locknut L.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Axle adjuster locknut R
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Axle adjuster locknut R.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Axle adjustment block L.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Axle adjustment block R.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Cast box swingarm L.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Cast box swingarm R.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Cast swingarm relief pocket L 1
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Cast swingarm relief pocket L 2
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Cast swingarm relief pocket L 3
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Cast swingarm relief pocket R 1
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Cast swingarm relief pocket R 2
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Cast swingarm relief pocket R 3
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Chain guard top.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear caliper bridge
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear caliper hose
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear caliper pin 1 head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear caliper pin 1 washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear caliper pin -1 head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear caliper pin -1 washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear caliper piston 1
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear caliper piston -1
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear caliper stay 1
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear caliper stay -1
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear spindle L head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear spindle L washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear spindle R head
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear spindle R washer
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear splash guard side flare L
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear splash guard side flare R
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear wheel harness left
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear wheel harness right
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Rear wheel hugger.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Swingarm cross bridge.001
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Swingarm sleeve boss L
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Extracting primitive: Swingarm sleeve boss R
+02:25:11 | INFO: Primitives created: 1
+02:25:11 | INFO: Finished glTF 2.0 export in 0.9340746402740479 s
+
+{"exact_replica_verified": false, "measurements": {"axle_center_distance_m": 1.3550724588984435, "height_m": 1.2291203439235758, "length_m": 1.9983054995536804, "seat_reference_height_m": 0.7900000214576721, "wheelbase_m": 1.355000138282774, "width_m": 0.8450000286102295}, "scope": "zt125u_replica_asset_candidate", "sha256": "1d878319e423f685f900f807380293b3f87a4b1934790df2540ae06788f86eab"}
+BUILT_ASSEMBLY /home/blob/BergamoRide/assets/zontes-zt125-u-2024/stage16/export/uppertank
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 15:18:44)
+
+Blender quit

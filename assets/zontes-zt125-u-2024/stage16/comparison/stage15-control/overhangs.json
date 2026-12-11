@@ -1,0 +1,402 @@
+[
+  {
+    "name": "Rear directional tyre",
+    "outside_px": 35888,
+    "visible_px": 824477
+  },
+  {
+    "name": "Rear five-spoke cast web",
+    "outside_px": 33614,
+    "visible_px": 157830
+  },
+  {
+    "name": "Front five-spoke cast web",
+    "outside_px": 26073,
+    "visible_px": 142430
+  },
+  {
+    "name": "Front cast rim",
+    "outside_px": 21095,
+    "visible_px": 209819
+  },
+  {
+    "name": "Reflective mirror face R",
+    "outside_px": 18072,
+    "visible_px": 22758
+  },
+  {
+    "name": "Reflective mirror face L",
+    "outside_px": 17844,
+    "visible_px": 22811
+  },
+  {
+    "name": "Front directional tyre",
+    "outside_px": 17567,
+    "visible_px": 608037
+  },
+  {
+    "name": "Blank plate",
+    "outside_px": 14752,
+    "visible_px": 112902
+  },
+  {
+    "name": "Upper fork barrel R",
+    "outside_px": 12616,
+    "visible_px": 71591
+  },
+  {
+    "name": "Front drilled friction band",
+    "outside_px": 12395,
+    "visible_px": 91756
+  },
+  {
+    "name": "Upper fork barrel L",
+    "outside_px": 12294,
+    "visible_px": 75368
+  },
+  {
+    "name": "Rear cast rim",
+    "outside_px": 12014,
+    "visible_px": 195930
+  },
+  {
+    "name": "Angular mirror housing L",
+    "outside_px": 11347,
+    "visible_px": 42516
+  },
+  {
+    "name": "Painted knee and tank cover right",
+    "outside_px": 10595,
+    "visible_px": 270610
+  },
+  {
+    "name": "Rear drilled friction band",
+    "outside_px": 9708,
+    "visible_px": 53988
+  },
+  {
+    "name": "Painted knee and tank cover left",
+    "outside_px": 9589,
+    "visible_px": 267735
+  },
+  {
+    "name": "Catalyst and silencer box",
+    "outside_px": 7778,
+    "visible_px": 78307
+  },
+  {
+    "name": "Chain guard top",
+    "outside_px": 7159,
+    "visible_px": 79451
+  },
+  {
+    "name": "Rectangular LCD housing",
+    "outside_px": 6389,
+    "visible_px": 29100
+  },
+  {
+    "name": "Angular mirror housing R",
+    "outside_px": 6094,
+    "visible_px": 42565
+  },
+  {
+    "name": "Tapered handlebar",
+    "outside_px": 5965,
+    "visible_px": 50471
+  },
+  {
+    "name": "Chromed fork slider R",
+    "outside_px": 5510,
+    "visible_px": 16806
+  },
+  {
+    "name": "Chromed fork slider L",
+    "outside_px": 5122,
+    "visible_px": 17072
+  },
+  {
+    "name": "Mirror stem L",
+    "outside_px": 5052,
+    "visible_px": 12819
+  },
+  {
+    "name": "Alternating roller chain side plates",
+    "outside_px": 4449,
+    "visible_px": 23319
+  },
+  {
+    "name": "Rear chainwheel",
+    "outside_px": 4306,
+    "visible_px": 27523
+  },
+  {
+    "name": "Exhaust primary",
+    "outside_px": 4163,
+    "visible_px": 34408
+  },
+  {
+    "name": "Airbox and battery cover",
+    "outside_px": 3903,
+    "visible_px": 75708
+  },
+  {
+    "name": "Lower radiator blade right",
+    "outside_px": 3902,
+    "visible_px": 103508
+  },
+  {
+    "name": "Switchgear housing L",
+    "outside_px": 3549,
+    "visible_px": 11928
+  },
+  {
+    "name": "Lower radiator blade left",
+    "outside_px": 3279,
+    "visible_px": 102075
+  },
+  {
+    "name": "Front brake hose",
+    "outside_px": 3254,
+    "visible_px": 16272
+  },
+  {
+    "name": "Registration plate backing",
+    "outside_px": 3203,
+    "visible_px": 35407
+  },
+  {
+    "name": "Raised passenger cushion",
+    "outside_px": 3021,
+    "visible_px": 56943
+  },
+  {
+    "name": "Rear indicator bridge",
+    "outside_px": 3001,
+    "visible_px": 34900
+  },
+  {
+    "name": "LCD rear mounting shroud",
+    "outside_px": 2811,
+    "visible_px": 16504
+  },
+  {
+    "name": "Rear indicator shell R",
+    "outside_px": 2779,
+    "visible_px": 5154
+  },
+  {
+    "name": "Number plate carrier spar",
+    "outside_px": 2602,
+    "visible_px": 17951
+  },
+  {
+    "name": "Mudguard pierced side stay L",
+    "outside_px": 2531,
+    "visible_px": 58614
+  },
+  {
+    "name": "Mudguard pierced side stay R",
+    "outside_px": 2449,
+    "visible_px": 58172
+  },
+  {
+    "name": "Rear indicator shell L",
+    "outside_px": 2420,
+    "visible_px": 5102
+  },
+  {
+    "name": "Cowl forward bevel L",
+    "outside_px": 2336,
+    "visible_px": 10266
+  },
+  {
+    "name": "Bar end weight L",
+    "outside_px": 2235,
+    "visible_px": 3861
+  },
+  {
+    "name": "Switchgear housing R",
+    "outside_px": 2168,
+    "visible_px": 11505
+  },
+  {
+    "name": "Tail lamp black housing",
+    "outside_px": 2164,
+    "visible_px": 7065
+  },
+  {
+    "name": "Mirror stem R",
+    "outside_px": 2148,
+    "visible_px": 12745
+  },
+  {
+    "name": "Bar end weight R",
+    "outside_px": 2138,
+    "visible_px": 3888
+  },
+  {
+    "name": "Forged hand lever R",
+    "outside_px": 1940,
+    "visible_px": 8056
+  },
+  {
+    "name": "Subframe upper hoop L",
+    "outside_px": 1914,
+    "visible_px": 17179
+  },
+  {
+    "name": "Subframe upper hoop R",
+    "outside_px": 1912,
+    "visible_px": 17370
+  },
+  {
+    "name": "Front casting brake boss 3",
+    "outside_px": 1898,
+    "visible_px": 2629
+  },
+  {
+    "name": "Cast box swingarm L",
+    "outside_px": 1765,
+    "visible_px": 90944
+  },
+  {
+    "name": "Forged hand lever L",
+    "outside_px": 1745,
+    "visible_px": 8409
+  },
+  {
+    "name": "Belly pan side right",
+    "outside_px": 1735,
+    "visible_px": 94579
+  },
+  {
+    "name": "Number plate carrier spar.001",
+    "outside_px": 1670,
+    "visible_px": 17694
+  },
+  {
+    "name": "Belly pan side left",
+    "outside_px": 1617,
+    "visible_px": 92972
+  },
+  {
+    "name": "Cowl forward bevel R",
+    "outside_px": 1596,
+    "visible_px": 9537
+  },
+  {
+    "name": "Front five-arm carrier.004",
+    "outside_px": 1553,
+    "visible_px": 3988
+  },
+  {
+    "name": "Cockpit harness L",
+    "outside_px": 1540,
+    "visible_px": 8942
+  },
+  {
+    "name": "Black radiator duct and badge right",
+    "outside_px": 1464,
+    "visible_px": 65274
+  },
+  {
+    "name": "Front casting brake boss 4",
+    "outside_px": 1453,
+    "visible_px": 2493
+  },
+  {
+    "name": "Belly front moulding crease right",
+    "outside_px": 1453,
+    "visible_px": 7306
+  },
+  {
+    "name": "Rider cast folding platform L",
+    "outside_px": 1422,
+    "visible_px": 6073
+  },
+  {
+    "name": "Clear tail lamp lens",
+    "outside_px": 1391,
+    "visible_px": 9113
+  },
+  {
+    "name": "Domed clutch cover",
+    "outside_px": 1353,
+    "visible_px": 56349
+  },
+  {
+    "name": "Cockpit harness R",
+    "outside_px": 1326,
+    "visible_px": 8999
+  },
+  {
+    "name": "Black radiator duct and badge left",
+    "outside_px": 1323,
+    "visible_px": 64209
+  },
+  {
+    "name": "Rear red reflector",
+    "outside_px": 1300,
+    "visible_px": 4282
+  },
+  {
+    "name": "Front five-arm carrier.003",
+    "outside_px": 1243,
+    "visible_px": 3458
+  },
+  {
+    "name": "Front casting brake boss 0",
+    "outside_px": 1199,
+    "visible_px": 1878
+  },
+  {
+    "name": "Rear splash tongue flange left",
+    "outside_px": 1193,
+    "visible_px": 21897
+  },
+  {
+    "name": "Belly front moulding crease left",
+    "outside_px": 1159,
+    "visible_px": 7220
+  },
+  {
+    "name": "Cylinder head",
+    "outside_px": 1142,
+    "visible_px": 20347
+  },
+  {
+    "name": "Lever protector R",
+    "outside_px": 1135,
+    "visible_px": 8540
+  },
+  {
+    "name": "Rear wheel hugger",
+    "outside_px": 1109,
+    "visible_px": 16913
+  },
+  {
+    "name": "Collector underside pressing.004",
+    "outside_px": 1079,
+    "visible_px": 1439
+  },
+  {
+    "name": "Projecting scalloped headlamp visor",
+    "outside_px": 1050,
+    "visible_px": 32326
+  },
+  {
+    "name": "Grip rubber R",
+    "outside_px": 1048,
+    "visible_px": 6735
+  },
+  {
+    "name": "Front ABS pulse ring 60",
+    "outside_px": 1018,
+    "visible_px": 17674
+  },
+  {
+    "name": "Rider saddle foam",
+    "outside_px": 1006,
+    "visible_px": 156177
+  }
+]

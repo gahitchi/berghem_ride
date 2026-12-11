@@ -1,0 +1,31 @@
+{
+  "scope": "Godot GLB import plus instantiation using PackedScene wrapper per file",
+  "steps": {
+    "import": {
+      "exit": 0,
+      "errors": [],
+      "passed": true
+    },
+    "load-Front-wheel": {
+      "exit": 0,
+      "errors": [],
+      "passed": true
+    },
+    "load-Rear-wheel": {
+      "exit": 0,
+      "errors": [],
+      "passed": true
+    },
+    "load-ZT125-U": {
+      "exit": 0,
+      "errors": [],
+      "passed": true
+    },
+    "load-motorcycle": {
+      "exit": 0,
+      "errors": [],
+      "passed": true
+    }
+  },
+  "status": "pass"
+}

@@ -1,0 +1,407 @@
+{
+ "rule": "Evidence from an incompatible donor never overrides a verified target-model reference. Status: confirmed = identical OEM number in the target catalogue; probable = U catalogue lists the donor number for the U or the number is legible but finish differs; unresolved = numbers differ or unverified; incompatible = different numbers or model-specific part.",
+ "entries": [
+  {
+   "target_component": "Fuel tank (steel, grey)",
+   "target_oem_numbers": [
+    "4031200-097051",
+    "4031200-156051"
+   ],
+   "catalogue_models": {
+    "4031200-097051": [
+     "u",
+     "u1"
+    ],
+    "4031200-156051": [
+     "u",
+     "u1"
+    ]
+   },
+   "donor": "Gigs dismantled ZT125-U (clicmotor shop listings; VIN prefix LD3PDJ6A9R, 10th character R = model year 2024; Italy); Matt Williamson ZT125-U1 LCD (UK; owner photographs, Sony ZV-1)",
+   "donor_part_numbers": [
+    "same"
+   ],
+   "compatibility": "confirmed",
+   "permitted_photographic_use": "geometry (shape, filler position); not colour",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json); donor listing MT-ZT125-0120 (10 photos)",
+   "uncertainty": "donor tank condition not inspected for dents; photos uncalibrated"
+  },
+  {
+   "target_component": "Tank top cover (keyhole, filler surround)",
+   "target_oem_numbers": [
+    "1020412-317052"
+   ],
+   "catalogue_models": {
+    "1020412-317052": [
+     "u",
+     "u1"
+    ]
+   },
+   "donor": "Gigs dismantled ZT125-U (clicmotor shop listings; VIN prefix LD3PDJ6A9R, 10th character R = model year 2024; Italy); Matt Williamson ZT125-U1 LCD (UK; owner photographs, Sony ZV-1)",
+   "donor_part_numbers": [
+    "1020412-317052"
+   ],
+   "compatibility": "confirmed",
+   "permitted_photographic_use": "planform proportions from the near-overhead isolated photo (IMG_8275, listing 0132); U1 photo #11 for context only (evaluation reserved)",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json)",
+   "uncertainty": "planform traced by eye in lid diameters; absolute size scaled from the Stage 15 lid (D 0.100 m, +/-10 mm); tail under the seat not visible"
+  },
+  {
+   "target_component": "Filler flap cover",
+   "target_oem_numbers": [
+    "1020412-304052"
+   ],
+   "catalogue_models": {
+    "1020412-304052": [
+     "u",
+     "u1"
+    ]
+   },
+   "donor": "Gigs dismantled ZT125-U (clicmotor shop listings; VIN prefix LD3PDJ6A9R, 10th character R = model year 2024; Italy)",
+   "donor_part_numbers": [
+    "1020412-304052"
+   ],
+   "compatibility": "confirmed",
+   "permitted_photographic_use": "notch count and layout",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json); listing 0132",
+   "uncertainty": "notch depth estimated"
+  },
+  {
+   "target_component": "Painted tank covers, matte blue (L/R)",
+   "target_oem_numbers": [
+    "4041202-822063",
+    "4041204-218063"
+   ],
+   "catalogue_models": {
+    "4041202-822063": [
+     "u"
+    ],
+    "4041204-218063": [
+     "u"
+    ]
+   },
+   "donor": "Gigs dismantled ZT125-U (clicmotor shop listings; VIN prefix LD3PDJ6A9R, 10th character R = model year 2024; Italy)",
+   "donor_part_numbers": [
+    "grey/red variant, different base numbers"
+   ],
+   "compatibility": "unresolved",
+   "permitted_photographic_use": "none for geometry; U1 matte-blue covers are 4041202-332063/-333063 (different numbers)",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json); listings 0149/0151 are grey with red inserts",
+   "uncertainty": "not proven geometry-identical; Stage 15 cover surfaces kept"
+  },
+  {
+   "target_component": "Black matte tank trims",
+   "target_oem_numbers": [
+    "4041202-191022",
+    "4041202-192022"
+   ],
+   "catalogue_models": {
+    "4041202-191022": [
+     "u"
+    ],
+    "4041202-192022": [
+     "u"
+    ]
+   },
+   "donor": "Matt Williamson ZT125-U1 LCD (UK; owner photographs, Sony ZV-1)",
+   "donor_part_numbers": [
+    "4041202-055051",
+    "4041202-057051 (grey)"
+   ],
+   "compatibility": "incompatible",
+   "permitted_photographic_use": "none",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json)",
+   "uncertainty": "U1 trims differ in number; the U1 dark area ahead of the lid is not used for U geometry"
+  },
+  {
+   "target_component": "Orange tank inserts",
+   "target_oem_numbers": [
+    "4041202-195033",
+    "4041202-196033"
+   ],
+   "catalogue_models": {
+    "4041202-195033": [
+     "u",
+     "u1"
+    ],
+    "4041202-196033": [
+     "u",
+     "u1"
+    ]
+   },
+   "donor": "Matt Williamson ZT125-U1 LCD (UK; owner photographs, Sony ZV-1)",
+   "donor_part_numbers": [
+    "4041202-195033",
+    "4041202-196033"
+   ],
+   "compatibility": "confirmed",
+   "permitted_photographic_use": "shape only (U1 colour scheme differs)",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json)",
+   "uncertainty": "not yet used"
+  },
+  {
+   "target_component": "Inner tank covers",
+   "target_oem_numbers": [
+    "1020412-143000",
+    "1221200-200000"
+   ],
+   "catalogue_models": {
+    "1020412-143000": [
+     "u",
+     "u1"
+    ],
+    "1221200-200000": [
+     "u",
+     "u1"
+    ]
+   },
+   "donor": "Gigs dismantled ZT125-U (clicmotor shop listings; VIN prefix LD3PDJ6A9R, 10th character R = model year 2024; Italy); Matt Williamson ZT125-U1 LCD (UK; owner photographs, Sony ZV-1)",
+   "donor_part_numbers": [
+    "same"
+   ],
+   "compatibility": "confirmed",
+   "permitted_photographic_use": "geometry",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json)",
+   "uncertainty": "not yet used"
+  },
+  {
+   "target_component": "Rider seat",
+   "target_oem_numbers": [
+    "1200100-381000"
+   ],
+   "catalogue_models": {
+    "1200100-381000": [
+     "u",
+     "u1"
+    ]
+   },
+   "donor": "Gigs dismantled ZT125-U (clicmotor shop listings; VIN prefix LD3PDJ6A9R, 10th character R = model year 2024; Italy); Matt Williamson ZT125-U1 LCD (UK; owner photographs, Sony ZV-1); Road and Trials U1",
+   "donor_part_numbers": [
+    "1200100-381000"
+   ],
+   "compatibility": "confirmed",
+   "permitted_photographic_use": "planform, crown and taper (no colour/stitching assumed)",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json)",
+   "uncertainty": "Road and Trials source inaccessible (HTTP 429); not yet used"
+  },
+  {
+   "target_component": "Passenger seat",
+   "target_oem_numbers": [
+    "1200100-382000"
+   ],
+   "catalogue_models": {
+    "1200100-382000": [
+     "u",
+     "u1"
+    ]
+   },
+   "donor": "Gigs dismantled ZT125-U (clicmotor shop listings; VIN prefix LD3PDJ6A9R, 10th character R = model year 2024; Italy); Matt Williamson ZT125-U1 LCD (UK; owner photographs, Sony ZV-1)",
+   "donor_part_numbers": [
+    "1200100-382000"
+   ],
+   "compatibility": "confirmed",
+   "permitted_photographic_use": "geometry (Stage 15 passenger saddle preserved by instruction)",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json)",
+   "uncertainty": "not changed"
+  },
+  {
+   "target_component": "Inner tail / tail lamp",
+   "target_oem_numbers": [
+    "1221200-046000",
+    "1171200-056000"
+   ],
+   "catalogue_models": {
+    "1221200-046000": [
+     "u",
+     "u1"
+    ],
+    "1171200-056000": [
+     "u",
+     "u1"
+    ]
+   },
+   "donor": "Matt Williamson ZT125-U1 LCD (UK; owner photographs, Sony ZV-1)",
+   "donor_part_numbers": [
+    "same"
+   ],
+   "compatibility": "confirmed",
+   "permitted_photographic_use": "geometry (tail lamp preserved by instruction)",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json)",
+   "uncertainty": "not changed"
+  },
+  {
+   "target_component": "Matte-blue tail covers",
+   "target_oem_numbers": [
+    "4041202-211063",
+    "1221200-275063"
+   ],
+   "catalogue_models": {
+    "4041202-211063": [
+     "u",
+     "u1"
+    ],
+    "1221200-275063": [
+     "u",
+     "u1"
+    ]
+   },
+   "donor": "Matt Williamson ZT125-U1 LCD (UK; owner photographs, Sony ZV-1)",
+   "donor_part_numbers": [
+    "same"
+   ],
+   "compatibility": "confirmed",
+   "permitted_photographic_use": "geometry only",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json)",
+   "uncertainty": "not yet used"
+  },
+  {
+   "target_component": "Handlebar, risers",
+   "target_oem_numbers": [
+    "1131200-029051",
+    "1134200-056051",
+    "4094200-005051"
+   ],
+   "catalogue_models": {
+    "1131200-029051": [
+     "u",
+     "u1"
+    ],
+    "1134200-056051": [
+     "u",
+     "u1"
+    ],
+    "4094200-005051": [
+     "u",
+     "u1"
+    ]
+   },
+   "donor": "Gigs dismantled ZT125-U (clicmotor shop listings; VIN prefix LD3PDJ6A9R, 10th character R = model year 2024; Italy); Matt Williamson ZT125-U1 LCD (UK; owner photographs, Sony ZV-1)",
+   "donor_part_numbers": [
+    "same"
+   ],
+   "compatibility": "confirmed",
+   "permitted_photographic_use": "bend, rise and width from isolated donor parts (listing 0003 risers)",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json)",
+   "uncertainty": "no calibrated top view yet; Stage 15 bar kept"
+  },
+  {
+   "target_component": "LCD instrument cluster",
+   "target_oem_numbers": [
+    "1161200-041000"
+   ],
+   "catalogue_models": {
+    "1161200-041000": [
+     "u"
+    ]
+   },
+   "donor": "Matt Williamson ZT125-U1 LCD (UK; owner photographs, Sony ZV-1)",
+   "donor_part_numbers": [
+    "1161200-042000"
+   ],
+   "compatibility": "incompatible",
+   "permitted_photographic_use": "none for the U cluster; U1 photos of the cockpit are evaluation-only context",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json)",
+   "uncertainty": "target cockpit from 125U-5 marketing image (evaluation only)"
+  },
+  {
+   "target_component": "Headlamp",
+   "target_oem_numbers": [
+    "1171200-052000"
+   ],
+   "catalogue_models": {
+    "1171200-052000": [
+     "u",
+     "u1"
+    ]
+   },
+   "donor": "Gigs dismantled ZT125-U (clicmotor shop listings; VIN prefix LD3PDJ6A9R, 10th character R = model year 2024; Italy); Matt Williamson ZT125-U1 LCD (UK; owner photographs, Sony ZV-1)",
+   "donor_part_numbers": [
+    "1171200-052000"
+   ],
+   "compatibility": "confirmed",
+   "permitted_photographic_use": "geometry",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json); listings 0058/0001/0162/0056/0060",
+   "uncertainty": "Stage 15 optics kept"
+  },
+  {
+   "target_component": "Black front cover / blue headlamp side covers",
+   "target_oem_numbers": [
+    "4041202-094022",
+    "4041202-591063"
+   ],
+   "catalogue_models": {
+    "4041202-094022": [
+     "u"
+    ],
+    "4041202-591063": [
+     "u"
+    ]
+   },
+   "donor": "Gigs dismantled ZT125-U (clicmotor shop listings; VIN prefix LD3PDJ6A9R, 10th character R = model year 2024; Italy)",
+   "donor_part_numbers": [
+    "see listings"
+   ],
+   "compatibility": "probable",
+   "permitted_photographic_use": "geometry if part numbers on the listing match",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json)",
+   "uncertainty": "listing part numbers not all legible"
+  },
+  {
+   "target_component": "Front fork legs (black, U)",
+   "target_oem_numbers": [
+    "1111200-052000",
+    "1111200-051000"
+   ],
+   "catalogue_models": {
+    "1111200-052000": [
+     "u"
+    ],
+    "1111200-051000": [
+     "u"
+    ]
+   },
+   "donor": "U1 / G1 / Z2 grey legs",
+   "donor_part_numbers": [
+    "1111200-043000",
+    "1111200-042000"
+   ],
+   "compatibility": "probable",
+   "permitted_photographic_use": "geometry (grey legs share the U catalogue; black finish is the U-specific number)",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json); donor fork photos: none in the Gigs listings (99 listings checked)",
+   "uncertainty": "colour/finish differs; dimensions assumed identical, not proven"
+  },
+  {
+   "target_component": "Lower triple clamp",
+   "target_oem_numbers": [
+    "1134200-034051"
+   ],
+   "catalogue_models": {
+    "1134200-034051": [
+     "u",
+     "u1"
+    ]
+   },
+   "donor": "U1 / G1",
+   "donor_part_numbers": [
+    "1134200-034051"
+   ],
+   "compatibility": "confirmed",
+   "permitted_photographic_use": "geometry",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json)",
+   "uncertainty": "Stage 15 clamp kept"
+  },
+  {
+   "target_component": "Wheels, rear tyre, mudguards, handguards, crash bars, beak fender (U1)",
+   "target_oem_numbers": [],
+   "catalogue_models": {},
+   "donor": "Matt Williamson ZT125-U1 LCD (UK; owner photographs, Sony ZV-1); Road and Trials U1",
+   "donor_part_numbers": [
+    "U1-specific"
+   ],
+   "compatibility": "incompatible",
+   "permitted_photographic_use": "none (U1 spoked wheels, 130/70-18 rear, different stance and accessories)",
+   "evidence": "OEM catalogue recambiooriginalzontes.com /pages/125u and /pages/125u1 (local copies stage16/local/web/rec, parsed rec/parts.json)",
+   "uncertainty": "U1 photographs never used for stance, wheels or accessories"
+  }
+ ]
+}
