@@ -24,6 +24,7 @@ var decoder: RefCounted
 var origin:=PackedFloat64Array()
 var root: String
 var failed:=false
+var configure_error: String=""
 var load_count:=0
 var unload_count:=0
 var resident_bytes:=0
@@ -48,11 +49,16 @@ func _cells(b: Array) -> Array:
             out.append("%d,%d" % [x,z])
     return out
 
+func _reject(reason: String) -> Dictionary:
+    configure_error=reason
+    push_error("Regional stream: "+reason)
+    return {}
+
 func configure(folder: String,expected_sha: String="") -> Dictionary:
     root=folder
     var file:=FileAccess.open(root.path_join("manifest.json"),FileAccess.READ)
     if file==null or file.get_length()>4*1024*1024:
-        return {}
+        _reject("Cannot open spatial manifest or manifest exceeds 4 MiB: "+root.path_join("manifest.json")+"")
     var raw:=file.get_buffer(file.get_length())
     file.close()
     if not expected_sha.is_empty():
@@ -60,39 +66,39 @@ func configure(folder: String,expected_sha: String="") -> Dictionary:
         hash.start(HashingContext.HASH_SHA256)
         hash.update(raw)
         if hash.finish().hex_encode()!=expected_sha:
-            return {}
+            _reject("Spatial manifest SHA-256 mismatch")
     var m=JSON.parse_string(raw.get_string_from_utf8())
     if not m is Dictionary or m.get("kind")!="regional_visual_spatial_package" or m.get("source_member_sha256")!="48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e" or m.get("production_admitted",true)!=false or m.get("collision_enabled",true)!=false or m.get("terrain_road_fusion",true)!=false or m.get("cell_size_m")!=CELL:
-        return {}
+        _reject("Spatial manifest schema, source identity or admission flags rejected")
     var o: Variant=m.get("origin_east_north_height")
     if not o is Array or o.size()!=3:
-        return {}
+        _reject("Spatial origin must have three coordinates")
     for value in o:
         if not _number(value):
-            return {}
+            _reject("Spatial origin contains invalid coordinate")
         origin.append(float(value))
     if not _extent(m.get("bounds_xz")) or not _number(m.get("view_height_candidate")):
-        return {}
+        _reject("Spatial bounds or initial height invalid")
     var batches: Variant=m.get("batches")
     if not batches is Array or batches.is_empty() or batches.size()>512:
-        return {}
+        _reject("Spatial batch count invalid")
     var pattern:=RegEx.new()
     pattern.compile("^batch-[0-9]{4}$")
     var refs:=0
     var total:=0
     for b in batches:
         if not b is Dictionary:
-            return {}
+            _reject("Spatial batch entry is not a dictionary")
         var id:=str(b.get("id",""))
         var layer:=str(b.get("layer",""))
         if pattern.search(id)==null or rows.has(id) or not COLORS.has(layer) or not _extent(b.get("bounds_xz")):
-            return {}
+            _reject("Spatial batch identity, layer or extent rejected: "+id+"")
         var size: Variant=b.get("payload_bytes")
         if not _number(size) or size!=floorf(float(size)) or size<96 or size>MAX_PAYLOAD or str(b.get("payload_sha256","")).length()!=64:
-            return {}
+            _reject("Spatial batch payload size or digest invalid: "+id+"")
         total+=int(size)
         if total>128*1024*1024:
-            return {}
+            _reject("Spatial package exceeds aggregate byte budget")
         rows[id]=b
         # Independently derive membership from every complete batch extent.
         for cell in _cells(b["bounds_xz"]):
@@ -101,18 +107,18 @@ func configure(folder: String,expected_sha: String="") -> Dictionary:
             grid[cell].append(id)
             refs+=1
             if grid.size()>4096 or refs>32768:
-                return {}
+                _reject("Spatial index exceeds cell/reference budget")
     var source_grid: Variant=m.get("cells")
     if total!=m.get("total_payload_bytes") or not source_grid is Dictionary or grid.size()!=source_grid.size():
-        return {}
+        _reject("Spatial index total byte count or cell count mismatch")
     for cell in grid:
         if not source_grid.has(cell) or grid[cell]!=source_grid[cell]:
-            return {}
+            _reject("Spatial index membership mismatch at cell "+str(cell)+"")
     if not ClassDB.class_exists("BRDiagnosticMesh"):
-        return {}
+        _reject("Native BRDiagnosticMesh unavailable; import project and verify GDExtension")
     decoder=ClassDB.instantiate("BRDiagnosticMesh")
     if not decoder.has_method("render_visual_payload"):
-        return {}
+        _reject("Native render_visual_payload missing; rebuild the native extension")
     for layer in COLORS:
         var mat:=StandardMaterial3D.new()
         mat.albedo_color=COLORS[layer]
