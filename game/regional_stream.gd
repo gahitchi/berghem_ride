@@ -19,6 +19,7 @@ var rows: Dictionary={}
 var grid: Dictionary={}
 var resident: Dictionary={}
 var materials: Dictionary={}
+var hidden_layers: Dictionary={}
 var decoder: RefCounted
 var origin:=PackedFloat64Array()
 var root: String
@@ -119,6 +120,18 @@ func configure(folder: String,expected_sha: String="") -> Dictionary:
         materials[layer]=mat
     return m
 
+func toggle_layer(layer: String) -> bool:
+    if not COLORS.has(layer):
+        return false
+    if hidden_layers.has(layer):
+        hidden_layers.erase(layer)
+    else:
+        hidden_layers[layer]=true
+    for id in resident:
+        if rows[id]["layer"]==layer:
+            resident[id].visible=not hidden_layers.has(layer)
+    return not hidden_layers.has(layer)
+
 func _distance(b: Array,p: Vector2) -> float:
     return Vector2(maxf(maxf(float(b[0])-p.x,0.0),p.x-float(b[2])),
         maxf(maxf(float(b[1])-p.y,0.0),p.y-float(b[3]))).length()
@@ -199,6 +212,7 @@ func _install(id: String,data: PackedByteArray) -> bool:
     var node:=MeshInstance3D.new()
     node.mesh=mesh
     node.material_override=materials[row["layer"]]
+    node.visible=not hidden_layers.has(row["layer"])
     add_child(node)
     resident[id]=node
     resident_bytes+=int(row["payload_bytes"])
