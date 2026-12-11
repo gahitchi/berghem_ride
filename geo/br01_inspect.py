@@ -105,7 +105,7 @@ def collect(road):
             staged=[];seen=set()
             for row in r["points"]:
                 p=row["local_xyz"];s=row["source_xyz"];key=(row["layer"],row["feature_id"])
-                if (key in seen or key[0] not in ("ALBERO","MN_ARR") or type(key[1]) is not int or key[1]<0
+                if (key in seen or key[0] not in ("ALBERO","MN_ARR","PALO") or type(key[1]) is not int or key[1]<0
                         or len(p)!=3 or len(s)!=3 or not all(math.isfinite(x) for x in p+s)):
                     raise ValueError("point record")
                 seen.add(key)

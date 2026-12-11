@@ -56,7 +56,7 @@ func configure(folder: String,road_sha: String,origin: Array) -> bool:
             return false
         var layer: String=str(row.get("layer",""))
         var fid: Variant=row.get("feature_id")
-        if layer!="ALBERO" and layer!="MN_ARR":
+        if layer!="ALBERO" and layer!="MN_ARR" and layer!="PALO":
             return false
         if not (fid is int or fid is float) or not is_finite(float(fid)) or fid<0 or floor(float(fid))!=float(fid):
             return false
@@ -81,6 +81,8 @@ func configure(folder: String,road_sha: String,origin: Array) -> bool:
         if not row.get("proxy_allowed") is bool or not row.get("road_clearance_conflict") is bool:
             return false
         var kind: String=str(row.get("kind_candidate",""))
+        if layer=="PALO" and (kind!="pole_unknown" or row["proxy_allowed"]):
+            return false
         if row["proxy_allowed"]:
             if row["road_clearance_conflict"]:
                 return false

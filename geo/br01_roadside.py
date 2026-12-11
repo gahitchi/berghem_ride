@@ -10,13 +10,17 @@ from shapely.geometry import Point
 from geo.br01_pedestrian_overlay import road_identity,footprint
 from geo.world_collection import DBGT
 
-LAYERS={"ALBERO":"tree","MN_ARR":"furniture"}
+LAYERS={"ALBERO":"tree","MN_ARR":"furniture","PALO":"pole"}
 MAX_POINTS=4096
 MAX_SCAN=20000
 MAX_FILE=4*1024*1024
 
 def object_kind(layer,attrs):
     if layer=="ALBERO":return "tree"
+    # The pinned survey's PALO class carries installation type and maximum
+    # elevation, but historical code mapping/base-height semantics have not
+    # been independently checked. Retain the source point, never infer a lamp.
+    if layer=="PALO":return "pole_unknown"
     if layer!="MN_ARR":raise ValueError("unsupported object layer")
     # Both historical and newer encodings are candidates; require the
     # description to independently agree if present. No fuzzy matching.
@@ -53,7 +57,7 @@ def build(road,archive,radius=60.):
     xmin,zmin,xmax,zmax=area.bounds
     path=road/"roadside.json"
     if path.exists():raise ValueError("roadside inventory already exists")
-    rows=[];rejected=[];missing=[];scanned=0;seen=set()
+    rows=[];rejected=[];missing=[];scanned=0;seen=set();layer_counts={}
     with tempfile.TemporaryDirectory(dir=road) as tmp:
         gpkg=Path(tmp)/"dbgt.gpkg"
         source=extract(archive,"dbgt.gpkg",gpkg,max_bytes=768*1024*1024)
@@ -65,6 +69,7 @@ def build(road,archive,radius=60.):
                 missing.append(name)
                 continue
             layer=get_layer(ds,name)
+            layer_counts[name]=0
             layer.SetSpatialFilterRect(e+xmin,n-zmax,e+xmax,n-zmin)
             for f in layer:
                 scanned+=1
@@ -98,6 +103,7 @@ def build(road,archive,radius=60.):
                                  "source_attributes":attrs,"kind_candidate":kind,
                                  "road_clearance_conflict":near_road,
                                  "proxy_allowed":not near_road and kind in ("tree","lamp")})
+                    layer_counts[name]+=1
                     if len(rows)>MAX_POINTS:raise RuntimeError("point count budget")
                 except ValueError as exc:
                     rejected.append({"layer":name,"feature_id":fid,"reason":str(exc)[:240]})
@@ -115,7 +121,10 @@ def build(road,archive,radius=60.):
     report={"schema_version":1,"kind":"br01_roadside_point_inventory","source_member_sha256":DBGT,
             "source_crs":"EPSG:7791","road_payload_sha256":m["payload_sha256"],
             "origin_east_north_height":list(mesh.origin),"radius_m":radius,"scanned":scanned,
-            "missing_layers":missing,"rejected":rejected,"points":rows,
+            "missing_layers":missing,"accepted_points_by_layer":layer_counts,
+            "pole_source_semantics_verified":False,
+            "pole_visual_policy":"source_point_evidence_only",
+            "rejected":rejected,"points":rows,
             "scenery_selection":selection_info,
             "proxy_dimensions_measured":False,"historical_schema_verified":False,
             "vertical_datum_verified":False,"geographic_accuracy_verified":False,

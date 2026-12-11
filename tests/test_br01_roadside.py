@@ -12,3 +12,9 @@ class RoadsideTest(unittest.TestCase):
         self.assertEqual(object_kind("MN_ARR",{"mn_arr_ty":"0202","mn_arr_ty_d":"panchina"}),"unknown")
         self.assertEqual(object_kind("MN_ARR",{"mn_arr_ty":"01"}),"unknown")
         self.assertEqual(object_kind("ALBERO",{}),"tree")
+
+    def test_surveyed_pole_not_inferred_lamp(self):
+        from geo.br01_roadside import LAYERS
+        self.assertIn("PALO",LAYERS)
+        for attrs in ({},{"PALO_IMP":"08","PALO_QMAX":"376.3"},{"PALO_IMP":"020801"}):
+            self.assertEqual(object_kind("PALO",attrs),"pole_unknown")
