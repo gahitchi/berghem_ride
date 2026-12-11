@@ -121,6 +121,30 @@ def verified_overlay(road,manifest,ground,kind):
                               "rejected_parts":len(m["rejected_parts"])}
 
 
+def prepare_regional(road,archive,out):
+    # Reuse the production-candidate compilers and explicitly preserve
+    # their accepted/rejected accounting. A rejected source feature is
+    # not a failed compiler, but an absent/invalid bundle is a failure.
+    from geo.br01_pedestrian_overlay import build as build_pedestrian
+    from geo.br01_environment import build as build_support
+    from geo.br01_buildings import build as build_buildings
+    from geo.br01_facades import build as build_facades
+    stages=(
+        ("pedestrian",lambda:build_pedestrian(road,archive,5.)),
+        ("support",lambda:build_support(road)),
+        ("buildings",lambda:build_buildings(road,archive,10.,"UN_VOL")),
+        ("facades",lambda:build_facades(road)),
+    )
+    for name,build in stages:
+        r=build()
+        summary={k:r[k] for k in ("kind","payload_bytes","triangle_count","vertex_count",
+                                  "scanned_features","selected_features","payload_sha256") if k in r}
+        for k in ("accepted_features","compiled_features","rejected_features","selected_parts","rejected_parts","parts"):
+            if k in r:summary[k]=len(r[k]) if isinstance(r[k],list) else r[k]
+        (out/(name+"-compile.json")).write_text(json.dumps(summary,indent=2,allow_nan=False)+"\n")
+        print(json.dumps({"stage":name,**summary},allow_nan=False),flush=True)
+
+
 def regional(exe,road,out):
     manifest,ground=road_identity(road)
     support,se=verified_overlay(road,manifest,ground,"support")
@@ -137,16 +161,19 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("executable",type=Path)
     p.add_argument("--road",type=Path,help="verified real road with prepared support and facades; otherwise synthetic fixture")
+    p.add_argument("--dbgt-archive",type=Path,help="compile source collision candidates before real-road execution")
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
+    if a.dbgt_archive and not a.road:p.error("--dbgt-archive requires --road")
     a.output.mkdir(parents=True,exist_ok=False)
     report={"scope":"br01_native_environment_collision","production_admitted":False,
             "gameplay_verified":False,"terrain_collision_enabled":False,
             "executable_sha256":hashlib.sha256(a.executable.read_bytes()).hexdigest()}
     try:
+        if a.dbgt_archive:prepare_regional(a.road,a.dbgt_archive,a.output)
         report.update(regional(a.executable,a.road,a.output) if a.road else fixture(a.executable,a.output))
         report["execution_passed"]=True
-    except (OSError,ValueError,TypeError,KeyError,subprocess.TimeoutExpired) as e:
+    except (OSError,ValueError,TypeError,KeyError,RuntimeError,subprocess.TimeoutExpired) as e:
         report.update(execution_passed=False,error=str(e))
     (a.output/"report.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
     print(json.dumps(report,allow_nan=False))
