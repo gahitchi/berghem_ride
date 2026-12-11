@@ -86,8 +86,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y python3-gdal python3-numpy
-      - run: /usr/bin/python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Install pinned geography dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gdal python3-numpy python3-venv
+          /usr/bin/python3 -m venv --system-site-packages .venv-geo
+          .venv-geo/bin/python -m pip install -r geo/requirements-road-mesh.txt
+      - run: .venv-geo/bin/python -m unittest discover -s tests -p 'test_*.py' -v
       - run: |
           mkdir -p receipts
           python3 -m geo.bike_profile profiles/bikes/zontes-zt125-u-2024.json > receipts/bike-admission.json
