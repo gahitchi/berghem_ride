@@ -16,6 +16,7 @@ from geo.world_collection import read_bounded,read_part,road_source_vertices,sha
 
 MAX_SAMPLES=20000
 MAX_WINDOW_CELLS=1000000
+SAMPLE_BLOCK=128
 
 def surface_heights(a,u,v):
     """Same NE–SW diagonal as terrain_mesh; bilinear is comparison only."""
@@ -175,7 +176,7 @@ def compare(ds,samples,transforms):
         if tr is None:
             results.append({"candidate_epsg":epsg,"operation_available":False})
             continue
-        coords=[];transformed=[]
+        transformed=[]
         groups={k:{"requested":0,"transform_failed":0,"nodata_or_outside":0,
                    "tin":[],"bilinear":[],"interpolation_difference":[]} for k in ("survey_boundary","canonical_road_interior")}
         for kind,(x,y,z) in samples:
@@ -187,19 +188,30 @@ def compare(ds,samples,transforms):
             except (RuntimeError,ValueError,OverflowError):
                 g["transform_failed"]+=1
                 continue
-            coords.append((tx,ty))
             transformed.append((kind,tx,ty,z))
-        window=read_window(ds,coords) if coords else None
+        # Spatially group sample cells instead of reading one large bounding
+        # rectangle. Each block retains the neighboring pixel needed for
+        # the same exact TIN/bilinear interpolation.
+        blocks={}
         for kind,x,y,z in transformed:
-            g=groups[kind]
-            heights=sample(window,x,y)
-            if heights is None:
-                g["nodata_or_outside"]+=1
+            col=math.floor((x-GRID[0])/GRID[1]-.5)
+            row=math.floor((y-GRID[3])/GRID[5]-.5)
+            if not (0<=col<ds.RasterXSize-1 and 0<=row<ds.RasterYSize-1):
+                groups[kind]["nodata_or_outside"]+=1
                 continue
-            tin,bilinear=heights
-            g["tin"].append(z-tin)
-            g["bilinear"].append(z-bilinear)
-            g["interpolation_difference"].append(tin-bilinear)
+            blocks.setdefault((col//SAMPLE_BLOCK,row//SAMPLE_BLOCK),[]).append((kind,x,y,z))
+        for _,block in sorted(blocks.items()):
+            window=read_window(ds,[(x,y) for _,x,y,_ in block])
+            for kind,x,y,z in block:
+                g=groups[kind]
+                heights=sample(window,x,y)
+                if heights is None:
+                    g["nodata_or_outside"]+=1
+                    continue
+                tin,bilinear=heights
+                g["tin"].append(z-tin)
+                g["bilinear"].append(z-bilinear)
+                g["interpolation_difference"].append(tin-bilinear)
         report={}
         for k,g in groups.items():
             if g["requested"]!=g["transform_failed"]+g["nodata_or_outside"]+len(g["tin"]):
@@ -208,7 +220,7 @@ def compare(ds,samples,transforms):
                        "road_minus_canonical_terrain":summarize(g["tin"]),
                        "road_minus_bilinear_source":summarize(g["bilinear"]),
                        "terrain_tin_minus_bilinear":summarize(g["interpolation_difference"])}
-        results.append({"candidate_epsg":epsg,"operation_available":True,"groups":report})
+        results.append({"candidate_epsg":epsg,"operation_available":True,"read_blocks":len(blocks),"groups":report})
     return results
 
 def main():
