@@ -19,6 +19,21 @@ static func surface(tint: Color,grain: float,macro: float,strength: float) -> Sh
     mat.set_shader_parameter("grain_strength",strength)
     return mat
 
+# Shared presentation for both permanent and streamed scenery. This is an
+# approximate architectural palette, never source material classification.
+static func scenery(layer: String,tint: Color,architecture: bool=false) -> ShaderMaterial:
+    var grain:=24.0 if layer=="terrain" else 45.0
+    var macro:=.24 if layer=="terrain" else .5
+    var mat:=surface(tint,grain,macro,.09)
+    mat.set_shader_parameter("architecture_mode",0)
+    if architecture and layer=="buildings":
+        mat.set_shader_parameter("architecture_mode",1)
+        mat.set_shader_parameter("roof_color",Color(.53,.29,.19))
+        mat.set_shader_parameter("underside_color",Color(.43,.40,.36))
+    elif architecture and layer in ["walls","retaining"]:
+        mat.set_shader_parameter("architecture_mode",2)
+    return mat
+
 func configure(mesh: ArrayMesh,manifest: Dictionary) -> bool:
     if mesh==null or mesh.get_surface_count()!=1:
         return false

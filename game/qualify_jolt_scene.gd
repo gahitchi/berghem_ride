@@ -74,6 +74,15 @@ func _qualify() -> void:
     scene._physics_process(1.0/60.0)
     if not _check(int(scene.state["tick"])==0,"paused_no_tick"):
         return
+    # Provisional scenery materials use one shared shader contract; no
+    # renderer output or photographic accuracy is asserted by this check.
+    var appearance=preload("res://br01_surface_appearance.gd")
+    var roof: ShaderMaterial=appearance.scenery("buildings",Color(.67,.61,.52),true)
+    var wall: ShaderMaterial=appearance.scenery("walls",Color(.53,.49,.42),true)
+    var terrain: ShaderMaterial=appearance.scenery("terrain",Color(.25,.36,.19),true)
+    var neutral: ShaderMaterial=appearance.scenery("buildings",Color(.67,.61,.52),false)
+    if not _check(roof.shader==wall.shader and wall.shader==terrain.shader and int(roof.get_shader_parameter("architecture_mode"))==1 and int(wall.get_shader_parameter("architecture_mode"))==2 and int(terrain.get_shader_parameter("architecture_mode"))==0 and int(neutral.get_shader_parameter("architecture_mode"))==0,"shared_architectural_material_contract"):
+        return
     # The presentation menu itself is checked without pretending this
     # synthetic ground has a geographical identity.
     var menu=preload("res://ride_session_menu.gd").new()

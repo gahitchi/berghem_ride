@@ -8,6 +8,7 @@ const MAX_BYTES:=32*1024*1024
 const MAX_RESIDENT:=96
 const MAX_PAYLOAD:=96+65536*16+131072*20
 const Reader=preload("res://regional_stream_reader.gd")
+const SurfaceAppearance=preload("res://br01_surface_appearance.gd")
 var reader=Reader.new()
 var worker:=Thread.new()
 var inflight: String=""
@@ -54,7 +55,7 @@ func _reject(reason: String) -> Dictionary:
     push_error("Regional stream: "+reason)
     return {}
 
-func configure(folder: String,expected_sha: String="") -> Dictionary:
+func configure(folder: String,expected_sha: String="",ride_architecture: bool=false) -> Dictionary:
     root=folder
     var file:=FileAccess.open(root.path_join("manifest.json"),FileAccess.READ)
     if file==null or file.get_length()>4*1024*1024:
@@ -120,10 +121,13 @@ func configure(folder: String,expected_sha: String="") -> Dictionary:
     if not decoder.has_method("render_visual_payload"):
         return _reject("Native render_visual_payload missing; rebuild the native extension")
     for layer in COLORS:
-        var mat:=StandardMaterial3D.new()
-        mat.albedo_color=COLORS[layer]
-        mat.roughness=.9
-        materials[layer]=mat
+        if ride_architecture:
+            materials[layer]=SurfaceAppearance.scenery(layer,COLORS[layer],true)
+        else:
+            var mat:=StandardMaterial3D.new()
+            mat.albedo_color=COLORS[layer]
+            mat.roughness=.9
+            materials[layer]=mat
     return m
 
 func toggle_layer(layer: String) -> bool:

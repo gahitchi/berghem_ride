@@ -8,7 +8,12 @@ uniform float grain_per_m = 80.0;
 uniform float grain_strength : hint_range(0.0,0.3) = 0.09;
 uniform float macro_per_m = 0.7;
 uniform float macro_strength : hint_range(0.0,0.3) = 0.10;
+// 0: existing neutral surface, 1: generic building envelope, 2: stone wall.
+uniform int architecture_mode = 0;
+uniform vec4 roof_color : source_color = vec4(0.52,0.28,0.18,1.0);
+uniform vec4 underside_color : source_color = vec4(0.43,0.40,0.36,1.0);
 varying vec3 local_position;
+varying vec3 local_normal;
 
 float hash3(vec3 p) {
     p=fract(p*0.1031);
@@ -27,6 +32,7 @@ float noise3(vec3 p) {
 void vertex() {
     // All BR-01 meshes already share one metric local origin.
     local_position=VERTEX;
+    local_normal=NORMAL;
 }
 void fragment() {
     vec3 p=local_position;
@@ -35,6 +41,28 @@ void fragment() {
     float grain=(noise3(p*grain_per_m)-0.5)*2.0*grain_strength*fade;
     float macro=(noise3(p*macro_per_m)-0.5)*2.0*macro_strength;
     vec3 base=vertex_palette?COLOR.rgb:base_color.rgb;
+    if (architecture_mode == 1) {
+        // Roof envelope surfaces, not surveyed roof pitches or tile layout.
+        // Downward faces are intrados, not terracotta roofs.
+        float ny=normalize(local_normal).y;
+        base=mix(base,roof_color.rgb,smoothstep(0.65,0.95,ny));
+        base=mix(base,underside_color.rgb,smoothstep(0.65,0.95,-ny));
+        // Broad variation in plaster tones, stable in the shared local frame.
+        macro+=(noise3(p*0.16)-0.5)*0.12;
+    } else if (architecture_mode == 2) {
+        // Provisional horizontal stone courses; no surveyed masonry joints.
+        // Use derivatives to fade the pattern before it aliases at distance.
+        vec3 n=normalize(local_normal);
+        float vertical=1.0-smoothstep(0.3,0.7,abs(n.y));
+        float row=p.y/0.32;
+        float screen_width=max(fwidth(row),0.0001);
+        float seam=min(fract(row),1.0-fract(row));
+        float mortar=(1.0-smoothstep(0.035,0.035+screen_width,seam))*
+                     (1.0-smoothstep(0.18,0.65,screen_width))*vertical;
+        float tone=(noise3(vec3(p.x*1.6,floor(row),p.z*1.6))-0.5)*0.12;
+        base*=1.0+tone*vertical;
+        base=mix(base,base*0.73,mortar*0.75);
+    }
     ALBEDO=clamp(base*(1.0+grain+macro),vec3(0.0),vec3(1.0));
     ROUGHNESS=clamp(roughness_base+grain*0.12,0.0,1.0);
     METALLIC=0.0;

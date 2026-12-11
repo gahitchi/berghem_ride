@@ -414,6 +414,7 @@ func _load_overlay(folder: String, road_sha: String, layer: String, kind: String
     var staged := Node3D.new()
     var total:=0
     var seen: Dictionary={}
+    var scenery_material:=SurfaceAppearance.scenery(layer,tint,ride_location=="Colle Aperto")
     for row in rows:
         if not row is Dictionary:
             staged.free()
@@ -440,10 +441,8 @@ func _load_overlay(folder: String, road_sha: String, layer: String, kind: String
             return false
         var instance:=MeshInstance3D.new()
         instance.mesh=mesh
-        # Neutral, metric procedural variation; no invented masonry pattern.
-        var grain:=24.0 if layer=="terrain" else 45.0
-        var macro:=.24 if layer=="terrain" else .5
-        instance.material_override=SurfaceAppearance.surface(tint,grain,macro,.09)
+        # Share the same material resource across the layer's batches.
+        instance.material_override=scenery_material
         staged.add_child(instance)
     add_child(staged)
     if layer=="buildings":
@@ -471,7 +470,7 @@ func _manifest_digest(path: String) -> String:
 func _configure_visual_stream(folder: String,road_manifest: Dictionary,hud: CanvasLayer) -> bool:
     visual_stream=RegionalStream.new()
     add_child(visual_stream)
-    var m: Dictionary=visual_stream.configure(folder.path_join("stream"),visual_stream_sha)
+    var m: Dictionary=visual_stream.configure(folder.path_join("stream"),visual_stream_sha,ride_location=="Colle Aperto")
     var binding: Variant=m.get("ride_binding")
     if not binding is Dictionary or binding.get("road_payload_sha256")!=checksum or m.get("origin_east_north_height")!=road_manifest.get("origin_east_north_height") or m.get("source_member_sha256")!=road_manifest.get("source_member_sha256") or m.get("source_archive_sha256")!=road_manifest.get("source_archive_sha256"):
         return false
