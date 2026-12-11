@@ -74,12 +74,13 @@ def support_keys(surface,mesh,point):
     return sorted(keys)
 
 
-def analyze(rows,mesh,spawn,speed):
+def analyze(rows,mesh,spawn,speed,require_native_identity=False):
     surface=Surface(mesh)
     first=rows[0]["position"]
     dx,dz=spawn[2:]
     counts=[0,0];unmatched=[0,0];longest=[0,0];missing=[0,0]
     transitions=[[],[]];previous=[None,None]
+    native_transitions=[[],[]];native_previous=[None,None];native_observations=[0,0]
     samples=rows[SETTLE:]
     if not samples:raise ValueError("no post-settling samples")
     max_lean=0.;min_up=1.;max_offset=0.
@@ -91,9 +92,20 @@ def analyze(rows,mesh,spawn,speed):
         min_up=min(min_up,1-2*(qx*qx+qz*qz))
         for i,w in enumerate(r["wheels"]):
             if not w["contact"]:
-                missing[i]+=1;longest[i]=max(longest[i],missing[i]);previous[i]=None
+                missing[i]+=1;longest[i]=max(longest[i],missing[i]);previous[i]=None;native_previous[i]=None
                 continue
             counts[i]+=1;missing[i]=0
+            if require_native_identity:
+                index=w.get("contact_triangle")
+                if w.get("contact_surface")!=1 or type(index) is not int or not 0<=index<len(mesh.triangles):
+                    raise ValueError("invalid native road contact triangle")
+                native_observations[i]+=1
+                source=mesh.triangles[index][4]
+                old=native_previous[i]
+                if old is not None and old[1]!=source:
+                    native_transitions[i].append({"tick":r["tick"],"from_triangle":old[0],"to_triangle":index,
+                        "from_source_part_index":old[1],"to_source_part_index":source})
+                native_previous[i]=(index,source)
             keys=support_keys(surface,mesh,w["point"])
             if not keys:unmatched[i]+=1
             if len(keys)==1:
@@ -116,7 +128,10 @@ def analyze(rows,mesh,spawn,speed):
             "wheel_contact_fraction":coverage,"longest_contact_loss_ticks":longest,
             "unmatched_contact_points":unmatched,"contact_height_comparison_tolerance_m":HEIGHT_TOL,
             "geometrically_correlated_source_part_transitions":transitions,
-            "native_seam_identity_verified":False,"max_abs_lean_rad":max_lean,
+            "native_seam_identity_verified":require_native_identity and any(native_transitions),
+            "native_contact_identity_observations":native_observations,
+            "native_source_part_transitions":native_transitions,
+            "max_abs_lean_rad":max_lean,
             "min_chassis_up_y":min_up,"max_lateral_offset_m":max_offset,
             "forward_displacement_m":forward,"horizontal_displacement_m":distance,
             "final_speed_m_s":math.hypot(rows[-1]["linear_velocity"][0],rows[-1]["linear_velocity"][2]),
@@ -133,8 +148,8 @@ def fixture_payload():
     return encode(Mesh((0.,0.,0.),tuple(vertices),tuple(triangles)))
 
 
-def analyze_powered(rows,mesh,spawn):
-    r=analyze(rows,mesh,spawn,2.)
+def analyze_powered(rows,mesh,spawn,require_native_identity=False):
+    r=analyze(rows,mesh,spawn,2.,require_native_identity)
     for row in rows:
         i=row.get("ignition")
         if (not isinstance(i,dict) or not all(type(i.get(k)) is bool for k in
@@ -143,9 +158,10 @@ def analyze_powered(rows,mesh,spawn):
     firing=[row["tick"] for row in rows[:481] if row["ignition"]["firing"]]
     starter=[row["tick"] for row in rows[:481] if row["ignition"]["starter_active"]]
     def speed(row):return math.hypot(row["linear_velocity"][0],row["linear_velocity"][2])
-    a,b=rows[600]["position"],rows[1200]["position"]
+    brake_tick=len(rows)-1-240
+    a,b=rows[600]["position"],rows[brake_tick]["position"]
     forward=(b[0]-a[0])*spawn[2]+(b[2]-a[2])*spawn[3]
-    before=speed(rows[1200]);after=speed(rows[-1])
+    before=speed(rows[brake_tick]);after=speed(rows[-1])
     gates={k:v for k,v in r["experimental_gates"].items() if k!="motion_target"}
     gates.update(starter_observed=bool(starter),ignition_started_in_neutral=bool(firing),
                  powered_phase_forward_m_at_least_one=forward>=1.,
@@ -163,7 +179,7 @@ def tracking_path(mesh,spawn,fixture):
     points=[(x,z),(x+8*dx,z+8*dz)]
     if fixture:
         # Broad engineering surface, gentle turn to the left.
-        points=[(0.,0.),(4.,0.),(8.,-.6),(12.,-1.6),(18.,-3.)]
+        points=[(0.,0.),(1.5,0.),(4.,-.3),(8.,-1.),(12.,-2.),(18.,-3.)]
     line=LineString(points)
     strip=line.buffer(.35,cap_style="flat")
     surface=union_all(Surface(mesh).polygons)
@@ -173,7 +189,7 @@ def tracking_path(mesh,spawn,fixture):
 
 
 def analyze_tracking(rows,mesh,spawn,points):
-    report=analyze_powered(rows,mesh,spawn)
+    report=analyze_powered(rows,mesh,spawn,True)
     line=LineString(points)
     active=rows[601:]
     offsets=[];chainages=[];stops=[]
@@ -227,7 +243,7 @@ def run(road,exe,out,fixture=False):
                                          ("powered_tracked",0.,True,0.,0.)):
         tracked=name=="powered_tracked"
         powered=name in ("powered_start_drive_brake","powered_tracked")
-        ticks=1440 if powered else TICKS
+        ticks=2400 if tracked else 1440 if powered else TICKS
         row={"name":name,"initial_speed_m_s":speed,"lean_assist":assist,
              "front_brake":None if powered else front,"rear_brake":None if powered else rear,
              "control_profile":"powered_tracked" if tracked else "powered_cycle" if powered else "constant","execution_passed":False}
@@ -251,7 +267,7 @@ def run(road,exe,out,fixture=False):
             if p.returncode!=0:raise ValueError("native execution rejected")
             rows=[json.loads(line) for line in p.stdout.splitlines()]
             validate_trace(rows,ticks,assist)
-            row.update(analyze_tracking(rows,mesh,spawn,points) if tracked else analyze_powered(rows,mesh,spawn) if powered else analyze(rows,mesh,spawn,speed))
+            row.update(analyze_tracking(rows,mesh,spawn,points) if tracked else analyze_powered(rows,mesh,spawn,True) if powered else analyze(rows,mesh,spawn,speed,True))
             row["execution_passed"]=True
         except (OSError,ValueError,KeyError,TypeError,subprocess.TimeoutExpired) as exc:
             row["error"]=str(exc)
