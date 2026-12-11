@@ -19,6 +19,8 @@ void BRJoltBike::_bind_methods(){
     ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","throttle","front","rear","gear","clutch","powered","kill_enabled","starter","stand_down","lamps","feet"),&BRJoltBike::step_ticks,DEFVAL(true),DEFVAL(true),DEFVAL(false),DEFVAL(false),DEFVAL(0),DEFVAL(0));
     ClassDB::bind_method(D_METHOD("load_facade_collision","data","sha"),&BRJoltBike::load_facade_collision);
     ClassDB::bind_method(D_METHOD("load_pedestrian_support","data","sha"),&BRJoltBike::load_pedestrian_support);
+    ClassDB::bind_method(D_METHOD("load_terrain_support","data","sha"),&BRJoltBike::load_terrain_support);
+    ClassDB::bind_method(D_METHOD("support_below","point","distance"),&BRJoltBike::support_below);
     ClassDB::bind_method(D_METHOD("snapshot"),&BRJoltBike::snapshot);
     ClassDB::bind_method(D_METHOD("render_ground"),&BRJoltBike::render_ground);
     ClassDB::bind_method(D_METHOD("render_road_overlay","data","sha"),&BRJoltBike::render_road_overlay);
@@ -62,6 +64,20 @@ bool BRJoltBike::load_pedestrian_support(const PackedByteArray& data,const Strin
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Support rejected: ")+String(e.what()));return false;}
 }
+bool BRJoltBike::load_terrain_support(const PackedByteArray& data,const String& sha){
+    if(!world_||faulted_||mesh_.version!=1)return false;
+    try{
+        const auto q=decode_checked_payload(data,sha);
+        if(q.origin.east!=mesh_.origin.east||q.origin.north!=mesh_.origin.north||q.origin.height!=mesh_.origin.height)
+            throw std::invalid_argument("terrain support frame mismatch");
+        world_->add_terrain_support(q);
+        return true;
+    }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Terrain support rejected: ")+String(e.what()));return false;}
+}
+int BRJoltBike::support_below(Vector3 point,double distance) const{
+    if(!world_||faulted_)return 0;
+    return static_cast<int>(world_->support_below({point.x,point.y,point.z},distance));
+}
 bool BRJoltBike::step_ticks(int64_t expected_tick,int count,double steer,double throttle,double front,double rear,int gear,double clutch,bool powered,bool kill_enabled,bool starter,bool stand_down,int lamps,int feet){
     if(!world_||faulted_||expected_tick<0||count<1||count>240||gear<0||gear>6||lamps<0||lamps>7||feet<0||feet>3||
        expected_tick>std::numeric_limits<int64_t>::max()-count)return false;
@@ -81,6 +97,7 @@ Dictionary BRJoltBike::snapshot() const{
         const auto s=world_->snapshot();
         d["facade_collision_candidate"]=world_->has_facade_collision();
         d["pedestrian_support_candidate"]=world_->has_pedestrian_support();
+        d["terrain_support_parts"]=static_cast<int>(world_->terrain_support_count());
         d["tick"]=static_cast<int64_t>(s.tick);d["lean_assist"]=s.assist;
         d["chassis"]=pose(s.chassis);d["velocity"]=v3(s.velocity);d["lean_rad"]=s.lean;d["rpm"]=s.rpm;
         d["gear"]=s.gear;d["clutch"]=s.clutch;d["powertrain_candidate"]=world_->uses_candidate_powertrain();
@@ -177,6 +194,7 @@ Dictionary BRJoltBike::snapshot() const{
         Array wheels;
         for(const auto& w:s.wheels){
             auto a=pose(w.pose);
+            a["contact_surface"]=w.contact_surface;
             a["contact"]=w.contact;a["evaluated"]=w.evaluated;a["spin_rad_s"]=w.spin;a["steer_rad"]=w.steer;
             a["suspension_m"]=w.suspension;a["normal_lambda_nms"]=w.normal_lambda;
             wheels.append(a);

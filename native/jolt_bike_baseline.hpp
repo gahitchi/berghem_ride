@@ -77,7 +77,7 @@ struct WheelState {
     Pose pose;bool contact{},evaluated{};
     double spin{},steer{},suspension{},normal_lambda{},longitudinal_lambda{},lateral_lambda{};
     br::Vec3 point,normal;
-    unsigned contact_surface{}; // 0 none, 1 road/fixture ground, 2 pedestrian support
+    unsigned contact_surface{}; // 0 none, 1 road/fixture, 2 pedestrian, 3 terrain
     std::uint32_t contact_triangle{}; // canonical triangle index within that surface
 };
 struct Snapshot {
@@ -111,6 +111,11 @@ class Baseline {
     JobSystemThreadPool jobs{cMaxPhysicsJobs,cMaxPhysicsBarriers,1};
     PhysicsSystem system;
     BodyID ground, bike, support, facades;
+    std::array<BodyID,16> terrain_bodies{};
+    std::size_t terrain_count{},terrain_triangles{};
+    bool is_terrain(BodyID id) const {
+        return !id.IsInvalid()&&std::find(terrain_bodies.begin(),terrain_bodies.begin()+terrain_count,id)!=terrain_bodies.begin()+terrain_count;
+    }
     SpecifiedObjectLayerFilter support_filter{ground_layer};
     Ref<VehicleConstraint> constraint;
     bool attached{},listening{},lean_assist{},candidate_powertrain{};
@@ -150,7 +155,7 @@ class Baseline {
             RayCastResult hit;
             const IgnoreSingleBodyFilter ignore_bike(bike);
             if(!system.GetNarrowPhaseQuery().CastRay(ray,hit,{},support_filter,ignore_bike)||
-               (hit.mBodyID!=ground&&hit.mBodyID!=support))continue;
+               (hit.mBodyID!=ground&&hit.mBodyID!=support&&!is_terrain(hit.mBodyID)))continue;
             const RVec3 point=ray.GetPointOnRay(hit.mFraction);
             Vec3 normal;
             {
@@ -178,6 +183,8 @@ class Baseline {
         constraint=nullptr;
         auto& bi=system.GetBodyInterface();
         for(const auto body:{bike,facades,support,ground})if(!body.IsInvalid()){bi.RemoveBody(body);bi.DestroyBody(body);}
+        for(std::size_t i=0;i<terrain_count;++i){bi.RemoveBody(terrain_bodies[i]);bi.DestroyBody(terrain_bodies[i]);}
+        terrain_count=0;terrain_triangles=0;
     }
 public:
     Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true):lean_assist(assist),candidate_powertrain(powertrain_candidate),abs_enabled(powertrain_candidate&&use_abs){
@@ -369,6 +376,40 @@ public:
         system.OptimizeBroadPhase();
     }
     bool has_pedestrian_support() const{return !support.IsInvalid();}
+    // Exact visual mesh, separate from the unchanged road. Steep terrain
+    // remains solid; unknown friction is a diagnostic engineering choice.
+    void add_terrain_support(const br::WorldMesh& mesh){
+        if(!candidate_powertrain||tick!=0||terrain_count>=terrain_bodies.size()||
+           mesh.version!=2||mesh.triangles.empty()||terrain_triangles+mesh.triangles.size()>500000)
+            throw std::invalid_argument("terrain requires fresh bounded road candidate");
+        br::validate_diagnostic_mesh(mesh);
+        for(double x:mesh.bounds)if(std::abs(x)>10000.)throw std::invalid_argument("terrain extent");
+        for(const auto& t:mesh.triangles){
+            const auto& a=mesh.vertices[t.indices[0]].position;
+            const auto& b=mesh.vertices[t.indices[1]].position;
+            const auto& c=mesh.vertices[t.indices[2]].position;
+            const double y=(b.z-a.z)*(c.x-a.x)-(b.x-a.x)*(c.z-a.z);
+            if(t.material!=0||y<=0)throw std::invalid_argument("terrain winding or material rejected");
+        }
+        const auto shape=br::make_canonical_static_shape(mesh);
+        BodyCreationSettings settings(shape.GetPtr(),RVec3::sZero(),Quat::sIdentity(),EMotionType::Static,ground_layer);
+        settings.mFriction=.65f;settings.mRestitution=0;
+        const auto id=system.GetBodyInterface().CreateAndAddBody(settings,EActivation::DontActivate);
+        if(id.IsInvalid())throw std::runtime_error("terrain allocation failed");
+        terrain_bodies[terrain_count++]=id;
+        terrain_triangles+=mesh.triangles.size();
+        system.OptimizeBroadPhase();
+    }
+    std::size_t terrain_support_count() const{return terrain_count;}
+    unsigned support_below(br::Vec3 p,double distance) const {
+        if(!std::isfinite(p.x)||!std::isfinite(p.y)||!std::isfinite(p.z)||
+           !std::isfinite(distance)||distance<=0||distance>10)return 0;
+        const RRayCast ray(RVec3(p.x,p.y,p.z),Vec3(0,-static_cast<float>(distance),0));
+        RayCastResult hit;
+        const IgnoreSingleBodyFilter ignore_bike(bike);
+        if(!system.GetNarrowPhaseQuery().CastRay(ray,hit,{},support_filter,ignore_bike))return 0;
+        return hit.mBodyID==ground?1u:hit.mBodyID==support?2u:is_terrain(hit.mBodyID)?3u:0u;
+    }
     void add_facade_collision(const br::WorldMesh& mesh){
         if(!candidate_powertrain||tick!=0||!facades.IsInvalid()||mesh.version!=2||mesh.triangles.empty())
             throw std::invalid_argument("facades require a fresh road candidate");
@@ -510,11 +551,11 @@ public:
                 out.normal_lambda=w->GetSuspensionLambda();out.longitudinal_lambda=w->GetLongitudinalLambda();out.lateral_lambda=w->GetLateralLambda();
                 out.point=vector(w->GetContactPosition());out.normal=vector(w->GetContactNormal());
                 const auto id=w->GetContactBodyID();
-                out.contact_surface=id==ground?1u:id==support?2u:0u;
+                out.contact_surface=id==ground?1u:id==support?2u:is_terrain(id)?3u:0u;
                 if(out.contact_surface==0)throw std::runtime_error("unexpected native wheel contact body");
                 BodyLockRead lock(system.GetBodyLockInterface(),id);
                 if(!lock.Succeeded())throw std::runtime_error("native wheel contact body unavailable");
-                // These two bodies are created exclusively by
+                // All support bodies are created exclusively by
                 // make_canonical_static_shape, with per-triangle user data.
                 const auto* shape=static_cast<const MeshShape*>(lock.GetBody().GetShape());
                 out.contact_triangle=shape->GetTriangleUserData(w->GetContactSubShapeID());

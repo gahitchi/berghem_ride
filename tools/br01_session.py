@@ -224,6 +224,13 @@ def launch(a):
         flags.extend(["--lean-assist","--progressive-clutch"])
     if any(s["name"]=="terrain" and s["passed"] for s in receipt["stages"]):
         flags.append("--terrain-preview")
+    if a.terrain_support:
+        if not receipt.get("detailed_zone") or not any(s["name"]=="terrain" and s["passed"] for s in receipt["stages"]):
+            raise ValueError("experimental terrain support requires prepared registered-zone terrain")
+        terrain=road/"terrain"/"terrain.json"
+        with terrain.open("rb") as file:raw=file.read(4*1024*1024+1)
+        if len(raw)>4*1024*1024:raise ValueError("terrain manifest budget")
+        flags.append("--terrain-support="+hashlib.sha256(raw).hexdigest())
     if any(s["name"]=="support" and s["passed"] for s in receipt["stages"]):
         flags.append("--pedestrian-support")
     if any(s["name"]=="facades" and s["passed"] for s in receipt["stages"]):
@@ -259,7 +266,7 @@ def launch(a):
         command.append("res://jolt_bike_viewer.tscn")
     argv=[*command,"--",str(road),str(a.speed),*flags]
     info={"argv":argv,"godot_version":version,"road_sha256":m["payload_sha256"],
-          "headless_smoke":a.headless_smoke,"prepared_status":status,
+          "headless_smoke":a.headless_smoke,"terrain_support_requested":a.terrain_support,"prepared_status":status,
           "source_commit":subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip(),
           "production_admitted":False,"gameplay_verified":False,"exit_code":None}
     log=target/"logs"/("launch-"+stamp+".log")
@@ -279,7 +286,8 @@ def launch(a):
                    and rows[0].get("road_sha256")==m["payload_sha256"]
                    and rows[0].get("gameplay_verified") is False
                    and rows[0].get("powered_drive_verified") is True
-                   and rows[0].get("brake_stop_verified") is True)
+                   and rows[0].get("brake_stop_verified") is True
+                   and (not a.terrain_support or rows[0].get("terrain_support_parts",0)>0))
             info["runtime_smoke_passed"]=valid
             if valid:info["runtime_smoke"]=rows[0]
             print(log.read_text(encoding="utf-8",errors="replace")[-12000:],flush=True)
@@ -311,6 +319,7 @@ def main():
     a.add_argument("--allow-overlay-gaps",action="store_true")
     a.add_argument("--brake-assets")
     a.add_argument("--headless-smoke",action="store_true",help="run actual zone scene integration checks, not interactive play")
+    a.add_argument("--terrain-support",action="store_true",help="explicit experimental collision on the exact visual terrain; vertical seams unqualified")
     args=p.parse_args()
     try:
         return prepare(args) if args.action=="prepare" else launch(args)

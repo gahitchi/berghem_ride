@@ -64,6 +64,10 @@ var rear_preload_mm := 10.0
 var preload_override := false
 var candidate_abs := true
 var terrain_preview := false
+var terrain_support_sha := ""
+var terrain_support_parts: Array[Dictionary]=[]
+var terrain_probe_points: Array[Vector3]=[]
+var unsupported_ticks:=0
 var terrain_visible := false
 var pedestrian_manifest_sha := ""
 var support_requested := false
@@ -118,6 +122,11 @@ func _ready() -> void:
             if visual_stream_sha.length()!=64:
                 _fail("Invalid visual stream manifest digest")
                 return
+        elif flag.begins_with("--terrain-support=") and terrain_support_sha.is_empty():
+            terrain_support_sha=flag.trim_prefix("--terrain-support=")
+            if terrain_support_sha.length()!=64:
+                _fail("Invalid terrain support manifest digest")
+                return
         elif flag=="--terrain-preview" and not terrain_preview:
             terrain_preview=true
         elif flag=="--powertrain-candidate" and not powertrain_candidate:
@@ -147,6 +156,9 @@ func _ready() -> void:
         return
     if powertrain_candidate and not road_preview:
         _fail("Candidate powertrain requires road-preview mode")
+        return
+    if not terrain_support_sha.is_empty() and not (road_preview and powertrain_candidate and terrain_preview):
+        _fail("Terrain support requires explicit terrain ride preview")
         return
     if (support_requested or facades_requested) and not (road_preview and powertrain_candidate):
         _fail("Environmental collision requires candidate road mode")
@@ -208,6 +220,9 @@ func _ready() -> void:
     if support_requested and not _read_support(folder,m):
         _fail("Pedestrian support identity rejected")
         return
+    if not terrain_support_sha.is_empty() and not _read_terrain_support(folder,m):
+        _fail("Terrain support identity rejected")
+        return
     if facades_requested and not _read_facades(folder,m):
         _fail("Facade collision identity rejected")
         return
@@ -225,6 +240,29 @@ func _ready() -> void:
             _fail("Support bounds unavailable")
             return
         road_bounds=road_bounds.merge(support_mesh.get_aabb())
+    for part in terrain_support_parts:
+        var terrain_mesh: ArrayMesh=world.render_road_overlay(part["data"],part["sha"])
+        if terrain_mesh==null:
+            _fail("Terrain support bounds unavailable")
+            return
+        road_bounds=road_bounds.merge(terrain_mesh.get_aabb())
+        var arrays:=terrain_mesh.surface_get_arrays(0)
+        var v: PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+        var idx: PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+        var largest:=0.0
+        var probe:=Vector3.ZERO
+        for i in range(0,idx.size(),3):
+            var a: Vector3=v[idx[i]]
+            var b: Vector3=v[idx[i+1]]
+            var c: Vector3=v[idx[i+2]]
+            var area:=absf((b-a).cross(c-a).y)
+            if area>largest:
+                largest=area
+                probe=(a+b+c)/3.0
+        if largest<=0 or world.support_below(probe+Vector3.UP*.1,.2)!=3:
+            _fail("Native terrain ray qualification failed")
+            return
+        terrain_probe_points.append(probe)
     ground.material_override=_material(Color(0.24,0.25,0.26) if road_preview else Color(0.35,0.40,0.37))
     add_child(ground)
     if road_preview:
@@ -258,6 +296,9 @@ func _ready() -> void:
                 return
         if terrain_preview:
             terrain_visible=_load_overlay(folder,checksum,"terrain","br01_visual_terrain_overlay","source_mosaic_sha256","77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b",Color(.30,.39,.24))
+        if not terrain_support_parts.is_empty() and not terrain_visible:
+            _fail("Terrain support requires matching visible terrain")
+            return
     if road_preview and FileAccess.file_exists(folder.path_join("roadside.json")):
         roadside=Roadside.new()
         if roadside.configure(folder,checksum,m.get("origin_east_north_height",[])):
@@ -563,6 +604,56 @@ func _read_facades(folder: String,road_manifest: Dictionary) -> bool:
     facades_sha=str(m.get("payload_sha256",""))
     return not facades_payload.is_empty() and facades_sha.length()==64
 
+func _read_terrain_support(folder: String,road_manifest: Dictionary) -> bool:
+    var root:=folder.path_join("terrain")
+    var mf:=FileAccess.open(root.path_join("terrain.json"),FileAccess.READ)
+    if mf==null or mf.get_length()>4*1024*1024:
+        return false
+    var raw:=mf.get_buffer(mf.get_length())
+    mf.close()
+    var hash:=HashingContext.new()
+    hash.start(HashingContext.HASH_SHA256)
+    hash.update(raw)
+    if hash.finish().hex_encode()!=terrain_support_sha:
+        return false
+    var m=JSON.parse_string(raw.get_string_from_utf8())
+    if not m is Dictionary or m.get("kind")!="br01_visual_terrain_overlay" or m.get("road_payload_sha256")!=checksum or m.get("origin_east_north_height")!=road_manifest.get("origin_east_north_height") or m.get("source_mosaic_sha256")!="77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b" or m.get("horizontal_hypothesis")!="numeric_identity_only" or m.get("production_admitted")!=false or m.get("collision_enabled")!=false or m.get("visual_only")!=true or m.get("source_heights_modified")!=false or m.get("vertical_datum_verified")!=false:
+        return false
+    if m.get("clip_to_scenery_selection")!=true:
+        return false
+    for layer in ["pedestrian","buildings"]:
+        var expected: Variant=m.get(layer+"_manifest_sha256")
+        var actual:=_manifest_digest(folder.path_join(layer+"/"+layer+".json"))
+        if (expected==null and not actual.is_empty()) or (expected!=null and actual!=expected):
+            return false
+    var rows: Variant=m.get("parts")
+    if not rows is Array or rows.is_empty() or rows.size()>16:
+        return false
+    var seen: Dictionary={}
+    var total:=0
+    var tri_count:=0
+    for row in rows:
+        if not row is Dictionary:
+            return false
+        var name:=str(row.get("id",""))
+        if not name.begins_with("terrain-") or not name.trim_prefix("terrain-").is_valid_int() or seen.has(name):
+            return false
+        seen[name]=true
+        var file:=FileAccess.open(root.path_join(name).path_join("mesh.brmesh"),FileAccess.READ)
+        if file==null or file.get_length()>MAX_PAYLOAD or file.get_length()!=int(row.get("payload_bytes",-1)):
+            return false
+        total+=file.get_length()
+        tri_count+=int(row.get("triangle_count",0))
+        if total>32*1024*1024 or tri_count>500000 or int(row.get("triangle_count",0))<=0:
+            return false
+        var data:=file.get_buffer(file.get_length())
+        file.close()
+        var sha:=str(row.get("payload_sha256",""))
+        if data.is_empty() or sha.length()!=64:
+            return false
+        terrain_support_parts.append({"data":data,"sha":sha})
+    return total==int(m.get("payload_bytes",-1))
+
 func _read_support(folder: String,road_manifest: Dictionary) -> bool:
     var root:=folder.path_join("support")
     var mf:=FileAccess.open(root.path_join("manifest.json"),FileAccess.READ)
@@ -691,6 +782,7 @@ func _reset() -> bool:
     fallen=false
     left_available_surface=false
     fallen_ticks=0
+    unsupported_ticks=0
     electrics.restart_preview()
     if bike_visual!=null:
         bike_visual.reset_instruments()
@@ -705,6 +797,10 @@ func _reset() -> bool:
     if support_requested and not world.load_pedestrian_support(support_payload,support_sha):
         _fail("Native pedestrian support rejected")
         return false
+    for part in terrain_support_parts:
+        if not world.load_terrain_support(part["data"],part["sha"]):
+            _fail("Native terrain support rejected")
+            return false
     if facades_requested and not world.load_facade_collision(facades_payload,facades_sha):
         _fail("Native facade collision rejected")
         return false
@@ -734,7 +830,7 @@ func _mirror() -> void:
         bike_visual.set_cockpit(ride_camera.mode_name()=="Cockpit")
         bike_visual.update_instruments(state,trip_m)
         ride_hud.set_instruments_visible(external_hud and ride_camera.mode_name()!="Cockpit")
-        ride_hud.update_state(state,running,assist,progressive,trip_m,notice+(" | pedestrian support candidate" if support_requested else "")+(" | facade collision candidate" if facades_requested else ""),terrain_visible,ride_camera.mode_name())
+        ride_hud.update_state(state,running,assist,progressive,trip_m,notice+(" | pedestrian support candidate" if support_requested else "")+(" | facade collision candidate" if facades_requested else "")+(" | terrain support candidate" if not terrain_support_parts.is_empty() else ""),terrain_visible,ride_camera.mode_name())
         _refresh_session_menu()
         return
     camera.position=chassis.position+Vector3(-2.8,1.8,3.8)
@@ -811,10 +907,23 @@ func _physics_process(_delta: float) -> void:
             running=false
             notice="Motorcycle fallen. R resets the session."
     if road_preview:
+        var both_off:=true
+        for wheel in state["wheels"]:
+            if not wheel.get("evaluated",false) or wheel.get("contact",false):
+                both_off=false
+        var velocity: Vector3=state["velocity"]
+        if both_off and velocity.y<-.75 and world.support_below(p+Vector3.UP*.1,4.0)==0:
+            unsupported_ticks+=ticks
+        else:
+            unsupported_ticks=0
+        if unsupported_ticks>=60:
+            running=false
+            left_available_surface=true
+            notice="Unsupported ground ahead. Reset with R."
         if p.x<road_bounds.position.x-2 or p.x>road_bounds.end.x+2 or p.z<road_bounds.position.z-2 or p.z>road_bounds.end.z+2 or p.y<road_bounds.position.y-2:
             running=false
             left_available_surface=true
-            notice="Left available road geometry. Reset with R."
+            notice="Left available collision geometry. Reset with R."
     elif p.x<0 or p.x>120 or absf(p.z)>6 or p.y<-.5:
         running=false
         notice="Left flat station. Reset with R."

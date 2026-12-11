@@ -18,6 +18,9 @@ on:
       - 'tools/br01_session.py'
       - 'game/qualify_colle_aperto.gd'
       - 'game/jolt_bike_viewer.gd'
+      - 'native/jolt_bike_baseline.hpp'
+      - 'native/godot_baseline_bridge.cpp'
+      - 'native/godot_baseline_bridge.hpp'
       - 'game/br01_surface*.gd*'
       - 'data/zones/colle-aperto-01.json'
       - 'geo/terrain_mesh.py'
@@ -141,6 +144,7 @@ jobs:
           set -o pipefail
           timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --editor --import 2>&1 | tee receipts/zone-import.log
           .venv-geo/bin/python tools/br01_session.py launch output/colle-aperto-ride --godot "$PWD/Godot_v4.4.1-stable_linux.x86_64" --allow-overlay-gaps --headless-smoke 2>&1 | tee receipts/zone-runtime.log
+          .venv-geo/bin/python tools/br01_session.py launch output/colle-aperto-ride --godot "$PWD/Godot_v4.4.1-stable_linux.x86_64" --allow-overlay-gaps --terrain-support --headless-smoke 2>&1 | tee receipts/zone-terrain-support.log
       - name: Preserve focused session qualification evidence
         if: always()
         run: |

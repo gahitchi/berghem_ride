@@ -57,6 +57,12 @@ func _qualify() -> void:
         return
     if not _check(scene.support_requested and scene.facades_requested and scene.terrain_visible and scene.visual_stream!=null and scene.roadside!=null and scene.streamed_layers.has("terrain"),"real_environment_layers"):
         return
+    if not scene.terrain_support_sha.is_empty():
+        if not _check(scene.state.get("terrain_support_parts",0)==scene.terrain_support_parts.size() and scene.terrain_probe_points.size()==scene.terrain_support_parts.size() and scene.terrain_probe_points.size()>0,"native_terrain_support_loaded"):
+            return
+        for probe in scene.terrain_probe_points:
+            if not _check(scene.world.support_below(probe+Vector3.UP*.1,.2)==3,"native_terrain_raycast"):
+                return
     # Poll the actual streamer while paused, yielding to its worker.
     var deadline:=Time.get_ticks_msec()+30000
     while Time.get_ticks_msec()<deadline:
@@ -170,6 +176,9 @@ func _qualify() -> void:
     scene.session_menu.restart_button.pressed.emit()
     if not _check(not scene.failed and not scene.running and scene.state["tick"]==0 and scene.state["gear"]==0 and scene.session_menu.visible,"native_restart_at_spawn"):
         return
-    print(JSON.stringify({"scope":"colle_aperto_runtime_smoke","passed":true,"checks":checks,"road_sha256":scene.checksum,"residency":residency,"starter_observed":starter_seen,"engine_started":engine_started,"powered_drive_verified":true,"brake_stop_verified":true,"forward_m":progress,"total_forward_m":total_forward,"before_brake_m_s":before_brake,"after_brake_m_s":after_brake,"both_wheel_contact_fraction":contact_fraction,"graphical_verified":false,"gameplay_verified":false}))
+    if not scene.terrain_support_sha.is_empty():
+        if not _check(scene.state.get("terrain_support_parts",0)==scene.terrain_support_parts.size(),"native_terrain_restored_after_reset"):
+            return
+    print(JSON.stringify({"terrain_support_parts":scene.state.get("terrain_support_parts",0),"scope":"colle_aperto_runtime_smoke","passed":true,"checks":checks,"road_sha256":scene.checksum,"residency":residency,"starter_observed":starter_seen,"engine_started":engine_started,"powered_drive_verified":true,"brake_stop_verified":true,"forward_m":progress,"total_forward_m":total_forward,"before_brake_m_s":before_brake,"after_brake_m_s":after_brake,"both_wheel_contact_fraction":contact_fraction,"graphical_verified":false,"gameplay_verified":false}))
     scene.free()
     quit(0)
