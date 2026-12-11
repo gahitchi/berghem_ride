@@ -23,6 +23,7 @@ details{margin-top:5px}#layers{display:flex;flex-wrap:wrap;gap:12px;padding:8px 
 <body><header><h1>BergamoRide · 3D map</h1><span id="status">Initializing…</span></header>
 <main><canvas id="viewport" aria-label="Regional 3D map"></canvas>
 <div id="tools"><button id="home">Reset view</button><button id="slower" aria-label="Decrease speed">−</button><span id="speed">15 m/s</span><button id="faster" aria-label="Increase speed">+</button></div>
+<button id="gate-focus" hidden style="position:absolute;top:66px;left:12px">Focus gate study</button>
 <span id="position"></span><div id="stick" role="application" aria-label="Touch joystick for flight"><div id="stick-knob"></div></div>
 <div id="vertical"><button id="up">Ascend</button><button id="down">Descend</button></div></main>
 <footer>Drag the map to look around · joystick to fly · use landscape for more space.
@@ -30,5 +31,6 @@ details{margin-top:5px}#layers{display:flex;flex-wrap:wrap;gap:12px;padding:8px 
 <div>Source: Regione Lombardia, <a href="https://www.geoportale.regione.lombardia.it/web/geoportale/metadati?_detailSheetMetadata_WAR_gptmetadataportlet_identifier=r_lombar%3A0092b7ba-c697-433b-b5f2-9f9d9b8694e3&amp;p_p_id=detailSheetMetadata_WAR_gptmetadataportlet&amp;p_p_lifecycle=0&amp;p_p_mode=view&amp;p_p_state=normal">Database Geo-Topografico (DBGT)</a>; Comune di Bergamo / Regione Lombardia, <a href="https://www.dati.lombardia.it/d/j5ii-5h6k">2013 DTM</a> (where present). Both <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Derived triangulated, selected and colored geometry; no endorsement. Terrain registration remains unverified. No gameplay, imagery, or certified geographic accuracy.</div>
 <p id="source-info"><!-- SOURCE_INFO --></p></details></footer>
 <script id="map-data" type="application/octet-stream">/* MAP_DATA */</script>
+<script id="gate-data" type="application/octet-stream">/* GATE_DATA */</script>
 <script>/* VIEWER_BUNDLE */</script>
 </body></html>

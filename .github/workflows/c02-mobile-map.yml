@@ -80,18 +80,25 @@ jobs:
           from pathlib import Path
           from geo.zone_gate_preview import build
           from geo.br01_inspect import write_glb
+          from geo.world_mesh import sha256
           evidence=Path("output/inspection/zone-features.json")
           groups,r=build(json.loads(evidence.read_text()))
           assert r["projected_road_column_clear"] is True and r["production_admitted"] is False
-          write_glb(Path("output/gate-facade-candidate.glb"),groups,part_colors={
+          root=Path("output/gate");root.mkdir()
+          glb=root/"gate-facade-candidate.glb"
+          write_glb(glb,groups,part_colors={
             "gate-facade-candidate":[.49,.46,.39],"gate-hip-roof-candidate":[.52,.27,.15]})
-          Path("receipts/gate-preview.json").write_text(json.dumps(r,indent=2,sort_keys=True,allow_nan=False)+"\n")
+          r["source_inventory_sha256"]=sha256(evidence.read_bytes())
+          r["preview_glb_sha256"]=sha256(glb.read_bytes())
+          raw=json.dumps(r,indent=2,sort_keys=True,allow_nan=False)+"\n"
+          (root/"gate-preview.json").write_text(raw)
+          Path("receipts/gate-preview.json").write_text(raw)
           PY
       - name: Package offline HTML and source notices
         id: package
         if: always() && steps.map.outcome == 'success'
         run: |
-          python3 tools/mobile-map/package.py output/inspection output/viewer.js output/mobile --commit "$(git rev-parse HEAD)"
+          python3 tools/mobile-map/package.py output/inspection output/viewer.js output/mobile --commit "$(git rev-parse HEAD)" --gate-directory output/gate
           cp tools/mobile-map/node_modules/three/LICENSE output/mobile/LICENSE-Three-MIT.txt
           cp output/mobile/receipt.json receipts/mobile.json
       - name: Headless browser inspection qualification
@@ -99,7 +106,7 @@ jobs:
         if: always() && steps.package.outcome == 'success'
         run: |
           set -o pipefail
-          node tools/mobile-map/smoke.mjs output/mobile/BergamoRide-mobile.html 2>&1 | tee receipts/browser.log
+          node tools/mobile-map/smoke.mjs output/mobile/BergamoRide-mobile.html --gate 2>&1 | tee receipts/browser.log
       - uses: actions/upload-artifact@v4
         if: success() && steps.browser.outcome == 'success'
         with:

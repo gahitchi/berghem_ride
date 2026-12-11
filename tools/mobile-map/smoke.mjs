@@ -26,7 +26,18 @@ try{
     if(await toggle.isChecked())throw Error('layer toggle failed');
     await page.locator('summary').tap();
     await page.locator('#home').tap();
+    const gateExpected=process.argv.includes('--gate');
+    const gateCount=Number(await page.locator('body').getAttribute('data-gate-triangles'));
+    if(gateExpected){
+        if(gateCount!==440||await page.locator('body').getAttribute('data-gate-visible')!=='false')throw Error('gate study must start hidden');
+        await page.locator('#gate-focus').tap();
+        if(await page.locator('body').getAttribute('data-gate-visible')!=='true')throw Error('gate focus failed');
+        await page.locator('summary').tap();
+        await page.locator('#gate-toggle').uncheck();
+        if(await page.locator('body').getAttribute('data-gate-visible')!=='false')throw Error('gate study hide failed');
+        await page.locator('summary').tap();
+    }else if(gateCount!==0)throw Error('unexpected gate preview');
     if(network.length||errors.length)throw Error(JSON.stringify({network,errors}));
     const data=await page.evaluate(()=>({triangles:Number(document.body.dataset.triangles),layers:document.body.dataset.layers}));
-    console.log(JSON.stringify({scope:'offline_mobile_map_browser_smoke',...data,offline_requests:network.length,camera_motion:true,touch_buttons:true,layer_toggle:true,real_phone_verified:false}));
+    console.log(JSON.stringify({scope:'offline_mobile_map_browser_smoke',...data,offline_requests:network.length,camera_motion:true,touch_buttons:true,layer_toggle:true,gate_triangles:gateCount,gate_toggle_verified:gateExpected,real_phone_verified:false}));
 }finally{await browser.close();}

@@ -23,7 +23,7 @@ def bounded(path,limit):
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 
 
-def build(inspection,bundle,output,commit):
+def build(inspection,bundle,output,commit,gate_directory=None):
     receipt=json.loads(bounded(inspection/"receipt.json",16*1024*1024))
     if (receipt.get("scope")!="regional_dbgt_visual_inspection_only"
             or receipt.get("source_member_sha256")!=DBGT
@@ -40,17 +40,41 @@ def build(inspection,bundle,output,commit):
         raise ValueError("GLB digest mismatch")
     if len(raw)<20 or struct.unpack_from("<4sII",raw)!=(b"glTF",2,len(raw)):
         raise ValueError("invalid GLB header")
+    gate_raw=b""
+    gate_digest=None
+    if gate_directory is not None:
+        gate=json.loads(bounded(gate_directory/"gate-preview.json",1024*1024))
+        gate_raw=bounded(gate_directory/"gate-facade-candidate.glb",1024*1024)
+        inventory=bounded(inspection/"zone-features.json",16*1024*1024)
+        if (receipt.get("detailed_zone") is None
+                or json.loads(inventory).get("zone_id")!="colle-aperto-01"
+                or digest(inventory)!=receipt["artifacts"]["zone-features.json"]
+                or gate.get("source_inventory_sha256")!=digest(inventory)
+                or gate.get("scope")!="porta_sant_alessandro_provisional_facade_study"
+                or gate.get("source_member_sha256")!=DBGT
+                or gate.get("origin_east_north_height")!=receipt["origin_east_north_height"]
+                or gate.get("preview_glb_sha256")!=digest(gate_raw)
+                or gate.get("projected_road_column_clear") is not True
+                or gate.get("survey_gate_identity_confirmed") is not False
+                or gate.get("collision_enabled") is not False
+                or gate.get("production_admitted") is not False):
+            raise ValueError("gate preview identity rejected")
+        if len(gate_raw)<20 or struct.unpack_from("<4sII",gate_raw)!=(b"glTF",2,len(gate_raw)):
+            raise ValueError("invalid gate preview GLB")
+        gate_digest=digest(gate_raw)
     script=bounded(bundle,4*1024*1024).decode("utf-8")
     # Keep any JS string containing an HTML closing-script sequence inside the script.
     import re
     script=re.sub(r"</script",lambda m:r"<\/"+m.group(0)[2:],script,flags=re.I)
     template=(ROOT/"tools/mobile-map/viewer.html").read_text()
-    markers=("/* MAP_DATA */","/* VIEWER_BUNDLE */","<!-- SOURCE_INFO -->")
+    markers=("/* MAP_DATA */","/* VIEWER_BUNDLE */","<!-- SOURCE_INFO -->","/* GATE_DATA */")
     if any(template.count(k)!=1 for k in markers):raise ValueError("template marker")
     source=f"Selection EPSG:7791 {receipt['selection_bounds']}; DBGT member SHA-256 {DBGT}; "
     source+=("DTM 2013 archive SHA-256 "+DTM+"; " if terrain is not None else "Terrain not included; ")
     source+="GLB SHA-256 "+digest(raw)+"; code commit "+commit+"."
-    document=template.replace(markers[0],base64.b64encode(raw).decode("ascii")).replace(markers[1],script).replace(markers[2],html.escape(source))
+    if gate_digest is not None:
+        source+=" Optional hypothetical gate GLB SHA-256 "+gate_digest+"; candidate only, hidden by default."
+    document=template.replace(markers[0],base64.b64encode(raw).decode("ascii")).replace(markers[1],script).replace(markers[2],html.escape(source)).replace(markers[3],base64.b64encode(gate_raw).decode("ascii"))
     output.mkdir(parents=True,exist_ok=False)
     result=output/"BergamoRide-mobile.html"
     result.write_text(document,encoding="utf-8")
@@ -76,6 +100,8 @@ Open BergamoRide-mobile.html in a WebGL2-capable browser. No network required af
              "selection_bounds":receipt["selection_bounds"],"glb_sha256":digest(raw),
              "html_sha256":digest(result.read_bytes()),"html_bytes":result.stat().st_size,
              "terrain_present":terrain is not None,"production_admitted":False,
+             "gate_preview_sha256":gate_digest,"gate_preview_default_visible":False,
+             "gate_identity_confirmed":False,
              "gameplay_verified":False,"source_license":"CC-BY-4.0","viewer_license":"GPL-3.0-only",
              "geographic_accuracy_verified":False,"terrain_alignment_verified":False}
     (output/"receipt.json").write_text(json.dumps(summary,indent=2,allow_nan=False)+"\n")
@@ -86,4 +112,5 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("inspection",type=Path);p.add_argument("bundle",type=Path)
     p.add_argument("output",type=Path);p.add_argument("--commit",required=True)
-    a=p.parse_args();build(a.inspection,a.bundle,a.output,a.commit)
+    p.add_argument("--gate-directory",type=Path,help="include separately qualified provisional gate overlay")
+    a=p.parse_args();build(a.inspection,a.bundle,a.output,a.commit,a.gate_directory)

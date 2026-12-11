@@ -100,6 +100,52 @@ window.addEventListener('blur',stopInputs);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopInputs();});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('WebGL context lost; reload with fewer open tabs.');});
 new ResizeObserver(resize).observe(canvas);
+async function addGatePreview(){
+    const encoded=$('gate-data').textContent.trim();
+    if(!encoded)return 0;
+    if(encoded.length>1_400_000)throw Error('gate size budget');
+    const binary=atob(encoded), bytes=new Uint8Array(binary.length);
+    if(bytes.length>1024*1024)throw Error('gate size budget');
+    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    const gltf=await new GLTFLoader().parseAsync(bytes.buffer,'');
+    gltf.scene.updateMatrixWorld(true);
+    const root=new THREE.Group(), seen=new Set();
+    let count=0;
+    const expected=new Map([['gate-facade-candidate',432],['gate-hip-roof-candidate',8]]);
+    gltf.scene.traverse(mesh=>{
+        if(!mesh.isMesh)return;
+        if(!expected.has(mesh.name)||seen.has(mesh.name)||Array.isArray(mesh.material)||!mesh.geometry.index)throw Error('gate part identity');
+        if(mesh.geometry.index.count!==expected.get(mesh.name)*3)throw Error('gate triangle count');
+        seen.add(mesh.name);count+=mesh.geometry.index.count/3;
+        const g=new THREE.BufferGeometry();
+        g.setAttribute('position',mesh.geometry.getAttribute('position').clone());
+        g.setIndex(mesh.geometry.index.clone());
+        g.applyMatrix4(mesh.matrixWorld);g.computeVertexNormals();
+        const material=new THREE.MeshStandardMaterial({color:mesh.material.color.clone(),roughness:.9,side:THREE.DoubleSide,flatShading:true});
+        root.add(new THREE.Mesh(g,material));
+    });
+    if(seen.size!==expected.size)throw Error('missing gate candidate part');
+    const b=new THREE.Box3().setFromObject(root);
+    if(b.isEmpty()||![...b.min.toArray(),...b.max.toArray()].every(Number.isFinite)||b.getSize(new THREE.Vector3()).length()>40)throw Error('gate extent');
+    if(!bounds.clone().expandByScalar(2).containsBox(b))throw Error('gate outside canonical map bounds');
+    root.visible=false;scene.add(root);
+    const label=document.createElement('label'),input=document.createElement('input');
+    input.type='checkbox';input.id='gate-toggle';input.checked=false;
+    const update=()=>{root.visible=input.checked;document.body.dataset.gateVisible=String(root.visible);renderSoon();};
+    input.onchange=update;
+    label.append(input,document.createTextNode(' Gate study (hypothetical; no collision)'));$('layers').append(label);
+    $('gate-focus').hidden=false;
+    $('gate-focus').onclick=()=>{
+        input.checked=true;update();stopInputs();
+        const target=b.getCenter(new THREE.Vector3());
+        camera.position.copy(target).add(new THREE.Vector3(24,12,24));
+        camera.lookAt(target);
+        const angles=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');
+        yaw=angles.y;pitch=angles.x;speed=5;pose();renderSoon();
+    };
+    document.body.dataset.gateVisible='false';
+    return count;
+}
 async function start(){
     try{
         status.textContent='Loading offline map…';
@@ -154,6 +200,8 @@ async function start(){
         camera=new THREE.PerspectiveCamera(65,1,.15,2500);
         renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
         renderer.outputColorSpace=THREE.SRGBColorSpace;
+        const gateTriangles=await addGatePreview();
+        document.body.dataset.gateTriangles=String(gateTriangles);
         viewReady=true;
         resize();reset();
         status.textContent='Ready · '+triangles.toLocaleString('en-US')+' triangles · '+layers.size+' layers';
