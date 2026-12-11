@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Source-based simplified UN_VOL building shells in the road's local frame.
 
-Only ground-supported, absolute-elevation extrusion records are implemented.
+Ground-supported absolute-elevation and relative-height extrusions are implemented.
 Missing fields, undocumented codes and unsupported building portions are
 reported and omitted rather than replaced with assumed heights.
 """
@@ -70,6 +70,18 @@ def shell(poly,origin,top,relative=False):
 def code(value):
     # The live service documents coded values; don't infer textual aliases.
     return str(value).strip() if value is not None else ""
+
+def building_extrusion(attrs):
+    # Current regional documented domain: 01 absolute, 02 relative height.
+    # Historical code compatibility remains a candidate, not an admission.
+    ex=code(attrs.get("UN_VOL_EX"))
+    por=code(attrs.get("UN_VOL_POR"))
+    if por!="01" or ex not in ("01","02"):
+        raise ValueError("unsupported building extrusion/portion: "+ex+"/"+por)
+    height=attrs.get("UN_VOL_QE")
+    if type(height) not in (int,float) or not math.isfinite(height):
+        raise ValueError("missing numeric extrusion")
+    return float(height),ex=="02"
 
 def build(road,archive,radius=75,layer_name="UN_VOL"):
     if layer_name not in ("UN_VOL","MU_DIV","MU_SOS"):
@@ -165,12 +177,16 @@ def build(road,archive,radius=75,layer_name="UN_VOL"):
                         if wall:
                             if ty not in ("01","02","0201","0202","06") or ex not in ("01","02") or feature.GetField(names["MU_DIV_LIV"])!=0:
                                 raise ValueError("unsupported wall type, extrusion or level: "+ty+"/"+ex)
-                        elif ex!="01" or ty!="01":
-                            raise ValueError("unsupported extrusion or building portion: "+ex+"/"+ty)
-                        qe=feature.GetField(names["MU_DIV_QE" if wall else "UN_VOL_QE"])
-                        if isinstance(qe,bool) or not isinstance(qe,(int,float)):
-                            raise ValueError("missing numeric extrusion elevation")
-                        compiled=[shell(poly,mesh.origin,float(qe),relative=ex=="02") for poly in polygon_parts(g)]
+                        if wall:
+                            qe=feature.GetField(names["MU_DIV_QE"])
+                            if isinstance(qe,bool) or not isinstance(qe,(int,float)) or not math.isfinite(qe):
+                                raise ValueError("missing numeric extrusion elevation")
+                            qe=float(qe)
+                            relative=ex=="02"
+                        else:
+                            qe,relative=building_extrusion({"UN_VOL_EX":ex,"UN_VOL_POR":ty,
+                                "UN_VOL_QE":feature.GetField(names["UN_VOL_QE"])})
+                        compiled=[shell(poly,mesh.origin,qe,relative=relative) for poly in polygon_parts(g)]
                     if not compiled:raise ValueError("empty volume")
                     if any(len(q.vertices)>MAX_VERTICES or len(q.triangles)>MAX_TRIANGLES for q in compiled):
                         raise ValueError("building part exceeds mesh budget")

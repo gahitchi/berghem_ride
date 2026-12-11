@@ -19,7 +19,7 @@ from shapely.geometry import box
 from geo.archive import extract
 from geo.br01_corridor import get_layer
 from geo.road_mesh import dependency_check,polygon_parts,compile_polygon
-from geo.br01_buildings import shell,code
+from geo.br01_buildings import shell,code,building_extrusion
 from geo.br01_roadside import source_local,object_kind
 from geo.br01_inspect import write_html,write_glb
 from geo.world_mesh import decode,sha256
@@ -125,18 +125,6 @@ def resolve_attributes(layer,geometry_attrs,index):
     if ref not in index:
         raise ValueError("missing or ambiguous exact CLASSREF/CLASSID join")
     return index[ref]
-
-def building_extrusion(attrs):
-    # Current regional documented domain: 01 absolute, 02 relative height.
-    # Historical code compatibility remains a candidate, not an admission.
-    ex=code(attrs.get("UN_VOL_EX"))
-    por=code(attrs.get("UN_VOL_POR"))
-    if por!="01" or ex not in ("01","02"):
-        raise ValueError("unsupported building extrusion/portion: "+ex+"/"+por)
-    height=attrs.get("UN_VOL_QE")
-    if type(height) not in (int,float) or not math.isfinite(height):
-        raise ValueError("missing numeric extrusion")
-    return float(height),ex=="02"
 
 def compile_feature(layer,attrs,g,origin):
     def field(name):
