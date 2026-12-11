@@ -87,8 +87,8 @@ int main(int argc,char** argv){
         if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--powered-cycle] [--track-path=FILE]");
         const double count=number(argv[2]),speed=number(argv[3]);
         if(count<0||count>2400||std::floor(count)!=count)throw std::invalid_argument("tick count outside budget");
-        if(powered_cycle&&(!road||argc!=4||count!=1440||speed!=0.||!assist))
-            throw std::invalid_argument("powered cycle requires road spawn, 1440 ticks, zero speed and lean assist");
+        if(powered_cycle&&(!road||argc!=4||(count!=1440&&count!=2400)||speed!=0.||!assist))
+            throw std::invalid_argument("powered cycle requires road spawn, 1440 or 2400 ticks, zero speed and lean assist");
         std::optional<br::RouteFollower> follower;
         if(!route_path.empty()){
             if(!powered_cycle)throw std::invalid_argument("route tracking requires powered cycle");
@@ -134,11 +134,11 @@ int main(int argc,char** argv){
                 // Fixed control sequence; never inject velocity or force.
                 // 0-2 s start in neutral, 2-2.5 s select first with
                 // clutch disengaged, 2.5-3.5 s ramp clutch, 3.5-5 s
-                // drive, 5-6 s disengage and brake.
+                // drive until the last second, then disengage and brake.
                 if(i<480){c.starter=true;c.front=.35;c.rear=.35;c.feet=3;}
                 else if(i<600){c.gear=1;c.front=.35;c.rear=.35;c.feet=3;}
                 else if(i<840){c.gear=1;c.throttle=.35;c.clutch=static_cast<double>(i-600)/240.;}
-                else if(i<1200){c.gear=1;c.throttle=.35;c.clutch=1.;}
+                else if(i<static_cast<unsigned>(count)-240){c.gear=1;c.throttle=.35;c.clutch=1.;}
                 else{c.gear=1;c.front=.5;c.rear=.35;}
             }
             std::optional<br::RouteCommand> track;
@@ -150,7 +150,8 @@ int main(int argc,char** argv){
                     std::hypot(state.velocity.x,state.velocity.z));
                 route_stopped=route_stopped||track->stop;
                 track->stop=route_stopped;
-                c.steer=route_stopped?0.:track->steer;
+                if(route_stopped)track->steer=0.;
+                c.steer=track->steer;
                 if(route_stopped){c.throttle=0.;c.clutch=0.;c.front=.5;c.rear=.35;}
             }
             if(i==0)c.clutch=0;
