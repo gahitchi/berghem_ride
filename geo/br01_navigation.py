@@ -164,7 +164,7 @@ def directed_paths(component,start,anchor,heading):
         if 3.+(level+1)*BEAM_STEP_M>=MIN_LENGTH:
             # At every depth retain diverse endpoints, so a valid shorter
             # branch survives even if it cannot be extended to 50 metres.
-            accepted.extend(beam)
+            accepted.extend(v for v in beam if math.dist(start,v[0][-1])>=MIN_LENGTH*.8)
     accepted.sort(key=lambda v:(abs(LineString(v[0]).length-TARGET_LENGTH),v[2],-v[3],tuple(v[0])))
     # Sample multiple depths and endpoint sectors, not just the longest
     # cluster. The final route validator remains unchanged.
@@ -216,7 +216,7 @@ def plan(mesh,spawn):
         fallback.append(points)
     for points in paths+fallback:
         line=LineString(points)
-        if not MIN_LENGTH<=line.length<=MAX_LENGTH or not line.is_simple:
+        if not MIN_LENGTH<=line.length<=MAX_LENGTH or not line.is_simple or math.dist(points[0],points[-1])<MIN_LENGTH*.8:
             reject("length_or_self_intersection");continue
         turns=turn_angles(points)
         if max(turns,default=0.)>MAX_TURN_RAD:
