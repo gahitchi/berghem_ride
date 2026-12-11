@@ -14,3 +14,5 @@ Whole polygons intersecting the window are selected. Existing constrained TIN an
 Optional layers with missing or incompatible spatial references are now omitted independently with their geometry type and available authority metadata in the receipt. No CRS is assigned; strict ride admission remains unchanged. This addresses the observed MU_DIV missing-CRS abort. Other valid layers continue; a completely empty inspection still fails. Regression fixtures added for missing and incompatible CRS; real archive re-run pending.
 
 See [observed schema reconciliation](C02-DBGT-schema-reconciliation.md) for the first successful export, exact source table joins, and relative extrusion candidate.
+
+Optional independent DTM inspection and source height residuals: see [terrain inspection](C02-DBGT-terrain-inspection.md).

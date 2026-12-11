@@ -149,7 +149,7 @@ def compile_feature(layer,attrs,g,origin):
         out.append(q)
     return out
 
-def build(archive,output,bounds):
+def build(archive,output,bounds,dtm_archive=None):
     deps=dependency_check()
     if len(bounds)!=4 or not all(math.isfinite(v) for v in bounds):
         raise ValueError("invalid bounds")
@@ -271,9 +271,18 @@ def build(archive,output,bounds):
             ds=None
         if not any(groups.values()) and not any(outlines.values()) and not points:
             raise ValueError("no usable source geometry")
-        omissions["terrain"]="not generated in regional-only inspection"
+        terrain_report=None
+        terrain_grid=None
+        if dtm_archive is None:
+            omissions["terrain"]="not requested in regional-only inspection"
+        else:
+            from geo.dbgt_terrain import build as build_terrain
+            print("INSPECT DTM (numeric alignment hypothesis only)",flush=True)
+            terrain,terrain_grid,terrain_report=build_terrain(dtm_archive,bounds,origin,groups,stage)
+            groups["terrain"]=terrain
+            omissions["terrain"]="unverified registration; independent layer, no road fusion"
         omissions["route"]="municipal source unavailable; no route inferred"
-        write_html(stage/"map.html",groups,points,[],omissions,footprints=outlines,regional_only=True)
+        write_html(stage/"map.html",groups,points,[],omissions,footprints=outlines,regional_only=True,terrain_grid=terrain_grid)
         if any(groups.values()):
             write_glb(stage/"map.glb",groups)
         receipt={"scope":"regional_dbgt_visual_inspection_only","source_member_sha256":DBGT,
@@ -281,6 +290,7 @@ def build(archive,output,bounds):
                  "selection_bounds":list(bounds),"origin_east_north_height":list(origin),
                  "source_features":stats,"compiled_parts":records,"rejected_3d_or_source":rejected,
                  "vertices":vertices,"triangles":triangles,"outline_vertices":outline_vertices,
+                 "terrain":terrain_report,
                  "roadside_points":len(points),"omissions":omissions,
                  "overlap_resolution_performed":False,"terrain_road_fusion":False,"municipal_route_used":False,
                  "production_admitted":False,"gameplay_verified":False,"source_rights_reviewed":False,
@@ -299,9 +309,16 @@ def main():
     p.add_argument("--dbgt-archive",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--bounds",type=float,nargs=4,default=DEFAULT_BOUNDS,metavar=("E_MIN","N_MIN","E_MAX","N_MAX"))
+    p.add_argument("--dtm-archive",type=Path,help="optional exact pinned original ASC archive")
+    p.add_argument("--assume-numeric-alignment",action="store_true",help="opt in to unverified DTM/DBGT registration")
     a=p.parse_args()
-    r=build(a.dbgt_archive,a.output,a.bounds)
-    print(json.dumps({k:r[k] for k in ("scope","source_features","vertices","triangles","outline_vertices","roadside_points","omissions","artifacts")},indent=2,sort_keys=True))
+    if bool(a.dtm_archive)!=a.assume_numeric_alignment:
+        p.error("--dtm-archive and --assume-numeric-alignment must be supplied together")
+    r=build(a.dbgt_archive,a.output,a.bounds,a.dtm_archive)
+    summary={k:r[k] for k in ("scope","source_features","vertices","triangles","outline_vertices","roadside_points","omissions","artifacts")}
+    if r["terrain"] is not None:
+        summary["terrain"]={k:v for k,v in r["terrain"].items() if k not in ("tiles","source_members")}
+    print(json.dumps(summary,indent=2,sort_keys=True))
 
 if __name__=="__main__":
     main()

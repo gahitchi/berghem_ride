@@ -152,14 +152,14 @@ def write_glb(path,groups):
         f.write(struct.pack("<I4s",len(j),b"JSON"));f.write(j)
         f.write(struct.pack("<I4s",len(blob),b"BIN\0"));f.write(blob)
 
-def write_html(path,groups,points,route,omissions,footprints=None,regional_only=False):
+def write_html(path,groups,points,route,omissions,footprints=None,regional_only=False,terrain_grid=None):
     # Indexed XZ faces from exact decoded payloads. Keep layer groups and
     # source points separate; no basemap, network requests or external JS.
     layers={}
     for key in LAYERS:
-        if key not in groups:continue
+        if key not in groups or (key=="terrain" and terrain_grid is not None):continue
         layers[key]=[{"v":[[v[0],v[2]] for v in q.vertices],"t":[list(t[:3]) for t in q.triangles]} for _,q in groups[key]]
-    data=json.dumps({"layers":layers,"points":points,"route":route,"omissions":omissions,"footprints":footprints or {},"regional_only":regional_only},
+    data=json.dumps({"layers":layers,"points":points,"route":route,"omissions":omissions,"footprints":footprints or {},"regional_only":regional_only,"terrain_grid":terrain_grid},
                     separators=(",",":"),allow_nan=False).replace("<","\\u003c")
     template=Path(__file__).with_name("br01_inspector.html").read_text(encoding="utf-8")
     if template.count("/* BR01_DATA */")!=1:raise ValueError("inspection template marker")
