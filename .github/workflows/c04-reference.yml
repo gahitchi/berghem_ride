@@ -1,0 +1,41 @@
+name: C04 geographic reference discovery
+on:
+  push:
+    paths:
+      - 'tools/c04/reference.py'
+      - '.github/workflows/c04-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install existing geo toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gdal python3-venv python3-numpy
+          /usr/bin/python3 -m venv --system-site-packages .venv-geo
+          .venv-geo/bin/python -m pip install -r geo/requirements-road-mesh.txt
+          .venv-geo/bin/python -m tools.c04.reference --self-test
+      - name: Acquire pinned regional map
+        run: python3 -m geo.dbgt_probe --output cache/dbgt-probe --pinned --known-package
+      - name: Capture current OSM and independent reference layers
+        run: |
+          set -o pipefail
+          mkdir -p output/c04-reference-receipts
+          .venv-geo/bin/python -m tools.c04.reference --dbgt-archive cache/dbgt-probe/bergamo-dbgt.zip \
+              --osm output/c04-reference-receipts/local.osm --acquire-osm --output output/c04-reference \
+              2>&1 | tee output/c04-reference-receipts/build.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c04-d0-reference
+          path: |
+            output/c04-reference/
+            output/c04-reference-receipts/
+            cache/dbgt-probe/receipt.json
+          retention-days: 14
+          if-no-files-found: warn

@@ -115,9 +115,13 @@ def audit_faces(layers,case):
     boundary=expected.boundary
     shapes={};edges=Counter();directions=Counter();faces=[];planes=[];vertical=0
     degenerate=0;downward=0;terrain_height_errors=[]
+    seen_faces=set();duplicate_faces=0
     for layer,triangles in layers.items():
         polys=[]
         for t in triangles:
+            key=tuple(sorted(t))
+            if key in seen_faces:duplicate_faces+=1
+            seen_faces.add(key)
             a,b,c=t
             u=[b[i]-a[i] for i in range(3)];v=[c[i]-a[i] for i in range(3)]
             cross=(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])
@@ -183,7 +187,7 @@ def audit_faces(layers,case):
     errors=[r["error_m"] for r in checks if r["error_m"] is not None]
     max_error=max(errors,default=None)
     all_samples=all(r["error_m"] is not None and r["error_m"]<=HEIGHT_TOL for r in checks)
-    topo=(missing<=AREA_TOL and overlap<=AREA_TOL and unpaired==nonmanifold==orientation==degenerate==downward==0
+    topo=(missing<=AREA_TOL and overlap<=AREA_TOL and unpaired==nonmanifold==orientation==degenerate==downward==duplicate_faces==0
           and all(v<=AREA_TOL for v in layer_errors.values()))
     plane_ok=case!="smooth" or (bool(terrain_height_errors) and max(terrain_height_errors)<=HEIGHT_TOL)
     # A sampled step alone is not a proper kerb: require actual vertical
@@ -194,7 +198,7 @@ def audit_faces(layers,case):
             "missing_accessible_m2":missing,"overlap_accessible_m2":overlap,
             "layer_symmetric_difference_m2":layer_errors,"unpaired_interior_edges":unpaired,
             "nonmanifold_interior_edges":nonmanifold,"inconsistent_interior_edges":orientation,
-            "degenerate_faces":degenerate,"downward_faces":downward,
+            "degenerate_faces":degenerate,"downward_faces":downward,"duplicate_faces":duplicate_faces,
             "max_sample_height_error_m":max_error,
             "max_smooth_vertex_height_error_m":max(terrain_height_errors,default=None),
             "samples":checks,"topology_passed":topo,"height_samples_passed":all_samples,
@@ -240,8 +244,16 @@ def self_test():
     bad["Road"].pop(len(bad["Road"])//2)
     assert not audit_faces(bad,"smooth")["passed"],"missing triangle accepted"
     bad={k:list(v) for k,v in layers.items()}
+    interior=next(t for t in bad["Road"] if CORE.contains(Polygon([v[:2] for v in t])))
+    bad["Road"].append(interior)
+    duplicate=audit_faces(bad,"smooth")
+    assert not duplicate["passed"] and duplicate["duplicate_faces"]==1 and duplicate["overlap_accessible_m2"]>AREA_TOL,duplicate
+    # An out-of-core duplicate is also invalid even if the core projection
+    # has no additional overlap.
+    bad={k:list(v) for k,v in layers.items()}
     bad["Road"]+=bad["Road"][:1]
-    assert not audit_faces(bad,"smooth")["passed"],"duplicate triangle accepted"
+    duplicate=audit_faces(bad,"smooth")
+    assert not duplicate["passed"] and duplicate["duplicate_faces"]==1,duplicate
     bad={k:list(v) for k,v in layers.items()}
     bad["Road"]=[tuple((x,y,z+.2) for x,y,z in t) for t in bad["Road"]]
     assert not audit_faces(bad,"smooth")["passed"],"broken height/seam accepted"
