@@ -15,13 +15,18 @@ import shutil
 import shapely
 from shapely.geometry import Polygon,box
 from geo.terrain_mesh import open_mosaic,read_open_tile,GRID,SHAPE,TILE,MOSAIC_SHA,ARCHIVE_SHA
-from geo.world_mesh import Mesh,encode,decode,sha256,publish,MAX_PAYLOAD,MAX_VERTICES,MAX_TRIANGLES
+from geo.world_mesh import Mesh,encode,decode,sha256,publish,MAX_PAYLOAD,MAX_VERTICES,MAX_TRIANGLES,VERTEX
 from geo.world_collection import read_bounded,DBGT
 from geo.br01_pedestrian_overlay import read_pedestrian
 
 MAX_TILES=64
 MAX_BYTES=32*1024*1024
 MAX_OVERLAY_VERTICES=500000
+# Provisional visual-only omission budgets for unrepresentable clip slivers.
+MAX_SLIVER_AREA=1e-4
+MAX_TILE_OMITTED_AREA=.01
+MAX_OVERLAY_OMITTED_AREA=.1
+MAX_OMISSIONS=4096
 
 def polygon_pieces(g):
     if g.is_empty:
@@ -36,18 +41,37 @@ def clipped_tile(mesh,origin,road_mask):
     de,dn,dh=mesh.origin
     points=[(de+v[0]-e,dh+v[1]-h,n-dn+v[2],v[3]) for v in mesh.vertices]
     verts=[];tris=[];lookup={}
-    counts={"input_triangles":len(mesh.triangles),"retained_whole":0,"removed":0,"clipped":0}
+    counts={"input_triangles":len(mesh.triangles),"retained_whole":0,"removed":0,"clipped":0,
+            "quantization_omissions":[],"quantization_omitted_area_nominal":0.}
     def vertex(p):
         key=tuple(p)
         if key not in lookup:
             lookup[key]=len(verts)
             verts.append(key)
         return lookup[key]
-    def emit(a,b,c,source):
+    def emit(a,b,c,source,clipped=False):
         # Local X/Z orientation is clockwise for upward-facing triangles.
         signed=(b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])
         if signed==0:raise ValueError("degenerate clipped triangle")
         if signed>0:b,c=c,b
+        q=[VERTEX.unpack(VERTEX.pack(*p)) for p in (a,b,c)]
+        if any(max(abs(p[i]-v[i]) for i in range(3))>.001 for p,v in zip((a,b,c),q)):
+            raise ValueError("terrain float quantization exceeds canonical tolerance")
+        qa,qb,qc=q
+        quantized_signed=(qb[0]-qa[0])*(qc[2]-qa[2])-(qb[2]-qa[2])*(qc[0]-qa[0])
+        if quantized_signed>=0:
+            # A clipped polygon can leave an area below the float32
+            # coordinate resolution. Do not emit a zero-area or reversed
+            # triangle, move road edges, or relax the mesh validator.
+            area=abs(signed)*.5
+            new_total=counts["quantization_omitted_area_nominal"]+area
+            if (not clipped or area>MAX_SLIVER_AREA or new_total>MAX_TILE_OMITTED_AREA
+                    or len(counts["quantization_omissions"])>=MAX_OMISSIONS):
+                raise ValueError("unrepresentable terrain triangle exceeds visual omission budget")
+            counts["quantization_omissions"].append({"source_cell":source,"area_nominal":area,
+                "reason":"float32_projected_triangle_collapsed_or_reversed"})
+            counts["quantization_omitted_area_nominal"]=new_total
+            return
         tris.append((vertex(a),vertex(b),vertex(c),0,source))
     for t in mesh.triangles:
         a,b,c=(points[i] for i in t[:3])
@@ -83,7 +107,7 @@ def clipped_tile(mesh,origin,road_mask):
                 xy=list(tri.exterior.coords)[:-1]
                 if len(xy)!=3 or tri.area<=0 or not poly.covers(tri):
                     raise ValueError("unexpected clipped terrain triangle")
-                emit(*(point(x,z) for x,z in xy),t[4])
+                emit(*(point(x,z) for x,z in xy),t[4],clipped=True)
                 pieces.append(tri)
         if not pieces or not shapely.union_all(pieces).equals(remainder):
             raise ValueError("clipped terrain coverage mismatch")
@@ -160,11 +184,16 @@ def build(road,mosaic,receipt,radius,clearance):
     if output.exists():raise ValueError("terrain overlay already exists")
     staging=Path(tempfile.mkdtemp(prefix=".terrain-overlay-",dir=road))
     parts=[];empty=[];total_bytes=total_vertices=0
+    omitted_area=0.;omissions=0
     try:
         for x,y in tiles:
             data,source=read_open_tile(ds,x,y)
             q=decode(data)
             out,counts=clipped_tile(q,mesh.origin,mask)
+            omitted_area+=counts["quantization_omitted_area_nominal"]
+            omissions+=len(counts["quantization_omissions"])
+            if omitted_area>MAX_OVERLAY_OMITTED_AREA or omissions>MAX_OMISSIONS:
+                raise ValueError("terrain overlay visual omission budget")
             if out is None:
                 empty.append({"tile":[x,y],"source_payload_sha256":sha256(data),"counts":counts,
                               "unavailable_cells":source["unavailable_cells"]})
@@ -199,6 +228,8 @@ def build(road,mosaic,receipt,radius,clearance):
                 "geographic_accuracy_verified":False,"source_rights_reviewed":False,
                 "visual_only":True,"collision_enabled":False,"terrain_road_fusion":False,
                 "production_admitted":False,"source_heights_modified":False,
+                "quantization_omissions":omissions,"quantization_omitted_area_nominal":omitted_area,
+                "quantization_omission_policy":"only clipped triangles not representable with positive projected float32 area",
                 "clip_model":"piecewise planar interpolation on original canonical terrain triangles",
                 "vertex_source_key":"original DTM sample key; 0xffffffff denotes clipped interpolated vertex",
                 "triangle_source_key":"original NW cell sample key"}
