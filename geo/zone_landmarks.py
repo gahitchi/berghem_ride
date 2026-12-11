@@ -1,12 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Evidence-only landmark candidate inventory. Never assigns landmark identity."""
 import math
-from osgeo import osr
+from osgeo import ogr,osr
+from geo.world_mesh import sha256
 from shapely.geometry import Point
 
 RADIUS_M=45.
 MAX_FEATURES=4096
 MAX_CANDIDATES=64
+MAX_SOURCE_VERTICES=200000
+PORTIONS={"01":"ground_supported","03":"portico_ceiling_base_semantics_unresolved","04":"underpass_intrados"}
 
 def locators(zone):
     e0,n0,e1,n1=zone["bounds"]
@@ -35,6 +38,7 @@ class Inventory:
         self.origin=origin
         self.locators=locators(zone)
         self.rows=[]
+        self.source_vertices=0
     def add(self,layer,fid,shape,geometry,attrs,rings):
         if len(self.rows)>=MAX_FEATURES:raise ValueError("zone feature inventory budget")
         e,n,h=self.origin
@@ -43,7 +47,27 @@ class Inventory:
             ds=[float(shape.distance(Point(*p["east_north"]))) for p in ls]
             if ds and min(ds)<=RADIUS_M:distances[lm]=ds
         if not distances:return None
+        # Retain exact ring XYZ observations, even for an outline-only
+        # feature. No point elevations inferred from the flattened footprint.
+        xyz=[]
+        if ogr.GT_HasZ(geometry.GetGeometryType()):
+            kind=ogr.GT_Flatten(geometry.GetGeometryType())
+            polygons=[geometry] if kind==ogr.wkbPolygon else [geometry.GetGeometryRef(i) for i in range(geometry.GetGeometryCount())] if kind==ogr.wkbMultiPolygon else []
+            for p in polygons:
+                rr=[]
+                for i in range(p.GetGeometryCount()):
+                    ring=p.GetGeometryRef(i)
+                    self.source_vertices+=ring.GetPointCount()
+                    if self.source_vertices>MAX_SOURCE_VERTICES:raise ValueError("zone source vertex budget")
+                    coords=[list(ring.GetPoint(j)[:3]) for j in range(ring.GetPointCount())]
+                    if not all(math.isfinite(v) for pt in coords for v in pt):
+                        raise ValueError("nonfinite original zone vertex")
+                    rr.append(coords)
+                xyz.append(rr)
         row={"layer":layer,"fid":fid,"bounds_east_north":list(shape.bounds),
+             "source_geometry_wkb_sha256":sha256(bytes(geometry.ExportToIsoWkb())),
+             "original_polygon_rings_east_north_z":xyz,
+             "portion_semantics":PORTIONS.get(str(attrs.get("UN_VOL_POR"))) if layer=="UN_VOL" else None,
              "footprint_area_m2":float(shape.area),"source_z_range":list(geometry.GetEnvelope3D()[4:6]),
              "local_rings_xz":rings,"locator_distances_m":distances,
              "attributes":{k:str(v) if v is not None else None for k,v in attrs.items()},
