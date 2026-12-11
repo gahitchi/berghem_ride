@@ -149,7 +149,33 @@ def compile_feature(layer,attrs,g,origin):
         out.append(q)
     return out
 
-def build(archive,output,bounds,dtm_archive=None,spatial_package=False):
+def load_zone(zone_id):
+    # Only checked-in engineering selections, not arbitrary paths.
+    if zone_id!="colle-aperto-01":
+        raise ValueError("unknown detailed reconstruction zone")
+    path=Path(__file__).resolve().parents[1]/"data"/"zones"/(zone_id+".json")
+    raw=path.read_bytes()
+    if not 0<len(raw)<=65536:raise ValueError("zone manifest budget")
+    zone=json.loads(raw)
+    bounds=zone.get("bounds")
+    if (zone.get("schema_version")!=1 or zone.get("id")!=zone_id
+            or zone.get("source_crs")!="EPSG:7791" or zone.get("source_member_sha256")!=DBGT
+            or zone.get("production_admitted") is not False
+            or not isinstance(bounds,list) or len(bounds)!=4
+            or not all(type(v) in (int,float) and math.isfinite(v) for v in bounds)):
+        raise ValueError("zone identity or bounds mismatch")
+    if not 0<bounds[2]-bounds[0]<=250 or not 0<bounds[3]-bounds[1]<=250:
+        raise ValueError("detailed zone exceeds initial 250 m axis budget")
+    return zone,sha256(raw)
+
+
+def build(archive,output,bounds,dtm_archive=None,spatial_package=False,zone_id=None):
+    zone_binding=None
+    if zone_id is not None:
+        zone,zone_sha=load_zone(zone_id)
+        if tuple(bounds)!=tuple(zone["bounds"]):
+            raise ValueError("zone selection differs from registered bounds")
+        zone_binding={"id":zone_id,"manifest_sha256":zone_sha,"reconstruction_accepted":False}
     deps=dependency_check()
     if len(bounds)!=4 or not all(math.isfinite(v) for v in bounds):
         raise ValueError("invalid bounds")
@@ -225,7 +251,10 @@ def build(archive,output,bounds,dtm_archive=None,spatial_package=False):
                         name=f"{layer}-{fid}-{pi}"
                         group.append((name,q))
                         record={"id":name,"layer":layer,"fid":fid,"part":pi,
-                                "vertices":len(q.vertices),"triangles":len(q.triangles)}
+                                "vertices":len(q.vertices),"triangles":len(q.triangles),
+                                "bounds_xz":[min(v[0] for v in q.vertices),min(v[2] for v in q.vertices),
+                                             max(v[0] for v in q.vertices),max(v[2] for v in q.vertices)],
+                                "height_range":[min(v[1] for v in q.vertices),max(v[1] for v in q.vertices)]}
                         if table is not None:
                             record.update(attribute_table=table,attribute_fid=attrs["_attribute_fid"],
                                           classref=geometry_attrs["CLASSREF"],classid=attrs["CLASSID"])
@@ -310,6 +339,8 @@ def build(archive,output,bounds,dtm_archive=None,spatial_package=False):
                  "production_admitted":False,"gameplay_verified":False,"source_rights_reviewed":False,
                  "vertical_datum_verified":False,"geographic_accuracy_verified":False,
                  "artifacts":{p.name:sha256(p.read_bytes()) for p in stage.iterdir() if p.is_file()},**deps}
+        if zone_binding is not None:
+            receipt["detailed_zone"]=zone_binding
         (stage/"receipt.json").write_text(json.dumps(receipt,indent=2,sort_keys=True,allow_nan=False)+"\n")
         if output.exists():raise ValueError("output appeared")
         stage.rename(output)
@@ -322,15 +353,19 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--dbgt-archive",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
-    p.add_argument("--bounds",type=float,nargs=4,default=DEFAULT_BOUNDS,metavar=("E_MIN","N_MIN","E_MAX","N_MAX"))
+    selection=p.add_mutually_exclusive_group()
+    selection.add_argument("--bounds",type=float,nargs=4,metavar=("E_MIN","N_MIN","E_MAX","N_MAX"))
+    selection.add_argument("--zone",choices=("colle-aperto-01",),help="use the frozen detailed reconstruction zone")
     p.add_argument("--dtm-archive",type=Path,help="optional exact pinned original ASC archive")
     p.add_argument("--assume-numeric-alignment",action="store_true",help="opt in to unverified DTM/DBGT registration")
     p.add_argument("--spatial-package",action="store_true",help="also compile bounded visual streaming batches")
     a=p.parse_args()
     if bool(a.dtm_archive)!=a.assume_numeric_alignment:
         p.error("--dtm-archive and --assume-numeric-alignment must be supplied together")
-    r=build(a.dbgt_archive,a.output,a.bounds,a.dtm_archive,a.spatial_package)
+    bounds=load_zone(a.zone)[0]["bounds"] if a.zone else a.bounds or DEFAULT_BOUNDS
+    r=build(a.dbgt_archive,a.output,bounds,a.dtm_archive,a.spatial_package,zone_id=a.zone)
     summary={k:r[k] for k in ("scope","source_features","vertices","triangles","outline_vertices","roadside_points","omissions","artifacts","linear_evidence","spatial_package")}
+    if "detailed_zone" in r:summary["detailed_zone"]=r["detailed_zone"]
     if r["terrain"] is not None:
         summary["terrain"]={k:v for k,v in r["terrain"].items() if k not in ("tiles","source_members")}
     print(json.dumps(summary,indent=2,sort_keys=True))
