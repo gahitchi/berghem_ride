@@ -229,9 +229,17 @@ def analyze_tracking(rows,mesh,spawn,points):
     gates.pop("lateral_deviation_at_most_half_metre",None)
     gates["route_offset_at_most_half_metre"]=max(offsets)<=.5
     gates["route_chainage_progress_at_least_one_metre"]=max(chainages)-chainages[0]>=1.
+    # Initial-axis displacement is not meaningful on a curved route.
+    # Score the same minimum progress at actual brake onset along the path.
+    def chainage(tick):
+        x,_,z=rows[tick]["position"]
+        return line.project(Point(x,z))
+    powered_chainage=chainage(onset)-chainage(600)
+    gates.pop("powered_phase_forward_m_at_least_one",None)
+    gates["powered_phase_route_progress_at_least_one_metre"]=powered_chainage>=1.
     report.update(route_length_m=line.length,max_route_offset_m=max(offsets),
                   max_route_chainage_m=max(chainages),route_stop_tick=min(stops,default=None),
-                  endpoint_stop_observed=endpoint,
+                  endpoint_stop_observed=endpoint,powered_phase_route_progress_m=powered_chainage,
                   candidate_motion_passed=all(gates.values()),route_tracking_verified=False)
     return report
 
