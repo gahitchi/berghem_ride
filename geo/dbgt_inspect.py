@@ -35,6 +35,30 @@ MAX_OUTLINE_VERTICES=400000
 MAX_POINTS=4096
 MAX_PARTS=12000
 
+def inspection_layer(ds,name,key,omissions,stats):
+    # Optional inspection layers may be attribute-only tables, or have
+    # unavailable/incompatible spatial references. Never assign a CRS.
+    raw=ds.GetLayerByName(name)
+    if raw is None:
+        reason="source layer unavailable"
+        stats[name]={"status":"omitted","reason":reason}
+    else:
+        ref=raw.GetSpatialRef()
+        meta={"geometry_type":ogr.GeometryTypeToName(raw.GetGeomType()),
+              "authority":None if ref is None else ref.GetAuthorityName(None),
+              "authority_code":None if ref is None else ref.GetAuthorityCode(None)}
+        try:
+            layer=get_layer(ds,name)
+        except ValueError as exc:
+            reason=str(exc)
+            stats[name]={"status":"omitted","reason":reason,**meta}
+        else:
+            stats[name]={"status":"accepted_spatial_reference",**meta}
+            return layer
+    omissions[key]=reason
+    print("OMIT",name,reason,flush=True)
+    return None
+
 def polygon_outline(flat,origin):
     e,n,_=origin
     polygons=[flat] if flat.geom_type=="Polygon" else list(flat.geoms) if flat.geom_type=="MultiPolygon" else []
@@ -101,10 +125,9 @@ def build(archive,output,bounds):
             if ds is None:raise ValueError("DBGT unavailable")
             for layer,key in SURFACES.items():
                 print("INSPECT",layer,flush=True)
-                if ds.GetLayerByName(layer) is None:
-                    omissions[key]="source layer unavailable"
+                l=inspection_layer(ds,layer,key,omissions,stats)
+                if l is None:
                     continue
-                l=get_layer(ds,layer)
                 l.SetSpatialFilterRect(*bounds)
                 group=[];outline=[];count=selected=accepted=outline_only=0
                 for f in l:
@@ -145,15 +168,16 @@ def build(archive,output,bounds):
                     accepted+=1
                 groups[key]=group
                 outlines[key]=outline
-                stats[layer]={"scanned":count,"selected":selected,"3d_features":accepted,"outline_only":outline_only}
+                stats[layer].update(scanned=count,selected=selected,**{"3d_features":accepted},outline_only=outline_only)
                 if outline_only:omissions[key]=f"{outline_only} source features shown as outlines only"
                 elif not group:omissions[key]="no usable features in window"
                 l.SetSpatialFilter(None)
             for layer in ("ALBERO","MN_ARR"):
-                if ds.GetLayerByName(layer) is None:
-                    omissions[layer]="source point layer unavailable"
+                l=inspection_layer(ds,layer,layer,omissions,stats)
+                if l is None:
                     continue
-                l=get_layer(ds,layer);l.SetSpatialFilterRect(*bounds)
+                l.SetSpatialFilterRect(*bounds)
+                point_start=len(points)
                 for f in l:
                     scanned+=1
                     if scanned>MAX_SCAN:raise ValueError("feature scan budget")
@@ -171,6 +195,7 @@ def build(archive,output,bounds):
                     except ValueError as exc:
                         rejected.append({"layer":layer,"fid":fid,"reason":str(exc)[:240],"outline":False})
                     if len(points)>MAX_POINTS:raise ValueError("point budget; reduce bounds")
+                stats[layer]["accepted_points"]=len(points)-point_start
                 l.SetSpatialFilter(None)
             ds=None
         if not any(groups.values()) and not any(outlines.values()) and not points:
