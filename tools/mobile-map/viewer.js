@@ -11,7 +11,7 @@ let viewReady=false, last=performance.now(), frameRequested=false, held=new Set(
 const layers=new Map();
 const LIMIT=2_000_000;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const dir=new THREE.Vector3(), right=new THREE.Vector3(), movement=new THREE.Vector3();
+const dir=new THREE.Vector3(), right=new THREE.Vector3(), movement=new THREE.Vector3(), up=new THREE.Vector3(0,1,0);
 function renderSoon(){
     if(!frameRequested){frameRequested=true;requestAnimationFrame(frame);}
 }
@@ -48,7 +48,7 @@ function frame(now){
     let y=vertical+Number(held.has('KeyE'))-Number(held.has('KeyQ'));
     camera.getWorldDirection(dir);
     right.set(1,0,0).applyQuaternion(camera.quaternion);
-    movement.copy(dir).multiplyScalar(z).addScaledVector(right,x).addScaledVector(THREE.Vector3.DEFAULT_UP,y);
+    movement.copy(dir).multiplyScalar(z).addScaledVector(right,x).addScaledVector(up,y);
     if(movement.lengthSq()>1)movement.normalize();
     camera.position.addScaledVector(movement,dt*speed*(held.has('ShiftLeft')?3:1));
     camera.position.x=clamp(camera.position.x,bounds.min.x-150,bounds.max.x+150);
@@ -102,7 +102,10 @@ new ResizeObserver(resize).observe(canvas);
 async function start(){
     try{
         status.textContent='Loading offline map…';
-        const bytes=Uint8Array.from(atob($('map-data').textContent.trim()),c=>c.charCodeAt(0));
+        const encoded=$('map-data').textContent.trim();
+        if(encoded.length>64*1024*1024)throw Error('map size budget');
+        const binary=atob(encoded), bytes=new Uint8Array(binary.length);
+        for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
         if(bytes.byteLength>48*1024*1024)throw Error('map size budget');
         const gltf=await new GLTFLoader().parseAsync(bytes.buffer,'');
         gltf.scene.updateMatrixWorld(true);
