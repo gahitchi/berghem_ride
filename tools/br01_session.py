@@ -48,6 +48,8 @@ def prepare(a):
         raise ValueError("missing existing source cache: "+", ".join(missing))
     if (a.pedestrian_support or a.facade_collision or a.stream_visuals) and a.road_only:
         raise ValueError("environment collision requires overlays")
+    if a.navigation and not a.regional:
+        raise ValueError("derived navigation requires regional mode")
     target.mkdir(parents=True)
     logs=target/"logs"
     logs.mkdir()
@@ -83,6 +85,13 @@ def prepare(a):
         stage("route-surface",audit,True)
         diagnostic=target/"route-surface.json"
         receipt["route_surface_sha256"]=hashlib.sha256(diagnostic.read_bytes()).hexdigest()
+        if a.navigation:
+            stage("navigation",["geo.br01_navigation",road,"--output",road/"navigation"],True)
+            guide=road/"navigation"/"guide.json"
+            g=bounded_json(guide,1024*1024)
+            if g.get("guide_kind")!="regional_diagnostic_path" or g.get("production_admitted") is not False:
+                raise ValueError("invalid derived navigation guide")
+            receipt["navigation_guide_sha256"]=hashlib.sha256(guide.read_bytes()).hexdigest()
         if not a.road_only:
             stage("pedestrian",["geo.br01_pedestrian_overlay",road,"--dbgt-archive",archive],False)
             if a.pedestrian_support:
@@ -159,6 +168,18 @@ def launch(a):
         if sha!=receipt.get("visual_stream_manifest_sha256"):
             raise ValueError("visual stream manifest changed")
         flags.append("--visual-stream="+sha)
+    if any(s["name"]=="navigation" and s["passed"] for s in receipt["stages"]):
+        guide=road/"navigation"/"guide.json"
+        with guide.open("rb") as f:
+            raw=f.read(1024*1024+1)
+        if len(raw)>1024*1024 or hashlib.sha256(raw).hexdigest()!=receipt.get("navigation_guide_sha256"):
+            raise ValueError("navigation guide changed")
+        g=json.loads(raw)
+        if (g.get("guide_kind")!="regional_diagnostic_path" or g.get("road_payload_sha256")!=m["payload_sha256"]
+                or g.get("origin_east_north_height")!=m["origin_east_north_height"]
+                or g.get("production_admitted") is not False):
+            raise ValueError("navigation guide identity mismatch")
+        flags.append("--navigation-guide="+receipt["navigation_guide_sha256"])
     if a.brake_assets:
         flags.append("--brake-assets="+str(Path(a.brake_assets).resolve()))
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -188,6 +209,7 @@ def main():
     a.add_argument("--facade-collision",action="store_true",help="opt in to source-derived chassis-only facade collision")
     a.add_argument("--pedestrian-support",action="store_true",help="explicit experimental collision for accepted pedestrian surfaces")
     a.add_argument("--regional",action="store_true",help="select a bounded source road patch without municipal street service")
+    a.add_argument("--navigation",action="store_true",help="prepare a derived regional HUD guide (required when requested)")
     a.add_argument("--terrain",action="store_true",help="opt in to unverified numeric terrain registration")
     a=sub.add_parser("launch")
     a.add_argument("session")
