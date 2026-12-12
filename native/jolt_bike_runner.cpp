@@ -35,6 +35,26 @@ void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=n
             <<",\"starter_interlocked\":"<<(ignition.starter_interlocked?"true":"false")
             <<",\"battery_v\":"<<electrical.bus_v<<"}";
     }
+    if(road&&world){
+        const auto& abs=world->abs_state();
+        const auto& grip=world->candidate_grip_limits();
+        std::cout<<",\"abs_candidate\":{\"enabled\":"<<(world->candidate_abs_enabled()?"true":"false")
+            <<",\"armed\":"<<(abs.armed?"true":"false")<<",\"channels\":[";
+        for(unsigned i=0;i<2;++i){
+            if(i)std::cout<<',';
+            const auto& a=abs.channel[i];
+            std::cout<<"{\"evaluated\":"<<(a.evaluated?"true":"false")
+                <<",\"intervening\":"<<(a.intervening?"true":"false")<<",\"slip\":"<<a.slip
+                <<",\"scale\":"<<a.scale<<",\"applied\":"<<a.applied<<'}';
+        }
+        std::cout<<"]},\"grip_callback_limits\":[";
+        for(unsigned i=0;i<2;++i){
+            if(i)std::cout<<',';
+            std::cout<<"{\"longitudinal_impulse\":"<<grip[i].longitudinal
+                <<",\"lateral_impulse\":"<<grip[i].lateral<<",\"load_factor\":"<<grip[i].load_factor<<'}';
+        }
+        std::cout<<']';
+    }
     if(route)std::cout<<",\"route\":{\"steer\":"<<route->steer<<",\"along_m\":"<<route->along_m
         <<",\"offset_m\":"<<route->offset_m<<",\"remaining_m\":"<<route->remaining_m
         <<",\"stop\":"<<(route->stop?"true":"false")<<"}";
@@ -62,12 +82,13 @@ double number(const char* x){
 }
 int main(int argc,char** argv){
     try{
-        bool assist=false,road=false,every_tick=false,powered_cycle=false,require_all_triangles=false;
+        bool assist=false,road=false,every_tick=false,powered_cycle=false,require_all_triangles=false,abs_off=false;
         br_baseline::RoadSpawn spawn{};
         std::string route_path,support_path,facade_path;
         while(argc>1){
             const std::string flag=argv[argc-1];
             if(flag=="--lean-assist"&&!assist){assist=true;--argc;}
+            else if(flag=="--abs-off"&&!abs_off){abs_off=true;--argc;}
             else if(flag=="--every-tick"&&!every_tick){every_tick=true;--argc;}
             else if(flag=="--require-all-triangles"&&!require_all_triangles){require_all_triangles=true;--argc;}
             else if(flag=="--powered-cycle"&&!powered_cycle){powered_cycle=true;--argc;}
@@ -98,7 +119,7 @@ int main(int argc,char** argv){
                 road=true;--argc;
             }else break;
         }
-        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--powered-cycle] [--track-path=FILE] [--support-mesh=FILE] [--facade-mesh=FILE]");
+        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--abs-off] [--powered-cycle] [--track-path=FILE] [--support-mesh=FILE] [--facade-mesh=FILE]");
         const double count=number(argv[2]),speed=number(argv[3]);
         if(count<0||count>(!route_path.empty()&&powered_cycle?7200:2400)||std::floor(count)!=count)throw std::invalid_argument("tick count outside budget");
         if(powered_cycle&&(!road||argc!=4||(count!=1440&&count!=2400&&(count!=7200||route_path.empty()))||speed!=0.||!assist))
@@ -128,6 +149,7 @@ int main(int argc,char** argv){
             input={number(argv[4]),number(argv[5]),number(argv[6]),number(argv[7]),number(argv[9]),static_cast<unsigned>(gear)};
         }
         input.validate();
+        if(abs_off&&!road)throw std::invalid_argument("ABS comparison requires road candidate");
         if(!road&&(!support_path.empty()||!facade_path.empty()))throw std::invalid_argument("environment requires road spawn");
         const auto read_mesh=[](const std::string& path){
         std::ifstream in(path,std::ios::binary|std::ios::ate);
@@ -143,7 +165,7 @@ int main(int argc,char** argv){
         };
         const auto mesh=read_mesh(argv[1]);
         br::ensure_jolt_runtime();
-        Baseline world(mesh,speed,assist,road?&spawn:nullptr,road,.010,true,require_all_triangles);
+        Baseline world(mesh,speed,assist,road?&spawn:nullptr,road,.010,!abs_off,require_all_triangles);
         const auto overlay=[&](const std::string& path){
             auto q=read_mesh(path);
             if(q.origin.east!=mesh.origin.east||q.origin.north!=mesh.origin.north||q.origin.height!=mesh.origin.height)

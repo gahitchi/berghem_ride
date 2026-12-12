@@ -1,0 +1,33 @@
+name: C06 handling characterization
+on:
+  push:
+    branches: [c06/handling-baseline]
+    paths:
+      - 'native/**'
+      - 'geo/engineering_ground.py'
+      - 'geo/world_mesh.py'
+      - 'tools/c06_handling_baseline.py'
+      - 'tools/compare_physics.py'
+      - 'CMakeLists.txt'
+      - '.github/workflows/c06-handling.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  handling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p receipts && git rev-parse HEAD > receipts/commit.txt
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBR_JOLT=ON -DBR_GODOT=OFF
+      - run: cmake --build build --target br_jolt_bike_runner --parallel 2
+      - name: Controlled handling traces
+        run: |
+          set -o pipefail
+          python3 -m tools.c06_handling_baseline --build build --output receipts/handling | tee receipts/handling.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c06-handling-receipts
+          path: receipts/
