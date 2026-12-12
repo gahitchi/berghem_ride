@@ -9,6 +9,7 @@ const RideHUD = preload("res://ride_hud.gd")
 const RideSessionMenu = preload("res://ride_session_menu.gd")
 const RouteGuide = preload("res://br01_route_guide.gd")
 const RideAudio = preload("res://ride_audio.gd")
+const KeyboardRideInput = preload("res://keyboard_ride_input.gd")
 const SurfaceAppearance = preload("res://br01_surface_appearance.gd")
 const Roadside = preload("res://br01_roadside.gd")
 const RegionalStream = preload("res://regional_stream.gd")
@@ -52,6 +53,8 @@ var assist := false
 var kinematic_lean := false
 var standstill_feet := false
 var progressive := false
+var progressive_keyboard := false
+var keyboard_input = KeyboardRideInput.new()
 var running := false
 var focused := true
 var failed := false
@@ -113,6 +116,8 @@ func _ready() -> void:
             standstill_feet=true
         elif flag=="--kinematic-lean" and not kinematic_lean:
             kinematic_lean=true
+        elif flag=="--progressive-keyboard" and not progressive_keyboard:
+            progressive_keyboard=true
         elif flag=="--progressive-clutch" and not progressive:
             progressive=true
         elif flag.begins_with("--c04-preview=") and c04_manifest_sha.is_empty():
@@ -767,6 +772,7 @@ func _material(color: Color) -> StandardMaterial3D:
     return mat
 
 func _fail(reason: String) -> void:
+    keyboard_input.reset()
     failed=true
     running=false
     if ride_audio!=null:
@@ -827,11 +833,13 @@ func request_resume() -> void:
         notice=blocked
         _refresh_session_menu()
         return
+    keyboard_input.reset()
     running=true
     notice=""
     _mirror()
 
 func request_pause() -> void:
+    keyboard_input.reset()
     running=false
     if state.get("valid",false):
         gear=int(state["gear"])
@@ -847,6 +855,7 @@ func request_restart() -> void:
         _mirror()
 
 func _reset() -> bool:
+    keyboard_input.reset()
     running=false
     gear=0
     clutch=0
@@ -917,7 +926,7 @@ func _mirror() -> void:
         bike_visual.set_cockpit(ride_camera.mode_name()=="Cockpit")
         bike_visual.update_instruments(state,trip_m)
         ride_hud.set_instruments_visible(external_hud and ride_camera.mode_name()!="Cockpit")
-        ride_hud.update_state(state,running,assist,progressive,trip_m,notice+(" | pedestrian support candidate" if support_requested else "")+(" | facade collision candidate" if facades_requested else "")+(" | terrain support candidate" if not terrain_support_parts.is_empty() else ""),terrain_visible,ride_camera.mode_name(),c04_visual_ready)
+        ride_hud.update_state(state,running,assist,progressive,trip_m,notice+(" | pedestrian support candidate" if support_requested else "")+(" | facade collision candidate" if facades_requested else "")+(" | terrain support candidate" if not terrain_support_parts.is_empty() else ""),terrain_visible,ride_camera.mode_name(),c04_visual_ready,progressive_keyboard)
         _refresh_session_menu()
         return
     camera.position=chassis.position+Vector3(-2.8,1.8,3.8)
@@ -935,9 +944,14 @@ func _mirror() -> void:
 
 func _physics_process(_delta: float) -> void:
     if not running or failed or not focused:
+        keyboard_input.reset()
         return
     var steer:=float(Input.is_physical_key_pressed(KEY_A))-float(Input.is_physical_key_pressed(KEY_D))
     var throttle:=float(Input.is_physical_key_pressed(KEY_W))
+    if progressive_keyboard:
+        keyboard_input.advance(Input.is_physical_key_pressed(KEY_A),Input.is_physical_key_pressed(KEY_D),Input.is_physical_key_pressed(KEY_W),Input.is_physical_key_pressed(KEY_SHIFT),ticks)
+        steer=keyboard_input.steer
+        throttle=keyboard_input.throttle
     var front:=float(Input.is_physical_key_pressed(KEY_S))
     var rear:=float(Input.is_physical_key_pressed(KEY_X))
     var next_clutch:=clutch
@@ -1146,6 +1160,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
                 notice=""
             else:
                 notice="Shift requires running, clutch disengaged, no pending shift."
+        KEY_F9:
+            if not running:
+                progressive_keyboard=not progressive_keyboard
+                keyboard_input.reset()
+                notice="Progressive keyboard" if progressive_keyboard else "Binary keyboard"
+            else:
+                notice="Pause before changing keyboard mode."
         KEY_F2:
             if not running and clutch==0 and gear==int(state["gear"]):
                 progressive=not progressive
@@ -1160,6 +1181,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
     if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
         focused=false
+        keyboard_input.reset()
         if ride_audio!=null:
             ride_audio.suspend()
         set_pressed_msec=-1

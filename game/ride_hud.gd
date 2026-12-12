@@ -84,7 +84,7 @@ func _ready() -> void:
     help_panel.offset_top=18
     help_panel.add_theme_stylebox_override("panel",_style(Color(.045,.055,.07,.92)))
     help_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
-    _label(help_panel,14,Color(.92,.94,.97),"RIDING CONTROLS\nW  Throttle      A/D  Steer\nS  Front brake   X  Rear brake\nQ/E  Shift       C/V  Clutch\nP  Ride/pause    R  Reset\nTab  Camera      H  Help\nM  LCD MOD      K  LCD SET\nI  PKE/LCD preview (paused)\nY  Starter (candidate, P running)\nO  Engine stop   T  Side stand\nF/G  Left/right foot (candidate)\nZ/B  Left/right   J  Hazards\nU  High beam    L  Pass flash\nF4  External telemetry\nF5  Route guide\nF6  Audio mute (candidate)\nF7  Pavement evidence\nF8  Roadside point evidence\nF2  Clutch mode (paused)\nEsc  Session menu")
+    _label(help_panel,14,Color(.92,.94,.97),"RIDING CONTROLS\nW  Throttle      A/D  Steer\nS  Front brake   X  Rear brake\nQ/E  Shift       C/V  Clutch\nP  Ride/pause    R  Reset\nTab  Camera      H  Help\nM  LCD MOD      K  LCD SET\nI  PKE/LCD preview (paused)\nY  Starter (candidate, P running)\nO  Engine stop   T  Side stand\nF/G  Left/right foot (candidate)\nZ/B  Left/right   J  Hazards\nU  High beam    L  Pass flash\nF4  External telemetry\nF5  Route guide\nF6  Audio mute (candidate)\nF7  Pavement evidence\nF8  Roadside point evidence\nF9  Keyboard mode (paused)\nShift+W  Precision throttle (progressive)\nF2  Clutch mode (paused)\nEsc  Session menu")
     show_help(true)
 
 func show_help(value: bool) -> void:
@@ -95,7 +95,7 @@ func show_help(value: bool) -> void:
 func toggle_help() -> void:
     show_help(not help_visible)
 
-func update_state(state: Dictionary,running: bool,assist: bool,progressive: bool,trip_m: float,notice: String,terrain: bool,camera_mode: String,c04: bool=false) -> void:
+func update_state(state: Dictionary,running: bool,assist: bool,progressive: bool,trip_m: float,notice: String,terrain: bool,camera_mode: String,c04: bool=false,progressive_keyboard: bool=false) -> void:
     if speed_label==null or not state.get("valid",false):
         return
     var v: Vector3=state["velocity"]
@@ -107,7 +107,10 @@ func update_state(state: Dictionary,running: bool,assist: bool,progressive: bool
     rpm_label.text="%d RPM  |  %.1f° lean"%[roundi(rpm),rad_to_deg(float(state["lean_rad"]))]
     rpm_bar.value=rpm
     detail.text="Trip %.2f km  |  clutch %.0f%%"%[trip_m/1000,100*float(state["clutch"])]
+    if progressive_keyboard:
+        detail.text+=" | gas %.0f%%"%(100*float(state.get("accepted_controls",{}).get("throttle",0.0)))
     status.text=("%s · %s · %s"%["RIDE" if running else "PAUSED","assist" if assist else "raw","progressive" if progressive else "binary"])
+    status.text+=" | smooth keys" if progressive_keyboard else " | direct keys"
     var powertrain: String="provisional Zontes map" if state.get("powertrain_candidate",false) else "synthetic powertrain"
     var electrical: Dictionary=state.get("electrical_candidate",{})
     if not electrical.is_empty():

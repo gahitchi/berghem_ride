@@ -103,6 +103,10 @@ Dictionary BRJoltBike::snapshot() const{
         d["standstill_feet"]=world_->standstill_feet_enabled();
         d["chassis"]=pose(s.chassis);d["velocity"]=v3(s.velocity);d["lean_rad"]=s.lean;d["rpm"]=s.rpm;
         d["gear"]=s.gear;d["clutch"]=s.clutch;d["powertrain_candidate"]=world_->uses_candidate_powertrain();
+        Dictionary controls;
+        controls["steer"]=s.command.steer;controls["throttle"]=s.command.throttle;
+        controls["front_brake"]=s.command.front;controls["rear_brake"]=s.command.rear;
+        d["accepted_controls"]=controls;
         if(world_->uses_candidate_powertrain()){
             Dictionary geometry;
             geometry["running_bike_mass_kg"]=br_baseline::zontes_running_mass;

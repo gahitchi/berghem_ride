@@ -56,7 +56,7 @@ func _ready() -> void:
     controls_button=_button(stack,"Show riding controls")
     controls_button.pressed.connect(_toggle_controls)
     controls_label=Label.new()
-    controls_label.text="Y  Hold starter in neutral after startup lights\nE  First gear, clutch disengaged\nV  Engage clutch  |  C  Disengage\nW  Throttle  |  A/D  Steer\nS/X  Front/rear brake  |  F/G  Feet\nTab  Camera  |  Esc  Pause"
+    controls_label.text="Y  Hold starter in neutral after startup lights\nE  First gear, clutch disengaged\nV  Engage clutch  |  C  Disengage\nW  Throttle  |  A/D  Steer\nF9  Keyboard mode (paused)\nShift+W  Precision throttle (progressive)\nS/X  Front/rear brake  |  F/G  Feet\nTab  Camera  |  Esc  Pause"
     controls_label.add_theme_font_size_override("font_size",13)
     stack.add_child(controls_label)
     controls_label.hide()

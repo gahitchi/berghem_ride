@@ -88,6 +88,13 @@ jobs:
           done
           timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --script res://qualify_c06_foot_bridge.gd -- "$PWD/receipts/c06-foot-bridge" "$PWD/receipts/c06-foot-bridge/godot.json" 2>&1 | tee receipts/c06-foot-bridge/godot.log
           python3 -m tools.c06_foot_bridge_parity --folder receipts/c06-foot-bridge
+      - name: C06 progressive keyboard scene qualification
+        if: github.ref == 'refs/heads/c06/handling-baseline'
+        run: |
+          set -euo pipefail
+          python3 -m geo.engineering_ground --output receipts/c06-keyboard-ground > receipts/c06-keyboard-ground.log
+          timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --script res://qualify_c06_keyboard.gd -- "$PWD/receipts/c06-keyboard-ground" 8 --lean-assist --progressive-keyboard 2>&1 | tee receipts/c06-keyboard.log
+          python3 -c 'import json; from pathlib import Path; assert any(r.get("scope")=="c06_keyboard_input" and r.get("passed") is True for r in [json.loads(l) for l in Path("receipts/c06-keyboard.log").read_text().splitlines() if l.startswith("{")])'
       - name: Package and independently qualify relocated diagnostic
         run: |
           set -o pipefail
