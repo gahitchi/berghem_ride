@@ -27,7 +27,9 @@ jobs:
       - run: mkdir -p receipts && git rev-parse HEAD > receipts/commit.txt
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBR_JOLT=ON -DBR_GODOT=OFF
       - run: cmake --build build --target br_jolt_bike_runner br_zontes_foot_tests --parallel 2
-      - run: ctest --test-dir build -R '^zontes_foot_support_candidate
+      - name: Qualify foot intent contract
+        run: |
+          ctest --test-dir build -R '^zontes_foot_support_candidate$' --no-tests=error --output-on-failure
       - name: Controlled handling traces
         run: |
           set -o pipefail
@@ -49,29 +51,6 @@ jobs:
         run: |
           set -o pipefail
           python3 -m tools.c06_foot_intent --build build --output receipts/foot-intent | tee receipts/foot-intent.log
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: c06-handling-receipts
-          path: receipts/
- --output-on-failure
-      - name: Controlled handling traces
-        run: |
-          set -o pipefail
-          python3 -m tools.c06_handling_baseline --build build --output receipts/handling | tee receipts/handling.log
-      - name: Isolate cornering lean and grip interaction
-        run: |
-          set -o pipefail
-          python3 -m tools.c06_cornering_cause --build build --output receipts/cornering | tee receipts/cornering.log
-      - name: Qualify alternative assisted lean target
-        run: |
-          set -o pipefail
-          python3 -m tools.c06_lean_candidate --build build --output receipts/lean-candidate | tee receipts/lean-candidate.log
-      - name: Characterize low-speed turns and hill launches
-        if: success()
-        run: |
-          set -o pipefail
-          python3 -m tools.c06_low_speed --build build --output receipts/low-speed | tee receipts/low-speed.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
