@@ -11,6 +11,8 @@ import json
 import math
 from pathlib import Path
 import tempfile
+import subprocess
+import shutil
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import welch
@@ -50,6 +52,52 @@ def analyze(x, rpm, start, end):
     peak=float(f[idx[np.argmax(p[idx])]])
     return {"rpm_supplied":rpm,"start_s":start,"end_s":end,"expected_firing_hz":f0,"near_fundamental_peak_hz":peak,"frequency_resolution_hz":df,"order_db_relative_to_fundamental":ratios,"order_energy_fraction":min(1.0,sum(powers)/total),"quarter_rms_spread_db":spread,"rms_dbfs":20*math.log10(rms),"peak_dbfs":20*math.log10(max(float(np.max(np.abs(seg))),1e-12)),"level_is_not_spl":True}
 
+def analyze_media(path, rpm, start, end):
+    """Decode a bounded local video/audio window using FFmpeg; preserve timestamps.
+    No remote fetch, no media retained, no automatic RPM inference.
+    """
+    if not path.is_file() or not all(map(math.isfinite,(rpm,start,end))) or not 900<=rpm<=12000 or start<0 or not 1<=end-start<=30:
+        raise ValueError("invalid local media/window")
+    if shutil.which("ffmpeg") is None:
+        raise RuntimeError("FFmpeg required for video input")
+    duration=end-start
+    with tempfile.TemporaryDirectory(prefix="c05-reference-") as d:
+        clip=Path(d)/"window.wav"
+        subprocess.run(["ffmpeg","-nostdin","-hide_banner","-loglevel","error","-ss",str(start),"-i",str(path.resolve()),"-t",str(duration),"-map","0:a:0","-vn","-ac","1","-ar",str(SR),"-c:a","pcm_s16le",str(clip)],check=True,timeout=60)
+        x=read_audio(clip)
+        actual=len(x)/SR
+        if abs(actual-duration)>.05:
+            raise ValueError("media window incomplete")
+        s=analyze(x,rpm,0,min(actual,duration))
+        s["start_s"]=start
+        s["end_s"]=end
+        s["decoded_seconds"]=actual
+        return s
+
+def sha256_file(path):
+    h=hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda:f.read(1024*1024),b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def video_self_test():
+    t=np.arange(4*SR)/SR
+    x=.3*np.sin(2*np.pi*50*t)+.15*np.sin(2*np.pi*100*t)
+    with tempfile.TemporaryDirectory() as d:
+        p=Path(d)
+        wavfile.write(p/"tone.wav",SR,(x*32767).astype(np.int16))
+        video=p/"fixture.mkv"
+        subprocess.run(["ffmpeg","-nostdin","-hide_banner","-loglevel","error","-f","lavfi","-i","color=c=black:s=64x64:r=10:d=4","-i",str(p/"tone.wav"),"-c:v","ffv1","-c:a","pcm_s16le","-shortest",str(video)],check=True,timeout=60)
+        r=analyze_media(video,6000,1.0,3.0)
+        assert abs(r["order_db_relative_to_fundamental"][1]+6.0206)<.2
+        assert r["start_s"]==1.0 and r["end_s"]==3.0 and abs(r["decoded_seconds"]-2)<.05
+        assert len(sha256_file(video))==64
+        try: analyze_media(video,6000,3,6)
+        except (ValueError,subprocess.CalledProcessError): pass
+        else: raise AssertionError("incomplete media window accepted")
+    return {"scope":"c05_video_reference_contract","passed":True,"actual_zontes_analyzed":False}
+
 def compare(stock,modified):
     if stock["rpm_supplied"]!=modified["rpm_supplied"]:
         raise ValueError("compare matched RPM windows only")
@@ -78,6 +126,8 @@ def self_test():
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--self-test",action="store_true")
+    p.add_argument("--video-self-test",action="store_true")
+    p.add_argument("--media",action="store_true",help="decode local video or audio with FFmpeg per window; no remote fetching")
     p.add_argument("--stock",type=Path)
     p.add_argument("--modified",type=Path)
     p.add_argument("--windows",type=Path,help="JSON array: rpm, stock_start_s, stock_end_s and optionally modified_start_s, modified_end_s")
@@ -88,22 +138,26 @@ def main():
     if a.self_test:
         print(json.dumps(self_test()))
         return
+    if a.video_self_test:
+        print(json.dumps(video_self_test()))
+        return
     if not all((a.stock,a.windows,a.reference_id,a.permission_note,a.output)):
         p.error("stock, windows, reference-id, permission-note, and output required")
     spec=json.loads(a.windows.read_text())
     if not isinstance(spec,list) or not 1<=len(spec)<=64:
         raise ValueError("window count")
-    stock=read_audio(a.stock)
-    modified=read_audio(a.modified) if a.modified else None
+    stock=a.stock if a.media else read_audio(a.stock)
+    modified=(a.modified if a.media else read_audio(a.modified)) if a.modified else None
+    analyze_window=analyze_media if a.media else analyze
     rows=[]
     for w in spec:
-        s=analyze(stock,float(w["rpm"]),float(w["stock_start_s"]),float(w["stock_end_s"]))
+        s=analyze_window(stock,float(w["rpm"]),float(w["stock_start_s"]),float(w["stock_end_s"]))
         row={"stock":s}
         if modified is not None:
-            m=analyze(modified,float(w["rpm"]),float(w["modified_start_s"]),float(w["modified_end_s"]))
+            m=analyze_window(modified,float(w["rpm"]),float(w["modified_start_s"]),float(w["modified_end_s"]))
             row.update(modified=m,comparison=compare(s,m))
         rows.append(row)
-    report={"scope":"c05_reference_order_analysis","reference_id":a.reference_id,"permission_note":a.permission_note,"stock_sha256":hashlib.sha256(a.stock.read_bytes()).hexdigest(),"modified_sha256":hashlib.sha256(a.modified.read_bytes()).hexdigest() if a.modified else None,"rpm_source":"operator supplied; not independently verified","acoustically_calibrated":False,"production_admitted":False,"results":rows}
+    report={"scope":"c05_reference_order_analysis","reference_id":a.reference_id,"permission_note":a.permission_note,"stock_sha256":sha256_file(a.stock),"modified_sha256":sha256_file(a.modified) if a.modified else None,"media_mode":a.media,"rpm_source":"operator supplied; not independently verified","acoustically_calibrated":False,"production_admitted":False,"results":rows}
     a.output.parent.mkdir(parents=True,exist_ok=True)
     with a.output.open("x") as f:json.dump(report,f,indent=2,allow_nan=False)
     print(json.dumps({"scope":report["scope"],"windows":len(rows),"passed":True,"production_admitted":False}))

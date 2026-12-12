@@ -67,6 +67,42 @@
       "license_status": "reference only; no audio acquired",
       "acquired": false,
       "priority": "secondary listening lead"
+    },
+    {
+      "id": "montes-u125-lcd-2023-stock",
+      "page": "https://www.youtube.com/watch?v=KPsbnaZ1Cm4",
+      "publisher": "MONTES",
+      "published": "2023-06-12",
+      "configuration": "original exhaust, as explicitly stated by uploader; U125 LCD 2023",
+      "configuration_verified_visually": false,
+      "exact_target_year": false,
+      "priority": "primary stock LCD-family listening and measurement reference",
+      "rpm_timeline": null,
+      "license_status": "reference only; no permission for redistribution established",
+      "acquired": false
+    },
+    {
+      "id": "u125-country-roads-stock-2023",
+      "page": "https://www.youtube.com/watch?v=FxE8IqX4tR4",
+      "published": "2023-07-04",
+      "configuration": "U125 stock exhaust per uploader",
+      "microphone": "GoPro microphone per description",
+      "configuration_verified_visually": false,
+      "priority": "primary road-use comparison; wind and microphone response unknown",
+      "rpm_timeline": null,
+      "license_status": "reference only; no permission for redistribution established",
+      "acquired": false
+    },
+    {
+      "id": "rawpov-u125-blackwidow-2023",
+      "page": "https://www.youtube.com/watch?v=r-c7ETHaDv0",
+      "publisher": "RAW POV",
+      "published": "2023-03-15",
+      "configuration": "BlackWidow exhaust, ECU and intake modifications, explicitly stated",
+      "microphone": "Zoom H2N",
+      "priority": "modified comparison only; exclude from stock fit",
+      "license_status": "reference only",
+      "acquired": false
     }
   ],
   "measured_audio_features": null,
@@ -98,5 +134,11 @@
       "url": "https://www.stormexhausts.com/prodotti/74-z-001-lxsb-zontes-zt-125-u-2021/",
       "scope": "2021-2024 stock exhaust mass 5.60 kg, stock sound player; mass not volume, aftermarket schematic not OEM geometry"
     }
-  ]
+  ],
+  "video_reference_policy": {
+    "stock_sound_tests": "primary acoustic evidence where model and stock configuration established; uploader descriptions are not independent verification",
+    "numeric_calibration": "requires accessible authorized local media plus identified RPM/load windows; record uncertainties; no raw media distributed",
+    "modified": "separate future profiles only",
+    "donors": "rejected"
+  }
 }
