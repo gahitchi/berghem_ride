@@ -8,6 +8,7 @@ var underrun_total := 0
 var load_observer=LoadObserver.new()
 var synth=Synth.new()
 var sample_bank: RefCounted = null
+var harmonic_profile: RefCounted = null
 var player: AudioStreamPlayer
 var playback: AudioStreamGeneratorPlayback
 var muted:=false
@@ -23,7 +24,7 @@ func _ready() -> void:
     stream.mix_rate=Synth.RATE
     # Keep the original buffer for ordinary procedural playback. Experimental
     # modes need more headroom for block-based mixers (especially Dummy).
-    var experimental:=OS.get_environment("BR_AUDIO_SPATIAL")=="1" or not OS.get_environment("BR_AUDIO_LOOP_BANK").is_empty()
+    var experimental:=OS.get_environment("BR_AUDIO_SPATIAL")=="1" or not OS.get_environment("BR_AUDIO_LOOP_BANK").is_empty() or not OS.get_environment("BR_AUDIO_HARMONIC_PROFILE").is_empty()
     buffer_seconds=.13 if experimental else .065
     var requested:=OS.get_environment("BR_AUDIO_BUFFER_SECONDS")
     if requested.is_valid_float():
@@ -48,6 +49,15 @@ func _ready() -> void:
             print("C05 experimental recording proxy enabled")
         else:
             push_warning("C05 invalid loop bank; procedural fallback retained")
+    var profile_path:=OS.get_environment("BR_AUDIO_HARMONIC_PROFILE")
+    if sample_bank==null and not profile_path.is_empty():
+        var candidate=Synth.HarmonicProfile.new()
+        if candidate.load_profile(profile_path):
+            harmonic_profile=candidate
+            synth.harmonic_profile=harmonic_profile
+            print("C05 experimental independent harmonic profile enabled")
+        else:
+            push_warning("C05 invalid harmonic profile; procedural fallback retained")
 
 func suspend() -> void:
     load_observer.clear()
@@ -64,6 +74,7 @@ func suspend() -> void:
 func reset_audio() -> void:
     suspend()
     synth=Synth.new()
+    synth.harmonic_profile=harmonic_profile
     if sample_bank!=null:
         sample_bank.clear()
         synth.sample_bank=sample_bank

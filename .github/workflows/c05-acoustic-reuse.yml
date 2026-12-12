@@ -4,6 +4,9 @@ on:
     branches: [c05/audio-upstream-reuse]
     paths:
       - 'game/exhaust_response.gd'
+      - 'game/harmonic_profile.gd'
+      - 'game/qualify_harmonic_profile.gd'
+      - 'tools/c05_fit_harmonic_profile.py'
       - 'game/engine_loop_bank.gd'
       - 'game/acoustic_load.gd'
       - 'game/ride_audio_spatial.gd'
@@ -61,15 +64,27 @@ jobs:
           run-id: '48980381525'
           github-token: ${{ github.token }}
           path: input/c05-fixture
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate synthetic calibration fixture
+        run: |
+          python -m pip install numpy==2.3.5 scipy==1.17.0
+          python -m tools.c05_fit_harmonic_profile --self-test --output receipts/harmonic-fixture.json
       - name: Isolated audio contract
         run: |
           set -o pipefail
           mkdir -p acoustic-test receipts
-          cp game/{exhaust_response,engine_loop_bank,acoustic_load,ride_audio_spatial,ride_audio,ride_audio_synth,benchmark_ride_audio,qualify_audio_dummy_driver,qualify_spatial_audio,qualify_acoustic_load,qualify_engine_loop_bank,qualify_exhaust_response,qualify_ride_audio}.gd acoustic-test/
+          cp game/{exhaust_response,harmonic_profile,qualify_harmonic_profile,engine_loop_bank,acoustic_load,ride_audio_spatial,ride_audio,ride_audio_synth,benchmark_ride_audio,qualify_audio_dummy_driver,qualify_spatial_audio,qualify_acoustic_load,qualify_engine_loop_bank,qualify_exhaust_response,qualify_ride_audio}.gd acoustic-test/
           printf 'config_version=5\n[application]\nconfig/name="Acoustic contract"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n' > acoustic-test/project.godot
           timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_ride_audio.gd 2>&1 | tee receipts/baseline.log
           timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_exhaust_response.gd 2>&1 | tee receipts/response.log
           python3 -c 'import json; from pathlib import Path; expected={"baseline":"ride_audio_synthesis_contract","response":"upstream_exhaust_response_contract"}; assert all(any(r.get("scope")==scope and r.get("passed") is True for r in [json.loads(l) for l in Path("receipts/"+name+".log").read_text().splitlines() if l.startswith("{")]) for name,scope in expected.items())'
+      - name: Qualify independent harmonic synthesis
+        run: |
+          set -o pipefail
+          timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_harmonic_profile.gd -- "$PWD/receipts/harmonic-fixture.json" 2>&1 | tee receipts/harmonic-profile.log
+          python3 -c 'import json; from pathlib import Path; assert any(r.get("scope")=="c05_independent_harmonic_playback" and r.get("passed") is True for r in [json.loads(l) for l in Path("receipts/harmonic-profile.log").read_text().splitlines() if l.startswith("{")])'
       - name: Qualify spatial stem separation and emitter placement
         run: |
           set -o pipefail

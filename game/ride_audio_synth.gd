@@ -3,6 +3,8 @@ extends RefCounted
 # Original reduced-order audio candidate. No sampled OEM sound or measured SPL.
 const ExhaustFilter = preload("res://exhaust_response.gd")
 const SampleBank = preload("res://engine_loop_bank.gd")
+const HarmonicProfile = preload("res://harmonic_profile.gd")
+var harmonic_profile: RefCounted = null
 var sample_bank: RefCounted = null
 const RATE := 24000.0
 const MAX_FRAMES := 2048
@@ -82,7 +84,9 @@ func render(frames: int,target: Dictionary,spatial: bool=false) -> PackedVector2
         # Band-limited harmonic approximation, with a bright attack and
         # lower-order exhaust resonance. Coefficients are not measured.
         var combustion:=0.0
-        if sample_bank==null:
+        if sample_bank==null and harmonic_profile!=null:
+            combustion=float(harmonic_profile.sample(rpm,pulse_phase))
+        elif sample_bank==null:
             var p:=TAU*pulse_phase
             for harmonic in range(1,9):
                 var k:=float(harmonic)
