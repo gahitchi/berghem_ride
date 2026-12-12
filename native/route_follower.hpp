@@ -49,7 +49,7 @@ class RouteFollower {
         return {points_[i].x+t*(points_[i+1].x-points_[i].x),points_[i].z+t*(points_[i+1].z-points_[i].z)};
     }
 public:
-    explicit RouteFollower(std::vector<RoutePoint> points):points_(std::move(points)),chainage_{0.}{
+    explicit RouteFollower(std::vector<RoutePoint> points,double max_length=500.):points_(std::move(points)),chainage_{0.}{
         if(points_.size()<2||points_.size()>4096)throw std::invalid_argument("route point budget");
         for(const auto p:points_)
             if(!std::isfinite(p.x)||!std::isfinite(p.z)||std::abs(p.x)>10000||std::abs(p.z)>10000)
@@ -59,7 +59,7 @@ public:
             if(d<1e-6)throw std::invalid_argument("duplicate route point");
             chainage_.push_back(chainage_.back()+d);
         }
-        if(chainage_.back()>500.0001)throw std::invalid_argument("route length budget");
+        if(chainage_.back()>max_length+.0001)throw std::invalid_argument("route length budget");
     }
     RouteCommand update(RoutePoint p,RoutePoint heading,double speed){
         const auto norm=std::hypot(heading.x,heading.z);
@@ -71,9 +71,10 @@ public:
         const double lo=initialized_?std::max(0.,along_-1.):0.;
         const double hi=std::min(chainage_.back(),initialized_?along_+3.:3.);
         double best=std::numeric_limits<double>::infinity(),chosen=lo;
-        for(std::size_t i=0;i+1<points_.size();++i){
+        auto first=std::lower_bound(chainage_.begin()+1,chainage_.end(),lo);
+        for(std::size_t i=static_cast<std::size_t>(first-chainage_.begin()-1);
+            i+1<points_.size()&&chainage_[i]<=hi;++i){
             const double a=chainage_[i],b=chainage_[i+1];
-            if(b<lo||a>hi)continue;
             const auto u=points_[i],v=points_[i+1];
             const double t=std::clamp(((p.x-u.x)*(v.x-u.x)+(p.z-u.z)*(v.z-u.z))/((b-a)*(b-a)),0.,1.);
             const double s=std::clamp(a+t*(b-a),std::max(a,lo),std::min(b,hi));

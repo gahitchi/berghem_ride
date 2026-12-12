@@ -65,12 +65,17 @@ int main(int argc,char** argv){
         bool assist=false,road=false,every_tick=false,powered_cycle=false,require_all_triangles=false;
         br_baseline::RoadSpawn spawn{};
         std::string route_path,support_path,facade_path;
+        std::vector<std::string> corridor_parts;
         while(argc>1){
             const std::string flag=argv[argc-1];
             if(flag=="--lean-assist"&&!assist){assist=true;--argc;}
             else if(flag=="--every-tick"&&!every_tick){every_tick=true;--argc;}
             else if(flag=="--require-all-triangles"&&!require_all_triangles){require_all_triangles=true;--argc;}
             else if(flag=="--powered-cycle"&&!powered_cycle){powered_cycle=true;--argc;}
+            else if(flag.starts_with("--corridor-part=")){
+                if(flag.size()==16||corridor_parts.size()>=16)throw std::invalid_argument("corridor part budget");
+                corridor_parts.push_back(flag.substr(16));--argc;
+            }
             else if(flag.starts_with("--support-mesh=")&&support_path.empty()){
                 support_path=flag.substr(15);
                 if(support_path.empty())throw std::invalid_argument("empty support path");
@@ -101,7 +106,10 @@ int main(int argc,char** argv){
         if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--powered-cycle] [--track-path=FILE] [--support-mesh=FILE] [--facade-mesh=FILE]");
         const double count=number(argv[2]),speed=number(argv[3]);
         const bool tracked_cycle=powered_cycle&&!route_path.empty()&&count>=7200;
-        if(count<0||count>(tracked_cycle?24000:2400)||std::floor(count)!=count)throw std::invalid_argument("tick count outside budget");
+        const bool corridor=!corridor_parts.empty();
+        if(corridor&&(!road||!require_all_triangles||!support_path.empty()||!facade_path.empty()))
+            throw std::invalid_argument("corridor requires strict road spawn without legacy overlays");
+        if(count<0||count>(tracked_cycle?(corridor?850000:24000):2400)||std::floor(count)!=count)throw std::invalid_argument("tick count outside budget");
         if(powered_cycle&&(!road||argc!=4||(count!=1440&&count!=2400&&!tracked_cycle)||speed!=0.||!assist))
             throw std::invalid_argument("powered cycle requires road spawn, 1440 or 2400 ticks (7200 to 24000 with tracking), zero speed and lean assist");
         std::optional<br::RouteFollower> follower;
@@ -120,7 +128,7 @@ int main(int argc,char** argv){
             if(!route_file.eof())throw std::invalid_argument("invalid route file");
             if(points.empty()||std::hypot(points.front().x-spawn.rear_x,points.front().z-spawn.rear_z)>.005)
                 throw std::invalid_argument("route start does not match rear spawn");
-            follower.emplace(std::move(points));
+            follower.emplace(std::move(points),corridor?6000.:500.);
         }
         Control input;
         if(argc==10){
@@ -153,9 +161,13 @@ int main(int argc,char** argv){
         };
         if(!support_path.empty())world.add_pedestrian_support(overlay(support_path));
         if(!facade_path.empty())world.add_facade_collision(overlay(facade_path));
+        std::reverse(corridor_parts.begin(),corridor_parts.end());
+        for(const auto& part:corridor_parts)world.add_terrain_support(overlay(part),true);
         std::cout.imbue(std::locale::classic());std::cout<<std::setprecision(17);
         emit(world.snapshot(),road,&world);
         bool route_stopped=false;
+        std::array<unsigned,2> no_support{},longest_gap{},supported{};
+        unsigned driven=0;
         for(unsigned i=0;i<static_cast<unsigned>(count);++i){
             auto c=input;
             if(powered_cycle){
@@ -189,8 +201,24 @@ int main(int argc,char** argv){
             }
             if(i==0)c.clutch=0;
             world.step(c);
+            if(corridor&&i>=600){
+                const auto snapshot=world.snapshot();
+                ++driven;
+                for(unsigned w=0;w<2;++w){
+                    if(snapshot.wheels[w].contact){
+                        ++supported[w];
+                        no_support[w]=0;
+                    }else longest_gap[w]=std::max(longest_gap[w],++no_support[w]);
+                }
+            }
             if(every_tick||(i+1)%24==0||i+1==static_cast<unsigned>(count))
                 emit(world.snapshot(),road,&world,track?&*track:nullptr,pace?&*pace:nullptr);
+            if(corridor&&route_stopped&&std::hypot(world.snapshot().velocity.x,world.snapshot().velocity.z)<.03){
+                emit(world.snapshot(),road,&world,track?&*track:nullptr,pace?&*pace:nullptr);
+                break;
+            }
         }
+        if(corridor)std::cerr<<"CORRIDOR_CONTACT "<<driven<<' '<<supported[0]<<' '<<supported[1]<<' '
+            <<longest_gap[0]<<' '<<longest_gap[1]<<'\n';
     }catch(const std::exception& e){std::cerr<<"baseline rejected: "<<e.what()<<'\n';return 1;}
 }

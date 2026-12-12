@@ -19,7 +19,7 @@ void BRJoltBike::_bind_methods(){
     ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","throttle","front","rear","gear","clutch","powered","kill_enabled","starter","stand_down","lamps","feet"),&BRJoltBike::step_ticks,DEFVAL(true),DEFVAL(true),DEFVAL(false),DEFVAL(false),DEFVAL(0),DEFVAL(0));
     ClassDB::bind_method(D_METHOD("load_facade_collision","data","sha"),&BRJoltBike::load_facade_collision);
     ClassDB::bind_method(D_METHOD("load_pedestrian_support","data","sha"),&BRJoltBike::load_pedestrian_support);
-    ClassDB::bind_method(D_METHOD("load_terrain_support","data","sha"),&BRJoltBike::load_terrain_support);
+    ClassDB::bind_method(D_METHOD("load_terrain_support","data","sha","corridor_part"),&BRJoltBike::load_terrain_support,DEFVAL(false));
     ClassDB::bind_method(D_METHOD("support_below","point","distance"),&BRJoltBike::support_below);
     ClassDB::bind_method(D_METHOD("snapshot"),&BRJoltBike::snapshot);
     ClassDB::bind_method(D_METHOD("render_ground"),&BRJoltBike::render_ground);
@@ -64,13 +64,13 @@ bool BRJoltBike::load_pedestrian_support(const PackedByteArray& data,const Strin
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Support rejected: ")+String(e.what()));return false;}
 }
-bool BRJoltBike::load_terrain_support(const PackedByteArray& data,const String& sha){
-    if(!world_||faulted_||mesh_.version!=1)return false;
+bool BRJoltBike::load_terrain_support(const PackedByteArray& data,const String& sha,bool corridor_part){
+    if(!world_||faulted_||mesh_.version!=(corridor_part?2u:1u))return false;
     try{
         const auto q=decode_checked_payload(data,sha);
         if(q.origin.east!=mesh_.origin.east||q.origin.north!=mesh_.origin.north||q.origin.height!=mesh_.origin.height)
             throw std::invalid_argument("terrain support frame mismatch");
-        world_->add_terrain_support(q);
+        world_->add_terrain_support(q,corridor_part);
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Terrain support rejected: ")+String(e.what()));return false;}
 }

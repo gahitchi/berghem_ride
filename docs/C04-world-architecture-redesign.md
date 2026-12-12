@@ -202,3 +202,10 @@ PATH=/usr/bin:/bin PYTHONHOME=/usr blender --background --factory-startup \
   --python tools/c04/render_terrain_comparison.py -- \
   output/c04-native-ride "$batch/reproduction" "$batch/reproduction-renders"
 ```
+
+## Primary corridor priority (2026-12-12)
+
+The owner accepted the integrated Colle Aperto terrain. Preserve that standalone
+package and use it in the first continuous riding corridor. New architectural
+detailing is deferred. The route, audit, production approach and qualification
+are in [the primary corridor record](C04-primary-corridor.md).

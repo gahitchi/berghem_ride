@@ -46,14 +46,18 @@ def terrain(raw):
         return np.where(u+w<=1,nw+(ne-nw)*u+(sw-nw)*w,se+(sw-se)*(1-u)+(ne-se)*(1-w))-s.ORIGIN[2]
     return sample
 
-def basis(p):
-    p=np.asarray(p,dtype=float)
-    if np.any(p<0) or np.any(p>220):raise ValueError("basis domain")
-    ij=np.minimum(np.floor(p/STEP).astype(int),N-2);uv=p/STEP-ij
-    i,j=ij[:,0],ij[:,1];u,w=uv[:,0],uv[:,1]
-    inds=np.column_stack([j*N+i,j*N+i+1,(j+1)*N+i,(j+1)*N+i+1])
-    ww=np.column_stack([(1-u)*(1-w),u*(1-w),(1-u)*w,u*w])
-    return sparse.csr_matrix((ww.ravel(),(np.repeat(np.arange(len(p)),4),inds.ravel())),shape=(len(p),N*N))
+def basis(p, *, shape=(N, N), offset=(0., 0.)):
+    p = (np.asarray(p, dtype=float) - offset) / STEP
+    rows, cols = shape
+    if np.any(p < 0) or np.any(p > [cols - 1, rows - 1]):
+        raise ValueError("basis domain")
+    ij = np.minimum(np.floor(p).astype(int), [cols - 2, rows - 2])
+    i, j = ij.T
+    u, w = (p - ij).T
+    inds = np.column_stack([j*cols+i, j*cols+i+1, (j+1)*cols+i, (j+1)*cols+i+1])
+    weights = np.column_stack([(1-u)*(1-w), u*(1-w), (1-u)*w, u*w])
+    return sparse.csr_matrix((weights.ravel(), (np.repeat(np.arange(len(p)), 4), inds.ravel())),
+                             shape=(len(p), rows * cols))
 
 def grid(step):
     axis=np.arange(0,221,step,dtype=float)

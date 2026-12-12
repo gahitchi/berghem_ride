@@ -15,7 +15,7 @@ public:
     bool load_road_preview(const godot::PackedByteArray& data,const godot::String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false);
     bool load_facade_collision(const godot::PackedByteArray& data,const godot::String& sha);
     bool load_pedestrian_support(const godot::PackedByteArray& data,const godot::String& sha);
-    bool load_terrain_support(const godot::PackedByteArray& data,const godot::String& sha);
+    bool load_terrain_support(const godot::PackedByteArray& data,const godot::String& sha,bool corridor_part=false);
     int support_below(godot::Vector3 point,double distance) const;
     bool step_ticks(int64_t expected_tick,int count,double steer,double throttle,double front,double rear,int gear,double clutch,bool powered=true,bool kill_enabled=true,bool starter=false,bool stand_down=false,int lamps=0,int feet=0);
     godot::Dictionary snapshot() const;

@@ -1,0 +1,452 @@
+{
+  "aligned_route_sha256": "c03179a95119d053664c09278dbcaa7451af7fba993bb56fdde3942630c6fd44",
+  "attribution": "Orthophoto: \u00a9 AGEA \u2013 Agenzia per le Erogazioni in Agricoltura, 2024 flight, CC BY 4.0; cropped reference.",
+  "flight_year": 2024,
+  "geodetic_control_verified": false,
+  "geotransform_epsg3857": [
+    1073787.3762469664,
+    0.5971642835598167,
+    0,
+    5734458.73404716,
+    0,
+    -0.5971642835598167
+  ],
+  "metadata": "https://geodati.gov.it/geoportal-catalog/rest/metadata/item/agea%3AOI%3AORTOIMMAGINI%3Am005%2B-%2B%2B-%2B2026-09-25%2B13%3A30%3A51/html",
+  "orthophoto_sha256": "f36262452490ab6183567ed0b9dd2f4748c4e52193790800f1e8aa91623e2fca",
+  "source_audit_sha256": "38856e8722e757fde69395d884326ea418a54a251da143dd5663d5aeeed4a03f",
+  "tile_level": 18,
+  "tiles": [
+    {
+      "sha256": "7e51baad0ffac1caa9053ca2f81935c04caeb80756e8c833e0dbdb3924604a4c",
+      "tile": "tile-93561-138096.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93561/138096"
+    },
+    {
+      "sha256": "e72199b289ae9a522ddec2e9b62610b7c6c8a39abae048c7ecbd724ed61fdb59",
+      "tile": "tile-93561-138097.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93561/138097"
+    },
+    {
+      "sha256": "3fa1f82808c87700f898dab005f33975930cac85d8ed521bd6e9e5d957c258f0",
+      "tile": "tile-93561-138098.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93561/138098"
+    },
+    {
+      "sha256": "096b38d797813cb33f535dff6dc407d9d7ef78e7ae081779f885fdb84752fdfa",
+      "tile": "tile-93562-138096.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93562/138096"
+    },
+    {
+      "sha256": "d92b0cbd460afaea7866908a47414b80950ae26f90afaac8cdd58ad7d586c166",
+      "tile": "tile-93562-138097.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93562/138097"
+    },
+    {
+      "sha256": "5bc6c01d176499135ccfe297a127fc6a6fa94790139a514988d38377baf46361",
+      "tile": "tile-93562-138098.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93562/138098"
+    },
+    {
+      "sha256": "e70051f8f2dfc544f846caa5322a315fcc841a33c63e4cdb6865d05f08bfbf08",
+      "tile": "tile-93562-138102.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93562/138102"
+    },
+    {
+      "sha256": "9c02323653cd05568aa0ea77def15d560da9e52e9886638fa92683e01b58addb",
+      "tile": "tile-93563-138096.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93563/138096"
+    },
+    {
+      "sha256": "8f91e0e5b2e57507776bee830b73d400dfdde170b02eaa0f0d1d63b48953e916",
+      "tile": "tile-93563-138097.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93563/138097"
+    },
+    {
+      "sha256": "3e6d283731ee9083c9b939f949fbc05bbc927f67bcff5a96732ed845758b058b",
+      "tile": "tile-93563-138098.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93563/138098"
+    },
+    {
+      "sha256": "bfe0b29006b8731cac899efc01b2ce22697a719600edc0ca8e0ccf3b4adc4957",
+      "tile": "tile-93563-138099.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93563/138099"
+    },
+    {
+      "sha256": "4723be1b48a978b791835139f1cc51d46549ecdf7a42037885caa62067c141af",
+      "tile": "tile-93563-138100.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93563/138100"
+    },
+    {
+      "sha256": "41cdc16d589d6d81b83176ee99dc10036aa78a2cb3e97677f068fd1983a1bb37",
+      "tile": "tile-93563-138101.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93563/138101"
+    },
+    {
+      "sha256": "57c3ae55b5e83246407f554ddc849dc2d31bee50eb6567a6c632eebf4400ab92",
+      "tile": "tile-93563-138102.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93563/138102"
+    },
+    {
+      "sha256": "749b3535fc04dc7d9a9ace40f1795321a498c2cb267e2c73f35256a203c2b228",
+      "tile": "tile-93563-138103.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93563/138103"
+    },
+    {
+      "sha256": "b8b60ff4c890e18906578d23f36f96e7776dd77bdf6b33f43381d781e6619f78",
+      "tile": "tile-93564-138097.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93564/138097"
+    },
+    {
+      "sha256": "9d6b1139f34a0adb03e512bc562aac83110f8c7d917305c4a418a4bf9a3e7d55",
+      "tile": "tile-93564-138098.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93564/138098"
+    },
+    {
+      "sha256": "94d3353fc2dff096a75307030c1f8c24edda24601efe40838d6895db39f68e80",
+      "tile": "tile-93564-138099.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93564/138099"
+    },
+    {
+      "sha256": "5ecdd706c12d7500791717b47ab3de78648ac9900ef1b9b951af65d98bff65e8",
+      "tile": "tile-93564-138100.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93564/138100"
+    },
+    {
+      "sha256": "fe2b7708180015facc24f2a2f879eb5a8667e3202ef0baf2b2823cd18d9fae24",
+      "tile": "tile-93564-138101.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93564/138101"
+    },
+    {
+      "sha256": "5f32cc0c260b33eb9f15c607e589c96264bacf17da6d0196d1262150e54d605a",
+      "tile": "tile-93564-138102.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93564/138102"
+    },
+    {
+      "sha256": "bed1d0d288ea1a07ccd6586beffd4587a092544611222ed48cd94783a4e1951d",
+      "tile": "tile-93564-138103.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93564/138103"
+    },
+    {
+      "sha256": "0f61368068e1895bb6da3c6d56b11145016f6d9bc752e61d778aef7e96db390f",
+      "tile": "tile-93564-138104.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93564/138104"
+    },
+    {
+      "sha256": "a93a7170a232d50d470e5892b0e3da3e2089a3788c0a830c0e7af4803813aa6e",
+      "tile": "tile-93564-138105.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93564/138105"
+    },
+    {
+      "sha256": "e7907fc3905a5063099c46888aa5b5ac283297094d74ebf0f2c48a4f4734ee7b",
+      "tile": "tile-93565-138098.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93565/138098"
+    },
+    {
+      "sha256": "053b50bee10e9d0decae5ed2429f0079ca0587eb5347b384bc16783ba6bab70f",
+      "tile": "tile-93565-138099.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93565/138099"
+    },
+    {
+      "sha256": "2bb1df78667b4666659a1ab9cb6a3bca2638d9b030e66b2d96126f9a26ae5b40",
+      "tile": "tile-93565-138100.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93565/138100"
+    },
+    {
+      "sha256": "3e98997af6a4e8fc3220140a92dfedd9d244acfe0abc34d4d1fa2d26d4f37320",
+      "tile": "tile-93565-138101.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93565/138101"
+    },
+    {
+      "sha256": "46c1ec95314e49806afb092fc9a89b6bb83d8fd4077ca2540b3b72da2574b262",
+      "tile": "tile-93565-138102.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93565/138102"
+    },
+    {
+      "sha256": "83dbb837352cddf4e2ca6ca1180c1cc3b9678cba54048ad59ca302d6d0c11ddf",
+      "tile": "tile-93565-138103.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93565/138103"
+    },
+    {
+      "sha256": "27f00485f4636d262da3aed73de3bc5d8364625a74197174c4df338ab36a4e4e",
+      "tile": "tile-93565-138104.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93565/138104"
+    },
+    {
+      "sha256": "7178995368b63357ede22e5f70eb3a3ec79de68301ae3dea640f117beb39116b",
+      "tile": "tile-93565-138105.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93565/138105"
+    },
+    {
+      "sha256": "831d976a7605879235d2f954a4adf6edf9b3e3325a15afc95e7bfbbe2411ec38",
+      "tile": "tile-93566-138098.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93566/138098"
+    },
+    {
+      "sha256": "82272d2022c6c03b10dcfb7c05efefb0b85f7df0e666a6b6fc61c804aedb6ae7",
+      "tile": "tile-93566-138099.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93566/138099"
+    },
+    {
+      "sha256": "8f8b43ac532a44a0009f43d9404e28c714f6f5d6e8673f6a089724151df48a56",
+      "tile": "tile-93566-138100.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93566/138100"
+    },
+    {
+      "sha256": "0f65e8f6867eb996b46c18ff3caceababcffd1870e9cf9d197507acec3d8d0ef",
+      "tile": "tile-93566-138101.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93566/138101"
+    },
+    {
+      "sha256": "5b54b9a61ac3a92ef92f02e4544c1175c8994c0333bf37603ce873188cff58d0",
+      "tile": "tile-93566-138102.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93566/138102"
+    },
+    {
+      "sha256": "20559596ac8401815dce6c08b935d333d133d103d659ba584438f728b708e3aa",
+      "tile": "tile-93566-138103.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93566/138103"
+    },
+    {
+      "sha256": "fdbc8b4176fd39aa2a0e6f6607c2c128a2bffa3b8c6f9dbcd4ffa477bf772f46",
+      "tile": "tile-93566-138104.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93566/138104"
+    },
+    {
+      "sha256": "bba7fcf746dbc03a8a0fa98b982ca6fdcdcf2551c7955bbb3e7ed7bc94b0c1a1",
+      "tile": "tile-93566-138105.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93566/138105"
+    },
+    {
+      "sha256": "0924a02799f1f3c5b91f3e9a75f9901cbc779c2cb0b51aacf20eac3196a15b7d",
+      "tile": "tile-93567-138102.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93567/138102"
+    },
+    {
+      "sha256": "6a4e433a2bf14a69051d1212c28c49fac88f3c3391b874fcba914bfd452fec71",
+      "tile": "tile-93567-138103.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93567/138103"
+    },
+    {
+      "sha256": "17d753f14c444d0336ae52c23bf4d34907aa762b68406493791a46b62e9940e6",
+      "tile": "tile-93567-138104.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93567/138104"
+    },
+    {
+      "sha256": "a0d57503988bfdfb177819118afc335ad5758bda25bebef8228162824d7c7f72",
+      "tile": "tile-93567-138105.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93567/138105"
+    },
+    {
+      "sha256": "6721ba20529b616667051a34e4a7143c682dbb210352e09ecb97ebf232611cae",
+      "tile": "tile-93568-138103.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93568/138103"
+    },
+    {
+      "sha256": "b9a5231f39c63bd463519c9bb9b841533978ca516e051f3aedff3ad42156d8e5",
+      "tile": "tile-93568-138104.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93568/138104"
+    },
+    {
+      "sha256": "9a9ea4957afce76683afb5f3723cf887d488ab119f8c7fd51292d6ce7e5ccc2f",
+      "tile": "tile-93568-138105.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93568/138105"
+    },
+    {
+      "sha256": "407f79b7e7ad81923dcf88e751e85e21af50958ac39c8537121d64f6da67d50f",
+      "tile": "tile-93569-138103.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93569/138103"
+    },
+    {
+      "sha256": "e7898efbefe9cd9d7246331b462df329960fd65a23e51785f1ceea9681ec4f68",
+      "tile": "tile-93569-138104.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93569/138104"
+    },
+    {
+      "sha256": "4eb06db40a922cd5243a593e258e3b8ced42f64f611492d8efbdc3c0c4208eb9",
+      "tile": "tile-93569-138105.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93569/138105"
+    },
+    {
+      "sha256": "e5bc2a71ff21ba19bd39a54fc8cd987eb9c96a05430f55a1cb0dbdb99679df7d",
+      "tile": "tile-93569-138114.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93569/138114"
+    },
+    {
+      "sha256": "3c893c1b536f8a82268d3c04f7e8a92315f23e2371a9b915fa01d9d737a5fed7",
+      "tile": "tile-93569-138115.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93569/138115"
+    },
+    {
+      "sha256": "988a626ee99e383698f74e33254ed68b49c4fd2bbb8e3a841dae0db7144aaeb9",
+      "tile": "tile-93570-138104.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93570/138104"
+    },
+    {
+      "sha256": "fd6b6d9a645a88d746557142332869eec74cf289c968c5bd6ab5d3b63672aa94",
+      "tile": "tile-93570-138105.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93570/138105"
+    },
+    {
+      "sha256": "6eba2039341945f9b3689b973f5428a797c7ab0c80c4603fec0461c0430e2ec9",
+      "tile": "tile-93570-138106.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93570/138106"
+    },
+    {
+      "sha256": "35d283fbf311f338356eb0fd3e2ba568bf3be528b307e5235aba1013ebdee3b9",
+      "tile": "tile-93570-138112.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93570/138112"
+    },
+    {
+      "sha256": "0a5c0484e0fa63b328bb0368c2f3e205aa9548832aa4d07989efe2a6e8185de2",
+      "tile": "tile-93570-138113.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93570/138113"
+    },
+    {
+      "sha256": "773347f04708ba8fd4bcaae3e583e486f93df519aab048293e13ab5e97c8ca4e",
+      "tile": "tile-93570-138114.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93570/138114"
+    },
+    {
+      "sha256": "17bd647bcb4c960a51395bfc39c48dc9ec35e1996217038a6754114952826c25",
+      "tile": "tile-93570-138115.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93570/138115"
+    },
+    {
+      "sha256": "7b14994e266260e677f0df860c1be354829adc19e7d04622d82828557517dcda",
+      "tile": "tile-93571-138105.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93571/138105"
+    },
+    {
+      "sha256": "7ef4943f491219956cead0b00761dc36f092daabf7ba1972588face0c62c7f28",
+      "tile": "tile-93571-138106.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93571/138106"
+    },
+    {
+      "sha256": "8bcace949551a15623d9683879f7ace6bc192a7e63f8a48d3e56ec465f71381d",
+      "tile": "tile-93571-138107.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93571/138107"
+    },
+    {
+      "sha256": "225626d4a8ffc7a54e3df0d473f253f3bca53f37cf6a95ea05b7d108b011a15b",
+      "tile": "tile-93571-138109.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93571/138109"
+    },
+    {
+      "sha256": "e2e5ff5748bb186afb50d6f065acaec87b9dcb67830eaf7cbe3cba0f17e9de3d",
+      "tile": "tile-93571-138110.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93571/138110"
+    },
+    {
+      "sha256": "280771801d45f91884e3a430e2405449d23d16f20e72c500c0b578144d75ca9a",
+      "tile": "tile-93571-138111.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93571/138111"
+    },
+    {
+      "sha256": "584c757aa26530d1b32d66686a6d4856ab96ee0ed0d4db1d704e38f05d751b7b",
+      "tile": "tile-93571-138112.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93571/138112"
+    },
+    {
+      "sha256": "7cef1212d16c6d537f62ea292c07ee28ea5dcf8d0ab4edf4e15335c080fb6490",
+      "tile": "tile-93571-138113.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93571/138113"
+    },
+    {
+      "sha256": "a89d1ff680cf5a52184a06e5daade0f4da0f0274a1038a77773068448cb5b6c0",
+      "tile": "tile-93571-138114.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93571/138114"
+    },
+    {
+      "sha256": "ab74405904531e8b12c8d2981c6ded3870e86aab676a8f95d9cd298e010c3adc",
+      "tile": "tile-93571-138115.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93571/138115"
+    },
+    {
+      "sha256": "af487906c73649c9eea3279e53938f6b166e230216d1474e9c22bc0356d8da9a",
+      "tile": "tile-93572-138106.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93572/138106"
+    },
+    {
+      "sha256": "1963a4530d1465900587ed7e34fe55e7a36d9a3d2fef94b768db7a096fb30006",
+      "tile": "tile-93572-138107.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93572/138107"
+    },
+    {
+      "sha256": "d8fcaaf9b2a29473ed64fb53dbbe7abff0f2a2da94f0badc67a00a167261a766",
+      "tile": "tile-93572-138108.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93572/138108"
+    },
+    {
+      "sha256": "e5ff3b0afcc5da80be6bbf3fae205bdd29f2d4628a14cfcb2ab1ad5268298234",
+      "tile": "tile-93572-138109.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93572/138109"
+    },
+    {
+      "sha256": "dcfe26a07e6be6dfff8a1c9945625960f799e25ecbb1253bf1bc345d62037196",
+      "tile": "tile-93572-138110.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93572/138110"
+    },
+    {
+      "sha256": "934981c480e4850bae5ac9d61f7ae538042ff68f9b25af49e1d87356c8a75f4c",
+      "tile": "tile-93572-138111.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93572/138111"
+    },
+    {
+      "sha256": "3ad89c22beb27e89ca577be0f5b981a6001a8525dfaa6eceedc6492cd43e983b",
+      "tile": "tile-93572-138112.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93572/138112"
+    },
+    {
+      "sha256": "58eafcf8da1b7bad1077d5c6995a0d88e741b855dec2dd2dc6be7359ff9ad81e",
+      "tile": "tile-93572-138113.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93572/138113"
+    },
+    {
+      "sha256": "128d98772de500d858a5c3864d6cdcabca04ff9442b1ed7f57f463ae46997f50",
+      "tile": "tile-93572-138114.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93572/138114"
+    },
+    {
+      "sha256": "aa3bc37ae97c3937e9a916f366a8efd42c10de900fd54b8da990e65cd241ec0a",
+      "tile": "tile-93572-138115.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93572/138115"
+    },
+    {
+      "sha256": "ed363cb3e8343dd673b146b72988f03d18f7543ded000e88c670e3fb9394a8a0",
+      "tile": "tile-93573-138107.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93573/138107"
+    },
+    {
+      "sha256": "fc8eae9dfaa18cde6cd3f5b34cd5a9c17b46e85a455cfc267059b6b7aa627a70",
+      "tile": "tile-93573-138108.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93573/138108"
+    },
+    {
+      "sha256": "56bd50349cbbecc26b479d508822ef458e1059eff968d090d983489d6ae2a3b9",
+      "tile": "tile-93573-138109.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93573/138109"
+    },
+    {
+      "sha256": "093ac1ebdd8aa65382d0b5bc1eb62be37c5bb2db883e4a75ef0cf7eaa3f15620",
+      "tile": "tile-93573-138110.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93573/138110"
+    },
+    {
+      "sha256": "984c5334f5b0cf80a08afdc5c34115c2870acb48acc6f828a1d4c435dc9dc5ab",
+      "tile": "tile-93573-138111.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93573/138111"
+    },
+    {
+      "sha256": "ff59bde9381e1c0a9ac8815637eb4d34da2ad34b6694c8ea0002a11b650d306d",
+      "tile": "tile-93574-138109.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93574/138109"
+    },
+    {
+      "sha256": "3a7d488c86d24cb7058bd5836adae5a42101b82ac004aa027a304f24f239f04e",
+      "tile": "tile-93574-138110.img",
+      "url": "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/AgEA_Ortofoto_AgEA_2024/default/default028mm/18/93574/138110"
+    }
+  ],
+  "used_in_runtime": false,
+  "wmts_capabilities_sha256": "1e8316108631fd573156d9ac6b17e15644386cc077a5ad56c4d28e6ad1a220d4"
+}

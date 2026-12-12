@@ -1,0 +1,8 @@
+[0/2] Re-checking globbed directories...
+[1/8] Building CXX object CMakeFiles/br_route_follower_tests.dir/tests/route_follower.cpp.o
+[2/8] Linking CXX executable br_route_follower_tests
+[3/8] Building CXX object CMakeFiles/br_extension.dir/native/godot_bridge.cpp.o
+[4/8] Building CXX object CMakeFiles/br_jolt_bike_runner.dir/native/jolt_bike_runner.cpp.o
+[5/8] Linking CXX executable br_jolt_bike_runner
+[6/8] Building CXX object CMakeFiles/br_extension.dir/native/godot_baseline_bridge.cpp.o
+[7/8] Linking CXX shared library /home/blob/BergamoRide/repo/game/bin/libbr_extension.so

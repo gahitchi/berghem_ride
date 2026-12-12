@@ -59,18 +59,22 @@ func _qualify() -> void:
     if c04:
         if not _check(not scene.support_requested and not scene.facades_requested and scene.visual_stream==null and scene.terrain_support_parts.is_empty(),"single_native_ground_no_legacy_overlays"):
             return
-        var misses:=0
-        var examples: Array=[]
-        var data: PackedByteArray=scene.c04_probes
-        for offset in range(0,data.size(),12):
-            var p:=Vector3(data.decode_float(offset),data.decode_float(offset+4),data.decode_float(offset+8))
-            if scene.world.support_below(p+Vector3.UP*.05,.10)!=1:
-                misses+=1
-                if examples.size()<16:
-                    examples.append([p.x,p.y,p.z])
-        print("C04_NATIVE_GROUND_PROBES "+JSON.stringify({"samples":data.size()/12,"misses":misses,"first_misses":examples}))
-        if not _check(data.size()>0 and misses==0,"native_ground_all_triangle_centroids"):
-            return
+        var parts: Array=scene.corridor_parts
+        var probes: Array=[{"id":"colle-aperto","probes":scene.c04_probes}] if parts.is_empty() else parts
+        for part in probes:
+            var misses:=0
+            var examples: Array=[]
+            var data: PackedByteArray=part["probes"]
+            for offset in range(0,data.size(),12):
+                var p:=Vector3(data.decode_float(offset),data.decode_float(offset+4),data.decode_float(offset+8))
+                var support: int=scene.world.support_below(p+Vector3.UP*.05,.10)
+                if support!=1 and (parts.is_empty() or support!=3):
+                    misses+=1
+                    if examples.size()<16:
+                        examples.append([p.x,p.y,p.z])
+            print("C04_NATIVE_GROUND_PROBES "+JSON.stringify({"part":part["id"],"samples":data.size()/12,"misses":misses,"first_misses":examples}))
+            if not _check(data.size()>0 and misses==0,"native_ground_all_triangle_centroids_"+str(part["id"])):
+                return
         var walls: PackedByteArray=scene.c04_wall_probes
         if not walls.is_empty():
             var collider: RefCounted=ClassDB.instantiate("BRDiagnosticMesh")

@@ -62,6 +62,8 @@ var c04_manifest_sha := ""
 var c04_visual_ready := false
 var c04_probes: PackedByteArray
 var c04_wall_probes: PackedByteArray
+var corridor_parts: Array[Dictionary]=[]
+var corridor_start := ""
 var powertrain_candidate := false
 var brake_asset_folder := ""
 var rear_preload_mm := 10.0
@@ -205,7 +207,7 @@ func _ready() -> void:
             if not _validate_c04(folder,m):
                 _fail("C04 diagnostic identity rejected")
                 return
-            ride_location="Colle Aperto C04"
+            ride_location="Colle Aperto C04" if corridor_parts.is_empty() else "Funicolare Bassa to San Vigilio"
         elif m.get("kind","")!="br01_experimental_road_riding" or m.get("source_member_sha256","")!="48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e" or m.get("terrain_road_fusion",true)!=false:
             _fail("Only explicit BR-01 road preview accepted")
             return
@@ -224,7 +226,13 @@ func _ready() -> void:
         _fail("Only synthetic engineering ground is permitted")
         return
     checksum=str(m.get("payload_sha256",""))
-    var file:=FileAccess.open(folder.path_join("mesh.brmesh"),FileAccess.READ)
+    var start_folder:=folder if corridor_start.is_empty() else folder.path_join(corridor_start)
+    if not corridor_parts.is_empty():
+        for part in corridor_parts:
+            if part["id"]==corridor_start:
+                checksum=part["sha"]
+                m["payload_bytes"]=part["data"].size()
+    var file:=FileAccess.open(start_folder.path_join("mesh.brmesh"),FileAccess.READ)
     if file==null or file.get_length()>MAX_PAYLOAD or file.get_length()!=int(m.get("payload_bytes",-1)):
         _fail("Invalid mesh")
         return
@@ -251,6 +259,9 @@ func _ready() -> void:
         _fail("Ground presentation unavailable")
         return
     road_bounds=ground.get_aabb()
+    for part in corridor_parts:
+        var bounds: AABB=part["bounds"]
+        road_bounds=road_bounds.merge(bounds)
     if support_requested:
         var support_mesh: ArrayMesh=world.render_road_overlay(support_payload,support_sha)
         if support_mesh==null:
@@ -557,7 +568,11 @@ func _c04_read(path: String,expected: String,limit: int) -> PackedByteArray:
     return bytes
 
 func _validate_c04(folder: String,m: Dictionary) -> bool:
-    if _manifest_digest(folder.path_join("manifest.json"))!=c04_manifest_sha or m.get("production_admitted")!=false or m.get("geographic_accuracy_verified")!=false or m.get("structure_collision_enabled")!=false:
+    if _manifest_digest(folder.path_join("manifest.json"))!=c04_manifest_sha or m.get("production_admitted")!=false or m.get("geographic_accuracy_verified")!=false:
+        return false
+    if m.get("kind")=="c04_primary_corridor_diagnostic":
+        return _validate_corridor(folder,m)
+    if m.get("structure_collision_enabled")!=false:
         return false
     if m.get("source_ground_sha256")!="f82edc60873827a572640c65d0a113ed5f8d51d4854f84bb9ac35ff61eca0905" or m.get("origin_east_north_height")!=[551120.0,5061740.0,360.0]:
         return false
@@ -584,8 +599,45 @@ func _validate_c04(folder: String,m: Dictionary) -> bool:
     c04_probes=_c04_read(folder.path_join("ground-probes.f32"),str(m.get("probe_sha256","")),2*1024*1024)
     return c04_probes.size()==probe_count*12
 
+func _validate_corridor(folder: String,m: Dictionary) -> bool:
+    if m.get("origin_east_north_height")!=[551120.0,5061740.0,360.0] or m.get("source_ground_sha256")!="b2a2d4d418c89dd4c0866e1a5689b2bc0371005cb08f9c6ff7bf00221cd05256" or m.get("source_member_sha256")!="48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e":
+        return false
+    var entries: Variant=m.get("parts")
+    if not entries is Array or entries.size()<2 or entries.size()>17:
+        return false
+    var ids: Dictionary={}
+    corridor_start=str(m.get("start_part",""))
+    var validator:=RegEx.create_from_string("^(ground-[+-][0-9]+-[+-][0-9]+|colle-aperto)$")
+    for row in entries:
+        if not row is Dictionary:
+            return false
+        var id:=str(row.get("id",""))
+        if validator.search(id)==null or ids.has(id):
+            return false
+        ids[id]=true
+        var name:=folder.path_join(id)
+        var sha:=str(row.get("payload_sha256",""))
+        if id=="colle-aperto" and (sha!=m["source_ground_sha256"] or row.get("street_sha256")!="1be99dfbb5682a94c703fc0e5831dc0bd4e21d50f7c846ea631931a15561b310"):
+            return false
+        var payload_part:=_c04_read(name.path_join("mesh.brmesh"),sha,MAX_PAYLOAD)
+        var probes:=_c04_read(name.path_join("ground-probes.f32"),str(row.get("probe_sha256","")),2*1024*1024)
+        if payload_part.is_empty() or payload_part.size()!=int(row.get("payload_bytes",-1)) or probes.is_empty() or probes.size()!=int(row.get("probe_count",0))*12:
+            return false
+        var low:=Vector3(payload_part.decode_double(48),payload_part.decode_double(56),payload_part.decode_double(64))
+        var high:=Vector3(payload_part.decode_double(72),payload_part.decode_double(80),payload_part.decode_double(88))
+        corridor_parts.append({"id":id,"data":payload_part,"sha":sha,"street":row.get("street_sha256",""),
+            "probes":probes,"bounds":AABB(low,high-low)})
+    return corridor_start!="colle-aperto" and ids.has(corridor_start) and ids.has("colle-aperto")
+
 func _load_c04_visuals(folder: String,m: Dictionary) -> bool:
-    var specs=[["street-material-preview.glb",m.get("street_sha256","")],["landmarks-provisional.glb","ceb7a0c8c71c7f110655dde00aa72d295d3f04bcd1970733797b9577dce5c6d5"]]
+    const LANDMARK_SHA := "ceb7a0c8c71c7f110655dde00aa72d295d3f04bcd1970733797b9577dce5c6d5"
+    var specs: Array=[]
+    if corridor_parts.is_empty():
+        specs=[["street-material-preview.glb",m.get("street_sha256","")],["landmarks-provisional.glb",LANDMARK_SHA]]
+    else:
+        for part in corridor_parts:
+            specs.append([part["id"].path_join("street-material-preview.glb"),part["street"]])
+        specs.append(["colle-aperto/landmarks-provisional.glb",LANDMARK_SHA])
     for spec in specs:
         var bytes:=_c04_read(folder.path_join(str(spec[0])),str(spec[1]),12*1024*1024)
         if bytes.is_empty():
@@ -599,8 +651,6 @@ func _load_c04_visuals(folder: String,m: Dictionary) -> bool:
             if visual!=null:
                 visual.free()
             return false
-        # These pinned files contain visual meshes only. No Godot physics
-        # bodies are added; the standalone native Jolt ground is authoritative.
         add_child(visual)
     return true
 
@@ -808,7 +858,9 @@ func _refresh_session_menu() -> void:
     var blocked:=session_resume_block_reason()
     var title: String=ride_location+" — free ride"
     var message: String="Development preview • temporary motorcycle\nStart or resume the simulation, then use the riding controls."
-    if c04_visual_ready:
+    if not corridor_parts.is_empty():
+        message="Primary corridor • geographic diagnostic\nStart beside Funicolare Bassa and follow the road toward Porta Sant’Agostino."
+    elif c04_visual_ready:
         message="C04 continuous-ground diagnostic • provisional scenery\nBuildings and trees have no collision. Terrain heights are unverified."
     if failed:
         title="Session fault"
@@ -883,6 +935,10 @@ func _reset() -> bool:
     if support_requested and not world.load_pedestrian_support(support_payload,support_sha):
         _fail("Native pedestrian support rejected")
         return false
+    for part in corridor_parts:
+        if part["id"]!=corridor_start and not world.load_terrain_support(part["data"],part["sha"],true):
+            _fail("Native corridor part rejected: "+part["id"])
+            return false
     for part in terrain_support_parts:
         if not world.load_terrain_support(part["data"],part["sha"]):
             _fail("Native terrain support rejected")

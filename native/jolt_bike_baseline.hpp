@@ -389,20 +389,23 @@ public:
     bool has_pedestrian_support() const{return !support.IsInvalid();}
     // Exact visual mesh, separate from the unchanged road. Steep terrain
     // remains solid; unknown friction is a diagnostic engineering choice.
-    void add_terrain_support(const br::WorldMesh& mesh){
+    void add_terrain_support(const br::WorldMesh& mesh,bool corridor_part=false){
         if(!candidate_powertrain||tick!=0||terrain_count>=terrain_bodies.size()||
            mesh.version!=2||mesh.triangles.empty()||terrain_triangles+mesh.triangles.size()>500000)
             throw std::invalid_argument("terrain requires fresh bounded road candidate");
         br::validate_diagnostic_mesh(mesh);
         for(double x:mesh.bounds)if(std::abs(x)>10000.)throw std::invalid_argument("terrain extent");
+        if(corridor_part&&(mesh.origin.east!=551120.||mesh.origin.north!=5061740.||mesh.origin.height!=360.))
+            throw std::invalid_argument("corridor terrain coordinate frame");
         for(const auto& t:mesh.triangles){
             const auto& a=mesh.vertices[t.indices[0]].position;
             const auto& b=mesh.vertices[t.indices[1]].position;
             const auto& c=mesh.vertices[t.indices[2]].position;
             const double y=(b.z-a.z)*(c.x-a.x)-(b.x-a.x)*(c.z-a.z);
-            if(t.material!=0||y<=0)throw std::invalid_argument("terrain winding or material rejected");
+            if(t.material!=0||y<0||(!corridor_part&&y==0))
+                throw std::invalid_argument("terrain winding or material rejected");
         }
-        const auto shape=br::make_canonical_static_shape(mesh);
+        const auto shape=br::make_canonical_static_shape(mesh,corridor_part);
         BodyCreationSettings settings(shape.GetPtr(),RVec3::sZero(),Quat::sIdentity(),EMotionType::Static,ground_layer);
         settings.mFriction=.65f;settings.mRestitution=0;
         const auto id=system.GetBodyInterface().CreateAndAddBody(settings,EActivation::DontActivate);

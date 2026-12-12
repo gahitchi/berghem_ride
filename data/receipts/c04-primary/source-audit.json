@@ -1,0 +1,592 @@
+{
+  "all_cavagnis_branches_selected": true,
+  "all_selected_mura_source_edges": true,
+  "area_m2": 424173.833110831,
+  "bounds_east_north": [
+    550330.2899091531,
+    5060980.313503933,
+    552386.7314568145,
+    5062319.892329105
+  ],
+  "civic_anchors_east_north": {
+    "AL CASTELLO": [
+      [
+        550735.4962949783,
+        5061936.67545628
+      ]
+    ],
+    "SAN VIGILIO": [
+      [
+        550385.8455981686,
+        5062226.1192534985
+      ]
+    ],
+    "VITTORIO EMANUELE II": [
+      [
+        551765.2279926634,
+        5061021.346338461
+      ],
+      [
+        551766.723604303,
+        5061024.7437937725
+      ],
+      [
+        551768.7090867916,
+        5061029.254515122
+      ]
+    ]
+  },
+  "civic_sha256": "d5692a3935af547563bfe4b3cf271e312c767e9e274f8223b58e8d2a4195c430",
+  "context_buffer_m": 34,
+  "crs": "EPSG:7791",
+  "dbgt_approach_endpoint_offsets_m": [
+    9.737748625713264,
+    0.0371812626672181
+  ],
+  "dbgt_approach_height_gaps": [
+    {
+      "original_edge_end_height_difference_m": 0.00819999999657739,
+      "xy": [
+        551922.4314000001,
+        5061123.951400001
+      ]
+    },
+    {
+      "original_edge_end_height_difference_m": 0.010699999998905696,
+      "xy": [
+        551946.6594000002,
+        5061141.7787
+      ]
+    },
+    {
+      "original_edge_end_height_difference_m": 0.006099999998696148,
+      "xy": [
+        551946.6874000002,
+        5061141.7959
+      ]
+    },
+    {
+      "original_edge_end_height_difference_m": 0.0013000000035390258,
+      "xy": [
+        551946.7171,
+        5061141.814099999
+      ]
+    },
+    {
+      "original_edge_end_height_difference_m": 0.003700000001117587,
+      "xy": [
+        551946.7422000002,
+        5061141.829299999
+      ]
+    },
+    {
+      "original_edge_end_height_difference_m": 0.003700000001117587,
+      "xy": [
+        551946.7713000001,
+        5061141.847200001
+      ]
+    },
+    {
+      "original_edge_end_height_difference_m": 0.004700000004959293,
+      "xy": [
+        551946.8096000003,
+        5061141.8705
+      ]
+    },
+    {
+      "original_edge_end_height_difference_m": 0.0025000000023283064,
+      "xy": [
+        551946.8976999996,
+        5061141.9243
+      ]
+    },
+    {
+      "original_edge_end_height_difference_m": 0.0013999999937368557,
+      "xy": [
+        552281.0449000001,
+        5061199.806700001
+      ]
+    },
+    {
+      "original_edge_end_height_difference_m": 0.0029000000067753717,
+      "xy": [
+        552281.0712000001,
+        5061199.8353
+      ]
+    },
+    {
+      "original_edge_end_height_difference_m": 0.0038000000058673322,
+      "xy": [
+        552281.0991000002,
+        5061199.8661
+      ]
+    },
+    {
+      "original_edge_end_height_difference_m": 0.0039000000106170774,
+      "xy": [
+        552281.1342000002,
+        5061199.904200001
+      ]
+    }
+  ],
+  "dbgt_approach_source_fids": [
+    885,
+    1765,
+    1913,
+    3113,
+    3281,
+    3482,
+    3790,
+    3836
+  ],
+  "dbgt_member_sha256": "48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",
+  "dtm_mosaic_sha256": "77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b",
+  "invalid_vehicle_source_rings": [],
+  "joins": [
+    {
+      "dbgt_vehicle_area": true,
+      "endpoint_offset_m": 0.0371812626672181,
+      "endpoints_east_north": [
+        [
+          552293.9900000002,
+          5061412.4135
+        ],
+        [
+          552294.0236004402,
+          5061412.397579676
+        ]
+      ],
+      "from_section": "viale_vittorio_emanuele_ii",
+      "to_section": "viale_delle_mura"
+    },
+    {
+      "dbgt_vehicle_area": true,
+      "endpoint_offset_m": 0.0,
+      "endpoints_east_north": [
+        [
+          551266.152800432,
+          5061643.104179674
+        ],
+        [
+          551266.152800432,
+          5061643.104179674
+        ]
+      ],
+      "from_section": "viale_delle_mura",
+      "to_section": "largo_colle_aperto"
+    },
+    {
+      "dbgt_vehicle_area": true,
+      "endpoint_offset_m": 0.0,
+      "endpoints_east_north": [
+        [
+          551224.5540004309,
+          5061696.233879672
+        ],
+        [
+          551224.5540004309,
+          5061696.233879672
+        ]
+      ],
+      "from_section": "largo_colle_aperto",
+      "to_section": "via_costantino_beltrami"
+    },
+    {
+      "dbgt_vehicle_area": true,
+      "endpoint_offset_m": 0.0,
+      "endpoints_east_north": [
+        [
+          551147.1766004306,
+          5061978.43277967
+        ],
+        [
+          551147.1766004306,
+          5061978.43277967
+        ]
+      ],
+      "from_section": "via_costantino_beltrami",
+      "to_section": "via_felice_cavagnis"
+    },
+    {
+      "dbgt_vehicle_area": true,
+      "endpoint_offset_m": 0.0,
+      "endpoints_east_north": [
+        [
+          550490.5380004249,
+          5062058.77877967
+        ],
+        [
+          550490.5380004249,
+          5062058.77877967
+        ]
+      ],
+      "from_section": "via_felice_cavagnis",
+      "to_section": "via_san_vigilio"
+    },
+    {
+      "dbgt_vehicle_area": true,
+      "endpoint_offset_m": 0.06161672442953253,
+      "endpoints_east_north": [
+        [
+          550603.3467004258,
+          5061859.038679671
+        ],
+        [
+          550603.2867,
+          5061859.0527
+        ]
+      ],
+      "from_section": "via_san_vigilio",
+      "to_section": "via_al_castello"
+    }
+  ],
+  "kind": "c04_primary_corridor_source_audit",
+  "municipal_streets_receipt_sha256": "902496efb215cc72690c138022af5776cdd11484b9ea217af27dc654f9d568ca",
+  "origin": [
+    551120.0,
+    5061740.0,
+    360.0
+  ],
+  "primary_length_m": 4830.539112679007,
+  "production_admitted": false,
+  "secondary_osm_sha256": [
+    "84e5b74dc91748cb2c4129f1b1bf72b2bbdba5bc03837dc15b121a3ac0f5f87c",
+    "13cd2acad2bdab26c8be569c9ad9e8a0cab0ce7ab91216afed85d4a725105d66"
+  ],
+  "sections": [
+    {
+      "dtm_absolute_longitudinal_max": 0.14978997317162643,
+      "dtm_absolute_longitudinal_p95": 0.0791080521867048,
+      "dtm_ascent_m": 31.14359982283736,
+      "dtm_inner_crossfall_p95": 0.7222434072038761,
+      "dtm_samples": 165,
+      "dtm_valid_samples": 165,
+      "length_m": 816.7683048091641,
+      "missing_cross_sections_east_north": [],
+      "role": "primary",
+      "secondary_osm_offset": {
+        "max_m": 3.4039287898756045,
+        "p95_m": 1.2240705048055427,
+        "samples": 410
+      },
+      "section": "viale_vittorio_emanuele_ii",
+      "source": "DBGT EL_STR exact graph",
+      "uncovered_m": 0.0,
+      "vehicle_polygon_covered_m": 816.7683048091641,
+      "vehicle_polygon_span_p05_m": 4.888786990790572,
+      "vehicle_polygon_span_p95_m": 16.88143017524966
+    },
+    {
+      "dtm_absolute_longitudinal_max": 0.12887564339678298,
+      "dtm_absolute_longitudinal_p95": 0.07963298732477724,
+      "dtm_ascent_m": 72.33416024874498,
+      "dtm_inner_crossfall_p95": 0.06338584068650661,
+      "dtm_samples": 341,
+      "dtm_valid_samples": 341,
+      "length_m": 1697.1442273182624,
+      "missing_cross_sections_east_north": [],
+      "role": "primary",
+      "secondary_osm_offset": {
+        "max_m": 1.7931759070822364,
+        "p95_m": 1.055697222624172,
+        "samples": 850
+      },
+      "section": "viale_delle_mura",
+      "source": "municipal exact graph",
+      "uncovered_m": 0.0,
+      "vehicle_polygon_covered_m": 1697.1442273182624,
+      "vehicle_polygon_span_p05_m": 8.042888643373258,
+      "vehicle_polygon_span_p95_m": 15.29076017511404
+    },
+    {
+      "dtm_absolute_longitudinal_max": 0.07091825954940109,
+      "dtm_absolute_longitudinal_p95": 0.06599637414338863,
+      "dtm_ascent_m": 1.8103243625324694,
+      "dtm_inner_crossfall_p95": 0.038830471995653586,
+      "dtm_samples": 15,
+      "dtm_valid_samples": 15,
+      "length_m": 68.65949318437524,
+      "missing_cross_sections_east_north": [],
+      "role": "primary",
+      "secondary_osm_offset": {
+        "max_m": 1.6054107688989925,
+        "p95_m": 1.4810996396907803,
+        "samples": 36
+      },
+      "section": "largo_colle_aperto",
+      "source": "municipal exact graph",
+      "uncovered_m": 0.0,
+      "vehicle_polygon_covered_m": 68.65949318437524,
+      "vehicle_polygon_span_p05_m": 5.49901120024949,
+      "vehicle_polygon_span_p95_m": 29.0279862695055
+    },
+    {
+      "dtm_absolute_longitudinal_max": 0.12403824031775658,
+      "dtm_absolute_longitudinal_p95": 0.10726430457498494,
+      "dtm_ascent_m": 14.548764572519588,
+      "dtm_inner_crossfall_p95": 0.055300023215206696,
+      "dtm_samples": 96,
+      "dtm_valid_samples": 96,
+      "length_m": 474.1102850469538,
+      "missing_cross_sections_east_north": [],
+      "role": "primary",
+      "secondary_osm_offset": {
+        "max_m": 3.0983203216130164,
+        "p95_m": 1.796438824264976,
+        "samples": 239
+      },
+      "section": "via_costantino_beltrami",
+      "source": "municipal exact graph",
+      "uncovered_m": 0.0,
+      "vehicle_polygon_covered_m": 474.1102850469538,
+      "vehicle_polygon_span_p05_m": 5.247928067751289,
+      "vehicle_polygon_span_p95_m": 12.414012112138876
+    },
+    {
+      "dtm_absolute_longitudinal_max": 0.1832748597241027,
+      "dtm_absolute_longitudinal_p95": 0.10596666841523841,
+      "dtm_ascent_m": 83.98846214790461,
+      "dtm_inner_crossfall_p95": 0.15089702374520877,
+      "dtm_samples": 269,
+      "dtm_valid_samples": 269,
+      "length_m": 1338.1112595661577,
+      "missing_cross_sections_east_north": [],
+      "role": "primary",
+      "secondary_osm_offset": {
+        "max_m": 4.9825401529864335,
+        "p95_m": 2.6756638248187707,
+        "samples": 671
+      },
+      "section": "via_felice_cavagnis",
+      "source": "municipal exact graph",
+      "uncovered_m": 0.0,
+      "vehicle_polygon_covered_m": 1338.1112595661577,
+      "vehicle_polygon_span_p05_m": 6.121023943477175,
+      "vehicle_polygon_span_p95_m": 11.34449149905299
+    },
+    {
+      "dtm_absolute_longitudinal_max": 0.07253948503502301,
+      "dtm_absolute_longitudinal_p95": 0.06739165860238099,
+      "dtm_ascent_m": 8.981627714744945,
+      "dtm_inner_crossfall_p95": 0.30184936695349285,
+      "dtm_samples": 48,
+      "dtm_valid_samples": 48,
+      "length_m": 231.49020306792448,
+      "missing_cross_sections_east_north": [],
+      "role": "primary",
+      "secondary_osm_offset": {
+        "max_m": 1.79774292845568,
+        "p95_m": 1.5212895336936725,
+        "samples": 117
+      },
+      "section": "via_san_vigilio",
+      "source": "municipal exact graph",
+      "uncovered_m": 0.0,
+      "vehicle_polygon_covered_m": 231.49020306792448,
+      "vehicle_polygon_span_p05_m": 3.7031199303931324,
+      "vehicle_polygon_span_p95_m": 8.32315226370815
+    },
+    {
+      "dtm_absolute_longitudinal_max": 0.5375664185871074,
+      "dtm_absolute_longitudinal_p95": 0.2557055996809421,
+      "dtm_ascent_m": 12.737367539709794,
+      "dtm_inner_crossfall_p95": 1.0736547662239577,
+      "dtm_samples": 42,
+      "dtm_valid_samples": 42,
+      "length_m": 204.25533968616946,
+      "missing_cross_sections_east_north": [],
+      "role": "primary",
+      "secondary_osm_offset": {
+        "max_m": 5.614633620026493,
+        "p95_m": 1.308326848517127,
+        "samples": 104
+      },
+      "section": "via_al_castello",
+      "source": "DBGT EL_STR 2268 vehicle approach",
+      "uncovered_m": 0.0,
+      "vehicle_polygon_covered_m": 204.25533968616946,
+      "vehicle_polygon_span_p05_m": 3.087616482756935,
+      "vehicle_polygon_span_p95_m": 12.214183348983573
+    },
+    {
+      "dtm_absolute_longitudinal_max": 0.06997095966086361,
+      "dtm_absolute_longitudinal_p95": 0.03827189969924969,
+      "dtm_ascent_m": 4.095072091003033,
+      "dtm_inner_crossfall_p95": 0.1022388028211304,
+      "dtm_samples": 63,
+      "dtm_valid_samples": 63,
+      "length_m": 309.2494338864172,
+      "missing_cross_sections_east_north": [],
+      "role": "branch",
+      "secondary_osm_offset": {
+        "max_m": 2.1049419278693153,
+        "p95_m": 1.7302022591882835,
+        "samples": 156
+      },
+      "section": "via_costantino_beltrami_branch",
+      "source": "municipal exact graph",
+      "uncovered_m": 0.0,
+      "vehicle_polygon_covered_m": 309.2494338864172,
+      "vehicle_polygon_span_p05_m": 4.744714046523258,
+      "vehicle_polygon_span_p95_m": 8.929181789549986
+    },
+    {
+      "dtm_absolute_longitudinal_max": 0.06734795383517074,
+      "dtm_absolute_longitudinal_p95": 0.05823587005948847,
+      "dtm_ascent_m": 0.7345544221550426,
+      "dtm_inner_crossfall_p95": 0.06369186469194296,
+      "dtm_samples": 61,
+      "dtm_valid_samples": 61,
+      "length_m": 298.18043117055356,
+      "missing_cross_sections_east_north": [],
+      "role": "branch",
+      "secondary_osm_offset": {
+        "max_m": 4.560444518805463,
+        "p95_m": 1.3236771863411727,
+        "samples": 151
+      },
+      "section": "via_felice_cavagnis_branch",
+      "source": "municipal exact graph",
+      "uncovered_m": 0.0,
+      "vehicle_polygon_covered_m": 298.18043117055356,
+      "vehicle_polygon_span_p05_m": 5.599460023760344,
+      "vehicle_polygon_span_p95_m": 6.93572285231731
+    },
+    {
+      "dtm_absolute_longitudinal_max": 0.47956978875187317,
+      "dtm_absolute_longitudinal_p95": 0.17574890343236446,
+      "dtm_ascent_m": 0.6266985006953973,
+      "dtm_inner_crossfall_p95": 0.3227649249099502,
+      "dtm_samples": 112,
+      "dtm_valid_samples": 112,
+      "length_m": 553.7412711554583,
+      "missing_cross_sections_east_north": [],
+      "role": "branch",
+      "secondary_osm_offset": {
+        "max_m": 2.2357558319092763,
+        "p95_m": 1.4380640414222996,
+        "samples": 278
+      },
+      "section": "via_san_vigilio_eastern_approach",
+      "source": "municipal exact graph",
+      "uncovered_m": 0.0,
+      "vehicle_polygon_covered_m": 553.7412711554583,
+      "vehicle_polygon_span_p05_m": 3.287346129914359,
+      "vehicle_polygon_span_p95_m": 10.878901549520238
+    },
+    {
+      "dtm_absolute_longitudinal_max": 0.06888081545267614,
+      "dtm_absolute_longitudinal_p95": 0.05599691358301165,
+      "dtm_ascent_m": 2.8302363583098327,
+      "dtm_inner_crossfall_p95": 0.25417762645814235,
+      "dtm_samples": 50,
+      "dtm_valid_samples": 50,
+      "length_m": 244.98252332806734,
+      "missing_cross_sections_east_north": [],
+      "role": "branch",
+      "secondary_osm_offset": {
+        "max_m": 3.0031336881561272,
+        "p95_m": 0.5074293244618076,
+        "samples": 124
+      },
+      "section": "via_san_vigilio_western_belvedere",
+      "source": "municipal exact graph",
+      "uncovered_m": 0.0,
+      "vehicle_polygon_covered_m": 244.98252332806734,
+      "vehicle_polygon_span_p05_m": 5.938234257141434,
+      "vehicle_polygon_span_p95_m": 16.378097794158997
+    }
+  ],
+  "station_entrance_to_departure_m": 15.336723869136796,
+  "survey_layers": {
+    "AC_PED": {
+      "coordinates": 16835,
+      "features": 134,
+      "raw_levels": {}
+    },
+    "AC_PED_AC_PED_SUP_SR": {
+      "coordinates": 16835,
+      "features": 134,
+      "raw_levels": {
+        "-99991": 134
+      }
+    },
+    "AC_VEI": {
+      "coordinates": 23247,
+      "features": 126,
+      "raw_levels": {}
+    },
+    "AC_VEI_AC_VEI_SUP_SR": {
+      "coordinates": 23247,
+      "features": 126,
+      "raw_levels": {
+        "-99991": 126
+      }
+    },
+    "AR_STR": {
+      "coordinates": 355748,
+      "features": 1,
+      "raw_levels": {}
+    },
+    "BRK_LN": {
+      "coordinates": 0,
+      "features": 0,
+      "intersecting_primary_axes": [],
+      "raw_levels": {}
+    },
+    "EL_DIV": {
+      "coordinates": 8580,
+      "features": 506,
+      "raw_levels": {}
+    },
+    "EL_FUN": {
+      "coordinates": 648,
+      "features": 5,
+      "raw_levels": {}
+    },
+    "EL_STR": {
+      "coordinates": 10350,
+      "features": 89,
+      "raw_levels": {}
+    },
+    "MU_DIV_MU_DIV_SUP": {
+      "coordinates": 5329,
+      "features": 10,
+      "raw_levels": {}
+    },
+    "MU_SOS_MSOS_SUP": {
+      "coordinates": 0,
+      "features": 0,
+      "raw_levels": {}
+    },
+    "PONTE_PONTE_SEDE": {
+      "coordinates": 80,
+      "features": 2,
+      "intersecting_primary_axes": [],
+      "raw_levels": {}
+    },
+    "PT_QUO": {
+      "coordinates": 1271,
+      "features": 1271,
+      "raw_levels": {},
+      "raw_seats": {
+        "01": 413,
+        "0101": 258,
+        "0301": 170,
+        "0302": 430
+      }
+    },
+    "SCARPT_SCARPT_SUP_L": {
+      "coordinates": 7222,
+      "features": 76,
+      "raw_levels": {}
+    },
+    "UN_VOL": {
+      "coordinates": 8924,
+      "features": 470,
+      "raw_levels": {}
+    }
+  },
+  "topology_receipt_sha256": "9dc0a67c30cc83abfe3f6f3266b104d9d95ab80e4916a44f2e16799f6db38950",
+  "vertical_datum_verified": false
+}
