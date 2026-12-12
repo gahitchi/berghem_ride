@@ -17,6 +17,13 @@ int main(){
     check(g.deployment>0.&&g.deployment<1.,"deploy slew");
     check(br::advance_foot(g.deployment,true,3.,true,1./240.).deployment==0.,"speed retract");
     check(br::advance_foot(g.deployment,true,0.,false,1./240.).deployment==0.,"upright gate");
+    check(automatic_foot_request(0.,0.,false),"standstill auto support");
+    check(!automatic_foot_request(1.,0.,false),"no automatic rolling drag");
+    check(!automatic_foot_request(.45,0.,false),"no new deployment in hysteresis band");
+    check(automatic_foot_request(.45,.5,false),"retain deployment in hysteresis band");
+    check(!automatic_foot_request(.55,1.,false),"retract above standstill envelope");
+    check(!automatic_foot_request(0.,1.,true),"launch intent releases auto support");
+    check(br::advance_foot(0.,true,1.,true,1./240.).deployment>0.,"explicit request remains possible at walking speed");
     if(!failed)std::cout<<"Zontes foot support candidate PASS\n";
     return failed?1:0;
 }

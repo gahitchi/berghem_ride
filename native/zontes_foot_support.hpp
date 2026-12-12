@@ -23,6 +23,14 @@ inline FootContact foot_contact(double compression_m,double normal_velocity_m_s,
         0.,foot_max_n*deployment);
     return {n,std::min(foot_friction*n,foot_tangent_ns_m*tangent_speed_m_s)};
 }
+// Provisional automatic intent only; explicit feet remain subject to the
+// existing speed/upright gate. Never use feet as a rolling drag brake.
+inline bool automatic_foot_request(double speed,double previous_deployment,bool drive_intent){
+    if(!std::isfinite(speed)||speed<0||!std::isfinite(previous_deployment)||
+       previous_deployment<0||previous_deployment>1)
+        throw std::invalid_argument("invalid automatic foot observation");
+    return !drive_intent&&speed<(previous_deployment>0.?.55:.35);
+}
 struct RoadFootState {
     br::FootGate gate;
     bool surface_hit{};

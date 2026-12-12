@@ -119,7 +119,7 @@ class Baseline {
     }
     SpecifiedObjectLayerFilter support_filter{ground_layer};
     Ref<VehicleConstraint> constraint;
-    bool attached{},listening{},lean_assist{},candidate_powertrain{},kinematic_lean{};
+    bool attached{},listening{},lean_assist{},candidate_powertrain{},kinematic_lean{},standstill_feet{};
     std::uint64_t tick{};
     double steer_command{},throttle_command{},front_command{},rear_command{},clutch_command{};
     unsigned gear_command{};
@@ -141,9 +141,11 @@ class Baseline {
         const auto v=bi.GetLinearVelocity(bike);
         const double speed=std::hypot(v.GetX(),v.GetZ());
         const bool upright=(q*Vec3::sAxisY()).GetY()>.65f;
+        const bool drive_intent=ignition.firing&&in.gear>0&&in.clutch>.02&&in.throttle>.10;
         for(unsigned i=0;i<feet_support.size();++i){
             auto& f=feet_support[i];
-            const bool requested=(in.feet&(1u<<i))!=0 || (lean_assist&&speed<br::foot_deploy_speed_m_s);
+            const bool auto_request=standstill_feet?br::zontes_candidate::automatic_foot_request(speed,f.gate.deployment,drive_intent):speed<br::foot_deploy_speed_m_s;
+            const bool requested=(in.feet&(1u<<i))!=0 || (lean_assist&&auto_request);
             const auto gate=br::advance_foot(f.gate.deployment,requested,speed,upright,dt);
             f={};f.gate=gate;
             const double side=i==0?1.:-1.;
@@ -188,7 +190,8 @@ class Baseline {
         terrain_count=0;terrain_triangles=0;
     }
 public:
-    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false,bool upstream_grip=false,bool use_kinematic_lean=false):lean_assist(assist),candidate_powertrain(powertrain_candidate),kinematic_lean(use_kinematic_lean),abs_enabled(powertrain_candidate&&use_abs){
+    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false,bool upstream_grip=false,bool use_kinematic_lean=false,bool use_standstill_feet=false):lean_assist(assist),candidate_powertrain(powertrain_candidate),kinematic_lean(use_kinematic_lean),standstill_feet(use_standstill_feet),abs_enabled(powertrain_candidate&&use_abs){
+        if(standstill_feet&&(!candidate_powertrain||!assist))throw std::invalid_argument("standstill feet requires assisted road candidate");
         if(kinematic_lean&&(!candidate_powertrain||!assist))throw std::invalid_argument("kinematic lean requires assisted road candidate");
         if(candidate_powertrain&&!road)throw std::invalid_argument("candidate powertrain requires road preview");
         if(!std::isfinite(speed)||speed<0||speed>20)throw std::invalid_argument("invalid initial speed");
@@ -525,6 +528,7 @@ public:
     const br::zontes_candidate::AbsController& abs_state() const{return abs_controller;}
     bool candidate_abs_enabled() const{return abs_enabled;}
     bool kinematic_lean_enabled() const{return kinematic_lean;}
+    bool standstill_feet_enabled() const{return standstill_feet;}
     double kinematic_lean_target_rad() const{return kinematic_lean?static_cast<const KinematicLeanController*>(constraint->GetController())->target_rad():0.;}
     double candidate_aero_force() const{return aero_force_n;}
     const auto& candidate_rolling_torque() const{return rolling_torque_nm;}
