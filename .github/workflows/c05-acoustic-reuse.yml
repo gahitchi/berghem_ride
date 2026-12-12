@@ -107,6 +107,11 @@ jobs:
           set -o pipefail
           timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://benchmark_ride_audio.gd -- "$PWD/input/c05-proxy" "$PWD/receipts/listening" 2>&1 | tee receipts/benchmark.log
           python3 -c 'import json,wave; from pathlib import Path; p=Path("receipts/listening"); r=json.loads((p/"benchmark.json").read_text()); assert r["passed"] and len(r["results"])==4; files=list(p.glob("*.wav")); assert len(files)==4; assert all((w.getnchannels(),w.getsampwidth(),w.getframerate(),w.getnframes())==(1,2,24000,288000) for w in [wave.open(str(f)) for f in files])'
+      - name: Export extended original-synthesis audition
+        run: |
+          set -o pipefail
+          timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://benchmark_ride_audio.gd -- - "$PWD/receipts/extended-listening" --extended-procedural 2>&1 | tee receipts/extended-listening.log
+          python3 -c 'import json,wave; from pathlib import Path; p=Path("receipts/extended-listening"); r=json.loads((p/"benchmark.json").read_text()); assert r["passed"] and len(r["results"])==2 and all(x["audio_seconds"]==60 for x in r["results"]); files=list(p.glob("*.wav")); assert len(files)==2; assert all((w.getnchannels(),w.getsampwidth(),w.getframerate(),w.getnframes())==(1,2,24000,1440000) for w in [wave.open(str(f)) for f in files])'
       - name: Exercise actual generator scheduling with Dummy audio driver
         run: |
           set -o pipefail

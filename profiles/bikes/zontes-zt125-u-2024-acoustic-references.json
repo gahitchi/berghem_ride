@@ -59,8 +59,44 @@
       "license_status": "reference only; license not established",
       "acquired": false,
       "priority": "future modification only"
+    },
+    {
+      "id": "u-italian-test-sound",
+      "page": "https://www.youtube.com/watch?v=BkSReH9bqA8",
+      "configuration": "ZT125 U per title; stock not independently verified",
+      "license_status": "reference only; no audio acquired",
+      "acquired": false,
+      "priority": "secondary listening lead"
     }
   ],
   "measured_audio_features": null,
-  "production_admitted": false
+  "production_admitted": false,
+  "donor_decisions": [
+    {
+      "donor": "Yamaha XSR125",
+      "decision": "rejected for production",
+      "basis": "owner listening assessment: short recording, limited RPM activity, not close to Zontes",
+      "exact_file_heard": null
+    },
+    {
+      "donor": "quad",
+      "decision": "rejected for production; retain diagnostic fixture",
+      "basis": "non-target engine proxy"
+    }
+  ],
+  "exhaust_documentation": [
+    {
+      "url": "https://www.manualslib.com/manual/4126369/Zontes-Zt125.html?page=96",
+      "scope": "MSE8.0/square meter family; identifies KD150-GK-H2 self-made Euro V muffler assembly, covers and mount hardware; exact Italian target assembly not verified",
+      "internal_geometry": null
+    },
+    {
+      "url": "https://www.manualslib.com/manual/2149168/Zontes-Zt125-U.html?page=87",
+      "scope": "older U family; engine exhaust seal part 1070100-202000, mounting hardware; not dimensions of acoustic passage"
+    },
+    {
+      "url": "https://www.stormexhausts.com/prodotti/74-z-001-lxsb-zontes-zt-125-u-2021/",
+      "scope": "2021-2024 stock exhaust mass 5.60 kg, stock sound player; mass not volume, aftermarket schematic not OEM geometry"
+    }
+  ]
 }
