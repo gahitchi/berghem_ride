@@ -1,0 +1,32 @@
+name: C05 Zontes acoustic reference analysis
+on:
+  push:
+    branches: [c05/audio-upstream-reuse]
+    paths:
+      - 'tools/c05_reference_analysis.py'
+      - 'tools/c05_loop_bank.py'
+      - 'tools/openmcm2_engine_cycles.py'
+      - 'profiles/bikes/zontes-zt125-u-2024-acoustic-references.json'
+      - '.github/workflows/c05-reference-analysis.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  analysis-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0
+      - run: |
+          set -o pipefail
+          mkdir -p receipts
+          python -m tools.c05_reference_analysis --self-test | tee receipts/reference-analysis.json
+          python -c 'import json; from pathlib import Path; r=json.loads(Path("receipts/reference-analysis.json").read_text()); assert r["passed"] and r["actual_zontes_analyzed"] is False'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c05-reference-analysis-receipt
+          path: receipts/

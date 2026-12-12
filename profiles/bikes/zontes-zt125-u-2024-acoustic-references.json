@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "target": "Italian Zontes ZT125-U 2024 Euro 5, factory exhaust",
+  "checked_date": "2026-12-12",
+  "references": [
+    {
+      "id": "storm-z001lxsb-stock",
+      "publisher": "Storm Racing Parts / MIVV S.p.A.",
+      "page": "https://www.stormexhausts.com/prodotti/74-z-001-lxsb-zontes-zt-125-u-2021/",
+      "clip_label": "Stock exhaust",
+      "fitment_years": [
+        2021,
+        2024
+      ],
+      "vehicle_types": [
+        "ZT125 00 U",
+        "ZT125 00 G1"
+      ],
+      "configuration": "stock exhaust",
+      "exact_recording_bike_year": null,
+      "rpm_timeline": null,
+      "microphone_geometry": null,
+      "recording_conditions": null,
+      "license_status": "reference only; written permission required for game use/redistribution",
+      "terms": "https://www.stormexhausts.com/condizioni-duso/",
+      "acquired": false,
+      "priority": "primary"
+    },
+    {
+      "id": "storm-z001lxsb-modified",
+      "publisher": "Storm Racing Parts / MIVV S.p.A.",
+      "page": "https://www.stormexhausts.com/prodotti/74-z-001-lxsb-zontes-zt-125-u-2021/",
+      "clip_label": "Storm exhaust senza dB-killer",
+      "fitment_years": [
+        2021,
+        2024
+      ],
+      "configuration": "Storm GP Z.001.LXSB without dB-killer",
+      "exact_recording_bike_year": null,
+      "rpm_timeline": null,
+      "microphone_geometry": null,
+      "recording_conditions": null,
+      "license_status": "reference only; written permission required for game use/redistribution",
+      "acquired": false,
+      "priority": "future modification only"
+    },
+    {
+      "id": "g1-stock-owner",
+      "page": "https://www.youtube.com/watch?v=67INFt-EkTk",
+      "configuration": "G1 stock exhaust per video title",
+      "license_status": "reference only; license not established",
+      "acquired": false,
+      "priority": "secondary sibling model; verify parts and calibration before comparison"
+    },
+    {
+      "id": "u-gpr-owner",
+      "page": "https://www.youtube.com/watch?v=nifsZ1WBoCk",
+      "configuration": "U with GPR aftermarket exhaust, multiple configurations per video title",
+      "license_status": "reference only; license not established",
+      "acquired": false,
+      "priority": "future modification only"
+    }
+  ],
+  "measured_audio_features": null,
+  "production_admitted": false
+}
