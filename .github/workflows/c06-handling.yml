@@ -7,6 +7,7 @@ on:
       - 'geo/engineering_ground.py'
       - 'geo/world_mesh.py'
       - 'tools/c06_handling_baseline.py'
+      - 'tools/c06_cornering_cause.py'
       - 'tools/compare_physics.py'
       - 'CMakeLists.txt'
       - '.github/workflows/c06-handling.yml'
@@ -26,6 +27,10 @@ jobs:
         run: |
           set -o pipefail
           python3 -m tools.c06_handling_baseline --build build --output receipts/handling | tee receipts/handling.log
+      - name: Isolate cornering lean and grip interaction
+        run: |
+          set -o pipefail
+          python3 -m tools.c06_cornering_cause --build build --output receipts/cornering | tee receipts/cornering.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -76,7 +76,7 @@ struct Pose {br::Vec3 position;std::array<double,4> rotation{};};
 struct WheelState {
     Pose pose;bool contact{},evaluated{};
     double spin{},steer{},suspension{},normal_lambda{},longitudinal_lambda{},lateral_lambda{};
-    br::Vec3 point,normal;
+    br::Vec3 point,normal,lateral_direction;
     unsigned contact_surface{}; // 0 none, 1 road/fixture, 2 pedestrian, 3 terrain
     std::uint32_t contact_triangle{}; // canonical triangle index within that surface
 };
@@ -187,7 +187,7 @@ class Baseline {
         terrain_count=0;terrain_triangles=0;
     }
 public:
-    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false):lean_assist(assist),candidate_powertrain(powertrain_candidate),abs_enabled(powertrain_candidate&&use_abs){
+    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false,bool upstream_grip=false):lean_assist(assist),candidate_powertrain(powertrain_candidate),abs_enabled(powertrain_candidate&&use_abs){
         if(candidate_powertrain&&!road)throw std::invalid_argument("candidate powertrain requires road preview");
         if(!std::isfinite(speed)||speed<0||speed>20)throw std::invalid_argument("invalid initial speed");
         br::validate_diagnostic_mesh(mesh);
@@ -331,7 +331,7 @@ public:
             auto* tester=new VehicleCollisionTesterCastCylinder(bike_layer,1.f);
             tester->SetObjectLayerFilter(&support_filter);
             constraint->SetVehicleCollisionTester(tester);
-            if(candidate_powertrain){
+            if(candidate_powertrain&&!upstream_grip){
                 // Pinned upstream callback limits native constraints rather than
                 // applying another tyre force alongside the Jolt solver.
                 controller()->SetTireMaxImpulseCallback([this](uint axle,float& x,float& y,float normal,float mux,float muy,float sx,float sy,float step){
@@ -549,7 +549,7 @@ public:
             out.spin=w->GetAngularVelocity();out.steer=w->GetSteerAngle();out.suspension=w->GetSuspensionLength();
             if(out.contact){
                 out.normal_lambda=w->GetSuspensionLambda();out.longitudinal_lambda=w->GetLongitudinalLambda();out.lateral_lambda=w->GetLateralLambda();
-                out.point=vector(w->GetContactPosition());out.normal=vector(w->GetContactNormal());
+                out.point=vector(w->GetContactPosition());out.normal=vector(w->GetContactNormal());out.lateral_direction=vector(w->GetContactLateral());
                 const auto id=w->GetContactBodyID();
                 out.contact_surface=id==ground?1u:id==support?2u:is_terrain(id)?3u:0u;
                 if(out.contact_surface==0)throw std::runtime_error("unexpected native wheel contact body");

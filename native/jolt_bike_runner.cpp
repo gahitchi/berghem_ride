@@ -11,7 +11,7 @@ namespace {
 using br_baseline::Baseline;
 using br_baseline::Control;
 void vec(br::Vec3 v){std::cout<<'['<<v.x<<','<<v.y<<','<<v.z<<']';}
-void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=nullptr,const br::RouteCommand* route=nullptr,const br::RoutePace* pace=nullptr){
+void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=nullptr,const br::RouteCommand* route=nullptr,const br::RoutePace* pace=nullptr,bool upstream_grip=false){
     std::cout<<"{\"scope\":\""<<(road?"jolt_road_candidate":"jolt_vehicle_comparison")<<"\",\"gameplay_verified\":false,\"zontes_admitted\":false"
         <<",\"tick\":"<<s.tick<<",\"station\":"<<(road?0:1)<<",\"mass_kg\":"<<(road?br_baseline::zontes_running_mass+br_baseline::zontes_rider_mass:br_baseline::mass)
         <<",\"lean_assist\":"<<(s.assist?"true":"false")<<",\"pitch_roll_limit\":false"
@@ -36,6 +36,7 @@ void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=n
             <<",\"battery_v\":"<<electrical.bus_v<<"}";
     }
     if(road&&world){
+        std::cout<<",\"upstream_grip\":"<<(upstream_grip?"true":"false");
         const auto& abs=world->abs_state();
         const auto& grip=world->candidate_grip_limits();
         std::cout<<",\"abs_candidate\":{\"enabled\":"<<(world->candidate_abs_enabled()?"true":"false")
@@ -68,7 +69,7 @@ void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=n
             <<",\"lateral_lambda_nms\":"<<w.lateral_lambda<<",\"position\":";vec(w.pose.position);
         if(w.contact){
             std::cout<<",\"point\":";vec(w.point);std::cout<<",\"normal\":";vec(w.normal);
-            if(road)std::cout<<",\"contact_surface\":"<<w.contact_surface<<",\"contact_triangle\":"<<w.contact_triangle;
+            if(road){std::cout<<",\"contact_surface\":"<<w.contact_surface<<",\"contact_triangle\":"<<w.contact_triangle<<",\"lateral_direction\":";vec(w.lateral_direction);}
         }
         std::cout<<'}';
     }
@@ -82,12 +83,13 @@ double number(const char* x){
 }
 int main(int argc,char** argv){
     try{
-        bool assist=false,road=false,every_tick=false,powered_cycle=false,require_all_triangles=false,abs_off=false;
+        bool assist=false,road=false,every_tick=false,powered_cycle=false,require_all_triangles=false,abs_off=false,upstream_grip=false;
         br_baseline::RoadSpawn spawn{};
         std::string route_path,support_path,facade_path;
         while(argc>1){
             const std::string flag=argv[argc-1];
             if(flag=="--lean-assist"&&!assist){assist=true;--argc;}
+            else if(flag=="--upstream-grip"&&!upstream_grip){upstream_grip=true;--argc;}
             else if(flag=="--abs-off"&&!abs_off){abs_off=true;--argc;}
             else if(flag=="--every-tick"&&!every_tick){every_tick=true;--argc;}
             else if(flag=="--require-all-triangles"&&!require_all_triangles){require_all_triangles=true;--argc;}
@@ -119,7 +121,7 @@ int main(int argc,char** argv){
                 road=true;--argc;
             }else break;
         }
-        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--abs-off] [--powered-cycle] [--track-path=FILE] [--support-mesh=FILE] [--facade-mesh=FILE]");
+        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--abs-off] [--upstream-grip] [--powered-cycle] [--track-path=FILE] [--support-mesh=FILE] [--facade-mesh=FILE]");
         const double count=number(argv[2]),speed=number(argv[3]);
         if(count<0||count>(!route_path.empty()&&powered_cycle?7200:2400)||std::floor(count)!=count)throw std::invalid_argument("tick count outside budget");
         if(powered_cycle&&(!road||argc!=4||(count!=1440&&count!=2400&&(count!=7200||route_path.empty()))||speed!=0.||!assist))
@@ -149,7 +151,7 @@ int main(int argc,char** argv){
             input={number(argv[4]),number(argv[5]),number(argv[6]),number(argv[7]),number(argv[9]),static_cast<unsigned>(gear)};
         }
         input.validate();
-        if(abs_off&&!road)throw std::invalid_argument("ABS comparison requires road candidate");
+        if((abs_off||upstream_grip)&&!road)throw std::invalid_argument("comparison requires road candidate");
         if(!road&&(!support_path.empty()||!facade_path.empty()))throw std::invalid_argument("environment requires road spawn");
         const auto read_mesh=[](const std::string& path){
         std::ifstream in(path,std::ios::binary|std::ios::ate);
@@ -165,7 +167,7 @@ int main(int argc,char** argv){
         };
         const auto mesh=read_mesh(argv[1]);
         br::ensure_jolt_runtime();
-        Baseline world(mesh,speed,assist,road?&spawn:nullptr,road,.010,!abs_off,require_all_triangles);
+        Baseline world(mesh,speed,assist,road?&spawn:nullptr,road,.010,!abs_off,require_all_triangles,upstream_grip);
         const auto overlay=[&](const std::string& path){
             auto q=read_mesh(path);
             if(q.origin.east!=mesh.origin.east||q.origin.north!=mesh.origin.north||q.origin.height!=mesh.origin.height)
@@ -175,7 +177,7 @@ int main(int argc,char** argv){
         if(!support_path.empty())world.add_pedestrian_support(overlay(support_path));
         if(!facade_path.empty())world.add_facade_collision(overlay(facade_path));
         std::cout.imbue(std::locale::classic());std::cout<<std::setprecision(17);
-        emit(world.snapshot(),road,&world);
+        emit(world.snapshot(),road,&world,nullptr,nullptr,upstream_grip);
         bool route_stopped=false;
         for(unsigned i=0;i<static_cast<unsigned>(count);++i){
             auto c=input;
@@ -211,7 +213,7 @@ int main(int argc,char** argv){
             if(i==0)c.clutch=0;
             world.step(c);
             if(every_tick||(i+1)%24==0||i+1==static_cast<unsigned>(count))
-                emit(world.snapshot(),road,&world,track?&*track:nullptr,pace?&*pace:nullptr);
+                emit(world.snapshot(),road,&world,track?&*track:nullptr,pace?&*pace:nullptr,upstream_grip);
         }
     }catch(const std::exception& e){std::cerr<<"baseline rejected: "<<e.what()<<'\n';return 1;}
 }
