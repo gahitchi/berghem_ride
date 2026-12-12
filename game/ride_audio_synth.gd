@@ -81,11 +81,12 @@ func render(frames: int,target: Dictionary,spatial: bool=false) -> PackedVector2
         crank_phase=fposmod(crank_phase+rpm/(60.0*RATE),1.0)
         # Band-limited harmonic approximation, with a bright attack and
         # lower-order exhaust resonance. Coefficients are not measured.
-        var p:=TAU*pulse_phase
         var combustion:=0.0
-        for harmonic in range(1,9):
-            var k:=float(harmonic)
-            combustion+=cos(k*p-.22*k)/(k*(1.0+.12*k))
+        if sample_bank==null:
+            var p:=TAU*pulse_phase
+            for harmonic in range(1,9):
+                var k:=float(harmonic)
+                combustion+=cos(k*p-.22*k)/(k*(1.0+.12*k))
         var n:=noise()
         var rotational:=clampf(rpm/450.0,0.0,1.0)
         var exhaust:=combustion*.12*firing*rotational*(.42+.58*demand)

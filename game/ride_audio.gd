@@ -14,12 +14,23 @@ var muted:=false
 var active:=false
 var buffer_failures:=0
 var submitted_frames:=0
+var buffer_seconds:=.065
+var capacity_frames:=0
 
 func _ready() -> void:
     player=AudioStreamPlayer.new()
     var stream:=AudioStreamGenerator.new()
     stream.mix_rate=Synth.RATE
-    stream.buffer_length=.065
+    # Keep the original buffer for ordinary procedural playback. Experimental
+    # modes need more headroom for block-based mixers (especially Dummy).
+    var experimental:=OS.get_environment("BR_AUDIO_SPATIAL")=="1" or not OS.get_environment("BR_AUDIO_LOOP_BANK").is_empty()
+    buffer_seconds=.13 if experimental else .065
+    var requested:=OS.get_environment("BR_AUDIO_BUFFER_SECONDS")
+    if requested.is_valid_float():
+        var seconds:=requested.to_float()
+        if is_finite(seconds) and seconds>=.03 and seconds<=.25:
+            buffer_seconds=seconds
+    stream.buffer_length=buffer_seconds
     player.stream=stream
     # Conservative default level; this is not calibrated loudness.
     player.volume_db=-8.0
@@ -27,7 +38,7 @@ func _ready() -> void:
     if OS.get_environment("BR_AUDIO_SPATIAL")=="1":
         spatial=Spatial.new()
         add_child(spatial)
-        spatial.configure(Synth.RATE,.065)
+        spatial.configure(Synth.RATE,buffer_seconds)
     var directory := OS.get_environment("BR_AUDIO_LOOP_BANK")
     if not directory.is_empty():
         var candidate=Synth.SampleBank.new()
@@ -109,6 +120,7 @@ func present(state: Dictionary,enabled: bool,cockpit: bool) -> void:
             buffer_failures+=1
             suspend()
             return
+        capacity_frames=playback.get_frames_available()
         active=true
     var count:=mini(playback.get_frames_available(),Synth.MAX_FRAMES)
     if spatial!=null:
@@ -131,4 +143,4 @@ func audio_stats() -> Dictionary:
         skips+=playback.get_skips()
     if spatial!=null:
         skips+=spatial.underruns()
-    return {"submitted_frames":submitted_frames,"buffer_failures":buffer_failures,"underrun_events":skips,"spatial":spatial!=null}
+    return {"buffer_seconds":buffer_seconds,"capacity_frames":capacity_frames,"submitted_frames":submitted_frames,"buffer_failures":buffer_failures,"underrun_events":skips,"spatial":spatial!=null}

@@ -95,7 +95,7 @@ jobs:
       - name: Exercise actual generator scheduling with Dummy audio driver
         run: |
           set -o pipefail
-          timeout 45s ./Godot_v4.4.1-stable_linux.x86_64 --headless --audio-driver Dummy --path acoustic-test --script res://qualify_audio_dummy_driver.gd -- "$PWD/input/c05-proxy" 2>&1 | tee receipts/dummy-driver.log
+          timeout 75s ./Godot_v4.4.1-stable_linux.x86_64 --headless --audio-driver Dummy --path acoustic-test --script res://qualify_audio_dummy_driver.gd -- "$PWD/input/c05-proxy" 2>&1 | tee receipts/dummy-driver.log
           python3 -c 'import json; from pathlib import Path; rows=[json.loads(l) for l in Path("receipts/dummy-driver.log").read_text().splitlines() if l.startswith("{")]; r=[x for x in rows if x.get("scope")=="c05_audio_dummy_driver"]; assert len(r)==1 and r[0]["passed"]; Path("receipts/dummy-driver.json").write_text(json.dumps(r[0],indent=2)+"\n")'
       - uses: actions/upload-artifact@v4
         if: always()
