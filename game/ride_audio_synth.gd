@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 extends RefCounted
 # Original reduced-order audio candidate. No sampled OEM sound or measured SPL.
+const ExhaustFilter = preload("res://exhaust_response.gd")
 const RATE := 24000.0
 const MAX_FRAMES := 2048
+var exhaust_filter=ExhaustFilter.new()
 var rpm := 0.0
 var firing := 0.0
 var demand := 0.0
@@ -21,6 +23,11 @@ var air_lp := 0.0
 var road_lp := 0.0
 var dc_in := 0.0
 var dc_out := 0.0
+
+## Optional short impulse response at RATE Hz. Default is exact bypass.
+## Configure only between sessions; no real Zontes response supplied yet.
+func configure_exhaust_response(response: PackedFloat32Array) -> bool:
+    return exhaust_filter.configure(response)
 
 func noise() -> float:
     # Deterministic local integer generator; independent of game RNG.
@@ -70,6 +77,7 @@ func render(frames: int,target: Dictionary) -> PackedVector2Array:
         var n:=noise()
         var rotational:=clampf(rpm/450.0,0.0,1.0)
         var exhaust:=combustion*.12*firing*rotational*(.42+.58*demand)
+        exhaust=exhaust_filter.process(exhaust)
         var mechanical:=sin(TAU*crank_phase*2.0)*.021*rotational
         mechanical+=n*.009*rotational
         # Electrical starter sound is conditional on actual starter current.

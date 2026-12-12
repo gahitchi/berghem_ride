@@ -1,0 +1,41 @@
+name: C05 acoustic reuse qualification
+on:
+  push:
+    branches: [c05/audio-upstream-reuse]
+    paths:
+      - 'game/exhaust_response.gd'
+      - 'game/ride_audio_synth.gd'
+      - 'game/qualify_exhaust_response.gd'
+      - 'game/qualify_ride_audio.gd'
+      - '.github/workflows/c05-acoustic-reuse.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acoustic-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify Godot 4.4.1
+        run: |
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o godot.zip
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/SHA512-SUMS.txt -o SHA512-SUMS.txt
+          python3 -c 'from pathlib import Path; n="Godot_v4.4.1-stable_linux.x86_64.zip"; rows=[x.split() for x in Path("SHA512-SUMS.txt").read_text().splitlines() if x.strip()]; hits=[r for r in rows if len(r)==2 and r[1].lstrip("*")==n]; assert len(hits)==1 and len(hits[0])==128; print(hits[0]+"  godot.zip")' | sha512sum -c
+          unzip -q godot.zip
+          chmod +x Godot_v4.4.1-stable_linux.x86_64
+      - name: Isolated audio contract
+        run: |
+          set -o pipefail
+          mkdir -p acoustic-test receipts
+          cp game/{exhaust_response,ride_audio_synth,qualify_exhaust_response,qualify_ride_audio}.gd acoustic-test/
+          printf 'config_version=5\n[application]\nconfig/name="Acoustic contract"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n' > acoustic-test/project.godot
+          timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_ride_audio.gd 2>&1 | tee receipts/baseline.log
+          timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_exhaust_response.gd 2>&1 | tee receipts/response.log
+          python3 -c 'import json; from pathlib import Path; expected={"baseline":"ride_audio_synthesis_contract","response":"upstream_exhaust_response_contract"}; assert all(any(r.get("scope")==scope and r.get("passed") is True for r in [json.loads(l) for l in Path("receipts/"+name+".log").read_text().splitlines() if l.startswith("{")]) for name,scope in expected.items())'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acoustic-reuse-receipts
+          path: receipts/
+          if-no-files-found: warn
