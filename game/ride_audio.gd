@@ -2,6 +2,9 @@
 extends Node
 const Synth = preload("res://ride_audio_synth.gd")
 const LoadObserver = preload("res://acoustic_load.gd")
+const Spatial = preload("res://ride_audio_spatial.gd")
+var spatial: Node3D = null
+var underrun_total := 0
 var load_observer=LoadObserver.new()
 var synth=Synth.new()
 var sample_bank: RefCounted = null
@@ -20,6 +23,10 @@ func _ready() -> void:
     # Conservative default level; this is not calibrated loudness.
     player.volume_db=-8.0
     add_child(player)
+    if OS.get_environment("BR_AUDIO_SPATIAL")=="1":
+        spatial=Spatial.new()
+        add_child(spatial)
+        spatial.configure(Synth.RATE,.065)
     var directory := OS.get_environment("BR_AUDIO_LOOP_BANK")
     if not directory.is_empty():
         var candidate=Synth.SampleBank.new()
@@ -32,6 +39,11 @@ func _ready() -> void:
 
 func suspend() -> void:
     load_observer.clear()
+    if playback!=null:
+        underrun_total+=playback.get_skips()
+    if spatial!=null:
+        underrun_total+=spatial.underruns()
+        spatial.stop()
     if player!=null and player.playing:
         player.stop()
     playback=null
@@ -44,6 +56,7 @@ func reset_audio() -> void:
         sample_bank.clear()
         synth.sample_bank=sample_bank
     buffer_failures=0
+    underrun_total=0
 
 func toggle_mute() -> bool:
     muted=not muted
@@ -81,14 +94,37 @@ func present(state: Dictionary,enabled: bool,cockpit: bool) -> void:
     if sample_bank!=null:
         var load: Dictionary=load_observer.observe(state)
         target["demand"]=load["demand"]
+    if spatial!=null and not spatial.update_pose(state):
+        suspend()
+        return
     if not active:
         player.play()
         playback=player.get_stream_playback() as AudioStreamGeneratorPlayback
         if playback==null:
             suspend()
             return
+        if spatial!=null and not spatial.start():
+            buffer_failures+=1
+            suspend()
+            return
         active=true
     var count:=mini(playback.get_frames_available(),Synth.MAX_FRAMES)
+    if spatial!=null:
+        count=mini(count,int(spatial.available()))
     if count>0:
-        if not playback.push_buffer(synth.render(count,target)):
+        var block: PackedVector2Array=synth.render(count,target,spatial!=null)
+        if not playback.push_buffer(block):
             buffer_failures+=1
+            suspend()
+            return
+        if spatial!=null and not spatial.push(synth.exhaust_stem,synth.engine_stem):
+            buffer_failures+=1
+            suspend()
+
+func audio_stats() -> Dictionary:
+    var skips:=underrun_total
+    if playback!=null:
+        skips+=playback.get_skips()
+    if spatial!=null:
+        skips+=spatial.underruns()
+    return {"buffer_failures":buffer_failures,"underrun_events":skips,"spatial":spatial!=null}

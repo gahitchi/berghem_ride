@@ -25,6 +25,11 @@ var air_lp := 0.0
 var road_lp := 0.0
 var dc_in := 0.0
 var dc_out := 0.0
+var exhaust_stem := PackedVector2Array()
+var engine_stem := PackedVector2Array()
+var stem_dc_in := Vector2.ZERO
+var stem_dc_out := Vector2.ZERO
+var helmet_lp := Vector2.ZERO
 
 ## Optional short impulse response at RATE Hz. Default is exact bypass.
 ## Configure only between sessions; no real Zontes response supplied yet.
@@ -36,11 +41,16 @@ func noise() -> float:
     seed=(1664525*seed+1013904223)&0xffffffff
     return float(seed)/2147483648.0-1.0
 
-func render(frames: int,target: Dictionary) -> PackedVector2Array:
+func render(frames: int,target: Dictionary,spatial: bool=false) -> PackedVector2Array:
     var buffer:=PackedVector2Array()
     if frames<0 or frames>MAX_FRAMES:
         return buffer
     buffer.resize(frames)
+    if spatial:
+        exhaust_stem.resize(frames)
+        engine_stem.resize(frames)
+        exhaust_stem.fill(Vector2.ZERO)
+        engine_stem.fill(Vector2.ZERO)
     var trpm:=clampf(float(target.get("rpm",0.0)),0.0,13000.0)
     var tfire:=1.0 if target.get("firing",false) else 0.0
     var tdemand:=clampf(float(target.get("demand",0.0)),0.0,1.0)
@@ -98,6 +108,20 @@ func render(frames: int,target: Dictionary) -> PackedVector2Array:
         var cooling:=(sin(TAU*fan_phase)*.013+air_lp*.012)*fan
         var engine_mix:=(exhaust+mechanical+crank_motor+cooling)*(1.0-.17*cockpit)
         var raw:=engine_mix+wind*(.65+.35*cockpit)+tyre
+        if spatial:
+            # A single synthesis clock supplies all three streams. Each
+            # component is emitted once. The helmet filter is provisional.
+            var stems:=Vector2(exhaust,mechanical+crank_motor+cooling)
+            helmet_lp+=(stems-helmet_lp)*.28
+            stems=stems.lerp(helmet_lp,.75*cockpit)*(1.0-.17*cockpit)*.6
+            var filtered:=stems-stem_dc_in+.995*stem_dc_out
+            stem_dc_in=stems
+            stem_dc_out=filtered
+            var e:=filtered.x/(1.0+absf(filtered.x))
+            var m:=filtered.y/(1.0+absf(filtered.y))
+            exhaust_stem[i]=Vector2(e,e)
+            engine_stem[i]=Vector2(m,m)
+            raw=(wind*(.65+.35*cockpit)+tyre)*.6
         # DC blocker and conservative soft limiting, no deliberate clipping.
         var ac:=raw-dc_in+.995*dc_out
         dc_in=raw
