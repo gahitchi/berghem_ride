@@ -75,6 +75,19 @@ jobs:
           done
           timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --script res://qualify_c06_lean_bridge.gd -- "$PWD/receipts/c06-bridge/flat.brmesh" "$PWD/receipts/c06-bridge/godot.json" 2>&1 | tee receipts/c06-bridge/godot.log
           python3 -m tools.c06_bridge_parity --folder receipts/c06-bridge
+      - name: C06 foot-mode native/Godot parity
+        if: github.ref == 'refs/heads/c06/handling-baseline'
+        run: |
+          set -euo pipefail
+          python3 -m tools.c06_foot_bridge_parity --folder receipts/c06-foot-bridge --fixtures
+          for mode in base candidate; do
+            extra=()
+            if [ "$mode" = candidate ]; then extra+=(--standstill-feet); fi
+            ./build/br_jolt_bike_runner receipts/c06-foot-bridge/flat.brmesh 960 1 .65 0 0 0 0 0 --lean-assist --kinematic-lean --road-spawn=10,0,1,0 --require-all-triangles "${extra[@]}" > "receipts/c06-foot-bridge/walk_$mode.jsonl"
+            ./build/br_jolt_bike_runner receipts/c06-foot-bridge/hill_15.brmesh 2400 0 --lean-assist --kinematic-lean --road-spawn=15,118,1,0 --require-all-triangles --powered-cycle "${extra[@]}" > "receipts/c06-foot-bridge/hill_15_$mode.jsonl"
+          done
+          timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --script res://qualify_c06_foot_bridge.gd -- "$PWD/receipts/c06-foot-bridge" "$PWD/receipts/c06-foot-bridge/godot.json" 2>&1 | tee receipts/c06-foot-bridge/godot.log
+          python3 -m tools.c06_foot_bridge_parity --folder receipts/c06-foot-bridge
       - name: Package and independently qualify relocated diagnostic
         run: |
           set -o pipefail

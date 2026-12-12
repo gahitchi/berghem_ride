@@ -6,8 +6,8 @@ import math
 from pathlib import Path
 from tools.compare_physics import parse, require
 
-def check(native,bridge):
-    require(len(native)==len(bridge)==31,"sample count")
+def check(native,bridge,expected_count=31):
+    require(len(native)==len(bridge)==expected_count,"sample count")
     worst={}
     def compare(key,a,b,tol):
         err=abs(float(a)-float(b))

@@ -50,6 +50,7 @@ var label: Label
 var speed := 0.0
 var assist := false
 var kinematic_lean := false
+var standstill_feet := false
 var progressive := false
 var running := false
 var focused := true
@@ -108,6 +109,8 @@ func _ready() -> void:
         var flag: String = args[-1]
         if flag=="--lean-assist" and not assist:
             assist=true
+        elif flag=="--standstill-feet" and not standstill_feet:
+            standstill_feet=true
         elif flag=="--kinematic-lean" and not kinematic_lean:
             kinematic_lean=true
         elif flag=="--progressive-clutch" and not progressive:
@@ -159,6 +162,9 @@ func _ready() -> void:
         else:
             break
         args.remove_at(args.size()-1)
+    if standstill_feet and not (road_preview and powertrain_candidate and assist):
+        _fail("Standstill feet requires assisted candidate road mode")
+        return
     if kinematic_lean and not (road_preview and powertrain_candidate and assist):
         _fail("Kinematic lean requires assisted candidate road mode")
         return
@@ -863,7 +869,7 @@ func _reset() -> bool:
         bike_visual.reset_instruments()
     var loaded: bool
     if road_preview:
-        loaded=world.load_road_preview(payload,checksum,speed,assist,float(road_spawn[0]),float(road_spawn[1]),float(road_spawn[2]),float(road_spawn[3]),powertrain_candidate,rear_preload_mm/1000.0,candidate_abs,not c04_manifest_sha.is_empty(),kinematic_lean)
+        loaded=world.load_road_preview(payload,checksum,speed,assist,float(road_spawn[0]),float(road_spawn[1]),float(road_spawn[2]),float(road_spawn[3]),powertrain_candidate,rear_preload_mm/1000.0,candidate_abs,not c04_manifest_sha.is_empty(),kinematic_lean,standstill_feet)
     else:
         loaded=world.load_ground(payload,checksum,speed,assist)
     if not loaded:
@@ -882,6 +888,9 @@ func _reset() -> bool:
     state=world.snapshot()
     if not state.get("valid",false):
         _fail("Invalid initial snapshot")
+        return false
+    if bool(state.get("standstill_feet",false))!=standstill_feet:
+        _fail("Native foot mode mismatch")
         return false
     if bool(state.get("kinematic_lean",false))!=kinematic_lean:
         _fail("Native lean mode mismatch")
