@@ -9,6 +9,7 @@ on:
       - 'tools/c06_handling_baseline.py'
       - 'tools/c06_cornering_cause.py'
       - 'tools/c06_lean_candidate.py'
+      - 'tools/c06_low_speed.py'
       - 'tools/compare_physics.py'
       - 'CMakeLists.txt'
       - '.github/workflows/c06-handling.yml'
@@ -36,6 +37,11 @@ jobs:
         run: |
           set -o pipefail
           python3 -m tools.c06_lean_candidate --build build --output receipts/lean-candidate | tee receipts/lean-candidate.log
+      - name: Characterize low-speed turns and hill launches
+        if: success()
+        run: |
+          set -o pipefail
+          python3 -m tools.c06_low_speed --build build --output receipts/low-speed | tee receipts/low-speed.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

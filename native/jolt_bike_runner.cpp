@@ -56,6 +56,17 @@ void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=n
             std::cout<<"{\"longitudinal_impulse\":"<<grip[i].longitudinal
                 <<",\"lateral_impulse\":"<<grip[i].lateral<<",\"load_factor\":"<<grip[i].load_factor<<'}';
         }
+        std::cout<<"],\"foot_support\":[";
+        for(unsigned i=0;i<2;++i){
+            if(i)std::cout<<',';
+            const auto& f=world->foot_support_state()[i];
+            std::cout<<"{\"deployment\":"<<f.gate.deployment
+                <<",\"requested\":"<<(f.gate.requested?"true":"false")
+                <<",\"speed_blocked\":"<<(f.gate.speed_blocked?"true":"false")
+                <<",\"upright_blocked\":"<<(f.gate.upright_blocked?"true":"false")
+                <<",\"surface_hit\":"<<(f.surface_hit?"true":"false")
+                <<",\"normal_n\":"<<f.normal_n<<",\"tangent_n\":"<<f.tangent_n<<'}';
+        }
         std::cout<<']';
     }
     if(route)std::cout<<",\"route\":{\"steer\":"<<route->steer<<",\"along_m\":"<<route->along_m
@@ -85,12 +96,13 @@ double number(const char* x){
 }
 int main(int argc,char** argv){
     try{
-        bool assist=false,road=false,every_tick=false,powered_cycle=false,require_all_triangles=false,abs_off=false,upstream_grip=false,kinematic_lean=false,steering_sweep=false;
+        bool assist=false,road=false,every_tick=false,powered_cycle=false,require_all_triangles=false,abs_off=false,upstream_grip=false,kinematic_lean=false,steering_sweep=false,hill_start_overlap=false;
         br_baseline::RoadSpawn spawn{};
         std::string route_path,support_path,facade_path;
         while(argc>1){
             const std::string flag=argv[argc-1];
             if(flag=="--lean-assist"&&!assist){assist=true;--argc;}
+            else if(flag=="--hill-start-overlap"&&!hill_start_overlap){hill_start_overlap=true;--argc;}
             else if(flag=="--kinematic-lean"&&!kinematic_lean){kinematic_lean=true;--argc;}
             else if(flag=="--steering-sweep"&&!steering_sweep){steering_sweep=true;--argc;}
             else if(flag=="--upstream-grip"&&!upstream_grip){upstream_grip=true;--argc;}
@@ -125,11 +137,12 @@ int main(int argc,char** argv){
                 road=true;--argc;
             }else break;
         }
-        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--abs-off] [--upstream-grip] [--kinematic-lean] [--steering-sweep] [--powered-cycle] [--track-path=FILE] [--support-mesh=FILE] [--facade-mesh=FILE]");
+        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--abs-off] [--upstream-grip] [--kinematic-lean] [--steering-sweep] [--powered-cycle] [--hill-start-overlap] [--track-path=FILE] [--support-mesh=FILE] [--facade-mesh=FILE]");
         const double count=number(argv[2]),speed=number(argv[3]);
         if(count<0||count>(!route_path.empty()&&powered_cycle?7200:2400)||std::floor(count)!=count)throw std::invalid_argument("tick count outside budget");
         if(powered_cycle&&(!road||argc!=4||(count!=1440&&count!=2400&&(count!=7200||route_path.empty()))||speed!=0.||!assist))
             throw std::invalid_argument("powered cycle requires road spawn, 1440 or 2400 ticks (7200 with tracking), zero speed and lean assist");
+        if(hill_start_overlap&&(!powered_cycle||!route_path.empty()||count!=2400))throw std::invalid_argument("hill start comparison requires ten-second powered cycle without route tracking");
         std::optional<br::RouteFollower> follower;
         if(!route_path.empty()){
             if(!powered_cycle)throw std::invalid_argument("route tracking requires powered cycle");
@@ -195,7 +208,11 @@ int main(int argc,char** argv){
                 // drive until the last second, then disengage and brake.
                 if(i<480){c.starter=true;c.front=.35;c.rear=.35;c.feet=3;}
                 else if(i<600){c.gear=1;c.front=.35;c.rear=.35;c.feet=3;}
-                else if(i<840){c.gear=1;c.throttle=.35;c.clutch=static_cast<double>(i-600)/240.;}
+                else if(i<840){c.gear=1;c.throttle=.35;c.clutch=static_cast<double>(i-600)/240.;
+                    // Diagnostic manual rear-brake release overlaps clutch engagement.
+                    // No new assist, no torque injection, unchanged default cycle.
+                    if(hill_start_overlap)c.rear=.35*(1.-c.clutch);
+                }
                 else if(i<static_cast<unsigned>(count)-240){c.gear=1;c.throttle=.35;c.clutch=1.;}
                 else{c.gear=1;c.front=.5;c.rear=.35;}
             }
