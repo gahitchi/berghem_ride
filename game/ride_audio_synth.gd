@@ -2,6 +2,8 @@
 extends RefCounted
 # Original reduced-order audio candidate. No sampled OEM sound or measured SPL.
 const ExhaustFilter = preload("res://exhaust_response.gd")
+const SampleBank = preload("res://engine_loop_bank.gd")
+var sample_bank: RefCounted = null
 const RATE := 24000.0
 const MAX_FRAMES := 2048
 var exhaust_filter=ExhaustFilter.new()
@@ -77,7 +79,11 @@ func render(frames: int,target: Dictionary) -> PackedVector2Array:
         var n:=noise()
         var rotational:=clampf(rpm/450.0,0.0,1.0)
         var exhaust:=combustion*.12*firing*rotational*(.42+.58*demand)
-        exhaust=exhaust_filter.process(exhaust)
+        if sample_bank!=null:
+            # The recorded proxy already includes exhaust acoustics; avoid double filtering.
+            exhaust=float(sample_bank.sample(rpm,demand,RATE))*firing*rotational
+        else:
+            exhaust=exhaust_filter.process(exhaust)
         var mechanical:=sin(TAU*crank_phase*2.0)*.021*rotational
         mechanical+=n*.009*rotational
         # Electrical starter sound is conditional on actual starter current.

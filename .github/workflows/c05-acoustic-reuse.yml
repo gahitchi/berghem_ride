@@ -4,6 +4,9 @@ on:
     branches: [c05/audio-upstream-reuse]
     paths:
       - 'game/exhaust_response.gd'
+      - 'game/engine_loop_bank.gd'
+      - 'game/ride_audio.gd'
+      - 'game/qualify_engine_loop_bank.gd'
       - 'game/ride_audio_synth.gd'
       - 'game/qualify_exhaust_response.gd'
       - 'game/qualify_ride_audio.gd'
@@ -11,6 +14,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   acoustic-contract:
     runs-on: ubuntu-latest
@@ -39,15 +43,34 @@ jobs:
           test "$verified" = true
           unzip -q "$archive"
           chmod +x Godot_v4.4.1-stable_linux.x86_64
+      - uses: actions/download-artifact@v4
+        with:
+          name: c05-quad-proxy-loops
+          run-id: '48980381525'
+          github-token: ${{ github.token }}
+          path: input/c05-proxy
+      - uses: actions/download-artifact@v4
+        with:
+          name: c05-loop-bank-fixture
+          run-id: '48980381525'
+          github-token: ${{ github.token }}
+          path: input/c05-fixture
       - name: Isolated audio contract
         run: |
           set -o pipefail
           mkdir -p acoustic-test receipts
-          cp game/{exhaust_response,ride_audio_synth,qualify_exhaust_response,qualify_ride_audio}.gd acoustic-test/
+          cp game/{exhaust_response,engine_loop_bank,ride_audio,ride_audio_synth,qualify_engine_loop_bank,qualify_exhaust_response,qualify_ride_audio}.gd acoustic-test/
           printf 'config_version=5\n[application]\nconfig/name="Acoustic contract"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n' > acoustic-test/project.godot
           timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_ride_audio.gd 2>&1 | tee receipts/baseline.log
           timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_exhaust_response.gd 2>&1 | tee receipts/response.log
           python3 -c 'import json; from pathlib import Path; expected={"baseline":"ride_audio_synthesis_contract","response":"upstream_exhaust_response_contract"}; assert all(any(r.get("scope")==scope and r.get("passed") is True for r in [json.loads(l) for l in Path("receipts/"+name+".log").read_text().splitlines() if l.startswith("{")]) for name,scope in expected.items())'
+      - name: Qualify recorded and synthetic bank playback
+        run: |
+          set -o pipefail
+          for bank in fixture proxy; do
+            timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_engine_loop_bank.gd -- "$PWD/input/c05-$bank" 2>&1 | tee "receipts/loop-$bank.log"
+          done
+          python3 -c 'import json; from pathlib import Path; assert all(any(r.get("scope")=="c05_loop_playback_contract" and r.get("passed") is True for r in [json.loads(l) for l in Path("receipts/loop-"+name+".log").read_text().splitlines() if l.startswith("{")]) for name in ("fixture","proxy"))'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

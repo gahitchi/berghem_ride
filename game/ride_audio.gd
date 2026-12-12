@@ -2,6 +2,7 @@
 extends Node
 const Synth = preload("res://ride_audio_synth.gd")
 var synth=Synth.new()
+var sample_bank: RefCounted = null
 var player: AudioStreamPlayer
 var playback: AudioStreamGeneratorPlayback
 var muted:=false
@@ -17,6 +18,15 @@ func _ready() -> void:
     # Conservative default level; this is not calibrated loudness.
     player.volume_db=-8.0
     add_child(player)
+    var directory := OS.get_environment("BR_AUDIO_LOOP_BANK")
+    if not directory.is_empty():
+        var candidate=Synth.SampleBank.new()
+        if candidate.load_bank(directory):
+            sample_bank=candidate
+            synth.sample_bank=sample_bank
+            print("C05 experimental recording proxy enabled")
+        else:
+            push_warning("C05 invalid loop bank; procedural fallback retained")
 
 func suspend() -> void:
     if player!=null and player.playing:
@@ -27,6 +37,9 @@ func suspend() -> void:
 func reset_audio() -> void:
     suspend()
     synth=Synth.new()
+    if sample_bank!=null:
+        sample_bank.clear()
+        synth.sample_bank=sample_bank
     buffer_failures=0
 
 func toggle_mute() -> bool:
