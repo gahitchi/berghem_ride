@@ -145,8 +145,18 @@ func _qualify() -> void:
     # Progressive clutch is the normal assisted keyboard setting. A bounded
     # throttle duty cycle uses actual held-key events, not analog injection.
     _hold(KEY_V,true)
+    var c04_throttle:=true
     for i in range(240):
-        _hold(KEY_W,i%6<2 and _horizontal_speed()<2.5)
+        # C04's uphill departure needs more than the legacy fixed 1/3 duty
+        # cycle. Use actual binary keyboard commands and hysteresis around
+        # a bounded low-speed target, not a velocity write or weaker gate.
+        var current_speed:=_horizontal_speed()
+        if c04:
+            if current_speed>=1.15:
+                c04_throttle=false
+            elif current_speed<=0.95:
+                c04_throttle=true
+        _hold(KEY_W,(c04_throttle if c04 else i%6<2) and current_speed<2.5)
         if not _check(_step_ride(),"drive_step_%03d"%i):
             return
         drive_samples+=1

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Package the exact qualified C04 geometry for the existing native diagnostic.
-Only the BRMESH version word changes: v1 already requires material 0 and
-upward-facing triangles. No mesh regeneration, new physics, or admission.
+Use the independently bounded, topology-conditioned v1 collision mesh.
+Visual geometry remains unchanged. No new physics or production admission.
 """
 import argparse
 import hashlib
