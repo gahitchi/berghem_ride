@@ -1,0 +1,90 @@
+name: C05 licensed road-bike donor comparison
+on:
+  push:
+    branches: [c05/audio-upstream-reuse]
+    paths:
+      - '.github/workflows/c05-yamaha-donor.yml'
+      - 'tools/c05_loop_bank.py'
+      - 'tools/openmcm2_engine_cycles.py'
+      - 'docs/C05-yamaha-donor.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  donor-bank:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencies
+        run: |
+          python -m pip install numpy==2.3.5 scipy==1.17.0
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Decode three bounded excerpts of reviewed CC BY recording
+        run: |
+          set -euo pipefail
+          mkdir -p work output
+          source='https://upload.wikimedia.org/wikipedia/commons/d/d4/1_Hour_Relaxing_Motorcycle_Ride_Exhaust_Sound_Only.webm'
+          # Public original URL from Commons. FFmpeg reads only audio;
+          # seek using normal HTTP requests, no platform extraction.
+          for start in 15 600 1800; do
+            timeout 100s ffmpeg -nostdin -hide_banner -loglevel error -rw_timeout 15000000 -ss "$start" -i "$source" -t 30 -map 0:a:0 -vn -ac 1 -ar 32000 -c:a pcm_s16le "work/excerpt-$start.wav"
+          done
+          python - <<'PY'
+          from pathlib import Path
+          import wave, hashlib, json
+          paths=[Path("work")/f"excerpt-{s}.wav" for s in (15,600,1800)]
+          rows=[]
+          with wave.open("work/donor.wav","wb") as out:
+              out.setparams((1,2,32000,0,"NONE","not compressed"))
+              for path,start in zip(paths,(15,600,1800)):
+                  with wave.open(str(path),"rb") as w:
+                      assert (w.getnchannels(),w.getsampwidth(),w.getframerate())==(1,2,32000)
+                      assert 29*32000<=w.getnframes()<=30*32000
+                      out.writeframes(w.readframes(w.getnframes()))
+                      rows.append({"start_s":start,"frames":w.getnframes(),"sha256":hashlib.sha256(path.read_bytes()).hexdigest()})
+                  # Separate excerpts rather than accidentally infer a cycle at a join.
+                  out.writeframes(bytes(32000))
+          Path("output/excerpts.json").write_text(json.dumps(rows,indent=2)+"\n")
+          PY
+      - name: Reuse OpenMCM2 cycle extraction and bank generation
+        run: |
+          python -m tools.c05_loop_bank --wav work/donor.wav --source-url 'https://commons.wikimedia.org/wiki/File:1_Hour_Relaxing_Motorcycle_Ride_Exhaust_Sound_Only.webm' --license CC-BY-3.0 --credit 'Big Mark Moto, 1 Hour Relaxing Motorcycle Ride Exhaust Sound Only (2025-02-10), CC BY 3.0; excerpts decoded to mono PCM, selected engine cycles and synthesized loops; not endorsed by creator' --output output/yamaha-proxy
+          cat > output/yamaha-proxy/ATTRIBUTION.txt <<'EOF'
+          Adapted from Big Mark Moto, "1 Hour Relaxing Motorcycle Ride Exhaust Sound Only", 10 February 2025.
+          https://commons.wikimedia.org/wiki/File:1_Hour_Relaxing_Motorcycle_Ride_Exhaust_Sound_Only.webm
+          Original: https://www.youtube.com/watch?v=HLwoTvs1lP0
+          License: Creative Commons Attribution 3.0 Unported — https://creativecommons.org/licenses/by/3.0/
+          Changes: three 30-second excerpts, mono PCM resampling, engine-cycle extraction, pitch-synchronous resynthesis, filtering and level normalization.
+          Not endorsed by the author. Provisional Yamaha XSR125 donor, not stock Zontes audio.
+          EOF
+      - uses: actions/download-artifact@v4
+        with:
+          name: c05-quad-proxy-loops
+          run-id: '48980381525'
+          github-token: ${{ github.token }}
+          path: work/quad
+      - name: Compare estimated cycle coverage
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, math
+          result={}
+          for label,path in (("yamaha","output/yamaha-proxy/bank.json"),("quad","work/quad/bank.json")):
+              b=json.loads(Path(path).read_text())
+              rows=[r for r in b["loops"] if r["load"]=="pull_proxy"]
+              assert len(rows)==8 and b["production_admitted"] is False
+              assert all(math.isfinite(r["nearest_source_cycle_rpm_error"]) and r["nearest_source_cycle_rpm_error"]>=0 for r in rows)
+              result[label]={"source_cycle_count":b["source_cycle_count"],"estimated_anchor_errors_rpm":[{"rpm":r["rpm"],"error_rpm":r["nearest_source_cycle_rpm_error"]} for r in rows],"anchors_within_250_rpm":sum(r["nearest_source_cycle_rpm_error"]<=250 for r in rows)}
+          report={"scope":"c05_donor_comparison","passed":True,"production_admitted":False,"rpm_independently_verified":False,"comparison":result}
+          Path("output/donor-comparison.json").write_text(json.dumps(report,indent=2)+"\n")
+          print(json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c05-yamaha-proxy
+          path: output/
