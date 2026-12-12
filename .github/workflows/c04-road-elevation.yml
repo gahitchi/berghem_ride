@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'tools/c04/road_grade_reconstruction.py'
+      - 'tools/c04/boundary_reconciliation.py'
       - '.github/workflows/c04-road-elevation.yml'
   workflow_dispatch:
 permissions:
@@ -33,10 +34,16 @@ jobs:
         run: |
           python -m pip install numpy==2.3.5 scipy==1.17.0 shapely==2.1.2 fiona==1.10.1 trimesh==4.11.1
           OPENBLAS_NUM_THREADS=1 python -m tools.c04.road_grade_reconstruction --input input/c04-ground/output --reference input/c04-reference/output/c04-reference --output output/c04-road-grade
+      - name: Audit road boundary transitions
+        run: |
+          python -m tools.c04.boundary_reconciliation --self-test
+          python -m tools.c04.boundary_reconciliation --input input/c04-ground/output --candidate output/c04-road-grade --output output/c04-boundary
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: c04-road-grade-candidates
-          path: output/c04-road-grade/
+          path: |
+            output/c04-road-grade/
+            output/c04-boundary/
           retention-days: 14
           if-no-files-found: warn
