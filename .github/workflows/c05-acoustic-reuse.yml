@@ -7,6 +7,8 @@ on:
       - 'game/engine_loop_bank.gd'
       - 'game/acoustic_load.gd'
       - 'game/ride_audio_spatial.gd'
+      - 'game/benchmark_ride_audio.gd'
+      - 'game/qualify_audio_dummy_driver.gd'
       - 'game/qualify_spatial_audio.gd'
       - 'game/qualify_acoustic_load.gd'
       - 'game/ride_audio.gd'
@@ -63,7 +65,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p acoustic-test receipts
-          cp game/{exhaust_response,engine_loop_bank,acoustic_load,ride_audio_spatial,ride_audio,ride_audio_synth,qualify_spatial_audio,qualify_acoustic_load,qualify_engine_loop_bank,qualify_exhaust_response,qualify_ride_audio}.gd acoustic-test/
+          cp game/{exhaust_response,engine_loop_bank,acoustic_load,ride_audio_spatial,ride_audio,ride_audio_synth,benchmark_ride_audio,qualify_audio_dummy_driver,qualify_spatial_audio,qualify_acoustic_load,qualify_engine_loop_bank,qualify_exhaust_response,qualify_ride_audio}.gd acoustic-test/
           printf 'config_version=5\n[application]\nconfig/name="Acoustic contract"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n' > acoustic-test/project.godot
           timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_ride_audio.gd 2>&1 | tee receipts/baseline.log
           timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_exhaust_response.gd 2>&1 | tee receipts/response.log
@@ -85,6 +87,16 @@ jobs:
             timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_engine_loop_bank.gd -- "$PWD/input/c05-$bank" 2>&1 | tee "receipts/loop-$bank.log"
           done
           python3 -c 'import json; from pathlib import Path; assert all(any(r.get("scope")=="c05_loop_playback_contract" and r.get("passed") is True for r in [json.loads(l) for l in Path("receipts/loop-"+name+".log").read_text().splitlines() if l.startswith("{")]) for name in ("fixture","proxy"))'
+      - name: Benchmark offline synthesis and export listening comparison
+        run: |
+          set -o pipefail
+          timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://benchmark_ride_audio.gd -- "$PWD/input/c05-proxy" "$PWD/receipts/listening" 2>&1 | tee receipts/benchmark.log
+          python3 -c 'import json,wave; from pathlib import Path; p=Path("receipts/listening"); r=json.loads((p/"benchmark.json").read_text()); assert r["passed"] and len(r["results"])==4; files=list(p.glob("*.wav")); assert len(files)==4; assert all((w.getnchannels(),w.getsampwidth(),w.getframerate(),w.getnframes())==(1,2,24000,288000) for w in [wave.open(str(f)) for f in files])'
+      - name: Exercise actual generator scheduling with Dummy audio driver
+        run: |
+          set -o pipefail
+          timeout 45s ./Godot_v4.4.1-stable_linux.x86_64 --headless --audio-driver Dummy --path acoustic-test --script res://qualify_audio_dummy_driver.gd -- "$PWD/input/c05-proxy" 2>&1 | tee receipts/dummy-driver.log
+          python3 -c 'import json; from pathlib import Path; rows=[json.loads(l) for l in Path("receipts/dummy-driver.log").read_text().splitlines() if l.startswith("{")]; r=[x for x in rows if x.get("scope")=="c05_audio_dummy_driver"]; assert len(r)==1 and r[0]["passed"]; Path("receipts/dummy-driver.json").write_text(json.dumps(r[0],indent=2)+"\n")'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

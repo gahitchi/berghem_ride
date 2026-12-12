@@ -13,6 +13,7 @@ var playback: AudioStreamGeneratorPlayback
 var muted:=false
 var active:=false
 var buffer_failures:=0
+var submitted_frames:=0
 
 func _ready() -> void:
     player=AudioStreamPlayer.new()
@@ -57,6 +58,7 @@ func reset_audio() -> void:
         synth.sample_bank=sample_bank
     buffer_failures=0
     underrun_total=0
+    submitted_frames=0
 
 func toggle_mute() -> bool:
     muted=not muted
@@ -120,6 +122,8 @@ func present(state: Dictionary,enabled: bool,cockpit: bool) -> void:
         if spatial!=null and not spatial.push(synth.exhaust_stem,synth.engine_stem):
             buffer_failures+=1
             suspend()
+            return
+        submitted_frames+=count
 
 func audio_stats() -> Dictionary:
     var skips:=underrun_total
@@ -127,4 +131,4 @@ func audio_stats() -> Dictionary:
         skips+=playback.get_skips()
     if spatial!=null:
         skips+=spatial.underruns()
-    return {"buffer_failures":buffer_failures,"underrun_events":skips,"spatial":spatial!=null}
+    return {"submitted_frames":submitted_frames,"buffer_failures":buffer_failures,"underrun_events":skips,"spatial":spatial!=null}
