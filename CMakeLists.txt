@@ -55,6 +55,10 @@ if(BR_JOLT)
   include(FetchContent)
   set(DOUBLE_PRECISION ON CACHE BOOL "" FORCE)
   set(OVERRIDE_CXX_FLAGS OFF CACHE BOOL "" FORCE)
+  # Project-defined MotorcycleController/Settings subclasses require native
+  # C++ typeinfo from their upstream base classes. Jolt defaults to -fno-rtti.
+  # Keep RTTI consistent with ordinary C++ consumers, including the runner.
+  set(CPP_RTTI_ENABLED ON CACHE BOOL "Enable C++ RTTI for Jolt subclasses" FORCE)
   set(INTERPROCEDURAL_OPTIMIZATION OFF CACHE BOOL "" FORCE)
   set(ENABLE_ALL_WARNINGS OFF CACHE BOOL "" FORCE)
   set(ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
