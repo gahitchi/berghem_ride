@@ -19,10 +19,25 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fetch and verify Godot 4.4.1
         run: |
-          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o godot.zip
-          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/SHA512-SUMS.txt -o SHA512-SUMS.txt
-          python3 -c 'from pathlib import Path; n="Godot_v4.4.1-stable_linux.x86_64.zip"; rows=[x.split() for x in Path("SHA512-SUMS.txt").read_text().splitlines() if x.strip()]; hits=[r for r in rows if len(r)==2 and r[1].lstrip("*")==n]; assert len(hits)==1 and len(hits[0])==128; print(hits[0]+"  godot.zip")' | sha512sum -c
-          unzip -q godot.zip
+          set -euo pipefail
+          mkdir -p receipts
+          git rev-parse HEAD > receipts/commit.txt
+          archive=Godot_v4.4.1-stable_linux.x86_64.zip
+          release=https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable
+          curl -fL --retry 3 "$release/$archive" -o "$archive"
+          # Retry invalid manifests as well as transport failures. Preserve the
+          # actual received manifest and require a unique valid archive digest.
+          verified=false
+          for attempt in 1 2 3; do
+            if curl -fL --retry 3 "$release/SHA512-SUMS.txt" -o "receipts/SHA512-SUMS-$attempt.txt" &&
+               python3 -c 'import re,sys; from pathlib import Path; n=sys.argv[2]; lines=Path(sys.argv[1]).read_text(encoding="utf-8-sig").splitlines(); hits=[m.group(1) for line in lines if (m:=re.fullmatch(r"([0-9a-fA-F]{128})[ \t]+\*?"+re.escape(n),line.strip()))]; assert len(hits)==1, "missing or ambiguous archive checksum"; print(hits[0]+"  "+n)' "receipts/SHA512-SUMS-$attempt.txt" "$archive" > receipts/godot-checksum.txt &&
+               sha512sum -c receipts/godot-checksum.txt; then
+              verified=true
+              break
+            fi
+          done
+          test "$verified" = true
+          unzip -q "$archive"
           chmod +x Godot_v4.4.1-stable_linux.x86_64
       - name: Isolated audio contract
         run: |
