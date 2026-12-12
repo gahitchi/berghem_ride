@@ -4,6 +4,7 @@ on:
     branches: [c05/audio-upstream-reuse]
     paths:
       - 'tools/c05_reference_analysis.py'
+      - 'tools/c05_propose_rpm_windows.py'
       - 'tools/c05_loop_bank.py'
       - 'tools/openmcm2_engine_cycles.py'
       - 'profiles/bikes/zontes-zt125-u-2024-acoustic-references.json'
@@ -32,6 +33,11 @@ jobs:
           set -o pipefail
           python -m tools.c05_reference_analysis --video-self-test | tee receipts/video-reference.json
           python -c 'import json; from pathlib import Path; r=json.loads(Path("receipts/video-reference.json").read_text()); assert r["passed"] and r["actual_zontes_analyzed"] is False'
+      - name: Qualify steady-RPM proposals
+        run: |
+          set -o pipefail
+          python -m tools.c05_propose_rpm_windows --self-test | tee receipts/rpm-proposals.json
+          python -c 'import json; from pathlib import Path; r=json.loads(Path("receipts/rpm-proposals.json").read_text()); assert r["passed"] and r["actual_zontes_analyzed"] is False'
       - uses: actions/upload-artifact@v4
         with:
           name: c05-reference-analysis-receipt
