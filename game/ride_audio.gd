@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 extends Node
 const Synth = preload("res://ride_audio_synth.gd")
+const LoadObserver = preload("res://acoustic_load.gd")
+var load_observer=LoadObserver.new()
 var synth=Synth.new()
 var sample_bank: RefCounted = null
 var player: AudioStreamPlayer
@@ -29,6 +31,7 @@ func _ready() -> void:
             push_warning("C05 invalid loop bank; procedural fallback retained")
 
 func suspend() -> void:
+    load_observer.clear()
     if player!=null and player.playing:
         player.stop()
     playback=null
@@ -73,6 +76,11 @@ func present(state: Dictionary,enabled: bool,cockpit: bool) -> void:
         "fan":state.get("thermal_candidate",{}).get("fan",false),
         "cockpit":cockpit
     }
+    # Preserve the existing procedural audio path; only the experimental
+    # bank uses the read-only work-based load estimate.
+    if sample_bank!=null:
+        var load: Dictionary=load_observer.observe(state)
+        target["demand"]=load["demand"]
     if not active:
         player.play()
         playback=player.get_stream_playback() as AudioStreamGeneratorPlayback

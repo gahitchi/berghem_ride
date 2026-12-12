@@ -5,6 +5,8 @@ on:
     paths:
       - 'game/exhaust_response.gd'
       - 'game/engine_loop_bank.gd'
+      - 'game/acoustic_load.gd'
+      - 'game/qualify_acoustic_load.gd'
       - 'game/ride_audio.gd'
       - 'game/qualify_engine_loop_bank.gd'
       - 'game/ride_audio_synth.gd'
@@ -59,11 +61,16 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p acoustic-test receipts
-          cp game/{exhaust_response,engine_loop_bank,ride_audio,ride_audio_synth,qualify_engine_loop_bank,qualify_exhaust_response,qualify_ride_audio}.gd acoustic-test/
+          cp game/{exhaust_response,engine_loop_bank,acoustic_load,ride_audio,ride_audio_synth,qualify_acoustic_load,qualify_engine_loop_bank,qualify_exhaust_response,qualify_ride_audio}.gd acoustic-test/
           printf 'config_version=5\n[application]\nconfig/name="Acoustic contract"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n' > acoustic-test/project.godot
           timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_ride_audio.gd 2>&1 | tee receipts/baseline.log
           timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_exhaust_response.gd 2>&1 | tee receipts/response.log
           python3 -c 'import json; from pathlib import Path; expected={"baseline":"ride_audio_synthesis_contract","response":"upstream_exhaust_response_contract"}; assert all(any(r.get("scope")==scope and r.get("passed") is True for r in [json.loads(l) for l in Path("receipts/"+name+".log").read_text().splitlines() if l.startswith("{")]) for name,scope in expected.items())'
+      - name: Qualify native work observation
+        run: |
+          set -o pipefail
+          timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_acoustic_load.gd 2>&1 | tee receipts/acoustic-load.log
+          python3 -c 'import json; from pathlib import Path; assert any(r.get("scope")=="c05_acoustic_load_contract" and r.get("passed") is True for r in [json.loads(l) for l in Path("receipts/acoustic-load.log").read_text().splitlines() if l.startswith("{")])'
       - name: Qualify recorded and synthetic bank playback
         run: |
           set -o pipefail
