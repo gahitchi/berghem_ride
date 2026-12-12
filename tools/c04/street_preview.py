@@ -11,7 +11,6 @@ import json
 import math
 from pathlib import Path
 import struct
-import fiona
 import numpy as np
 import shapely
 from shapely.geometry import Point, Polygon, LineString, box, shape
@@ -69,6 +68,8 @@ def index(v,faces):
     return polys,height
 
 def features(path,layer):
+    import fiona
+
     with fiona.open(path,layer=layer) as ds:
         if ds.crs.to_epsg()!=7791:raise ValueError('reference CRS')
         rows=list(ds.filter(bbox=CORE.bounds))

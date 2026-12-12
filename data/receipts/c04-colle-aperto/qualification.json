@@ -1,0 +1,322 @@
+{
+  "courses": {
+    "toward-gate": {
+      "course_length_m": 111.31976125036554,
+      "covered_m": 109.76314899135812,
+      "final_speed_m_s": 0.006491123989802077,
+      "gate_center_offset_m": 0.006790941457438048,
+      "gates": {
+        "chassis_near_course": true,
+        "contacts_in_road_footprint": true,
+        "course_stop_within_2m": true,
+        "each_wheel_99_percent_supported": true,
+        "gate_crossing_with_both_wheels_supported": true,
+        "no_contact_gap_over_quarter_second": true,
+        "stopped_below_0_1m_s": true,
+        "upright_within_30_degrees": true
+      },
+      "longest_loss_ticks": [
+        0,
+        27
+      ],
+      "maximum_lateral_offset_m": 0.5005286238503556,
+      "minimum_chassis_up_y": 0.9833422567413822,
+      "offroad_contacts": 0,
+      "passed": true,
+      "wheel_contact_fraction": [
+        1.0,
+        0.9988461538461538
+      ]
+    },
+    "toward-junction": {
+      "course_length_m": 111.31976125036553,
+      "covered_m": 110.1296305159522,
+      "final_speed_m_s": 0.007012245816128176,
+      "gate_center_offset_m": 0.039929841267765505,
+      "gates": {
+        "chassis_near_course": true,
+        "contacts_in_road_footprint": true,
+        "course_stop_within_2m": true,
+        "each_wheel_99_percent_supported": true,
+        "gate_crossing_with_both_wheels_supported": true,
+        "no_contact_gap_over_quarter_second": true,
+        "stopped_below_0_1m_s": true,
+        "upright_within_30_degrees": true
+      },
+      "longest_loss_ticks": [
+        0,
+        0
+      ],
+      "maximum_lateral_offset_m": 0.5702516107472776,
+      "minimum_chassis_up_y": 0.9881580148802981,
+      "offroad_contacts": 0,
+      "passed": true,
+      "wheel_contact_fraction": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "passed": true,
+  "payload_sha256": "b2a2d4d418c89dd4c0866e1a5689b2bc0371005cb08f9c6ff7bf00221cd05256",
+  "production_admitted": false,
+  "surface_crossings": {
+    "pedestrian-to-unclassified": {
+      "contacts_outside_corridor": 0,
+      "destination_class": "unclassified",
+      "end_xz": [
+        121.63269581662985,
+        100.89729505256861
+      ],
+      "gates": {
+        "all_contacts_within_test_corridor": true,
+        "both_wheels_observed_on_source": true,
+        "both_wheels_on_destination_for_12_consecutive_ticks": true,
+        "chassis_lateral_offset_at_most_half_metre": true,
+        "chassis_upright_within_30_degrees": true,
+        "contact_height_corroboration_at_least_95_percent": true,
+        "each_wheel_contact_at_least_90_percent": true,
+        "no_unexpected_contact_class": true
+      },
+      "heading_xz": [
+        -0.9827615170980575,
+        0.18487779885947503
+      ],
+      "height_samples": 123,
+      "joint_destination_ticks": 155,
+      "length_m": 5.0,
+      "longest_contact_loss_ticks": [
+        0,
+        0
+      ],
+      "mapped_structure_intersection": false,
+      "max_contact_lateral_offset_m": 0.01672734338685944,
+      "max_forward_chainage_m": 4.2936395405035555,
+      "max_intersected_triangle_grade": 0.0321983813857141,
+      "max_lateral_offset_m": 0.023546410946981178,
+      "max_sample_cross_grade": 0.025924477561790244,
+      "max_sample_longitudinal_grade": 0.027503207823009745,
+      "min_chassis_up_y": 0.9994883749597231,
+      "passed": true,
+      "post_settle_samples": 421,
+      "rear_xz": [
+        126.54650340212014,
+        99.97290605827123
+      ],
+      "source_and_destination_wheelbase_covered": true,
+      "source_class": "pedestrian",
+      "unmatched_contact_points": [
+        0,
+        0
+      ],
+      "wheel_class_transitions": [
+        [
+          {
+            "class": "pedestrian",
+            "tick": 60,
+            "triangle": 24560
+          },
+          {
+            "class": "unclassified",
+            "tick": 143,
+            "triangle": 24064
+          }
+        ],
+        [
+          {
+            "class": "pedestrian",
+            "tick": 60,
+            "triangle": 24558
+          },
+          {
+            "class": "unclassified",
+            "tick": 324,
+            "triangle": 24064
+          },
+          {
+            "class": "pedestrian",
+            "tick": 325,
+            "triangle": 24066
+          },
+          {
+            "class": "unclassified",
+            "tick": 326,
+            "triangle": 24064
+          }
+        ]
+      ],
+      "wheel_contact_fractions": [
+        1.0,
+        1.0
+      ]
+    },
+    "road-to-pedestrian": {
+      "contacts_outside_corridor": 0,
+      "destination_class": "pedestrian",
+      "end_xz": [
+        127.47602621026131,
+        100.26994335334504
+      ],
+      "gates": {
+        "all_contacts_within_test_corridor": true,
+        "both_wheels_observed_on_source": true,
+        "both_wheels_on_destination_for_12_consecutive_ticks": true,
+        "chassis_lateral_offset_at_most_half_metre": true,
+        "chassis_upright_within_30_degrees": true,
+        "contact_height_corroboration_at_least_95_percent": true,
+        "each_wheel_contact_at_least_90_percent": true,
+        "no_unexpected_contact_class": true
+      },
+      "heading_xz": [
+        -0.32265103933297345,
+        0.9465179907520787
+      ],
+      "height_samples": 123,
+      "joint_destination_ticks": 166,
+      "length_m": 5.0,
+      "longest_contact_loss_ticks": [
+        0,
+        0
+      ],
+      "mapped_structure_intersection": false,
+      "max_contact_lateral_offset_m": 0.015509016548543142,
+      "max_forward_chainage_m": 4.340247100181223,
+      "max_intersected_triangle_grade": 0.030515772758151608,
+      "max_lateral_offset_m": 0.0037376379670113202,
+      "max_sample_cross_grade": 0.004168028466828844,
+      "max_sample_longitudinal_grade": 0.02784536426946005,
+      "min_chassis_up_y": 0.9997935519467757,
+      "passed": true,
+      "post_settle_samples": 421,
+      "rear_xz": [
+        129.08928140692618,
+        95.53735339958465
+      ],
+      "source_and_destination_wheelbase_covered": true,
+      "source_class": "road",
+      "unmatched_contact_points": [
+        0,
+        0
+      ],
+      "wheel_class_transitions": [
+        [
+          {
+            "class": "road",
+            "tick": 60,
+            "triangle": 25056
+          },
+          {
+            "class": "pedestrian",
+            "tick": 140,
+            "triangle": 25065
+          }
+        ],
+        [
+          {
+            "class": "road",
+            "tick": 60,
+            "triangle": 25057
+          },
+          {
+            "class": "pedestrian",
+            "tick": 315,
+            "triangle": 25065
+          }
+        ]
+      ],
+      "wheel_contact_fractions": [
+        1.0,
+        1.0
+      ]
+    },
+    "road-to-unclassified": {
+      "contacts_outside_corridor": 0,
+      "destination_class": "unclassified",
+      "end_xz": [
+        153.28978189870296,
+        107.12736746321632
+      ],
+      "gates": {
+        "all_contacts_within_test_corridor": true,
+        "both_wheels_observed_on_source": true,
+        "both_wheels_on_destination_for_12_consecutive_ticks": true,
+        "chassis_lateral_offset_at_most_half_metre": true,
+        "chassis_upright_within_30_degrees": true,
+        "contact_height_corroboration_at_least_95_percent": true,
+        "each_wheel_contact_at_least_90_percent": true,
+        "no_unexpected_contact_class": true
+      },
+      "heading_xz": [
+        0.5752938629968011,
+        0.8179468021810574
+      ],
+      "height_samples": 123,
+      "joint_destination_ticks": 170,
+      "length_m": 5.0,
+      "longest_contact_loss_ticks": [
+        0,
+        0
+      ],
+      "mapped_structure_intersection": false,
+      "max_contact_lateral_offset_m": 0.01581712537705071,
+      "max_forward_chainage_m": 4.507808209601057,
+      "max_intersected_triangle_grade": 0.012183131536524118,
+      "max_lateral_offset_m": 0.004206236504809446,
+      "max_sample_cross_grade": 0.00478812040855598,
+      "max_sample_longitudinal_grade": 0.01005952970389501,
+      "min_chassis_up_y": 0.9999818362033491,
+      "passed": true,
+      "post_settle_samples": 421,
+      "rear_xz": [
+        150.41331258371895,
+        103.03763345231103
+      ],
+      "source_and_destination_wheelbase_covered": true,
+      "source_class": "road",
+      "unmatched_contact_points": [
+        0,
+        0
+      ],
+      "wheel_class_transitions": [
+        [
+          {
+            "class": "road",
+            "tick": 60,
+            "triangle": 30399
+          },
+          {
+            "class": "unclassified",
+            "tick": 141,
+            "triangle": 29939
+          }
+        ],
+        [
+          {
+            "class": "road",
+            "tick": 60,
+            "triangle": 29928
+          },
+          {
+            "class": "unclassified",
+            "tick": 308,
+            "triangle": 29939
+          },
+          {
+            "class": "road",
+            "tick": 310,
+            "triangle": 30403
+          },
+          {
+            "class": "unclassified",
+            "tick": 311,
+            "triangle": 29939
+          }
+        ]
+      ],
+      "wheel_contact_fractions": [
+        1.0,
+        1.0
+      ]
+    }
+  }
+}

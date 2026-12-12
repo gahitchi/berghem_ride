@@ -1,0 +1,10 @@
+test_partition_preserves_all_classes_and_conflicts (test_c04_ground_plan.GroundPlanTests.test_partition_preserves_all_classes_and_conflicts) ... ok
+test_precision_reports_changed_input (test_c04_ground_plan.GroundPlanTests.test_precision_reports_changed_input) ... ok
+test_refuse_duplicate_source_keys (test_c04_ground_plan.GroundPlanTests.test_refuse_duplicate_source_keys) ... ok
+test_shared_source_height_and_edges (test_c04_paved_tin.PavedTinTests.test_shared_source_height_and_edges) ... ok
+test_unresolved_vertical_step_not_smoothed (test_c04_paved_tin.PavedTinTests.test_unresolved_vertical_step_not_smoothed) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.017s
+
+OK

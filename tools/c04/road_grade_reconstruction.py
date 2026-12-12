@@ -19,8 +19,6 @@ import shapely
 from shapely.geometry import LineString, Point, shape
 from shapely.affinity import affine_transform
 from shapely.strtree import STRtree
-import fiona
-import trimesh
 from geo.world_mesh import Mesh, decode, encode
 from tools.c04 import street_preview as s
 
@@ -88,6 +86,8 @@ def grades(xy,tri,areas,y):
             **{f"area_above_{int(k*100)}pct_m2":float(areas[g>k].sum()) for k in (.2,.5,1.)}},g
 
 def profiles(osm,road,xy,tri):
+    import fiona
+
     out=[]
     with fiona.open(osm,layer="osm_roads") as ds:
         if ds.crs.to_epsg()!=7791:raise ValueError("OSM CRS")
@@ -105,7 +105,25 @@ def profiles(osm,road,xy,tri):
     if not out:raise ValueError("no named profiles")
     return out
 
+def road_fits(sample, road, xy, regularizations):
+    """Evaluate the road lattice, leaving its off-road use to the caller."""
+    px=grid(1);zz=sample(px);rr=zz.reshape(221,221)
+    interior=shapely.contains(road.buffer(-.8),shapely.points(px))
+    rg=(maximum_filter(rr,size=3)-minimum_filter(rr,size=3)).ravel()
+    keep=interior&(rg<.7);xx=px[keep];yy=zz[keep]
+    if len(xx)!=6396 or interior.sum()-keep.sum()!=294:raise ValueError("raster controls changed")
+    g=grid(STEP);A=basis(xx);B=basis(xy);D=sparse.diags([1.,-2.,1.],[0,1,2],shape=(N-2,N))
+    L=sparse.vstack([sparse.kron(sparse.eye(N),D),sparse.kron(D,sparse.eye(N))]).tocsr()
+    dist=shapely.distance(shapely.points(g),road)
+    w0=np.where(dist>10,.1,.0001);prior=sample(g);M=A.T@A+sparse.diags(w0);H=L.T@L;rhs=A.T@yy+w0*prior
+    for reg in regularizations:
+        sol=spsolve(M+reg*H,rhs)
+        if not np.isfinite(sol).all():raise ValueError("nonfinite fit")
+        yield B@sol, float(np.sqrt(np.mean((A@sol-yy)**2))), xx
+
 def main():
+    import trimesh
+
     p=argparse.ArgumentParser(description=__doc__)
     for k in ("input","reference","output"):p.add_argument("--"+k,type=Path,required=True)
     a=p.parse_args();root=a.input
@@ -130,26 +148,15 @@ def main():
     # Road observations alone are evaluation, never fitted constraints.
     # Exclude raster samples within .8m of road boundary and samples whose
     # local 3x3 elevation range exceeds .7m; these are possible walls/levels.
-    px=grid(1);zz=sample(px);rr=zz.reshape(221,221)
-    interior=shapely.contains(road.buffer(-.8),shapely.points(px))
-    rg=(maximum_filter(rr,size=3)-minimum_filter(rr,size=3)).ravel()
-    keep=interior&(rg<.7);xx=px[keep];yy=zz[keep]
-    if len(xx)!=6396 or interior.sum()-keep.sum()!=294:raise ValueError("raster controls changed")
-    g=grid(STEP);A=basis(xx);B=basis(xy);D=sparse.diags([1.,-2.,1.],[0,1,2],shape=(N-2,N))
-    L=sparse.vstack([sparse.kron(sparse.eye(N),D),sparse.kron(D,sparse.eye(N))]).tocsr()
-    dist=shapely.distance(shapely.points(g),road)
-    w0=np.where(dist>10,.1,.0001);prior=sample(g);M=A.T@A+sparse.diags(w0);H=L.T@L;rhs=A.T@yy+w0*prior
     # The full-domain taper is for reproducing spot evaluations at the
     # handful of observations outside the strict road label; NOT exported
     # as a full-world mesh because adjoining levels are unresolved.
     d=shapely.distance(shapely.points(xy),road);taper=np.clip(1-d/10,0,1)**2*(1+2*np.clip(d/10,0,1))
     candidates={"original":old,"direct_dtm":sample(xy)};fits={}
-    for reg in REGS:
-        sol=spsolve(M+reg*H,rhs)
-        if not np.isfinite(sol).all():raise ValueError("nonfinite fit")
-        fit=B@sol;key="fit_"+str(reg)
+    for reg,(fit,rmse,xx) in zip(REGS,road_fits(sample,road,xy,REGS)):
+        key="fit_"+str(reg)
         candidates[key]=old+(fit-old)*taper
-        fits[key]={"interior_raster_rmse_m":float(np.sqrt(np.mean((A@sol-yy)**2)))}
+        fits[key]={"interior_raster_rmse_m":rmse}
     osm=a.reference/"osm-reference.gpkg";s.pinned(osm,s.OSM,4*1024*1024)
     lines=profiles(osm,road,xy,tri)
     coordinates=np.concatenate([x[3] for x in lines]);at=interpolator(xy,tri,coordinates)

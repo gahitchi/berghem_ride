@@ -100,9 +100,10 @@ int main(int argc,char** argv){
         }
         if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--powered-cycle] [--track-path=FILE] [--support-mesh=FILE] [--facade-mesh=FILE]");
         const double count=number(argv[2]),speed=number(argv[3]);
-        if(count<0||count>(!route_path.empty()&&powered_cycle?7200:2400)||std::floor(count)!=count)throw std::invalid_argument("tick count outside budget");
-        if(powered_cycle&&(!road||argc!=4||(count!=1440&&count!=2400&&(count!=7200||route_path.empty()))||speed!=0.||!assist))
-            throw std::invalid_argument("powered cycle requires road spawn, 1440 or 2400 ticks (7200 with tracking), zero speed and lean assist");
+        const bool tracked_cycle=powered_cycle&&!route_path.empty()&&count>=7200;
+        if(count<0||count>(tracked_cycle?24000:2400)||std::floor(count)!=count)throw std::invalid_argument("tick count outside budget");
+        if(powered_cycle&&(!road||argc!=4||(count!=1440&&count!=2400&&!tracked_cycle)||speed!=0.||!assist))
+            throw std::invalid_argument("powered cycle requires road spawn, 1440 or 2400 ticks (7200 to 24000 with tracking), zero speed and lean assist");
         std::optional<br::RouteFollower> follower;
         if(!route_path.empty()){
             if(!powered_cycle)throw std::invalid_argument("route tracking requires powered cycle");
@@ -181,7 +182,7 @@ int main(int argc,char** argv){
                 if(route_stopped)track->steer=0.;
                 c.steer=track->steer;
                 if(route_stopped){c.throttle=0.;c.clutch=0.;c.front=.5;c.rear=.35;}
-                else if(count==7200&&i>=840&&i<static_cast<unsigned>(count)-240){
+                else if(tracked_cycle&&i>=840&&i<static_cast<unsigned>(count)-240){
                     pace=br::route_pace(*track,std::hypot(state.velocity.x,state.velocity.z));
                     c.throttle=pace->throttle;c.clutch=pace->clutch;c.front=pace->front;c.rear=pace->rear;
                 }

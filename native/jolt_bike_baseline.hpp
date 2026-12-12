@@ -192,7 +192,18 @@ public:
         if(!std::isfinite(speed)||speed<0||speed>20)throw std::invalid_argument("invalid initial speed");
         br::validate_diagnostic_mesh(mesh);
         if(road){
-            if(mesh.version!=1||mesh.triangles.empty())throw std::invalid_argument("road preview requires v1 diagnostic mesh");
+            const bool c04_retaining_ground=require_all_triangles&&mesh.version==2&&
+                mesh.origin.east==551120.&&mesh.origin.north==5061740.&&mesh.origin.height==360.;
+            if((mesh.version!=1&&!c04_retaining_ground)||mesh.triangles.empty())
+                throw std::invalid_argument("road preview mesh version or coordinate frame");
+            if(c04_retaining_ground){
+                for(const auto& t:mesh.triangles){
+                    const auto [a,b,c]=t.indices;
+                    const auto p=mesh.vertices[a].position,q=mesh.vertices[b].position,r=mesh.vertices[c].position;
+                    if(t.material!=0||(q.z-p.z)*(r.x-p.x)-(q.x-p.x)*(r.z-p.z)<0.)
+                        throw std::invalid_argument("invalid C04 surface winding or material");
+                }
+            }
             const auto length=std::hypot(road->forward_x,road->forward_z);
             if(!std::isfinite(road->rear_x)||!std::isfinite(road->rear_z)||!std::isfinite(length)||std::abs(length-1.)>1e-5)
                 throw std::invalid_argument("invalid road spawn");

@@ -148,3 +148,57 @@ Owner reviewed actual playable C04 on laptop: recognized Porta Sant'Alessandro, 
 Actual full-ground mesh baseline (screen-5) vs reserved 26 PT_QUO:0101 observations: median abs .197295m/max 4.797612m/RMS 1.489445m. Direct DTM sample median .0355815/max .2494951m; interpolated full-mesh DTM replacement RMS .075216m but road >100% grade area worsens 45.524m² ->238.335m², max grade 8.64977. Original source ring fidelity is not proof of actual road interiors; DTM is not universally road-deck truth. Source numeric vertical alignment hypothesis only; 26 points withheld from fitting but shared survey lineage possible. No blanket DTM substitution.
 
 Local alternative: 6396 retained 1m raster controls inside road polygon eroded .8m, reject 294 additional interior controls with 3x3 range >=.7m as possible edge/level ambiguity (heuristic, not proven erroneous). Fit global 2m bilinear lattice (111x111) via sparse least squares, penalize x/z second differences; small DTM background anchors (.1 beyond10m, .0001 inside) stabilize unsupported domain. Sweep regularization .1/1/5/20/100, select first no road face >100% grade and spot RMS<.1m. Selected5, spot median .035498/max .229672/RMS .075996m, road area >20% grade 1772.936->437.102m², >50% 313.950->143.740m², >100% 45.524->0, area-weighted p95 .460776->.222470. Maximum grade .985084 remains unacceptable as general roadway; road elevation correction range -8.3905 to +1.9152m and furthest road vertex 8.501m from retained raster control. Road profile evaluations at <=1m intervals on actual named OSM road segments clipped to DBGT road interior: Largo Colle Aperto 204.21m max grade .194->.077; Largo di Porta Sant'Alessandro 132.09m .377->.113; Viale delle Mura 135.23m .518->.063; Via Sudorno32.00m .333->.195; Via Costantino Beltrami50.59m .181->.182 (no improvement). All coordinates/layout retained; profiles do not establish true real grades. For point comparison outside strict road classification, 10m smooth taper applied to fitted field; outside-road extrapolation rejected for game, max all-domain correction 13.62m. Tried screened propagation of road corrections to adjoining ground R2/5/10m; caused steep pedestrian/terrain transitions, none admitted. Export road-only before/after meshes, profile and reserved point residual CSVs, >20% grade polygons for source-level review. Do not mount road-only mesh atop old native terrain or run physics. CI reconstructs from pinned exact prior artifacts; no new native or owner test required yet. Next build actual road/pavement/retaining-level reconciliation based on named route profiles and survey structure evidence; recondition collision after any accepted full-ground elevation revision, rerun full native tests and owner review. No existing gameplay changes.
+
+## Integrated terrain reconstruction at Colle Aperto and Porta Sant’Alessandro (2026-12-12)
+
+### Decisions
+
+Keep the owner-reviewed 220 × 220 m layout, EPSG:7791 coordinates and metre scale. The archived AGEA 2024 orthophoto, the original DBGT rings and the road spot heights distinguish a low paved apron west of the gate from the higher ground beyond walls 34 and 38. The previous road lattice pulls the apron uphill at those edges. A second paved area immediately southwest, AC_VEI 714, has a distinct road surface and a consistent set of interior raster observations. These observations justify separate fits for the two surfaces. [AGEA 2024 imagery metadata](https://geodati.gov.it/geoportal-catalog/rest/metadata/item/agea%3AOI%3AORTOIMMAGINI%3Am005%2B-%2B%2B-%2B2026-09-25%2B13%3A30%3A51/html) · [Lombardy DBGT metadata](https://www.geoportale.regione.lombardia.it/stato-database-topografici?_jsfBridgeRedirect=true)
+
+Continue using the established Shapely 2.1.2 and GEOS 3.13.1 common subdivision and the Jolt conditioning pipeline. Detailed kerb heights, wall tops away from the reviewed apron and the source vertical datum remain open. No upstream geometry or code was imported. [Shapely 2.1.2 release notes](https://shapely.readthedocs.io/en/2.1.2/release/2.x.html)
+
+### Design and building
+
+The road fit from 1181794 remains the starting field for named roads. The two western aprons use planar fits to high-confidence interior DTM samples from their own polygons. The 26 road spot heights are withheld from the fit for evaluation. A shared pavement collar blends into the raster-supported verge. Surveyed wall and scarp geometry limits the collar, and the original terrain carries relief farther from the street.
+
+Approximately 29 m of wall 34 and 41 m of wall 38 coincide with the apron edge. At the coincident portions, duplicate the shared vertices in height, terminate both reconstructed wall spans at closed ends and connect the high and low sides by vertical triangles. The local high side follows the surveyed ring before rejoining the DTM. Extrapolation beyond the coincident edges remains unresolved. The older city wall farther south, FID 14, and all six scarp lines constrain the transition without acquiring new vertical geometry.
+
+The final v2 BRMESH is the sole native ground collider and contains 46,782 floor faces and 130 wall faces. The reopened GLB floor and wall triangles match it exactly. Scenery uses existing meshes and tree proxies realigned to the reconstructed ground. Buildings and the gate shell still serve as visual massing. The v1 playable fallback remains in `output/c04-native-ride`.
+
+### Testing and reporting
+
+The local 4.4.1 headless Godot run passed all 93,872 floor probes, all 130 wall-face probes, and the session’s keyboard startup, departure, braking, pause and reset checks. The fallback passed its 93,876 floor probes and ride smoke. The standalone Jolt runner completed approximately 110 m in each direction through the junction and gate, with at least 99.88% contact per wheel and no contacts outside the mapped driving footprint. The three existing road, pavement and terrain transition tests passed their original corridors and thresholds. Five C04 Python tests and ten native CTest checks passed.
+
+The 26 withheld road spot heights give 0.076 m RMS against 1.489 m in the previous terrain. Survey lineage may be shared. The paved footprint symmetric difference stays at or below 0.0028 m² per class, with zero projected mesh gaps or overlap. Sampled longitudinal maxima at Largo Colle Aperto and the gate approach fell from 19.4% to 7.7% and from 37.7% to 11.3%. Largo Colle Aperto’s maximum two-metre cross slope fell from 27.5% to 5.7%. The gate approach sampled cross slope rose from 14.0% to 15.4%. The existing provisional gate model clears 4.72 m vertically at the centreline samples.
+
+Remaining steep faces are georeferenced individually in `steep-pavement.geojson`. About 17 m² of the 32 m² of road above 20% is at the north Via Costantino Beltrami entrance, where the outline approaches the slice boundary and cross slopes remain high. The 48% road maximum is on a small face in that boundary group. Via Sudorno’s main profile retains a 19.5% maximum. The worst pedestrian grades cluster at the west edge of Viale delle Mura near the surveyed FID 14 and EL_DIV 7460/13531 features. That cluster accounts for roughly 8.2 m² of the 10.6 m² of pedestrian surface above 100%. The remaining steep faces are at the west gate-side ped strips and the east Viale edge. EL_DIV proximity provides a review lead. Local level assignments still need corroboration. The pavement area above 20% is roughly half its previous size, with a small increase above 50%. The candidate remains provisional pending owner rides and independent level verification.
+
+The final package, qualification logs, matched renders and input receipts are in `output/c04-terrain-20261212`. The output is local and ignored by Git.
+
+From  `~/BergamoRide/repo`, regenerate in a fresh staging directory with the cached inputs and the local Shapely 2.1.2 environment. The ignored `deps` directory holds trimesh 4.11.1. This invocation uses the exact archived survey receipt and the locally regenerated paved, DTM and common ground payloads.
+
+```bash
+batch=output/c04-terrain-20261212
+source_dir="$batch/source"
+reference="$source_dir/c04-reference-artifact/output/c04-reference"
+geo_python="$HOME/BergamoRide/toolchain/geo-venv/bin/python"
+export PYTHONPATH="$PWD/$batch/deps"
+OPENBLAS_NUM_THREADS=1 "$geo_python" -B -m tools.c04.integrated_terrain \
+  --source "$source_dir" \
+  --survey "$source_dir/ground-artifact/output/c04-survey-evidence" \
+  --baseline output/c04-native-ride \
+  --aerial "$source_dir/c04-aerial/reference.tif" \
+  --reference "$reference" --output "$batch/reproduction"
+
+cmake --build build-zone --target br_extension br_jolt_bike_runner
+"$geo_python" -B -m tools.c04.qualify_integrated_terrain \
+  --source "$source_dir" --reference "$reference" \
+  --session "$batch/reproduction" --runner build-zone/br_jolt_bike_runner \
+  --output "$batch/reproduction-native"
+python -B -m tools.c04.ride_session launch "$batch/reproduction" \
+  --godot ../toolchain/Godot_v4.4.1-stable_linux.x86_64 --headless-smoke
+PATH=/usr/bin:/bin PYTHONHOME=/usr blender --background --factory-startup \
+  --python-use-system-env --python-exit-code 1 \
+  --python tools/c04/render_terrain_comparison.py -- \
+  output/c04-native-ride "$batch/reproduction" "$batch/reproduction-renders"
+```

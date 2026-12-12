@@ -83,11 +83,15 @@ def probe_check(v,f,probes):
     pi,ti=STRtree(polys).query(shapely.points(probes[:,[0,2]]),predicate="covered_by")
     err=np.full(len(probes),np.inf)
     np.minimum.at(err,pi,np.abs(height(t[ti],probes[pi][:,[0,2]])-probes[pi,1]))
-    if not np.isfinite(err).all() or err.max()>.005:raise ValueError("simulated codec probe coverage/height")
+    if not np.isfinite(err).all() or err.max()>.005:
+        worst = int(np.argmax(err))
+        raise ValueError(f"simulated codec probe coverage/height: {np.sum(err > .005)} failures; "
+                         f"worst {err[worst]:.6g} m at probe {worst} {probes[worst].tolist()}")
     return {"samples":len(probes),"misses":0,"max_height_error_m":float(err.max())}
 
-def condition(raw):
-    if sha256(raw)!=SOURCE:raise ValueError("unexpected source ground payload")
+def condition(raw, *, revised=False):
+    source_sha=sha256(raw)
+    if not revised and source_sha!=SOURCE:raise ValueError("unexpected source ground payload")
     q=decode(raw)
     if q.version!=2 or len(q.vertices)!=23803 or len(q.triangles)!=47090:raise ValueError("source counts")
     v=np.asarray([r[:3] for r in q.vertices],dtype=np.float64)
@@ -145,10 +149,10 @@ def condition(raw):
     report["simulated_codec_probes"]=probe_check(qnv,nf,probes)
     repaired=encode(Mesh(q.origin,tuple(q.vertices[int(i)] for i in used),
                        tuple(tuple(int(x) for x in t) for t in nf),1))
-    if sha256(repaired)!=NATIVE:raise ValueError("conditioned payload identity changed")
+    if not revised and sha256(repaired)!=NATIVE:raise ValueError("conditioned payload identity changed")
     nq=decode(repaired)
-    if len(nq.vertices)!=23651 or len(nq.triangles)!=46786:raise ValueError("conditioned counts")
-    report.update({"source_sha256":SOURCE,"native_sha256":NATIVE,
+    if not revised and (len(nq.vertices)!=23651 or len(nq.triangles)!=46786):raise ValueError("conditioned counts")
+    report.update({"source_sha256":source_sha,"native_sha256":sha256(repaired),
                    "original_vertices":len(v),"original_triangles":len(old),
                    "native_vertices":len(nv),"native_triangles":len(nf),
                    "initial_conservative_bad_faces":initial_bad,"collapsed_edges":len(changes),

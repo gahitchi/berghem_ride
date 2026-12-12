@@ -1,0 +1,167 @@
+{
+  "aerial_sha256": "5252dffb8e8262d8a0900e9bd776c365543025d346f3407da03dd5d5853b804a",
+  "aerial_usage": "AGEA 2024 CC BY 4.0, local registration review",
+  "area_by_class": {
+    "conflict": {
+      "after": {
+        "area_above_100pct_m2": 0.0,
+        "area_above_20pct_m2": 0.0,
+        "area_above_50pct_m2": 0.0,
+        "area_weighted_p95": 0.14940768195667728,
+        "max": 0.16261438333462067
+      },
+      "before": {
+        "area_above_100pct_m2": 0.0,
+        "area_above_20pct_m2": 0.0012504148216976319,
+        "area_above_50pct_m2": 0.0,
+        "area_weighted_p95": 0.3164692245044642,
+        "max": 0.39467485203540653
+      }
+    },
+    "pedestrian": {
+      "after": {
+        "area_above_100pct_m2": 10.63342706047115,
+        "area_above_20pct_m2": 778.0623215970362,
+        "area_above_50pct_m2": 156.3271812070202,
+        "area_weighted_p95": 0.4453633303399936,
+        "max": 2.7021949512765153
+      },
+      "before": {
+        "area_above_100pct_m2": 2.395703005051473,
+        "area_above_20pct_m2": 1635.3391180942826,
+        "area_above_50pct_m2": 132.78112728191127,
+        "area_weighted_p95": 0.46059401410922207,
+        "max": 1.4554765257706423
+      }
+    },
+    "road": {
+      "after": {
+        "area_above_100pct_m2": 0.0,
+        "area_above_20pct_m2": 31.852518359036367,
+        "area_above_50pct_m2": 0.0,
+        "area_weighted_p95": 0.12999879919367424,
+        "max": 0.47635122875287006
+      },
+      "before": {
+        "area_above_100pct_m2": 45.524462017812766,
+        "area_above_20pct_m2": 1772.936201880694,
+        "area_above_50pct_m2": 313.94990143748055,
+        "area_weighted_p95": 0.46077602146599383,
+        "max": 2.2253753384764865
+      }
+    },
+    "unclassified": {
+      "after": {
+        "area_above_100pct_m2": 1296.1825037360477,
+        "area_above_20pct_m2": 17483.989288942474,
+        "area_above_50pct_m2": 7333.429058202683,
+        "area_weighted_p95": 0.879179415803677,
+        "max": 15.181635463022847
+      },
+      "before": {
+        "area_above_100pct_m2": 1364.893564309922,
+        "area_above_20pct_m2": 18090.79580908255,
+        "area_above_50pct_m2": 7353.641109990973,
+        "area_weighted_p95": 0.8944163402671792,
+        "max": 9.924958795019089
+      }
+    }
+  },
+  "dtm_window_sha256": "60f7db1d570759ca523abb82bafdaf1552fe7ece8597514fd62ca4d00263644a",
+  "fit": {
+    "interior_road_raster_rmse_m": 0.07863414582382089,
+    "western_aprons": [
+      {
+        "control_count": 271,
+        "plane_east_south_slopes": [
+          -0.015738318546527044,
+          -0.0013320642632148327
+        ],
+        "raster_rmse_m": 0.040200665754170375,
+        "source": "AC_VEI:6127"
+      },
+      {
+        "control_count": 249,
+        "plane_east_south_slopes": [
+          -0.004409387577730676,
+          -0.0038884373667374683
+        ],
+        "raster_rmse_m": 0.03261180370011512,
+        "source": "AC_VEI:714"
+      }
+    ]
+  },
+  "footprint_symmetric_difference_m2": {
+    "conflict": 0.0014293729507202351,
+    "pedestrian": 0.0027157112182902917,
+    "road": 0.002128734848845884,
+    "unclassified": 0.0018653266456512265
+  },
+  "geographic_accuracy_verified": false,
+  "named_profiles": {
+    "Largo Colle Aperto": {
+      "cross_samples": 225,
+      "length_m": 204.20977470496956,
+      "max_cross_grade_after": 0.05726776515361731,
+      "max_cross_grade_before": 0.2752013241252933,
+      "max_long_grade_after": 0.0774332303836298,
+      "max_long_grade_before": 0.19424078917821436
+    },
+    "Largo di Porta Sant'Alessandro": {
+      "cross_samples": 137,
+      "length_m": 132.09164917946362,
+      "max_cross_grade_after": 0.15368192120177326,
+      "max_cross_grade_before": 0.13968732468347067,
+      "max_long_grade_after": 0.11278629490551896,
+      "max_long_grade_before": 0.3769965320787743
+    },
+    "Via Costantino Beltrami": {
+      "cross_samples": 51,
+      "length_m": 50.585074467850745,
+      "max_cross_grade_after": 0.15910029863976227,
+      "max_cross_grade_before": 0.3842930997787226,
+      "max_long_grade_after": 0.18156660332256985,
+      "max_long_grade_before": 0.18073981701742423
+    },
+    "Via Sudorno": {
+      "cross_samples": 32,
+      "length_m": 32.0042712074175,
+      "max_cross_grade_after": 0.04596647692179534,
+      "max_cross_grade_before": 0.05764073729292818,
+      "max_long_grade_after": 0.19509445311655532,
+      "max_long_grade_before": 0.33270766327616735
+    },
+    "Viale delle Mura": {
+      "cross_samples": 143,
+      "length_m": 135.22894327305607,
+      "max_cross_grade_after": 0.012302477702846204,
+      "max_cross_grade_before": 0.2448462095192543,
+      "max_long_grade_after": 0.062508651102873,
+      "max_long_grade_before": 0.5176178678775554
+    }
+  },
+  "named_road_reference_sha256": "16945f774ed1576e22886921f4bfa3a3dd22cad9d883497ec4d904250da582a6",
+  "paved_grade_gate_passed": true,
+  "provisional_gate_centerline_clearance_m": {
+    "minimum": 4.7228475977091975,
+    "samples": 49
+  },
+  "reserved_road_spots": {
+    "after": {
+      "count": 26,
+      "max_abs_m": 0.2296715153272597,
+      "median_abs_m": 0.030147481281744604,
+      "rmse_m": 0.07581204967892455
+    },
+    "before": {
+      "count": 26,
+      "max_abs_m": 4.797611928087964,
+      "median_abs_m": 0.19729548532250085,
+      "rmse_m": 1.489445289717261
+    }
+  },
+  "steep_pavement_face_count": 566,
+  "survey_geometry_sha256": "a972ef1efb4d44a60f16dc2cfdec7827b2af0fed19c83f18deee2dcd8508ecda",
+  "survey_report_sha256": "d6b9a0f5d208c0d8642bc2c641f4ae31e67820472e0f019fed166cbd211b6c48",
+  "vertical_datum_verified": false
+}

@@ -1,0 +1,32 @@
+{
+  "geographic_accuracy_verified": false,
+  "kind": "c04_survey_terrain_ride_diagnostic",
+  "landmarks_sha256": "ceb7a0c8c71c7f110655dde00aa72d295d3f04bcd1970733797b9577dce5c6d5",
+  "native_probe_count": 46782,
+  "origin_east_north_height": [
+    551120.0,
+    5061740.0,
+    360.0
+  ],
+  "original_probe_count": 47090,
+  "payload_bytes": 1317760,
+  "payload_sha256": "b2a2d4d418c89dd4c0866e1a5689b2bc0371005cb08f9c6ff7bf00221cd05256",
+  "probe_count": 93872,
+  "probe_sha256": "15e50f4be8caf1dfb4b6bff8c0412f9148b0dd47b423a4ee74bf1f3a2829e8ba",
+  "production_admitted": false,
+  "source_ground_sha256": "f82edc60873827a572640c65d0a113ed5f8d51d4854f84bb9ac35ff61eca0905",
+  "spawn": [
+    161.4814480630448,
+    100.882688655518,
+    -0.9222448709844101,
+    -0.3866062569888759
+  ],
+  "street_sha256": "1be99dfbb5682a94c703fc0e5831dc0bd4e21d50f7c846ea631931a15561b310",
+  "strict_native_triangle_retention": true,
+  "structure_collision_enabled": false,
+  "triangle_count": 46912,
+  "vertex_count": 23714,
+  "vertical_datum_verified": false,
+  "wall_probe_sha256": "a85c5cf71f28ce1cf401dc4854dce70dacd9ae74cb2f4bac829b9a72d7eac9eb",
+  "wall_triangle_count": 130
+}

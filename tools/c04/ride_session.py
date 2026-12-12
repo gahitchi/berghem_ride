@@ -17,6 +17,7 @@ from tools.c04.collision_condition import condition
 
 GROUND="f82edc60873827a572640c65d0a113ed5f8d51d4854f84bb9ac35ff61eca0905"
 NATIVE="d5afb0cf8957f100b658db573577fbd1662bf4f827d6b2725fb4a79f53830b53"
+RECONSTRUCTED_KIND="c04_survey_terrain_ride_diagnostic"
 STREET="945962c728900f721405c757e28b8bd154e944d559017a2c3ca984b20295d94f"
 LANDMARKS="ceb7a0c8c71c7f110655dde00aa72d295d3f04bcd1970733797b9577dce5c6d5"
 STREET_RECEIPT="a4f831f87de690768451e008d1e1bcf26a3afe51349160d8b10239f17ee6079c"
@@ -67,7 +68,12 @@ def launch(a):
     raw=(root/"manifest.json").read_bytes()
     if len(raw)>65536:raise ValueError("manifest budget")
     m=json.loads(raw)
-    if m.get("kind")!="c04_continuous_ground_ride_diagnostic" or m.get("payload_sha256")!=NATIVE or m.get("production_admitted") is not False or m.get("spawn")!=SPAWN:raise ValueError("session identity")
+    if m.get("production_admitted") is not False or m.get("spawn")!=SPAWN or m.get("source_ground_sha256")!=GROUND:
+        raise ValueError("session identity")
+    if m.get("kind")==RECONSTRUCTED_KIND:
+        read(root/"mesh.brmesh",m["payload_sha256"],4*1024*1024)
+    elif m.get("kind")!="c04_continuous_ground_ride_diagnostic" or m.get("payload_sha256")!=NATIVE:
+        raise ValueError("session identity")
     argv=[str(a.godot.resolve()),"--path",str(ROOT/"game")]
     if a.headless_smoke:argv+=["--headless","--script","res://qualify_colle_aperto.gd"]
     else:argv+=["res://jolt_bike_viewer.tscn"]

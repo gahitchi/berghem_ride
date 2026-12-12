@@ -61,6 +61,7 @@ var road_preview := false
 var c04_manifest_sha := ""
 var c04_visual_ready := false
 var c04_probes: PackedByteArray
+var c04_wall_probes: PackedByteArray
 var powertrain_candidate := false
 var brake_asset_folder := ""
 var rear_preload_mm := 10.0
@@ -556,19 +557,35 @@ func _c04_read(path: String,expected: String,limit: int) -> PackedByteArray:
     return bytes
 
 func _validate_c04(folder: String,m: Dictionary) -> bool:
-    if _manifest_digest(folder.path_join("manifest.json"))!=c04_manifest_sha or m.get("kind")!="c04_continuous_ground_ride_diagnostic" or m.get("production_admitted")!=false or m.get("geographic_accuracy_verified")!=false or m.get("structure_collision_enabled")!=false:
+    if _manifest_digest(folder.path_join("manifest.json"))!=c04_manifest_sha or m.get("production_admitted")!=false or m.get("geographic_accuracy_verified")!=false or m.get("structure_collision_enabled")!=false:
         return false
-    if m.get("payload_sha256")!="d5afb0cf8957f100b658db573577fbd1662bf4f827d6b2725fb4a79f53830b53" or m.get("source_ground_sha256")!="f82edc60873827a572640c65d0a113ed5f8d51d4854f84bb9ac35ff61eca0905" or m.get("origin_east_north_height")!=[551120.0,5061740.0,360.0]:
+    if m.get("source_ground_sha256")!="f82edc60873827a572640c65d0a113ed5f8d51d4854f84bb9ac35ff61eca0905" or m.get("origin_east_north_height")!=[551120.0,5061740.0,360.0]:
         return false
     if m.get("spawn")!=[161.4814480630448,100.882688655518,-0.9222448709844101,-0.3866062569888759]:
         return false
-    if m.get("probe_count")!=93876 or m.get("original_probe_count")!=47090 or m.get("native_probe_count")!=46786 or m.get("strict_native_triangle_retention")!=true:
+    if m.get("original_probe_count")!=47090 or m.get("strict_native_triangle_retention")!=true:
+        return false
+    var native_count: int=int(m.get("native_probe_count",0))
+    var probe_count:=47090+native_count
+    if m.get("probe_count")!=probe_count or native_count<=0 or native_count>47090:
+        return false
+    if m.get("kind")=="c04_continuous_ground_ride_diagnostic":
+        if m.get("payload_sha256")!="d5afb0cf8957f100b658db573577fbd1662bf4f827d6b2725fb4a79f53830b53" or native_count!=46786 or m.get("street_sha256")!="945962c728900f721405c757e28b8bd154e944d559017a2c3ca984b20295d94f":
+            return false
+    elif m.get("kind")=="c04_survey_terrain_ride_diagnostic":
+        var wall_count: int=int(m.get("wall_triangle_count",0))
+        if wall_count<=0 or wall_count>2048 or m.get("triangle_count")!=native_count+wall_count:
+            return false
+        c04_wall_probes=_c04_read(folder.path_join("wall-probes.f32"),str(m.get("wall_probe_sha256","")),2048*24)
+        if c04_wall_probes.size()!=wall_count*24:
+            return false
+    else:
         return false
     c04_probes=_c04_read(folder.path_join("ground-probes.f32"),str(m.get("probe_sha256","")),2*1024*1024)
-    return c04_probes.size()==93876*12
+    return c04_probes.size()==probe_count*12
 
 func _load_c04_visuals(folder: String,m: Dictionary) -> bool:
-    var specs=[["street-material-preview.glb","945962c728900f721405c757e28b8bd154e944d559017a2c3ca984b20295d94f"],["landmarks-provisional.glb","ceb7a0c8c71c7f110655dde00aa72d295d3f04bcd1970733797b9577dce5c6d5"]]
+    var specs=[["street-material-preview.glb",m.get("street_sha256","")],["landmarks-provisional.glb","ceb7a0c8c71c7f110655dde00aa72d295d3f04bcd1970733797b9577dce5c6d5"]]
     for spec in specs:
         var bytes:=_c04_read(folder.path_join(str(spec[0])),str(spec[1]),12*1024*1024)
         if bytes.is_empty():
