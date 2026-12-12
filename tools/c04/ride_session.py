@@ -13,9 +13,10 @@ import subprocess
 import sys
 import numpy as np
 from geo.world_mesh import decode, encode, Mesh
+from tools.c04.collision_condition import condition
 
 GROUND="f82edc60873827a572640c65d0a113ed5f8d51d4854f84bb9ac35ff61eca0905"
-NATIVE="815b57c83ae1ceb0599ea202fcd55fd847a98de12320c34069e033d77433963f"
+NATIVE="d5afb0cf8957f100b658db573577fbd1662bf4f827d6b2725fb4a79f53830b53"
 STREET="945962c728900f721405c757e28b8bd154e944d559017a2c3ca984b20295d94f"
 LANDMARKS="ceb7a0c8c71c7f110655dde00aa72d295d3f04bcd1970733797b9577dce5c6d5"
 STREET_RECEIPT="a4f831f87de690768451e008d1e1bcf26a3afe51349160d8b10239f17ee6079c"
@@ -40,20 +41,14 @@ def prepare(a):
     if (sr["ground_sha256"]!=GROUND or sr["street_glb_sha256"]!=STREET or lr["glb_sha256"]!=LANDMARKS or sr["spawn"]["local_spawn_xz_heading"]!=SPAWN or sr["production_admitted"] is not False or lr["production_admitted"] is not False):raise ValueError("source binding")
     q=decode(old)
     if q.version!=2 or len(q.vertices)!=23803 or len(q.triangles)!=47090 or tuple(q.origin)!=(551120.,5061740.,360.):raise ValueError("ground identity")
-    # Use the established codec and confirm that the only altered bytes
-    # are the schema version word. All source keys and positions unchanged.
-    native=encode(Mesh(q.origin,q.vertices,q.triangles,1))
-    if native!=old[:8]+struct.pack("<I",1)+old[12:] or sha(native)!=NATIVE:raise ValueError("native encoding changed geometry")
+    native,probes,conditioning=condition(old)
     nq=decode(native)
-    if nq.vertices!=q.vertices or nq.triangles!=q.triangles:raise ValueError("native codec roundtrip")
-    v=np.asarray([r[:3] for r in q.vertices],dtype=np.float64)
-    t=np.asarray([r[:3] for r in q.triangles],dtype=np.int64)
-    normals=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]])
-    if np.any(normals[:,1]<=0) or not np.isfinite(v).all() or any(r[3]!=0 for r in q.triangles):raise ValueError("invalid native ground")
-    probes=v[t].mean(axis=1).astype("<f4").tobytes()
+    if sha(native)!=NATIVE or len(probes)!=93876*12:raise ValueError("conditioned payload identity")
+    v=nq.vertices;t=nq.triangles
     m={"kind":"c04_continuous_ground_ride_diagnostic","source_ground_sha256":GROUND,
        "payload_sha256":NATIVE,"payload_bytes":len(native),"origin_east_north_height":list(q.origin),
-       "vertex_count":len(v),"triangle_count":len(t),"spawn":SPAWN,"probe_count":len(t),
+       "vertex_count":len(v),"triangle_count":len(t),"spawn":SPAWN,"probe_count":93876,
+       "original_probe_count":47090,"native_probe_count":46786,"strict_native_triangle_retention":True,
        "probe_sha256":sha(probes),"street_sha256":STREET,"landmarks_sha256":LANDMARKS,
        "street_receipt_sha256":STREET_RECEIPT,"landmark_receipt_sha256":LANDMARK_RECEIPT,
        "structure_collision_enabled":False,"geographic_accuracy_verified":False,
@@ -62,6 +57,7 @@ def prepare(a):
     a.output.mkdir(parents=True,exist_ok=False)
     for name,b in (("mesh.brmesh",native),("ground-probes.f32",probes),("street-material-preview.glb",street),("landmarks-provisional.glb",landmarks)):
         (a.output/name).write_bytes(b)
+    (a.output/"conditioning.json").write_text(json.dumps(conditioning,indent=2,sort_keys=True,allow_nan=False)+"\n")
     (a.output/"manifest.json").write_text(json.dumps(m,indent=2,sort_keys=True,allow_nan=False)+"\n")
     (a.output/"README.txt").write_text("C04 diagnostic. Unified native ground, unverified elevations; buildings, trees and landmarks have NO collision. No gameplay or geographic admission.\n"+"\n".join(m["attribution"])+"\n")
     print(json.dumps(m,sort_keys=True))

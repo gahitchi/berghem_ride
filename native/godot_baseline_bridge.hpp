@@ -12,7 +12,7 @@ protected:
     static void _bind_methods();
 public:
     bool load_ground(const godot::PackedByteArray& data,const godot::String& sha,double speed,bool assist);
-    bool load_road_preview(const godot::PackedByteArray& data,const godot::String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true);
+    bool load_road_preview(const godot::PackedByteArray& data,const godot::String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false);
     bool load_facade_collision(const godot::PackedByteArray& data,const godot::String& sha);
     bool load_pedestrian_support(const godot::PackedByteArray& data,const godot::String& sha);
     bool load_terrain_support(const godot::PackedByteArray& data,const godot::String& sha);

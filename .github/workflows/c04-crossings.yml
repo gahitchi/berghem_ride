@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'tools/c04/native_crossings.py'
+      - 'tools/c04/collision_condition.py'
       - '.github/workflows/c04-crossings.yml'
   workflow_dispatch:
 permissions:

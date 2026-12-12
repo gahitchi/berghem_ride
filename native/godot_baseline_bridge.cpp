@@ -15,7 +15,7 @@ Dictionary pose(const br_baseline::Pose& p){
 namespace br {
 void BRJoltBike::_bind_methods(){
     ClassDB::bind_method(D_METHOD("load_ground","data","sha","speed","assist"),&BRJoltBike::load_ground);
-    ClassDB::bind_method(D_METHOD("load_road_preview","data","sha","speed","assist","rear_x","rear_z","forward_x","forward_z","powertrain_candidate","rear_preload_m","use_abs"),&BRJoltBike::load_road_preview,DEFVAL(false),DEFVAL(.010),DEFVAL(true));
+    ClassDB::bind_method(D_METHOD("load_road_preview","data","sha","speed","assist","rear_x","rear_z","forward_x","forward_z","powertrain_candidate","rear_preload_m","use_abs","require_all_triangles"),&BRJoltBike::load_road_preview,DEFVAL(false),DEFVAL(.010),DEFVAL(true),DEFVAL(false));
     ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","throttle","front","rear","gear","clutch","powered","kill_enabled","starter","stand_down","lamps","feet"),&BRJoltBike::step_ticks,DEFVAL(true),DEFVAL(true),DEFVAL(false),DEFVAL(false),DEFVAL(0),DEFVAL(0));
     ClassDB::bind_method(D_METHOD("load_facade_collision","data","sha"),&BRJoltBike::load_facade_collision);
     ClassDB::bind_method(D_METHOD("load_pedestrian_support","data","sha"),&BRJoltBike::load_pedestrian_support);
@@ -34,13 +34,13 @@ bool BRJoltBike::load_ground(const PackedByteArray& data,const String& sha,doubl
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Baseline load rejected: ")+String(e.what()));return false;}
 }
-bool BRJoltBike::load_road_preview(const PackedByteArray& data,const String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate,double rear_preload_m,bool use_abs){
+bool BRJoltBike::load_road_preview(const PackedByteArray& data,const String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate,double rear_preload_m,bool use_abs,bool require_all_triangles){
     world_.reset();faulted_=false;
     try{
         mesh_=decode_checked_payload(data,sha);
         const br_baseline::RoadSpawn spawn{rear_x,rear_z,forward_x,forward_z};
         ensure_jolt_runtime();
-        world_=std::make_unique<br_baseline::Baseline>(mesh_,speed,assist,&spawn,powertrain_candidate,rear_preload_m,use_abs);
+        world_=std::make_unique<br_baseline::Baseline>(mesh_,speed,assist,&spawn,powertrain_candidate,rear_preload_m,use_abs,require_all_triangles);
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Road preview load rejected: ")+String(e.what()));return false;}
 }

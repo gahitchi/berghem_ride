@@ -69,7 +69,7 @@ func _qualify() -> void:
                 if examples.size()<16:
                     examples.append([p.x,p.y,p.z])
         print("C04_NATIVE_GROUND_PROBES "+JSON.stringify({"samples":data.size()/12,"misses":misses,"first_misses":examples}))
-        if not _check(data.size()==47090*12 and misses==0,"native_ground_all_triangle_centroids"):
+        if not _check(data.size()==93876*12 and misses==0,"native_ground_all_triangle_centroids"):
             return
     elif not _check(scene.support_requested and scene.facades_requested and scene.terrain_visible and scene.visual_stream!=null and scene.roadside!=null and scene.streamed_layers.has("terrain"),"real_environment_layers"):
         return
@@ -197,6 +197,6 @@ func _qualify() -> void:
     if not scene.terrain_support_sha.is_empty():
         if not _check(scene.state.get("terrain_support_parts",0)==scene.terrain_support_parts.size(),"native_terrain_restored_after_reset"):
             return
-    print(JSON.stringify({"terrain_support_parts":scene.state.get("terrain_support_parts",0),"scope":"c04_continuous_ground_runtime_smoke" if c04 else "colle_aperto_runtime_smoke","c04_native_probe_count":47090 if c04 else 0,"passed":true,"checks":checks,"road_sha256":scene.checksum,"residency":residency,"starter_observed":starter_seen,"engine_started":engine_started,"powered_drive_verified":true,"brake_stop_verified":true,"forward_m":progress,"total_forward_m":total_forward,"before_brake_m_s":before_brake,"after_brake_m_s":after_brake,"both_wheel_contact_fraction":contact_fraction,"graphical_verified":false,"gameplay_verified":false}))
+    print(JSON.stringify({"terrain_support_parts":scene.state.get("terrain_support_parts",0),"scope":"c04_continuous_ground_runtime_smoke" if c04 else "colle_aperto_runtime_smoke","c04_native_probe_count":93876 if c04 else 0,"passed":true,"checks":checks,"road_sha256":scene.checksum,"residency":residency,"starter_observed":starter_seen,"engine_started":engine_started,"powered_drive_verified":true,"brake_stop_verified":true,"forward_m":progress,"total_forward_m":total_forward,"before_brake_m_s":before_brake,"after_brake_m_s":after_brake,"both_wheel_contact_fraction":contact_fraction,"graphical_verified":false,"gameplay_verified":false}))
     scene.free()
     quit(0)

@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'tools/c04/ride_session.py'
+      - 'tools/c04/collision_condition.py'
       - 'game/jolt_bike_viewer.gd'
       - 'game/qualify_colle_aperto.gd'
       - 'game/ride_hud.gd'
@@ -37,7 +38,7 @@ jobs:
           path: input/c04-landmarks
       - name: Package exact candidate and whole-ground probes
         run: |
-          python3 -m pip install numpy==2.3.5
+          python3 -m pip install numpy==2.3.5 shapely==2.1.2
           python3 -m tools.c04.ride_session prepare --ground input/c04-ground/output/c04-transition-probe/screen-5 --street input/c04-street --landmarks input/c04-landmarks --output output/c04-native-ride
       - name: Build existing native bridge
         run: |

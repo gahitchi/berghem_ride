@@ -62,13 +62,14 @@ double number(const char* x){
 }
 int main(int argc,char** argv){
     try{
-        bool assist=false,road=false,every_tick=false,powered_cycle=false;
+        bool assist=false,road=false,every_tick=false,powered_cycle=false,require_all_triangles=false;
         br_baseline::RoadSpawn spawn{};
         std::string route_path,support_path,facade_path;
         while(argc>1){
             const std::string flag=argv[argc-1];
             if(flag=="--lean-assist"&&!assist){assist=true;--argc;}
             else if(flag=="--every-tick"&&!every_tick){every_tick=true;--argc;}
+            else if(flag=="--require-all-triangles"&&!require_all_triangles){require_all_triangles=true;--argc;}
             else if(flag=="--powered-cycle"&&!powered_cycle){powered_cycle=true;--argc;}
             else if(flag.starts_with("--support-mesh=")&&support_path.empty()){
                 support_path=flag.substr(15);
@@ -142,7 +143,7 @@ int main(int argc,char** argv){
         };
         const auto mesh=read_mesh(argv[1]);
         br::ensure_jolt_runtime();
-        Baseline world(mesh,speed,assist,road?&spawn:nullptr,road);
+        Baseline world(mesh,speed,assist,road?&spawn:nullptr,road,.010,true,require_all_triangles);
         const auto overlay=[&](const std::string& path){
             auto q=read_mesh(path);
             if(q.origin.east!=mesh.origin.east||q.origin.north!=mesh.origin.north||q.origin.height!=mesh.origin.height)

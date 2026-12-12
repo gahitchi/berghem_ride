@@ -187,7 +187,7 @@ class Baseline {
         terrain_count=0;terrain_triangles=0;
     }
 public:
-    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true):lean_assist(assist),candidate_powertrain(powertrain_candidate),abs_enabled(powertrain_candidate&&use_abs){
+    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false):lean_assist(assist),candidate_powertrain(powertrain_candidate),abs_enabled(powertrain_candidate&&use_abs){
         if(candidate_powertrain&&!road)throw std::invalid_argument("candidate powertrain requires road preview");
         if(!std::isfinite(speed)||speed<0||speed>20)throw std::invalid_argument("invalid initial speed");
         br::validate_diagnostic_mesh(mesh);
@@ -207,7 +207,7 @@ public:
         system.SetGravity(Vec3(0,-9.81f,0));
         auto& bi=system.GetBodyInterface();
         try{
-            const auto shape=br::make_canonical_static_shape(mesh);
+            const auto shape=br::make_canonical_static_shape(mesh,require_all_triangles);
             BodyCreationSettings gs(shape.GetPtr(),RVec3::sZero(),Quat::sIdentity(),EMotionType::Static,ground_layer);
             gs.mFriction=.65f;gs.mRestitution=0;
             ground=bi.CreateAndAddBody(gs,EActivation::DontActivate);

@@ -18,6 +18,7 @@ from shapely.strtree import STRtree
 from geo.world_mesh import decode, encode, Mesh
 from tools.c04 import street_preview as s
 from tools.c04.ride_session import NATIVE
+from tools.c04.collision_condition import condition
 
 TICKS=480
 SPEED=2.
@@ -30,8 +31,8 @@ CASES=(
 
 def geometry(ground,paved,reference):
     old=s.pinned(ground/"mesh.brmesh",s.GROUND,4*1024*1024)
-    q=decode(old)
-    raw=encode(Mesh(q.origin,q.vertices,q.triangles,1))
+    raw,_,conditioning=condition(old)
+    q=decode(raw)
     if s.sha(raw)!=NATIVE:raise ValueError("native payload digest")
     v=np.asarray([r[:3] for r in q.vertices],dtype=np.float64)
     f=np.asarray(q.triangles,dtype=np.uint32)
@@ -57,6 +58,17 @@ def geometry(ground,paved,reference):
     mask=shapely.union_all([unions["conflict"]]+[
         affine_transform(shapely.force_2d(g),[1,0,0,-1,-s.ORIGIN[0],s.ORIGIN[1]])
         for g,_ in structures+landmarks])
+    # The original triangle source keys survive conditioning. Bound the
+    # class footprint change independently against the untouched visual mesh.
+    original=decode(old)
+    ov=np.asarray([r[:3] for r in original.vertices],dtype=np.float64)
+    of=np.asarray(original.triangles,dtype=np.uint32)
+    ol=np.full(len(of),"unclassified",dtype="<U16")
+    ix=of[:,4]!=0xffffffff;ol[ix]=pc[of[ix,4]]
+    op=shapely.polygons(ov[of[:,:3]][:,:,[0,2]])
+    for k in unions:
+        if shapely.union_all(op[ol==k]).symmetric_difference(unions[k]).area>.005:
+            raise ValueError("class footprint conditioning budget: "+k)
     return raw,labels,tris,normals,polys,tree,unions,mask
 
 def validate_corridor(case,g):
@@ -144,6 +156,8 @@ def analyze(rows,case,g):
            "chassis_lateral_offset_at_most_half_metre":offset<=.5,
            "all_contacts_within_test_corridor":outside==0,
            "contact_height_corroboration_at_least_95_percent":all(m<=.05*c for m,c in zip(unmatched,support))}
+    # NumPy comparisons yield np.bool_; serialize explicitly as JSON booleans.
+    gates={k:bool(v) for k,v in gates.items()}
     return {"passed":all(gates.values()),"gates":gates,"post_settle_samples":n,"wheel_contact_fractions":fractions,
             "longest_contact_loss_ticks":longest,"wheel_class_transitions":observed,"joint_destination_ticks":best_dest,
             "min_chassis_up_y":float(min_up),"max_lateral_offset_m":offset,"max_forward_chainage_m":forward,
@@ -164,7 +178,7 @@ def main():
         report=validate_corridor(case,g);name=case[0]+"-to-"+case[1]
         if not a.geometry_only:
             spawn=",".join(map(str,case[2]+case[3]))
-            cmd=[str(a.runner.resolve()),str(mesh.resolve()),str(TICKS),str(SPEED),"--lean-assist","--every-tick","--road-spawn="+spawn]
+            cmd=[str(a.runner.resolve()),str(mesh.resolve()),str(TICKS),str(SPEED),"--lean-assist","--every-tick","--require-all-triangles","--road-spawn="+spawn]
             # Bounded deterministic native run; retain failure output too.
             with (a.output/(name+".jsonl")).open("xb") as out,(a.output/(name+".stderr")).open("xb") as err:
                 proc=subprocess.run(cmd,stdout=out,stderr=err,timeout=60,check=False)

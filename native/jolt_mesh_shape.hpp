@@ -6,5 +6,5 @@
 namespace br {
 // Caller owns Jolt runtime. Geometry is identical to canonical triangles;
 // Jolt acceleration structure may reorder or sanitize, to be qualified.
-JPH::Ref<JPH::Shape> make_canonical_static_shape(const WorldMesh& mesh);
+JPH::Ref<JPH::Shape> make_canonical_static_shape(const WorldMesh& mesh,bool require_all_triangles=false);
 }
