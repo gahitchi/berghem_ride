@@ -58,6 +58,23 @@ jobs:
           cp godot-checksum.txt receipts/
           bash -n tools/qualify-c01.sh
           git rev-parse HEAD > receipts/commit.txt
+      - name: C06 lean-mode native/Godot parity
+        if: github.ref == 'refs/heads/c06/handling-baseline'
+        run: |
+          set -euo pipefail
+          mkdir -p receipts/c06-bridge
+          python3 -c 'from pathlib import Path; from tools.c06_handling_baseline import make_fixtures; make_fixtures(Path("receipts/c06-bridge"))'
+          for mode in base candidate; do
+            extra=()
+            if [ "$mode" = candidate ]; then extra+=(--kinematic-lean); fi
+            for side in left right; do
+              steer=.12
+              if [ "$side" = right ]; then steer=-.12; fi
+              ./build/br_jolt_bike_runner receipts/c06-bridge/flat.brmesh 720 8 "$steer" 0 0 0 0 0 --lean-assist --road-spawn=10,0,1,0 --require-all-triangles "${extra[@]}" > "receipts/c06-bridge/$mode-$side.jsonl"
+            done
+          done
+          timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path game --script res://qualify_c06_lean_bridge.gd -- "$PWD/receipts/c06-bridge/flat.brmesh" "$PWD/receipts/c06-bridge/godot.json" 2>&1 | tee receipts/c06-bridge/godot.log
+          python3 -m tools.c06_bridge_parity --folder receipts/c06-bridge
       - name: Package and independently qualify relocated diagnostic
         run: |
           set -o pipefail
