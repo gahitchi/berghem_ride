@@ -28,6 +28,7 @@
 #include "zontes_chassis_candidate.hpp"
 #include "zontes_road_load_candidate.hpp"
 #include "zontes_foot_support.hpp"
+#include "kinematic_lean_candidate.hpp"
 #include <algorithm>
 #include <cmath>
 #include <array>
@@ -118,7 +119,7 @@ class Baseline {
     }
     SpecifiedObjectLayerFilter support_filter{ground_layer};
     Ref<VehicleConstraint> constraint;
-    bool attached{},listening{},lean_assist{},candidate_powertrain{};
+    bool attached{},listening{},lean_assist{},candidate_powertrain{},kinematic_lean{};
     std::uint64_t tick{};
     double steer_command{},throttle_command{},front_command{},rear_command{},clutch_command{};
     unsigned gear_command{};
@@ -187,7 +188,8 @@ class Baseline {
         terrain_count=0;terrain_triangles=0;
     }
 public:
-    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false,bool upstream_grip=false):lean_assist(assist),candidate_powertrain(powertrain_candidate),abs_enabled(powertrain_candidate&&use_abs){
+    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false,bool upstream_grip=false,bool use_kinematic_lean=false):lean_assist(assist),candidate_powertrain(powertrain_candidate),kinematic_lean(use_kinematic_lean),abs_enabled(powertrain_candidate&&use_abs){
+        if(kinematic_lean&&(!candidate_powertrain||!assist))throw std::invalid_argument("kinematic lean requires assisted road candidate");
         if(candidate_powertrain&&!road)throw std::invalid_argument("candidate powertrain requires road preview");
         if(!std::isfinite(speed)||speed<0||speed>20)throw std::invalid_argument("invalid initial speed");
         br::validate_diagnostic_mesh(mesh);
@@ -293,7 +295,7 @@ public:
                 w->mAngularDamping=0;
             };
             setup(front,true);setup(rear,false);
-            auto* cs=new MotorcycleControllerSettings;
+            auto* cs=kinematic_lean?static_cast<MotorcycleControllerSettings*>(new KinematicLeanSettings):new MotorcycleControllerSettings;
             vs.mController=cs;
             const br::DriveParameters p=candidate_powertrain?br::zontes_candidate::parameters():br::DriveParameters{};
             cs->mMaxLeanAngle=.48f;
@@ -522,6 +524,8 @@ public:
     const br::zontes_candidate::ChassisSetup& suspension_setup() const{return chassis_setup;}
     const br::zontes_candidate::AbsController& abs_state() const{return abs_controller;}
     bool candidate_abs_enabled() const{return abs_enabled;}
+    bool kinematic_lean_enabled() const{return kinematic_lean;}
+    double kinematic_lean_target_rad() const{return kinematic_lean?static_cast<const KinematicLeanController*>(constraint->GetController())->target_rad():0.;}
     double candidate_aero_force() const{return aero_force_n;}
     const auto& candidate_rolling_torque() const{return rolling_torque_nm;}
     const auto& candidate_grip_limits() const{return grip_limits;}

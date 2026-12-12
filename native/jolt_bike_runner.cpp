@@ -36,7 +36,9 @@ void emit(const br_baseline::Snapshot& s,bool road=false,const Baseline* world=n
             <<",\"battery_v\":"<<electrical.bus_v<<"}";
     }
     if(road&&world){
-        std::cout<<",\"upstream_grip\":"<<(upstream_grip?"true":"false");
+        std::cout<<",\"upstream_grip\":"<<(upstream_grip?"true":"false")
+            <<",\"kinematic_lean\":"<<(world->kinematic_lean_enabled()?"true":"false")
+            <<",\"kinematic_lean_target_rad\":"<<world->kinematic_lean_target_rad();
         const auto& abs=world->abs_state();
         const auto& grip=world->candidate_grip_limits();
         std::cout<<",\"abs_candidate\":{\"enabled\":"<<(world->candidate_abs_enabled()?"true":"false")
@@ -83,12 +85,14 @@ double number(const char* x){
 }
 int main(int argc,char** argv){
     try{
-        bool assist=false,road=false,every_tick=false,powered_cycle=false,require_all_triangles=false,abs_off=false,upstream_grip=false;
+        bool assist=false,road=false,every_tick=false,powered_cycle=false,require_all_triangles=false,abs_off=false,upstream_grip=false,kinematic_lean=false,steering_sweep=false;
         br_baseline::RoadSpawn spawn{};
         std::string route_path,support_path,facade_path;
         while(argc>1){
             const std::string flag=argv[argc-1];
             if(flag=="--lean-assist"&&!assist){assist=true;--argc;}
+            else if(flag=="--kinematic-lean"&&!kinematic_lean){kinematic_lean=true;--argc;}
+            else if(flag=="--steering-sweep"&&!steering_sweep){steering_sweep=true;--argc;}
             else if(flag=="--upstream-grip"&&!upstream_grip){upstream_grip=true;--argc;}
             else if(flag=="--abs-off"&&!abs_off){abs_off=true;--argc;}
             else if(flag=="--every-tick"&&!every_tick){every_tick=true;--argc;}
@@ -121,7 +125,7 @@ int main(int argc,char** argv){
                 road=true;--argc;
             }else break;
         }
-        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--abs-off] [--upstream-grip] [--powered-cycle] [--track-path=FILE] [--support-mesh=FILE] [--facade-mesh=FILE]");
+        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--abs-off] [--upstream-grip] [--kinematic-lean] [--steering-sweep] [--powered-cycle] [--track-path=FILE] [--support-mesh=FILE] [--facade-mesh=FILE]");
         const double count=number(argv[2]),speed=number(argv[3]);
         if(count<0||count>(!route_path.empty()&&powered_cycle?7200:2400)||std::floor(count)!=count)throw std::invalid_argument("tick count outside budget");
         if(powered_cycle&&(!road||argc!=4||(count!=1440&&count!=2400&&(count!=7200||route_path.empty()))||speed!=0.||!assist))
@@ -151,6 +155,8 @@ int main(int argc,char** argv){
             input={number(argv[4]),number(argv[5]),number(argv[6]),number(argv[7]),number(argv[9]),static_cast<unsigned>(gear)};
         }
         input.validate();
+        if(kinematic_lean&&(!road||!assist))throw std::invalid_argument("kinematic lean requires assisted road candidate");
+        if(steering_sweep&&(!road||!assist||powered_cycle||count!=1440||std::abs(input.steer)<.01||input.gear!=0||input.throttle!=0.||input.front!=0.||input.rear!=0.))throw std::invalid_argument("steering sweep requires neutral unbraked assisted six-second road run");
         if((abs_off||upstream_grip)&&!road)throw std::invalid_argument("comparison requires road candidate");
         if(!road&&(!support_path.empty()||!facade_path.empty()))throw std::invalid_argument("environment requires road spawn");
         const auto read_mesh=[](const std::string& path){
@@ -167,7 +173,7 @@ int main(int argc,char** argv){
         };
         const auto mesh=read_mesh(argv[1]);
         br::ensure_jolt_runtime();
-        Baseline world(mesh,speed,assist,road?&spawn:nullptr,road,.010,!abs_off,require_all_triangles,upstream_grip);
+        Baseline world(mesh,speed,assist,road?&spawn:nullptr,road,.010,!abs_off,require_all_triangles,upstream_grip,kinematic_lean);
         const auto overlay=[&](const std::string& path){
             auto q=read_mesh(path);
             if(q.origin.east!=mesh.origin.east||q.origin.north!=mesh.origin.north||q.origin.height!=mesh.origin.height)
@@ -181,6 +187,7 @@ int main(int argc,char** argv){
         bool route_stopped=false;
         for(unsigned i=0;i<static_cast<unsigned>(count);++i){
             auto c=input;
+            if(steering_sweep)c.steer=i<480?input.steer:(i<960?-input.steer:0.);
             if(powered_cycle){
                 // Fixed control sequence; never inject velocity or force.
                 // 0-2 s start in neutral, 2-2.5 s select first with
