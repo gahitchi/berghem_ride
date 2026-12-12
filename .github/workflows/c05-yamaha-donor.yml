@@ -1,12 +1,6 @@
 name: C05 licensed road-bike donor comparison
 on:
-  push:
-    branches: [c05/audio-upstream-reuse]
-    paths:
-      - '.github/workflows/c05-yamaha-donor.yml'
-      - 'tools/c05_loop_bank.py'
-      - 'tools/openmcm2_engine_cycles.py'
-      - 'docs/C05-yamaha-donor.md'
+  # Prior request returned HTTP 429; avoid auto-repeating remote acquisition.
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,44 +18,19 @@ jobs:
         run: |
           python -m pip install numpy==2.3.5 scipy==1.17.0
           command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
-      - name: Decode three bounded excerpts of reviewed CC BY recording
+      - name: Verify pinned Godot 4.4.1
         run: |
           set -euo pipefail
-          mkdir -p work output
-          source='https://upload.wikimedia.org/wikipedia/commons/d/d4/1_Hour_Relaxing_Motorcycle_Ride_Exhaust_Sound_Only.webm'
-          # Public original URL from Commons. FFmpeg reads only audio;
-          # seek using normal HTTP requests, no platform extraction.
-          for start in 15 600 1800; do
-            timeout 100s ffmpeg -nostdin -hide_banner -loglevel error -rw_timeout 15000000 -ss "$start" -i "$source" -t 30 -map 0:a:0 -vn -ac 1 -ar 32000 -c:a pcm_s16le "work/excerpt-$start.wav"
-          done
-          python - <<'PY'
-          from pathlib import Path
-          import wave, hashlib, json
-          paths=[Path("work")/f"excerpt-{s}.wav" for s in (15,600,1800)]
-          rows=[]
-          with wave.open("work/donor.wav","wb") as out:
-              out.setparams((1,2,32000,0,"NONE","not compressed"))
-              for path,start in zip(paths,(15,600,1800)):
-                  with wave.open(str(path),"rb") as w:
-                      assert (w.getnchannels(),w.getsampwidth(),w.getframerate())==(1,2,32000)
-                      assert 29*32000<=w.getnframes()<=30*32000
-                      out.writeframes(w.readframes(w.getnframes()))
-                      rows.append({"start_s":start,"frames":w.getnframes(),"sha256":hashlib.sha256(path.read_bytes()).hexdigest()})
-                  # Separate excerpts rather than accidentally infer a cycle at a join.
-                  out.writeframes(bytes(32000))
-          Path("output/excerpts.json").write_text(json.dumps(rows,indent=2)+"\n")
-          PY
-      - name: Reuse OpenMCM2 cycle extraction and bank generation
-        run: |
-          python -m tools.c05_loop_bank --wav work/donor.wav --source-url 'https://commons.wikimedia.org/wiki/File:1_Hour_Relaxing_Motorcycle_Ride_Exhaust_Sound_Only.webm' --license CC-BY-3.0 --credit 'Big Mark Moto, 1 Hour Relaxing Motorcycle Ride Exhaust Sound Only (2025-02-10), CC BY 3.0; excerpts decoded to mono PCM, selected engine cycles and synthesized loops; not endorsed by creator' --output output/yamaha-proxy
-          cat > output/yamaha-proxy/ATTRIBUTION.txt <<'EOF'
-          Adapted from Big Mark Moto, "1 Hour Relaxing Motorcycle Ride Exhaust Sound Only", 10 February 2025.
-          https://commons.wikimedia.org/wiki/File:1_Hour_Relaxing_Motorcycle_Ride_Exhaust_Sound_Only.webm
-          Original: https://www.youtube.com/watch?v=HLwoTvs1lP0
-          License: Creative Commons Attribution 3.0 Unported — https://creativecommons.org/licenses/by/3.0/
-          Changes: three 30-second excerpts, mono PCM resampling, engine-cycle extraction, pitch-synchronous resynthesis, filtering and level normalization.
-          Not endorsed by the author. Provisional Yamaha XSR125 donor, not stock Zontes audio.
-          EOF
+          archive=Godot_v4.4.1-stable_linux.x86_64.zip
+          release=https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable
+          curl -fL --retry 3 "$release/$archive" -o "$archive"
+          curl -fL --retry 3 "$release/SHA512-SUMS.txt" -o SHA512-SUMS.txt
+          python -c 'import re,sys; from pathlib import Path; n=sys.argv[1]; hits=[m.group(1) for line in Path("SHA512-SUMS.txt").read_text(encoding="utf-8-sig").splitlines() if (m:=re.fullmatch(r"([0-9a-fA-F]{128})[ \t]+\*?"+re.escape(n),line.strip()))]; assert len(hits)==1; print(hits[0]+"  "+n)' "$archive" > checksum.txt
+          sha512sum -c checksum.txt
+          unzip -q "$archive"
+          chmod +x Godot_v4.4.1-stable_linux.x86_64
+      - name: Generate licensed donor audition
+        run: python -m tools.c05_yamaha_audition --remote --godot ./Godot_v4.4.1-stable_linux.x86_64 --output output
       - uses: actions/download-artifact@v4
         with:
           name: c05-quad-proxy-loops
