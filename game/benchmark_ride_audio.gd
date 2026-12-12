@@ -7,6 +7,10 @@ const BLOCK := 400
 const BLOCKS := 720
 const RATE := 24000
 var extended := false
+var v3_audition := false
+var v3_throttle := false
+const V3_EVENTS := [[0,0,0],[.15,0,0],[.7,300,0],[1,1550,.08],[10,1550,.08],[11,4800,.55],[12.5,1550,.05],[14,7800,.85],[15.5,1550,.05],[17,9200,1],[19,1550,.08],[20,2000,.4],[23.5,9200,1],[23.65,6200,.05],[23.9,6200,1],[27,9200,1],[27.15,7000,.05],[27.4,7000,1],[31,9200,1],[31.15,7650,.05],[31.4,7650,1],[35,9000,.92],[37.5,9000,.92],[38,9000,.18],[41,9000,.18],[41.5,9000,.95],[44.5,9000,.95],[45,8800,.7],[45.2,8750,0],[48,6200,0],[48.2,8000,.1],[50.5,5400,0],[50.7,7300,.1],[53,3500,0],[55,1550,.08],[60,1550,.08]]
+const V3_THROTTLE := [[0,8500,.95],[3.5,8500,.95],[4,8500,.18],[7.5,8500,.18],[8,8500,.95],[11.5,8500,.95],[12,8500,.95]]
 const EXTENDED_BLOCKS := 3600
 # time, RPM, throttle, road speed m/s. Scripted inputs, not physics results.
 const EVENTS := [
@@ -30,6 +34,16 @@ func extended_target(t: float) -> Dictionary:
     var b: Array=EVENTS[i]
     var u:=clampf((t-float(a[0]))/(float(b[0])-float(a[0])),0.0,1.0)
     return {"rpm":lerpf(float(a[1]),float(b[1]),u),"demand":lerpf(float(a[2]),float(b[2]),u),"speed":lerpf(float(a[3]),float(b[3]),u),"firing":t>=.7,"starter":1.0 if t>=.15 and t<.85 else 0.0,"road":1.0,"cockpit":false,"fan":false}
+
+func v3_target(t: float) -> Dictionary:
+    var events:=V3_THROTTLE if v3_throttle else V3_EVENTS
+    var i:=1
+    while i<events.size()-1 and t>float(events[i][0]):
+        i+=1
+    var a: Array=events[i-1]
+    var b: Array=events[i]
+    var u:=clampf((t-float(a[0]))/(float(b[0])-float(a[0])),0.0,1.0)
+    return {"rpm":lerpf(float(a[1]),float(b[1]),u),"demand":lerpf(float(a[2]),float(b[2]),u),"firing":v3_throttle or t>=.7,"starter":1.0 if not v3_throttle and t>=.15 and t<.85 else 0.0,"speed":0.0,"road":0.0,"cockpit":false,"fan":false}
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -70,6 +84,8 @@ func save_pcm(path: String, data: PackedByteArray) -> bool:
 
 func run_mode(mode: String, directory: String, bank_path: String) -> Dictionary:
     var synth=Synth.new()
+    if mode=="zontes-v3":
+        synth.enable_zontes_v3()
     var recorded:=mode.begins_with("recorded")
     var spatial:=mode.ends_with("spatial")
     if recorded:
@@ -88,7 +104,7 @@ func run_mode(mode: String, directory: String, bank_path: String) -> Dictionary:
     var last:=0.0
     for block in range(blocks):
         var t:=float(block)/60.0
-        var target:=extended_target(t) if extended else target_at(t)
+        var target:=v3_target(t) if v3_audition else (extended_target(t) if extended else target_at(t))
         var start:=Time.get_ticks_usec()
         var audio: PackedVector2Array=synth.render(BLOCK,target,spatial)
         var elapsed:=Time.get_ticks_usec()-start
@@ -122,14 +138,20 @@ func _run() -> void:
     var args:=OS.get_cmdline_user_args()
     if args.size()==3 and args[2]=="--extended-procedural":
         extended=true
+    elif args.size()==3 and args[2] in ["--v3-audition","--v3-throttle"]:
+        v3_audition=true
+        v3_throttle=args[2]=="--v3-throttle"
+        extended=not v3_throttle
     elif args.size()!=2:
-        fail("bank and output directories required; optional --extended-procedural")
+        fail("bank and output directories required; optional --extended-procedural, --v3-audition, --v3-throttle")
         return
     if DirAccess.make_dir_recursive_absolute(args[1])!=OK:
         fail("output directory")
         return
     var results: Array[Dictionary]=[]
     var modes:=["procedural","procedural-spatial"] if extended else ["procedural","recorded","procedural-spatial","recorded-spatial"]
+    if v3_audition:
+        modes=["zontes-v3"]
     for mode in modes:
         var row:=run_mode(mode,args[1],args[0])
         if row.is_empty():
@@ -140,7 +162,7 @@ func _run() -> void:
         if row["pulse_count"]!=results[0]["pulse_count"]:
             fail("different crank clocks")
             return
-    var receipt: Dictionary={"scope":"c05_audio_benchmark","passed":true,"sample_rate":RATE,"block_frames":BLOCK,"block_budget_ms":1000.0*BLOCK/RATE,"scenario":"60-second startup, blips, shifts, sustained RPM, overrun and idle; not native trace" if extended else "synthetic scripted RPM and throttle; not native trace","acoustically_calibrated":false,"device_verified":false,"results":results}
+    var receipt: Dictionary={"scope":"c05_audio_benchmark","passed":true,"sample_rate":RATE,"block_frames":BLOCK,"block_budget_ms":1000.0*BLOCK/RATE,"scenario":"V3 exhaust-only scripted owner audition; not native trace" if v3_audition else ("60-second startup, blips, shifts, sustained RPM, overrun and idle; not native trace" if extended else "synthetic scripted RPM and throttle; not native trace"),"acoustically_calibrated":false,"device_verified":false,"results":results}
     var file:=FileAccess.open(args[1].path_join("benchmark.json"),FileAccess.WRITE)
     if file==null:
         fail("receipt write")

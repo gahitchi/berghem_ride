@@ -9,6 +9,7 @@ var load_observer=LoadObserver.new()
 var synth=Synth.new()
 var sample_bank: RefCounted = null
 var harmonic_profile: RefCounted = null
+var use_zontes_v3:=false
 var player: AudioStreamPlayer
 var playback: AudioStreamGeneratorPlayback
 var muted:=false
@@ -24,7 +25,8 @@ func _ready() -> void:
     stream.mix_rate=Synth.RATE
     # Keep the original buffer for ordinary procedural playback. Experimental
     # modes need more headroom for block-based mixers (especially Dummy).
-    var experimental:=OS.get_environment("BR_AUDIO_SPATIAL")=="1" or not OS.get_environment("BR_AUDIO_LOOP_BANK").is_empty() or not OS.get_environment("BR_AUDIO_HARMONIC_PROFILE").is_empty()
+    use_zontes_v3=OS.get_environment("BR_AUDIO_ZONTES_V3")=="1"
+    var experimental:=use_zontes_v3 or OS.get_environment("BR_AUDIO_SPATIAL")=="1" or not OS.get_environment("BR_AUDIO_LOOP_BANK").is_empty() or not OS.get_environment("BR_AUDIO_HARMONIC_PROFILE").is_empty()
     buffer_seconds=.13 if experimental else .065
     var requested:=OS.get_environment("BR_AUDIO_BUFFER_SECONDS")
     if requested.is_valid_float():
@@ -40,6 +42,10 @@ func _ready() -> void:
         spatial=Spatial.new()
         add_child(spatial)
         spatial.configure(Synth.RATE,buffer_seconds)
+    if use_zontes_v3:
+        synth.enable_zontes_v3()
+        print("C05 owner-approved provisional Zontes V3 enabled; transmission tone disabled")
+        return
     var directory := OS.get_environment("BR_AUDIO_LOOP_BANK")
     if not directory.is_empty():
         var candidate=Synth.SampleBank.new()
@@ -74,6 +80,8 @@ func suspend() -> void:
 func reset_audio() -> void:
     suspend()
     synth=Synth.new()
+    if use_zontes_v3:
+        synth.enable_zontes_v3()
     synth.harmonic_profile=harmonic_profile
     if sample_bank!=null:
         sample_bank.clear()
@@ -154,4 +162,4 @@ func audio_stats() -> Dictionary:
         skips+=playback.get_skips()
     if spatial!=null:
         skips+=spatial.underruns()
-    return {"buffer_seconds":buffer_seconds,"capacity_frames":capacity_frames,"submitted_frames":submitted_frames,"buffer_failures":buffer_failures,"underrun_events":skips,"spatial":spatial!=null}
+    return {"buffer_seconds":buffer_seconds,"capacity_frames":capacity_frames,"submitted_frames":submitted_frames,"buffer_failures":buffer_failures,"underrun_events":skips,"spatial":spatial!=null,"zontes_v3":use_zontes_v3}

@@ -4,6 +4,8 @@ extends RefCounted
 const ExhaustFilter = preload("res://exhaust_response.gd")
 const SampleBank = preload("res://engine_loop_bank.gd")
 const HarmonicProfile = preload("res://harmonic_profile.gd")
+const ZontesV3 = preload("res://zontes_v3_exhaust.gd")
+var zontes_v3: RefCounted = null
 var harmonic_profile: RefCounted = null
 var sample_bank: RefCounted = null
 const RATE := 24000.0
@@ -37,6 +39,11 @@ var helmet_lp := Vector2.ZERO
 ## Configure only between sessions; no real Zontes response supplied yet.
 func configure_exhaust_response(response: PackedFloat32Array) -> bool:
     return exhaust_filter.configure(response)
+
+func enable_zontes_v3() -> void:
+    zontes_v3=ZontesV3.new()
+    sample_bank=null
+    harmonic_profile=null
 
 func noise() -> float:
     # Deterministic local integer generator; independent of game RNG.
@@ -77,14 +84,17 @@ func render(frames: int,target: Dictionary,spatial: bool=false) -> PackedVector2
         cockpit+=(tcockpit-cockpit)*.001
         # A four-stroke single cylinder fires once per 720 crank degrees.
         pulse_phase+=rpm/(120.0*RATE)
-        if pulse_phase>=1.0:
+        var wrapped:=pulse_phase>=1.0
+        if wrapped:
             pulse_phase-=1.0
             pulse_count+=1
         crank_phase=fposmod(crank_phase+rpm/(60.0*RATE),1.0)
         # Band-limited harmonic approximation, with a bright attack and
         # lower-order exhaust resonance. Coefficients are not measured.
         var combustion:=0.0
-        if sample_bank==null and harmonic_profile!=null:
+        if zontes_v3!=null:
+            pass
+        elif sample_bank==null and harmonic_profile!=null:
             combustion=float(harmonic_profile.sample(rpm,pulse_phase))
         elif sample_bank==null:
             var p:=TAU*pulse_phase
@@ -94,16 +104,23 @@ func render(frames: int,target: Dictionary,spatial: bool=false) -> PackedVector2
         var n:=noise()
         var rotational:=clampf(rpm/450.0,0.0,1.0)
         var exhaust:=combustion*.12*firing*rotational*(.42+.58*demand)
-        if sample_bank!=null:
+        if zontes_v3!=null:
+            # Preserve approved V3 throttle character. No synthetic gear tone.
+            exhaust=float(zontes_v3.sample(rpm,demand,pulse_phase,wrapped))*firing*rotational*(.38+.62*demand)
+        elif sample_bank!=null:
             # The recorded proxy already includes exhaust acoustics; avoid double filtering.
             exhaust=float(sample_bank.sample(rpm,demand,RATE))*firing*rotational
         else:
             exhaust=exhaust_filter.process(exhaust)
         var mechanical:=sin(TAU*crank_phase*2.0)*.021*rotational
         mechanical+=n*.009*rotational
+        if zontes_v3!=null:
+            mechanical=0.0
         # Electrical starter sound is conditional on actual starter current.
         starter_phase=fposmod(starter_phase+(75.0+rpm*.22)/RATE,1.0)
         var crank_motor:=(sin(TAU*starter_phase)+.28*sin(TAU*starter_phase*3.0)+.16*n)*.046*starter
+        if zontes_v3!=null:
+            crank_motor=.015*sin(TAU*starter_phase)*starter
         # Wind and rolling noise are independent of crank speed.
         air_lp+=(n-air_lp)*.15
         road_lp+=(noise()-road_lp)*.035

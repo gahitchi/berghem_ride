@@ -23,7 +23,7 @@ The donor bank and rendered recorded*.wav files adapt the source.
 Experimental Yamaha XSR125 donor, NOT stock Zontes audio.
 Spatial previews are pre-mixer mono sums, not 3D listener recordings.
 """
-SCRIPTS=("exhaust_response","engine_loop_bank","harmonic_profile","ride_audio_synth","benchmark_ride_audio")
+SCRIPTS=("exhaust_response","engine_loop_bank","harmonic_profile","zontes_v3_exhaust","ride_audio_synth","benchmark_ride_audio")
 
 def run(cmd, timeout):
     subprocess.run([str(x) for x in cmd],cwd=ROOT,check=True,timeout=timeout)

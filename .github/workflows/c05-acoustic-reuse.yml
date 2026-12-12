@@ -4,6 +4,8 @@ on:
     branches: [c05/audio-upstream-reuse]
     paths:
       - 'game/exhaust_response.gd'
+      - 'game/zontes_v3_exhaust.gd'
+      - 'game/qualify_zontes_v3.gd'
       - 'game/harmonic_profile.gd'
       - 'game/qualify_harmonic_profile.gd'
       - 'tools/c05_fit_harmonic_profile.py'
@@ -75,11 +77,17 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p acoustic-test receipts
-          cp game/{exhaust_response,harmonic_profile,qualify_harmonic_profile,engine_loop_bank,acoustic_load,ride_audio_spatial,ride_audio,ride_audio_synth,benchmark_ride_audio,qualify_audio_dummy_driver,qualify_spatial_audio,qualify_acoustic_load,qualify_engine_loop_bank,qualify_exhaust_response,qualify_ride_audio}.gd acoustic-test/
+          cp game/{exhaust_response,zontes_v3_exhaust,qualify_zontes_v3,harmonic_profile,qualify_harmonic_profile,engine_loop_bank,acoustic_load,ride_audio_spatial,ride_audio,ride_audio_synth,benchmark_ride_audio,qualify_audio_dummy_driver,qualify_spatial_audio,qualify_acoustic_load,qualify_engine_loop_bank,qualify_exhaust_response,qualify_ride_audio}.gd acoustic-test/
           printf 'config_version=5\n[application]\nconfig/name="Acoustic contract"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n' > acoustic-test/project.godot
           timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_ride_audio.gd 2>&1 | tee receipts/baseline.log
           timeout 60s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_exhaust_response.gd 2>&1 | tee receipts/response.log
           python3 -c 'import json; from pathlib import Path; expected={"baseline":"ride_audio_synthesis_contract","response":"upstream_exhaust_response_contract"}; assert all(any(r.get("scope")==scope and r.get("passed") is True for r in [json.loads(l) for l in Path("receipts/"+name+".log").read_text().splitlines() if l.startswith("{")]) for name,scope in expected.items())'
+      - name: Qualify owner-accepted V3 runtime port
+        run: |
+          set -o pipefail
+          python3 -c 'import json,hashlib; from pathlib import Path; s=next(l for l in Path("game/zontes_v3_exhaust.gd").read_text().splitlines() if l.startswith("const ANCHORS :=")); a=json.loads(s.split(":=",1)[1]); assert hashlib.sha256(json.dumps(a,separators=(",",":")).encode()).hexdigest()=="bf6c80c2a7d15e13faf7feda35703d6c2635eab670a1d5619a2ee716eebb064d"'
+          timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://qualify_zontes_v3.gd 2>&1 | tee receipts/zontes-v3.log
+          python3 -c 'import json; from pathlib import Path; assert any(r.get("scope")=="c05_zontes_v3_runtime_contract" and r.get("passed") is True for r in [json.loads(l) for l in Path("receipts/zontes-v3.log").read_text().splitlines() if l.startswith("{")])'
       - name: Qualify independent harmonic synthesis
         run: |
           set -o pipefail
@@ -112,10 +120,17 @@ jobs:
           set -o pipefail
           timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://benchmark_ride_audio.gd -- - "$PWD/receipts/extended-listening" --extended-procedural 2>&1 | tee receipts/extended-listening.log
           python3 -c 'import json,wave; from pathlib import Path; p=Path("receipts/extended-listening"); r=json.loads((p/"benchmark.json").read_text()); assert r["passed"] and len(r["results"])==2 and all(x["audio_seconds"]==60 for x in r["results"]); files=list(p.glob("*.wav")); assert len(files)==2; assert all((w.getnchannels(),w.getsampwidth(),w.getframerate(),w.getnframes())==(1,2,24000,1440000) for w in [wave.open(str(f)) for f in files])'
+      - name: Export actual Godot V3 exhaust-only audition
+        run: |
+          set -o pipefail
+          for mode in audition throttle; do
+            timeout 90s ./Godot_v4.4.1-stable_linux.x86_64 --headless --path acoustic-test --script res://benchmark_ride_audio.gd -- - "$PWD/receipts/v3-$mode" "--v3-$mode" 2>&1 | tee "receipts/v3-$mode.log"
+          done
+          python3 -c 'import json,wave; from pathlib import Path; pairs=[("audition",60),("throttle",12)]; assert all(json.loads(Path("receipts/v3-"+m+"/benchmark.json").read_text())["passed"] for m,s in pairs); assert all((w.getnchannels(),w.getsampwidth(),w.getframerate(),w.getnframes())==(1,2,24000,s*24000) for m,s in pairs for w in [wave.open("receipts/v3-"+m+"/zontes-v3.wav")])'
       - name: Exercise actual generator scheduling with Dummy audio driver
         run: |
           set -o pipefail
-          timeout 75s ./Godot_v4.4.1-stable_linux.x86_64 --headless --audio-driver Dummy --path acoustic-test --script res://qualify_audio_dummy_driver.gd -- "$PWD/input/c05-proxy" 2>&1 | tee receipts/dummy-driver.log
+          timeout 105s ./Godot_v4.4.1-stable_linux.x86_64 --headless --audio-driver Dummy --path acoustic-test --script res://qualify_audio_dummy_driver.gd -- "$PWD/input/c05-proxy" 2>&1 | tee receipts/dummy-driver.log
           python3 -c 'import json; from pathlib import Path; rows=[json.loads(l) for l in Path("receipts/dummy-driver.log").read_text().splitlines() if l.startswith("{")]; r=[x for x in rows if x.get("scope")=="c05_audio_dummy_driver"]; assert len(r)==1 and r[0]["passed"]; Path("receipts/dummy-driver.json").write_text(json.dumps(r[0],indent=2)+"\n")'
       - uses: actions/upload-artifact@v4
         if: always()
