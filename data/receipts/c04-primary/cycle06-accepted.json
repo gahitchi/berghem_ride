@@ -1,0 +1,227 @@
+{
+  "closure_native": {
+    "added": 764,
+    "contact": [
+      630194,
+      630194,
+      630194,
+      0,
+      0
+    ],
+    "facade": true,
+    "final": {
+      "along_m": 4754.87433204232,
+      "heading_error_rad": 0.01003562575329922,
+      "offset_m": 0.014481855571229949,
+      "remaining_m": 1.164704499869913,
+      "steer": 0,
+      "stop": true,
+      "stop_reason": "destination"
+    },
+    "ground_parts": 13,
+    "impacts": {
+      "bench": [
+        0.5294759354405159,
+        4.213396803947564
+      ],
+      "bin": [
+        0.46048776170310934,
+        2.6275936922900245
+      ],
+      "bollard": [
+        2.7238360243205273,
+        9.589086591477717
+      ],
+      "entrance": [
+        0.44727312073252845,
+        0.44727312073252845
+      ],
+      "left_pier": [
+        0.4326463339786111,
+        1.7666316164220481
+      ],
+      "planter": [
+        4.553624270652662,
+        4.553624270652662
+      ],
+      "planter_edge": [
+        2.136298204256029,
+        4.407665324642618
+      ],
+      "right_pier": [
+        0.4905400443600363,
+        1.7697173902162744
+      ]
+    },
+    "manifest": "55a87db785a21d1d55e1792adb28fe6d93c3832a2a036b241154fe1d2002e37a",
+    "old_faces": 19780,
+    "runner": "3d8caa02c20cc99b03a78cb87e6bd0b64722b4ac8f0eb6333b38fa06f0f389df",
+    "same_trace": true,
+    "stops": [
+      "RIDER_STOP 0 47815 353.474 0.000963651",
+      "RIDER_RESTART 0 48801 354.478 1.65964",
+      "RIDER_STOP 1 158364 1183.56 0.00300114",
+      "RIDER_RESTART 1 159354 1184.56 1.65796",
+      "RIDER_STOP 2 346955 2619 0.00195658",
+      "RIDER_RESTART 2 347967 2620 1.46889",
+      "RIDER_STOP 3 489209 3684.68 0.0206814",
+      "RIDER_RESTART 3 490329 3685.69 1.52154",
+      "RIDER_STOP 4 618597 4675.18 0.00619107",
+      "RIDER_RESTART 4 620200 4676.19 1.44384",
+      "ROUTE_STOP destination 4754.55 0.00843053 0.0168052",
+      "CORRIDOR_CONTACT 630194 630194 630194 0 0"
+    ],
+    "trace": "810b7cf0733f11d10246b166c2ea32b1310694cf37561cb07aae3d57653bb660"
+  },
+  "closure_photos": {
+    "approach.png": "769a9e9de4caea4798c9bf729857fe276f57ceff8b5adb51751e94297cd78c30",
+    "entrance.png": "de5737b9ec9e09f61e1597d70e76d84d3ed586f9c12309f705d4b8e6f18ef45a",
+    "opposite.png": "434a7a1db0a800df7b96cadeb076caf52b3679ae6e1d6db9d7d5497166903156",
+    "reference.png": "603d231f091bf24828992ac65d04aab6b526aa36cfb0bdaf4bda3443dc7ab494",
+    "rider.png": "cbd92fec8571eb28e0617103176dcc7f2b4ebe14d708b8f49aec75dfc9997ab5",
+    "street.png": "70d037791c211520f4f1b1357fea075fc68543d2ee3d5ff20ec883144e67edb0"
+  },
+  "closure_profile": {
+    "fps": 513.5696034148169,
+    "frames": 610,
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "mean_ms": 1.9471557377049178,
+    "p95_ms": 2.35655,
+    "p99_ms": 2.4829199999999996,
+    "peak_draws": 658,
+    "peak_godot_bytes": 558269712,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "sha256": "315b48470fb199f41030ec44e893f490d7eb9acadf003d713b0254593a081fb8"
+  },
+  "manifest": "42f7f71d0f123ef80e52571cfa0a302c90121af48bcde52776b5fe1930a56c17",
+  "minimum_chassis_depth_before_after_m": {
+    "10.75,7.62": [
+      2.136298204256029,
+      4.407665324642618
+    ],
+    "3.7,6.6": [
+      0.5362336124575104,
+      0.5362336124575104
+    ],
+    "4.34,6.6": [
+      0.5294759354405159,
+      0.5294759354405159
+    ],
+    "5.08,6.6": [
+      0.5302827317884868,
+      0.5302827317884868
+    ],
+    "7.9,6.26": [
+      4.550800653847307,
+      4.550800653847307
+    ],
+    "8.64,6.66": [
+      4.67669193423243,
+      4.67669193423243
+    ]
+  },
+  "native": {
+    "added": 716,
+    "contact": [
+      630194,
+      630194,
+      630194,
+      0,
+      0
+    ],
+    "facade": true,
+    "final": {
+      "along_m": 4754.87433204232,
+      "heading_error_rad": 0.01003562575329922,
+      "offset_m": 0.014481855571229949,
+      "remaining_m": 1.164704499869913,
+      "steer": 0,
+      "stop": true,
+      "stop_reason": "destination"
+    },
+    "ground_parts": 13,
+    "impacts": {
+      "bench": [
+        0.5294759354405159,
+        0.5294759354405159
+      ],
+      "bin": [
+        0.46048776170310934,
+        2.627742774415104
+      ],
+      "bollard": [
+        2.7238360243205273,
+        9.589086606789516
+      ],
+      "entrance": [
+        0.44727312073252845,
+        0.44727312073252845
+      ],
+      "left_pier": [
+        0.4326463339786111,
+        1.7678771322777678
+      ],
+      "planter": [
+        4.553624270652662,
+        4.553624270652662
+      ],
+      "planter_edge": [
+        2.136298204256029,
+        4.407665324642618
+      ],
+      "right_pier": [
+        0.4905400443600363,
+        1.7697173902162744
+      ]
+    },
+    "manifest": "42f7f71d0f123ef80e52571cfa0a302c90121af48bcde52776b5fe1930a56c17",
+    "old_faces": 19780,
+    "runner": "3d8caa02c20cc99b03a78cb87e6bd0b64722b4ac8f0eb6333b38fa06f0f389df",
+    "same_trace": true,
+    "stops": [
+      "RIDER_STOP 0 47815 353.474 0.000963651",
+      "RIDER_RESTART 0 48801 354.478 1.65964",
+      "RIDER_STOP 1 158364 1183.56 0.00300114",
+      "RIDER_RESTART 1 159354 1184.56 1.65796",
+      "RIDER_STOP 2 346955 2619 0.00195658",
+      "RIDER_RESTART 2 347967 2620 1.46889",
+      "RIDER_STOP 3 489209 3684.68 0.0206814",
+      "RIDER_RESTART 3 490329 3685.69 1.52154",
+      "RIDER_STOP 4 618597 4675.18 0.00619107",
+      "RIDER_RESTART 4 620200 4676.19 1.44384",
+      "ROUTE_STOP destination 4754.55 0.00843053 0.0168052",
+      "CORRIDOR_CONTACT 630194 630194 630194 0 0"
+    ],
+    "trace": "810b7cf0733f11d10246b166c2ea32b1310694cf37561cb07aae3d57653bb660"
+  },
+  "owner_visual_acceptance": "2026-12-16",
+  "profile": {
+    "fps": 511.00332571016895,
+    "frames": 610,
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "mean_ms": 1.9569344262295083,
+    "p95_ms": 2.3256499999999996,
+    "p99_ms": 2.507299999999999,
+    "peak_draws": 658,
+    "peak_godot_bytes": 558269712,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "sha256": "245a941d791e64634e0073e80f34a1331614e62bca8d2413063a57208dafc09e"
+  },
+  "scope": "Forward+ render replay, cockpit and motorcycle, 105 m, 90 warmup frames, disabled vsync",
+  "screenshots": {
+    "approach.png": "769a9e9de4caea4798c9bf729857fe276f57ceff8b5adb51751e94297cd78c30",
+    "entrance.png": "de5737b9ec9e09f61e1597d70e76d84d3ed586f9c12309f705d4b8e6f18ef45a",
+    "opposite.png": "434a7a1db0a800df7b96cadeb076caf52b3679ae6e1d6db9d7d5497166903156",
+    "reference.png": "603d231f091bf24828992ac65d04aab6b526aa36cfb0bdaf4bda3443dc7ab494",
+    "rider.png": "cbd92fec8571eb28e0617103176dcc7f2b4ebe14d708b8f49aec75dfc9997ab5",
+    "street.png": "70d037791c211520f4f1b1357fea075fc68543d2ee3d5ff20ec883144e67edb0"
+  },
+  "source_commit": "54339dff936f09adf23a82575d22d20c92c2b291",
+  "visual_changes": false
+}
