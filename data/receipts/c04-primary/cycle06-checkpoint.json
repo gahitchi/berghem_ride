@@ -1,0 +1,286 @@
+{
+  "checkpoint": "2b5c4f09607724ce527a2901393138df58120fa9",
+  "fit": {
+    "blender": "5.3.1",
+    "controls": [
+      [
+        -8.59,
+        0.32,
+        10.51,
+        166,
+        109
+      ],
+      [
+        6.21,
+        0.01,
+        10.51,
+        590,
+        77
+      ],
+      [
+        -4.65,
+        0,
+        6.1,
+        273,
+        247
+      ],
+      [
+        2.3,
+        0,
+        6.1,
+        475,
+        238
+      ],
+      [
+        -4.65,
+        0,
+        0,
+        277,
+        436
+      ],
+      [
+        2.3,
+        0,
+        0,
+        479,
+        431
+      ],
+      [
+        -6.35,
+        -0.3,
+        9.7,
+        221,
+        129
+      ],
+      [
+        3.75,
+        -0.3,
+        9.7,
+        522,
+        108
+      ]
+    ],
+    "params": [
+      14.350864884515403,
+      36.724198110673655,
+      2.550415016035819,
+      0.3537140369758056,
+      -0.009772075578273458,
+      0.014119609665284149,
+      1268.2826518266752
+    ],
+    "pixel_errors": [
+      8.318613615928902,
+      10.120226086043733,
+      4.869693607063065,
+      5.223714381287636,
+      5.753624848882754,
+      2.3071007177549863,
+      5.0851087311745635,
+      5.224572400700977
+    ],
+    "projected": [
+      [
+        168.60267828404903,
+        116.90097451210022
+      ],
+      [
+        600.0958279967308,
+        76.29769444465637
+      ],
+      [
+        271.0690706670284,
+        242.52949357032776
+      ],
+      [
+        475.38330030441284,
+        232.79036730527878
+      ],
+      [
+        273.96113535761833,
+        431.11435770988464
+      ],
+      [
+        478.14044576883316,
+        433.14099982380867
+      ],
+      [
+        218.3608658015728,
+        133.3466425538063
+      ],
+      [
+        516.8324469923973,
+        108.76977443695068
+      ]
+    ],
+    "rms_px": 6.266985085442609
+  },
+  "native": {
+    "added": 716,
+    "contact": [
+      630194,
+      630194,
+      630194,
+      0,
+      0
+    ],
+    "facade": true,
+    "final": {
+      "along_m": 4754.87433204232,
+      "heading_error_rad": 0.01003562575329922,
+      "offset_m": 0.014481855571229949,
+      "remaining_m": 1.164704499869913,
+      "steer": 0,
+      "stop": true,
+      "stop_reason": "destination"
+    },
+    "ground_parts": 13,
+    "impacts": {
+      "bench": [
+        0.5294759354405159,
+        0.5294759354405159
+      ],
+      "bin": [
+        0.46048776170310934,
+        2.627742774415104
+      ],
+      "bollard": [
+        2.7238360243205273,
+        9.589086606789516
+      ],
+      "entrance": [
+        0.44727312073252845,
+        0.44727312073252845
+      ],
+      "left_pier": [
+        0.4326463339786111,
+        1.7678771322777678
+      ],
+      "planter": [
+        4.553624270652662,
+        4.553624270652662
+      ],
+      "planter_edge": [
+        2.136298204256029,
+        4.407665324642618
+      ],
+      "right_pier": [
+        0.4905400443600363,
+        1.7697173902162744
+      ]
+    },
+    "manifest": "42f7f71d0f123ef80e52571cfa0a302c90121af48bcde52776b5fe1930a56c17",
+    "old_faces": 19780,
+    "runner": "3d8caa02c20cc99b03a78cb87e6bd0b64722b4ac8f0eb6333b38fa06f0f389df",
+    "same_trace": true,
+    "stops": [
+      "RIDER_STOP 0 47815 353.474 0.000963651",
+      "RIDER_RESTART 0 48801 354.478 1.65964",
+      "RIDER_STOP 1 158364 1183.56 0.00300114",
+      "RIDER_RESTART 1 159354 1184.56 1.65796",
+      "RIDER_STOP 2 346955 2619 0.00195658",
+      "RIDER_RESTART 2 347967 2620 1.46889",
+      "RIDER_STOP 3 489209 3684.68 0.0206814",
+      "RIDER_RESTART 3 490329 3685.69 1.52154",
+      "RIDER_STOP 4 618597 4675.18 0.00619107",
+      "RIDER_RESTART 4 620200 4676.19 1.44384",
+      "ROUTE_STOP destination 4754.55 0.00843053 0.0168052",
+      "CORRIDOR_CONTACT 630194 630194 630194 0 0"
+    ],
+    "trace": "810b7cf0733f11d10246b166c2ea32b1310694cf37561cb07aae3d57653bb660"
+  },
+  "package": {
+    "authoring": "f5e3cbc9b9ebf9c063b0a7575ad22d1c18f7764b371cb5482422e8909b518b91",
+    "backcloth": {
+      "batches": 1,
+      "bytes": 8479656,
+      "sha256": "198908b9cc0e7599ec364b1c165ce14a69ede0820608d662ae23c2c26252d095",
+      "triangles": 186452
+    },
+    "collision": {
+      "added": 716,
+      "previous": 19780,
+      "sha256": "ca66111ccb10182a7bcfaa8864c417c7ced059012992c52e0edc60f212250804"
+    },
+    "counts": {
+      "bays": 90,
+      "covered_distant_faces": 16,
+      "kerbs": 202,
+      "shutter_arrays": 108,
+      "trees": 13,
+      "wall_dtm_delta_range_m": [
+        -0.9324775558558258,
+        0.058614095482511175
+      ],
+      "wall_sections": 24
+    },
+    "entrance_asl": 272.9954166802046,
+    "fit_rms_px": 6.266985085442609,
+    "geometry": {
+      "batches": 45,
+      "bytes": 7610316,
+      "sha256": "c90e0d791407ec963e69ad9c13f03714dbf78ef1898369f19a34caa962d25d8f",
+      "triangles": 141260
+    },
+    "maps": {
+      "arm": "23859681f642cfc957a370c58970efdb68970c09d44460594ede4ee3772f7d92",
+      "diff": "30e573c0240ee63e8c4eb6ad5d58247e501938664639888169211d96ab11c2bb",
+      "nor_gl": "b574f8bfab6669250a1e8ad53e71c2c963cf3b0c2dec25f6472687966f1b84ef"
+    },
+    "owner_accepted": false,
+    "references": {
+      "0.jpg": "ed545865a0991a47fe937e7899526a9d66e2bb9ecf2bfabbf9de7d99dab3fed9",
+      "1.jpg": "c69a0af3c95ce8dcdf1c9ecf656cee935656cbeb64691f3e4a229310fc53090c",
+      "2.jpg": "ba4a25a9c7cb81fac8fbaea3e32db8f4f234fdd160bfcc9068034f579887bc5b",
+      "3.jpg": "682cb88100837bcd2aa3aad5327afd81c9bad5a2026ca2a7466a93bf3cf707f9",
+      "4.jpg": "1032b3e5cda3a0d7b75d6f6db096e7b273db556ea2c670a51e26310175439e5d",
+      "5.jpg": "c9c58c26f62352a7cba5b0fab4df73c8bee0fb76e63cc8a9522e0fd680e72ae7",
+      "arm.jpg": "23859681f642cfc957a370c58970efdb68970c09d44460594ede4ee3772f7d92",
+      "diff.jpg": "30e573c0240ee63e8c4eb6ad5d58247e501938664639888169211d96ab11c2bb",
+      "nor_gl.jpg": "b574f8bfab6669250a1e8ad53e71c2c963cf3b0c2dec25f6472687966f1b84ef",
+      "tpl-000.jpg": "f7a7756f46d410430b856f254073a38a82492a3d224e199721a2c2e156e72363",
+      "tpl-001.jpg": "aa2aa2bda7dcd2e1a8fac267022cd47f7caa5f70a927e7d21d45028db80d9b1a",
+      "tpl-002.jpg": "f8745662e721732e267ddf1df90ae32f5acbce692a73a0114d046b13b1a10b45"
+    },
+    "source": "2f72533d32c9286c6b8a543ebce7374e9550a1453ec16d7c6e2ec88019d28327",
+    "street": {
+      "batches": 17,
+      "bytes": 7987316,
+      "sha256": "acfbae2a20d6431b3eb5e5a86169b9d6c9d18b309c392f2885fc086dd14f6324",
+      "triangles": 19728
+    },
+    "survey": {
+      "16260": 6.569,
+      "24610": 7.589,
+      "24961": 10.51,
+      "7626": 20.281000000000002
+    }
+  },
+  "render_scope": "candidate only, not review",
+  "sha256": {
+    "output/cycle06/after/approach.png": "ce1404941d9545a53982be182f33248d108dc7f3c1d7af86a7d9d4b96313ed41",
+    "output/cycle06/after/entrance.png": "9f55f5777cdd7906b14812d9d2a0de975ecd742c0f8f353dc9bd302e9bc7dc7d",
+    "output/cycle06/after/metrics.json": "5784b324fb7ce0e39565fc03dfb74fc25add1e8141a581bc423854655252a171",
+    "output/cycle06/after/opposite.png": "365bb1e118383d47abac2df5c8aefb4a9e2c261876a2d13f2c857b9561c38c70",
+    "output/cycle06/after/reference.png": "35a58759c93efd628575a925298a94c139899dea183351fb79da4d69ac7d2604",
+    "output/cycle06/after/rider.png": "8d0afe0cf61984db09a52ca61ede504c4da8e577fa41181c3d0cdb1a4980fb86",
+    "output/cycle06/after/street.png": "b977a7f828856e3c0a9d0297abcf7afe7b2ae4e493ccdd277e066b8d88af758c",
+    "output/cycle06/before/approach.png": "8c3d387120078b667b911edf561cefe0ab77000d3ba1bf244fde8ee05e68e0d2",
+    "output/cycle06/before/entrance.png": "90633b808c6ce5093c12b4d5a076267ad06be810537481a4aacde934e5cc40b3",
+    "output/cycle06/before/metrics.json": "f426a9b6e12322d80e0ed5891a3b0a14f3e620319b4134af290b05cadc23014d",
+    "output/cycle06/before/opposite.png": "f191c6376ee5e0a93d51219b43d44f84633cf812d3e7d48233546b96a498d9f7",
+    "output/cycle06/before/reference.png": "8a6111d94b6f422a8571b9ad07f013933fec2e0d4ba8261bf1f4dbcc96a1add6",
+    "output/cycle06/before/rider.png": "536c2a10e61f19fa7f06c9e1ec42b43c9992585bff8ded8acb15792572d48cc4",
+    "output/cycle06/before/street.png": "d9f3183db2c6dbef498b6c0986a6929ea40e0289d95161252efbf58ebd97e8c7",
+    "output/cycle06/candidate/manifest.json": "63fd024544661ba5d9ea3dc9fd67e0293d6ab7a66f46174a3a4b239b3f6f8da6",
+    "output/cycle06/qualification/native.log": "fbcd0f43d111b7667f6ba31f0cf06ba3a2fa51cf7b9c44847bb9a27da25c6162",
+    "output/cycle06/refs/inventory.pdf": "ec00f1a9b052d5a05e46f36413cb0ff7974dd6dbefc1e11b77f6a467af3b7fc0",
+    "output/cycle06/review/cycle06.json": "044b855fe45f864c35dd736f8b2c14e8b999dfe527e91e84343c56d2e3fd3a76",
+    "output/cycle06/review/manifest.json": "42f7f71d0f123ef80e52571cfa0a302c90121af48bcde52776b5fe1930a56c17",
+    "tools/c04/funicolare.py": "0325b09c87739b9fc4578fbdae5c262d703dbd83f95ee8f9556b1e003f6c8fda",
+    "tools/c04/funicolare_blender.py": "4e6c8b451b0890b104e63dba5eabc277bb40eb154bec309879c854f39ae3f6f3",
+    "tools/c04/funicolare_capture.gd": "ebfe5e6bede476851d2c3a674d31bf402a3ed6ee1d9963d132705d023036d31c",
+    "tools/c04/funicolare_capture.sh": "d69febc917bf8f35fc5cc27b1e799dabd2d6fd095a7f5e3db26fb60f3c297cd9",
+    "tools/c04/funicolare_ride.py": "02bcffca39096c230cae32bc81f05d3c0afe668c7309e6ece9f8fb5262ebea9a"
+  }
+}
