@@ -28,6 +28,7 @@
 #include "zontes_chassis_candidate.hpp"
 #include "zontes_road_load_candidate.hpp"
 #include "zontes_foot_support.hpp"
+#include "road_rider.hpp"
 #include <algorithm>
 #include <cmath>
 #include <array>
@@ -76,6 +77,7 @@ struct Pose {br::Vec3 position;std::array<double,4> rotation{};};
 struct WheelState {
     Pose pose;bool contact{},evaluated{};
     double spin{},steer{},suspension{},normal_lambda{},longitudinal_lambda{},lateral_lambda{};
+    double longitudinal_slip{},slip_angle{};
     br::Vec3 point,normal;
     unsigned contact_surface{}; // 0 none, 1 road/fixture, 2 pedestrian, 3 terrain
     std::uint32_t contact_triangle{}; // canonical triangle index within that surface
@@ -86,6 +88,8 @@ struct Snapshot {
     Pose chassis;
     br::Vec3 velocity,angular_velocity;
     double lean{},rpm{},clutch{};
+    double requested_lean{},rider_offset{},lateral_acceleration{},steering_torque{};
+    br::CrankMotion crank;
     int gear{};
     Control command;
     std::array<WheelState,2> wheels{};
@@ -118,7 +122,7 @@ class Baseline {
     }
     SpecifiedObjectLayerFilter support_filter{ground_layer};
     Ref<VehicleConstraint> constraint;
-    bool attached{},listening{},lean_assist{},candidate_powertrain{};
+    bool attached{},listening{},lean_assist{},candidate_powertrain{},road_rider{},road_dynamics{};
     std::uint64_t tick{};
     double steer_command{},throttle_command{},front_command{},rear_command{},clutch_command{};
     unsigned gear_command{};
@@ -140,9 +144,11 @@ class Baseline {
         const auto v=bi.GetLinearVelocity(bike);
         const double speed=std::hypot(v.GetX(),v.GetZ());
         const bool upright=(q*Vec3::sAxisY()).GetY()>.65f;
+        // Auto feet can steady a stop. A rider setting off retracts them.
+        const bool resting=!road_rider||(in.throttle<.025&&in.clutch<.15);
         for(unsigned i=0;i<feet_support.size();++i){
             auto& f=feet_support[i];
-            const bool requested=(in.feet&(1u<<i))!=0 || (lean_assist&&speed<br::foot_deploy_speed_m_s);
+            const bool requested=(in.feet&(1u<<i))!=0 || (lean_assist&&resting&&speed<br::foot_deploy_speed_m_s);
             const auto gate=br::advance_foot(f.gate.deployment,requested,speed,upright,dt);
             f={};f.gate=gate;
             const double side=i==0?1.:-1.;
@@ -187,8 +193,10 @@ class Baseline {
         terrain_count=0;terrain_triangles=0;
     }
 public:
-    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false):lean_assist(assist),candidate_powertrain(powertrain_candidate),abs_enabled(powertrain_candidate&&use_abs){
+    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false,bool rider_steering=false,bool dynamics=false):lean_assist(assist),candidate_powertrain(powertrain_candidate),road_rider(rider_steering),road_dynamics(dynamics),abs_enabled(powertrain_candidate&&use_abs){
         if(candidate_powertrain&&!road)throw std::invalid_argument("candidate powertrain requires road preview");
+        if(road_dynamics&&!road_rider)throw std::invalid_argument("road dynamics requires rider steering");
+        if(road_rider&&!candidate_powertrain)throw std::invalid_argument("rider steering requires candidate bike");
         if(!std::isfinite(speed)||speed<0||speed>20)throw std::invalid_argument("invalid initial speed");
         br::validate_diagnostic_mesh(mesh);
         if(road){
@@ -262,6 +270,12 @@ public:
             BodyCreationSettings bs(new BoxShape(Vec3(.15f,.19f,.38f)),RVec3(cx,cy,cz),orientation,EMotionType::Dynamic,bike_layer);
             bs.mOverrideMassProperties=EOverrideMassProperties::CalculateInertia;
             bs.mMassPropertiesOverride.mMass=candidate_powertrain?zontes_running_mass+zontes_rider_mass:mass;
+            if(road_dynamics){
+                // Local X pitch, Y yaw, Z roll. The collision hull is too
+                // small to represent the mass distribution of bike and rider.
+                bs.mOverrideMassProperties=EOverrideMassProperties::MassAndInertiaProvided;
+                bs.mMassPropertiesOverride.mInertia=Mat44::sScale(Vec3(47.f,43.f,16.f));
+            }
             bs.mLinearDamping=0;bs.mAngularDamping=0;
             bs.mFriction=.65f;bs.mRestitution=0;bs.mAllowSleeping=false;
             bs.mMotionQuality=EMotionQuality::LinearCast;
@@ -304,13 +318,18 @@ public:
                 w->mAngularDamping=0;
             };
             setup(front,true);setup(rear,false);
-            auto* cs=new MotorcycleControllerSettings;
+            MotorcycleControllerSettings* cs=road_rider?br::make_road_rider_settings(road_dynamics):new MotorcycleControllerSettings;
             vs.mController=cs;
             const br::DriveParameters p=candidate_powertrain?br::zontes_candidate::parameters():br::DriveParameters{};
-            cs->mMaxLeanAngle=.48f;
+            cs->mMaxLeanAngle=road_dynamics?.70f:.48f;
+            if(road_dynamics){
+                cs->mLeanSpringConstant=3700.f;
+                cs->mLeanSpringDamping=720.f;
+            }
             cs->mEngine.mMaxTorque=static_cast<float>(p.peak_torque_nm);
             cs->mEngine.mMinRPM=candidate_powertrain?0.f:static_cast<float>(p.idle_rad_s*VehicleEngine::cAngularVelocityToRPM);
             cs->mEngine.mMaxRPM=static_cast<float>(p.redline_rad_s*VehicleEngine::cAngularVelocityToRPM);
+            if(road_dynamics)cs->mEngine.mMaxRPM=br::road_crank_safety_rpm;
             if(candidate_powertrain){
                 // Pinned Jolt GetTorque samples X=currentRPM/maxRPM, despite
                 // the settings comment referring to a min-to-max interval.
@@ -319,13 +338,15 @@ public:
                 const double limit=cs->mEngine.mMaxRPM;
                 // 25 RPM sample grid: bounded piecewise interpolation of the
                 // candidate map, not a measured high-resolution dyno trace.
-                for(double rpm=0.;rpm<limit;rpm+=25.)
+                const double taper=road_dynamics?br::road_crank_map_end_rpm:limit;
+                for(double rpm=0.;rpm<taper;rpm+=25.)
                     curve.AddPoint(static_cast<float>(rpm/limit),static_cast<float>(
-                        br::zontes_candidate::candidate_torque_nm(rpm,limit)/p.peak_torque_nm));
+                        br::zontes_candidate::candidate_torque_nm(rpm,taper)/p.peak_torque_nm));
+                if(taper<limit)curve.AddPoint(static_cast<float>(taper/limit),0.f);
                 curve.AddPoint(1.f,0.f);
             }
-            cs->mEngine.mInertia=static_cast<float>(p.inertia_kg_m2);
-            cs->mEngine.mAngularDamping=static_cast<float>(p.viscous_drag_nm_s/p.inertia_kg_m2);
+            cs->mEngine.mInertia=road_dynamics?br::road_crank_inertia:static_cast<float>(p.inertia_kg_m2);
+            cs->mEngine.mAngularDamping=road_dynamics?0.f:static_cast<float>(p.viscous_drag_nm_s/p.inertia_kg_m2);
             cs->mTransmission.mMode=ETransmissionMode::Manual;
             cs->mTransmission.mGearRatios.clear();
             // Jolt has no separate primary stage in its transmission settings.
@@ -353,7 +374,7 @@ public:
                 });
             }
             controller()->EnableLeanController(assist);
-            controller()->EnableLeanSteeringLimit(assist);
+            controller()->EnableLeanSteeringLimit(assist&&!road_dynamics);
             system.AddConstraint(constraint.GetPtr());attached=true;
             system.AddStepListener(constraint.GetPtr());listening=true;
             bi.SetLinearAndAngularVelocity(bike,road?orientation*Vec3(0,0,static_cast<float>(speed)):Vec3(static_cast<float>(speed),0,0),Vec3::sZero());
@@ -470,11 +491,18 @@ public:
             }
             acceleration=action.acceleration;
             burned_fuel=ignition.firing;
-            shaft_w=std::clamp(static_cast<double>(engine.GetTorque(static_cast<float>(acceleration)))*engine.GetAngularVelocity(),0.,br::zontes_candidate::max_crank_power_w);
+            double shaft_nm=engine.GetTorque(static_cast<float>(acceleration));
+            double shaft_omega=engine.GetAngularVelocity();
             // One crank: electrical starter torque and alternator drag are
             // applied to Jolt, replacing the former ideal starter torque.
             const double electrical_nm=electrical.starter_nm-electrical.generator_nm;
-            if(electrical_nm!=0.)engine.ApplyTorque(static_cast<float>(electrical_nm),dt);
+            if(road_dynamics){
+                shaft_nm=br::prepare_road_crank(*controller(),in.throttle,ignition.firing,electrical_nm,dt);
+                burned_fuel=ignition.firing&&!br::road_crank_motion(*controller()).limiter;
+                shaft_omega=engine.GetAngularVelocity();
+                acceleration=0.;
+            }else if(electrical_nm!=0.)engine.ApplyTorque(static_cast<float>(electrical_nm),dt);
+            shaft_w=std::clamp(shaft_nm*shaft_omega,0.,br::zontes_candidate::max_crank_power_w);
         }
         double front=in.front,rear=in.rear;
         if(candidate_powertrain){
@@ -512,6 +540,7 @@ public:
         // Jolt alone owns tyre contact forces, brake impulses and load transfer.
         controller()->SetDriverInput(static_cast<float>(acceleration),static_cast<float>(-in.steer),
             static_cast<float>(front),static_cast<float>(rear));
+        if(road_rider)br::set_road_rider_turn(*controller(),static_cast<float>(in.steer));
         controller()->GetTransmission().Set(static_cast<int>(in.gear),static_cast<float>(in.clutch));
         const auto e=system.Update(dt,1,&temp,&jobs);
         if(e!=EPhysicsUpdateError::None)throw std::runtime_error("baseline Jolt update failed");
@@ -529,6 +558,7 @@ public:
     }
     std::uint64_t current_tick() const{return tick;}
     bool uses_candidate_powertrain() const{return candidate_powertrain;}
+    bool uses_road_dynamics() const{return road_dynamics;}
     const br::zontes_candidate::ThermalState& thermal_state() const{return thermal;}
     const br::zontes_candidate::IgnitionState& ignition_state() const{return ignition;}
     const br::zontes_candidate::ElectricalState& electrical_state() const{return electrical;}
@@ -547,6 +577,19 @@ public:
         s.tick=tick;s.assist=lean_assist;s.chassis={vector(bi.GetPosition(bike)),rotation(q)};
         s.velocity=vector(bi.GetLinearVelocity(bike));s.angular_velocity=vector(bi.GetAngularVelocity(bike));
         s.lean=std::atan2(-left.GetY(),up.GetY());
+        if(road_rider){
+            const auto rider=br::road_rider_motion(*controller());
+            s.requested_lean=rider.lean_request;
+            s.rider_offset=rider.torso_offset;
+            s.lateral_acceleration=rider.lateral_acceleration;
+            s.steering_torque=rider.steering_torque;
+            if(road_dynamics){
+                s.crank=br::road_crank_motion(*controller());
+                if(s.crank.ratio!=0.)
+                    s.crank.clutch_slip_rad_s=controller()->GetEngine().GetAngularVelocity()-
+                        s.crank.ratio*constraint->GetWheel(1)->GetAngularVelocity();
+            }
+        }
         s.rpm=controller()->GetEngine().GetCurrentRPM();
         s.gear=controller()->GetTransmission().GetCurrentGear();
         s.clutch=controller()->GetTransmission().GetClutchFriction();
@@ -564,6 +607,10 @@ public:
             if(out.contact){
                 out.normal_lambda=w->GetSuspensionLambda();out.longitudinal_lambda=w->GetLongitudinalLambda();out.lateral_lambda=w->GetLateralLambda();
                 out.point=vector(w->GetContactPosition());out.normal=vector(w->GetContactNormal());
+                const auto relative=constraint->GetVehicleBody()->GetPointVelocity(w->GetContactPosition())-w->GetContactPointVelocity();
+                const double longitudinal=relative.Dot(w->GetContactLongitudinal());
+                out.longitudinal_slip=(out.spin*w->GetSettings()->mRadius-longitudinal)/std::max(1.,std::abs(longitudinal));
+                out.slip_angle=std::atan2(relative.Dot(w->GetContactLateral()),std::max(.25,std::abs(longitudinal)));
                 const auto id=w->GetContactBodyID();
                 out.contact_surface=id==ground?1u:id==support?2u:is_terrain(id)?3u:0u;
                 if(out.contact_surface==0)throw std::runtime_error("unexpected native wheel contact body");

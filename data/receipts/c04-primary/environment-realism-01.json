@@ -1,0 +1,329 @@
+{
+  "geographic_accuracy_verified": false,
+  "packages": {
+    "primary-corridor": {
+      "build_receipt_sha256": "acf3d70f63114c03d54f85ad4c58bcf3a5f05face0e70db95a935042203b6703",
+      "godot": {
+        "corridor-godot-castle-forecourt.log": {
+          "floor_probes": 223266,
+          "misses": 0,
+          "passed": true
+        },
+        "corridor-godot-cavagnis-hairpin.log": {
+          "floor_probes": 223266,
+          "misses": 0,
+          "passed": true
+        },
+        "corridor-godot-default.log": {
+          "floor_probes": 223266,
+          "misses": 0,
+          "passed": true
+        },
+        "corridor-godot-mura-east.log": {
+          "floor_probes": 223266,
+          "misses": 0,
+          "passed": true
+        }
+      },
+      "manifest_sha256": "33a5c604549e272911c9a391d025ee9d51cb2f06ed9980893dc7d87537db0492",
+      "matched_pairs": 11,
+      "native": {
+        "completed": true,
+        "longest_contact_gap_ticks": [
+          0,
+          0
+        ],
+        "maximum_along_m": 4754.897184819648,
+        "powered_ticks": 493286,
+        "remaining_m": 1.1418517225420146,
+        "stop_reason": "destination",
+        "wheel_contact_ticks": [
+          493286,
+          493286
+        ]
+      },
+      "pbr_import": {
+        "glb_files": [
+          "san-vigilio-castle.glb",
+          "ground--1--1/street-material-preview.glb",
+          "ground--2--1/street-material-preview.glb",
+          "colle-aperto-apron/street-material-preview.glb",
+          "ground-+0-+0/street-material-preview.glb",
+          "ground-+0-+1/street-material-preview.glb",
+          "ground-+0--1/street-material-preview.glb",
+          "ground-+1-+0/street-material-preview.glb",
+          "ground-+1-+1/street-material-preview.glb",
+          "ground-+2-+0/street-material-preview.glb",
+          "ground-+2-+1/street-material-preview.glb",
+          "funicolare-bassa.glb",
+          "viale-delle-mura.glb",
+          "west-hills.glb"
+        ],
+        "headless_import_and_inspection_ms": 979.99,
+        "material_resolution_px": {
+          "asphalt": [
+            512
+          ],
+          "cobbles": [
+            1024
+          ],
+          "kerbstone": [
+            512
+          ],
+          "masonry": [
+            512,
+            1024
+          ],
+          "setts": [
+            512
+          ],
+          "slab": [
+            512
+          ],
+          "soil": [
+            512
+          ]
+        },
+        "textured_triangles": 83416
+      },
+      "review_gallery": "output/environment-realism-01/corridor-review/index.html",
+      "route_sha256": "3201c1123d54d8dc24e575897d35b1c9f6c89e3a33b84904b730e7ad772cf48a"
+    },
+    "retained-branches": {
+      "build_receipt_sha256": "9eb79842a8148c81f9e6387f02f79fbff0ae2da5e87de4d6d946970adeb43884",
+      "godot": {
+        "retained-godot-beltrami-branch.log": {
+          "floor_probes": 223266,
+          "misses": 0,
+          "passed": true
+        },
+        "retained-godot-cavagnis-branch.log": {
+          "floor_probes": 223266,
+          "misses": 0,
+          "passed": true
+        },
+        "retained-godot-san-vigilio-belvedere.log": {
+          "floor_probes": 223266,
+          "misses": 0,
+          "passed": true
+        },
+        "retained-godot-san-vigilio-east.log": {
+          "floor_probes": 223266,
+          "misses": 0,
+          "passed": true
+        }
+      },
+      "manifest_sha256": "2f72533d32c9286c6b8a543ebce7374e9550a1453ec16d7c6e2ec88019d28327",
+      "matched_pairs": 8,
+      "native": {
+        "beltrami-branch": {
+          "completed": true,
+          "longest_contact_gap_ticks": [
+            0,
+            0
+          ],
+          "maximum_along_m": 291.8616235000121,
+          "powered_ticks": 28862,
+          "remaining_m": 1.1496503846452697,
+          "stop_reason": "destination",
+          "wheel_contact_ticks": [
+            28862,
+            28862
+          ]
+        },
+        "cavagnis-branch": {
+          "completed": true,
+          "longest_contact_gap_ticks": [
+            0,
+            0
+          ],
+          "maximum_along_m": 280.9518482512138,
+          "powered_ticks": 27546,
+          "remaining_m": 1.169964161148755,
+          "stop_reason": "destination",
+          "wheel_contact_ticks": [
+            27546,
+            27546
+          ]
+        },
+        "san-vigilio-belvedere": {
+          "completed": true,
+          "longest_contact_gap_ticks": [
+            0,
+            0
+          ],
+          "maximum_along_m": 228.27137503336186,
+          "powered_ticks": 22345,
+          "remaining_m": 1.1773548820691246,
+          "stop_reason": "destination",
+          "wheel_contact_ticks": [
+            22345,
+            22345
+          ]
+        },
+        "san-vigilio-east": {
+          "completed": true,
+          "longest_contact_gap_ticks": [
+            0,
+            18
+          ],
+          "maximum_along_m": 537.2508974937862,
+          "powered_ticks": 46017,
+          "remaining_m": 0.7437326729101414,
+          "stop_reason": "destination",
+          "wheel_contact_ticks": [
+            46017,
+            45999
+          ]
+        },
+        "san-vigilio-east-ascent": {
+          "completed": true,
+          "longest_contact_gap_ticks": [
+            0,
+            0
+          ],
+          "maximum_along_m": 536.7232855644253,
+          "powered_ticks": 72493,
+          "remaining_m": 1.331080847381827,
+          "stop_reason": "destination",
+          "wheel_contact_ticks": [
+            72493,
+            72493
+          ]
+        }
+      },
+      "pbr_import": {
+        "glb_files": [
+          "san-vigilio-castle.glb",
+          "ground--1--1/street-material-preview.glb",
+          "ground--2--1/street-material-preview.glb",
+          "colle-aperto-apron/street-material-preview.glb",
+          "ground-+0-+0/street-material-preview.glb",
+          "ground-+0-+1/street-material-preview.glb",
+          "ground-+0--1/street-material-preview.glb",
+          "ground-+1-+0/street-material-preview.glb",
+          "ground-+1-+1/street-material-preview.glb",
+          "ground-+2-+0/street-material-preview.glb",
+          "ground-+2-+1/street-material-preview.glb",
+          "funicolare-bassa.glb",
+          "viale-delle-mura.glb",
+          "west-hills.glb",
+          "ground--1-+0/street-material-preview.glb",
+          "ground--2--2/street-material-preview.glb"
+        ],
+        "headless_import_and_inspection_ms": 1099.85,
+        "material_resolution_px": {
+          "asphalt": [
+            512
+          ],
+          "cobbles": [
+            512,
+            1024
+          ],
+          "kerbstone": [
+            512
+          ],
+          "masonry": [
+            512,
+            1024
+          ],
+          "setts": [
+            512
+          ],
+          "slab": [
+            512
+          ],
+          "soil": [
+            512
+          ]
+        },
+        "textured_triangles": 84555
+      },
+      "review_gallery": "output/environment-realism-01/retained-renders/index.html",
+      "route_sha256": "3201c1123d54d8dc24e575897d35b1c9f6c89e3a33b84904b730e7ad772cf48a"
+    },
+    "san-vigilio": {
+      "build_receipt_sha256": "5796aa8c4fb81ee2545ad08540929f66035717ab1a2f4592a509333f810c6f6b",
+      "godot": {
+        "godot-final-castle-approach.log": {
+          "floor_probes": 223266,
+          "misses": 0,
+          "passed": true
+        },
+        "godot-final-castle-forecourt.log": {
+          "floor_probes": 223266,
+          "misses": 0,
+          "passed": true
+        }
+      },
+      "manifest_sha256": "b9c30270da043351fc26db6f73988608e6059af38815ef278447748338322431",
+      "matched_pairs": 9,
+      "native": {
+        "completed": true,
+        "longest_contact_gap_ticks": [
+          0,
+          0
+        ],
+        "maximum_along_m": 4754.897184819648,
+        "powered_ticks": 493286,
+        "remaining_m": 1.1418517225420146,
+        "stop_reason": "destination",
+        "wheel_contact_ticks": [
+          493286,
+          493286
+        ]
+      },
+      "pbr_import": {
+        "glb_files": [
+          "san-vigilio-castle.glb",
+          "ground--1--1/street-material-preview.glb",
+          "ground--2--1/street-material-preview.glb"
+        ],
+        "headless_import_and_inspection_ms": 315.258,
+        "material_resolution_px": {
+          "cobbles": [
+            1024
+          ],
+          "kerbstone": [
+            512
+          ],
+          "masonry": [
+            1024
+          ],
+          "setts": [
+            512
+          ],
+          "slab": [
+            512
+          ],
+          "soil": [
+            512
+          ]
+        },
+        "textured_triangles": 10343
+      },
+      "review_gallery": "output/environment-realism-01/renders/index.html",
+      "route_sha256": "3201c1123d54d8dc24e575897d35b1c9f6c89e3a33b84904b730e7ad772cf48a"
+    }
+  },
+  "parapet_215": {
+    "disabled": 5.972024120876636,
+    "enabled": -0.4051930029555204
+  },
+  "production_admitted": false,
+  "regression_tests": {
+    "c04_python_passed": 5,
+    "native_ctest_passed": 10
+  },
+  "target_performance": {
+    "gpu": "RTX 4050 Laptop",
+    "headless_views": 13,
+    "measured": false,
+    "reason": "No X11 or Wayland display and no accessible NVIDIA driver in workspace",
+    "requested_fps": 60,
+    "requested_resolution_px": [
+      1920,
+      1080
+    ]
+  }
+}

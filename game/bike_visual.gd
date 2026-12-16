@@ -14,6 +14,7 @@ var helmet: MeshInstance3D
 var helmet_visor: MeshInstance3D
 var wheels: Array[MeshInstance3D]
 var steering: Node3D
+var torso: MeshInstance3D
 var forks: Array[MeshInstance3D]=[]
 var sliders: Array[MeshInstance3D]=[]
 var swingarms: Array[MeshInstance3D]=[]
@@ -249,7 +250,7 @@ func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D],zontes_can
         swingarms.append(_link(body,.043,black))
     # Helmeted rider: presentation-only, attached to chassis with bent limbs.
     _oval(body,Vector3(0,.29,-.26),Vector3(.32,.24,.25),fabric)
-    var torso:=_oval(body,Vector3(0,.53,-.18),Vector3(.38,.47,.25),fabric)
+    torso=_oval(body,Vector3(0,.53,-.18),Vector3(.38,.47,.25),fabric)
     torso.rotation.x=.24
     helmet=_oval(body,Vector3(0,.835,-.095),Vector3(.235,.255,.28),black)
     helmet_visor=_oval(body,Vector3(0,.845,.009),Vector3(.202,.112,.105),visor)
@@ -286,9 +287,16 @@ func update_pose(state: Dictionary) -> void:
         return
     var front: Vector3=body.to_local(wheels[0].global_position)
     var rear: Vector3=body.to_local(wheels[1].global_position)
-    steering.rotation.y=float(state["wheels"][0]["steer_rad"])
-    # The model follows actual wheel centers and commanded steering.
-    # Local steering axis is approximate, not a reconstruction of fork rake.
+    var caster:=deg_to_rad(25.0)
+    var axis:=Vector3(0,cos(caster),-sin(caster))
+    steering.quaternion=Quaternion(axis,float(state["wheels"][0]["steer_rad"]))
+    var shift:=float(state.get("rider_offset_m",0.0))
+    torso.position.x=shift*.71
+    torso.rotation.z=-shift*1.6
+    helmet.position.x=shift
+    helmet.rotation.z=torso.rotation.z
+    helmet_visor.position.x=shift
+    helmet_visor.rotation.z=torso.rotation.z
     for i in range(2):
         var s: float=-1.0 if i==0 else 1.0
         var top: Vector3=steering.transform*Vector3(s*.085,0,0)
@@ -297,7 +305,7 @@ func update_pose(state: Dictionary) -> void:
         _place_link(forks[i],top,middle)
         _place_link(sliders[i],middle,axle)
         _place_link(swingarms[i],Vector3(s*.10,-.17,-.15),rear+Vector3(s*.075,0,0))
-        var shoulder:=Vector3(s*.145,.64,-.14)
+        var shoulder:=Vector3(s*.145+shift*.9,.64,-.14)
         var hand: Vector3=steering.transform*Vector3(s*.305,.19,-.055)
         var elbow:=_bend(shoulder,hand,Vector3(s*.7,-1,-.1),.30,.28)
         _place_link(upper_arms[i],shoulder,elbow)

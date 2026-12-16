@@ -1,0 +1,51 @@
+{
+  "profile": "Zontes road response",
+  "branch": "dynamics/zontes-road-response",
+  "base_git_commit": "4952e7e2cd99cccdf677bf7e737d5f6ebf336f11",
+  "sandbox_gameplay_acceptance": false,
+  "castle_manifest_sha256": "7d31ccc7d182ca1a8cd733a33243a8b8dca508083935127e194f7caa53cc051d",
+  "frozen_godot_extension_sha256": "bdc96d21a67fd795ba454dd0acaaebe02abf64c0ffa32b35f8b1cddeb85d1a32",
+  "frozen_runner_sha256": "34e0d4db4ed43b4e982674583630df0548389e932ec4edf5992e7594e9721941",
+  "scan_02_sha256": "5b3b3edea1d9abf2d3e1378d37925063886475df4fea32389c0e53b3d0cc2966",
+  "source_manifest_sha256": "3ccc1ff5442bd23e8d5e3369b02048d280a405215bc9794a8d2b6c9dcfa07e20",
+  "research_local_file_count": 55,
+  "research_matched_git_blobs": 55,
+  "fixture_summary_sha256": "5de84df26d3b92a84e0a15c82f9a2727a2f94004cfddca29195fcaab01235341",
+  "fixture_checks": {
+    "neutral_response": true,
+    "active_rev_limiter": true,
+    "six_gears_and_clutch": true,
+    "engine_braking": true,
+    "stall_and_restart": true,
+    "standing_starts": true,
+    "walking_speed_turn": true,
+    "transient_steering": true,
+    "sustained_banking": true,
+    "constant_radius": true,
+    "direction_changes": true,
+    "combined_braking": true,
+    "upright_recovery": true,
+    "supported_manoeuvres": true
+  },
+  "scene_keyboard_smokes": {
+    "beltrami": true,
+    "cavagnis": true,
+    "frozen-beltrami": true
+  },
+  "native_route": {
+    "closed_course_only": true,
+    "stop_reason": "destination",
+    "completed_m": 4754.55,
+    "driven_ticks": 630194,
+    "front_supported_ticks": 630194,
+    "rear_supported_ticks": 630194,
+    "restart_speeds_m_s": [
+      1.65964,
+      1.65796,
+      1.46889,
+      1.52154,
+      1.44384
+    ],
+    "log_sha256": "fbcd0f43d111b7667f6ba31f0cf06ba3a2fa51cf7b9c44847bb9a27da25c6162"
+  }
+}

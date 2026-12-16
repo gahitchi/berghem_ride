@@ -19,6 +19,7 @@ from geo.world_mesh import decode
 from geo.world_collection import DBGT
 from tools.c04 import collision_condition as codec, corridor_heights as heights, street_preview as street
 from tools.c04.corridor_sources import ORIGIN, as_local, load_dtm, road_surface, rows, write_json
+from tools.c04.corridor_materials import material_tile
 from tools.c04.integrated_terrain import edges_for, ground_sampler, mesh_arrays, write_mesh
 
 KIND = "c04_primary_corridor_diagnostic"
@@ -205,21 +206,52 @@ def centroid_slopes(line, sample, mesh_sample, step=5):
                 rise_m=float(b[-1]-b[0]), steep_intervals=rows)
 
 
-def render(out, vertices, faces, label):
+def render(out, vertices, faces, label, texture_detail=False):
     scene = trimesh.Scene()
-    for i, name in enumerate(CLASSES):
+    styles = (*CLASSES, "planted", "mura_road", "mura_paving", "mura_stone", "hill_cobbles", "hill_cut")
+    for i, name in enumerate(styles):
         tris = faces[label == i]
         if len(tris):
             used, indices = np.unique(tris, return_inverse=True)
-            mat = street.material(name) if name != "boundary" else trimesh.visual.material.PBRMaterial(
+            base = {"planted": "unclassified", "mura_road": "road",
+                    "mura_paving": "pedestrian", "mura_stone": "wall_evidence", "hill_cobbles": "road",
+                    "hill_cut": "wall_evidence"}.get(name, name)
+            mat = street.material(base) if base != "boundary" else trimesh.visual.material.PBRMaterial(
                 name=name, baseColorFactor=(.44, .31, .12, 1.), roughnessFactor=.9, doubleSided=True)
-            mesh = trimesh.Trimesh(vertices=vertices[used], faces=indices.reshape(-1, 3),
-                                   process=False, visual=trimesh.visual.TextureVisuals(material=mat))
+            vert = vertices[used]
+            uv = None
+            texture = {"road": ("asphalt", 3.2), "pedestrian": ("setts", 2.4),
+                       "wall_evidence": ("masonry", 3.8)}.get(name) if texture_detail else None
+            texture = {"planted": ("grass", 8.), "mura_road": ("asphalt", 3.2),
+                       "mura_paving": ("setts", 2.4), "mura_stone": ("masonry", 3.8),
+                       "hill_cobbles": ("cobbles", 2.15), "hill_cut": ("rubble", 3.2)}.get(name, texture)
+            if texture:
+                mat.name = name
+                kind, span = texture
+                # Integer factors are interpreted as byte values by trimesh.
+                # Keep the reviewed materials outside the restored Mura zone.
+                mat.baseColorFactor = (1., 1., 1., 1.) if i >= len(CLASSES) else (1, 1, 1, 1)
+                mat.baseColorTexture = material_tile(kind)
+                if base == "wall_evidence":
+                    # Preserve a metric vertical coordinate on retaining
+                    # faces and give flat wall tops ordinary planar UVs.
+                    vert = vertices[tris].reshape(-1, 3)
+                    indices = np.arange(len(vert))
+                    normal = np.abs(codec.crosses(vertices[tris]))
+                    xyz = vert.reshape(-1, 3, 3)
+                    u = np.where((normal[:, 0] > normal[:, 2])[:, None], xyz[:, :, 2], xyz[:, :, 0])
+                    v = np.where((normal[:, 1] > np.maximum(normal[:, 0], normal[:, 2]))[:, None],
+                                 xyz[:, :, 2], xyz[:, :, 1])
+                    uv = np.column_stack([u.ravel(), v.ravel()]) / span
+                else:
+                    uv = vert[:, [0, 2]] / span
+            mesh = trimesh.Trimesh(vertices=vert, faces=indices.reshape(-1, 3), process=False,
+                                   visual=trimesh.visual.TextureVisuals(uv=uv, material=mat))
             scene.add_geometry(mesh, node_name=name, geom_name=name)
     out.write_bytes(trimesh.exchange.gltf.export_glb(scene))
 
 
-def pack(out, name, v, f, labels, ground_count):
+def pack(out, name, v, f, labels, ground_count, *, street_labels=None, texture_detail=False):
     out.mkdir()
     raw = write_mesh(ORIGIN, v, np.column_stack([f, np.zeros(len(f), dtype=np.uint32), labels]), 2)
     file = out / "mesh.brmesh"
@@ -234,7 +266,8 @@ def pack(out, name, v, f, labels, ground_count):
                            | (dependent[:, 1] < 0))
     probes = ground.mean(1).astype("<f4")
     (out / "ground-probes.f32").write_bytes(probes.tobytes())
-    render(out / "street-material-preview.glb", actual_v, actual_f[:, :3], labels)
+    render(out / "street-material-preview.glb", actual_v, actual_f[:, :3],
+           labels if street_labels is None else street_labels, texture_detail)
     return {"id": name, "triangle_count": len(f), "vertex_count": len(v), "ground_count": ground_count,
             "payload_bytes": file.stat().st_size, "payload_sha256": digest(file),
             "street_sha256": digest(out / "street-material-preview.glb"),
@@ -255,7 +288,7 @@ def build(args):
     road_source, repairs = road_surface(ds, domain_source, "AC_VEI")
     pavement_source, ped_repairs = road_surface(ds, domain_source, "AC_PED")
     road = shapely.set_precision(local(road_source).intersection(domain.union(OUTSIDE_SEAM.buffer(14))), PRECISION)
-    pavement = shapely.set_precision(local(pavement_source), PRECISION)
+    pavement = shapely.set_precision(local(pavement_source).union(heights.station_forecourt()), PRECISION)
     walls, rings, owners = wall_segments(ds, domain_source.bounds, domain)
     wall_polys = shapely.set_precision(walls, PRECISION)
     scarps = [local(shapely.force_2d(g)) for _, g, _ in rows(ds, "SCARPT_SCARPT_SUP_L", domain_source.bounds)]
@@ -279,7 +312,10 @@ def build(args):
     foot = road.intersection(domain.buffer(6))
     axes = heights.survey_axes(ds, domain_source.bounds, domain.buffer(-5), foot, sample)
     field, info = heights.fit(foot, fit_domain, sample, axes)
-    h = heights.height_field(xy, np.unique(tri[labels == 1]), road, barriers, sample, field)
+    road_vertices = np.unique(tri[labels == 1])
+    h = heights.height_field(xy, road_vertices, road, barriers, sample, field)
+    viale_carriageway = heights.viale_carriageway(primary[0], xy, h, sample)
+    station_apron = heights.station_apron(ds, xy, h, sample, road, road_vertices)
     distance = shapely.distance(shapely.points(xy), FOOTPRINT)
     close = distance < 8
     accepted_y, _ = height_at_segments(xy[close], accepted_boundary)
@@ -298,16 +334,25 @@ def build(args):
     all_f = np.vstack([tri, wall, fence])
     all_labels = np.r_[labels, np.repeat(3, len(wall)), np.repeat(4, len(fence))]
     keys = np.floor(vertices[all_f].mean(1)[:, [0, 2]] / CELL).astype(int)
-    chunks = sorted(set(map(tuple, keys)))
+    # Keep the apron in a smaller codec AABB. The pinned seam includes two
+    # vertices only 0.1 mm apart, which a full-size tile can quantize together.
+    apron = np.zeros(len(all_f), dtype=bool)
+    apron[len(tri) - coverage["adapter_faces"]:len(tri)] = True
+    chunks = sorted(set(map(tuple, keys[~apron])))
     args.output.mkdir(parents=True, exist_ok=False)
     parts = []
     for x, z in chunks:
-        sub = np.all(keys == [x, z], axis=1)
+        sub = np.all(keys == [x, z], axis=1) & ~apron
         face = all_f[sub]
         used, ids = np.unique(face, return_inverse=True)
         name = f"ground-{x:+d}-{z:+d}"
         parts.append(pack(args.output / name, name, vertices[used], ids.reshape(-1, 3), all_labels[sub],
                           int(sub[:len(tri)].sum())))
+    used, ids = np.unique(all_f[apron], return_inverse=True)
+    parts.append(pack(args.output / "colle-aperto-apron", "colle-aperto-apron", vertices[used],
+                      ids.reshape(-1, 3), all_labels[apron], int(apron.sum())))
+    if any(part["conservative_codec_bad_faces"] for part in parts):
+        raise ValueError("corridor part contains faces below the Jolt codec margin")
     shutil.copytree(args.accepted, args.output / "colle-aperto",
                     ignore=shutil.ignore_patterns("*.csv", "*.geojson", "geography.json", "geometry.json"))
     parts.append({"id": "colle-aperto", **{k: accepted[k] for k in (
@@ -333,6 +378,9 @@ def build(args):
     report = {"scope": KIND, "source_audit_sha256": digest(a / "source-audit.json"),
               "source_axes_sha256": digest(a / "route.geojson"), "geometry": coverage, "height_fit": info,
               "profile": profile, "steep_longitudinal_intervals": exceptions, "station_spawn": spawn,
+              "station_apron": station_apron,
+              "viale_carriageway": viale_carriageway,
+              "viale_axes_reconstructed_from_municipal_dtm": list(heights.VIALE_DTM_CONTROLS),
               "accepted_edge_count_matched_in_xyz": len(seam), "accepted_payload_sha256": ACCEPTED,
               "retaining_face_length_by_original_fid_m": retained, "simulation_boundary_length_m": fence_length,
               "road_repairs": repairs, "pedestrian_repairs": ped_repairs, "parts": len(parts),

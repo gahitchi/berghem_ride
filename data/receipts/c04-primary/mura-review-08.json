@@ -1,0 +1,218 @@
+{
+  "baseline": "viale-review-04",
+  "camera_glance_verified": true,
+  "chassis_collider_triangles": 9990,
+  "comparison_sha256": "20617c2e11a4a04084ca7b4ed06da562bb4b2836eb95cab161000e08b104141c",
+  "ctest_passed": 10,
+  "fortifications": {
+    "masonry_face_lengths_m": {
+      "14": 73.71897279644021,
+      "3": 726.340292413518,
+      "31": 698.3325003996041,
+      "42": 3.3496788780869053
+    },
+    "parapet_length_m": 1227.4329500554284,
+    "promenade_edge_pavement_fids": [
+      307,
+      1809
+    ],
+    "wall_source_fids": [
+      3,
+      14,
+      31
+    ]
+  },
+  "full_corridor_qualified": false,
+  "godot_cento_piane_smoke": {
+    "after_brake_m_s": 0.059101227670908,
+    "ground_misses": 0,
+    "ground_probes": 223266,
+    "passed": true,
+    "powered_departure_m": 1.51540052890778
+  },
+  "godot_station_smoke": {
+    "after_brake_m_s": 0.0300777424126863,
+    "ground_misses": 0,
+    "ground_probes": 223266,
+    "passed": true,
+    "powered_departure_m": 1.51703810691833
+  },
+  "manifest_sha256": "a4d7c7003abbdd4691d0c96f5a97dc6bbe2ab0351b2e1443198ef6875225ad90",
+  "mura_geographic_receipt_sha256": "5ead62b6b816568a7f18421f0d5b27e33493c1be3b435ed728b60370445bb212",
+  "mura_landmarks": {
+    "porta_san_giacomo": {
+      "deck_support": "visual beyond the playable carriageway",
+      "masonry_outline_fid": 42,
+      "modeled_opening_width_m": 3.9,
+      "opening_dimensions_measured": false,
+      "pedestrian_deck_spot_fids": [
+        5320,
+        12560
+      ],
+      "terrace_height_asl_m": [
+        336.08722782332904,
+        335.4102744374093
+      ]
+    },
+    "sant_andrea_dome": true
+  },
+  "nearby_building_volumes": 254,
+  "new_streetscape": {
+    "meshes": 20,
+    "triangles": 242898
+  },
+  "original_route_first_stop": {
+    "along_m": 815.959,
+    "heading_error_rad": -1.20236,
+    "lateral_error_m": 0.318985,
+    "longest_contact_gap_ticks": [
+      0,
+      0
+    ],
+    "reason": "heading"
+  },
+  "owner_visual_acceptance": false,
+  "package": "output/c04-primary-20261212/mura-review-08",
+  "panorama": {
+    "batches": 21,
+    "bounds_local_m": [
+      -1150.0,
+      -875.0,
+      3020.0,
+      4400.0
+    ],
+    "building_volumes": 11457,
+    "bytes": 14581480,
+    "canopy_clusters": 535,
+    "collision": false,
+    "land_triangles": 186468,
+    "torre_dei_caduti": {
+      "height_above_terrain_m": 45.0,
+      "upper_volume_fid": 7198
+    },
+    "triangles": 399757
+  },
+  "parapet_impact": {
+    "initial_speed_m_s": 3.5,
+    "max_travel_past_face_disabled_m": 7.243,
+    "max_travel_past_face_enabled_m": -0.396,
+    "section_chainage_m": 299.0
+  },
+  "parapet_probe_open": {
+    "initial_speed_m_s": 3.5,
+    "max_travel_past_face_disabled_m": 5.972,
+    "max_travel_past_face_enabled_m": 5.972,
+    "section_chainage_m": 215.0
+  },
+  "powered_junction_on_unchanged_baseline": {
+    "completed": true,
+    "diagnostic": {
+      "minimum_mapped_edge_clearance_m": 1.3127713341499936,
+      "path_length_m": 118.63898640591805,
+      "section": "junction",
+      "spawn": [
+        1200.7802833391265,
+        344.26241088910115,
+        -0.8283533749408526,
+        -0.5602059319786782
+      ],
+      "start_part": "ground-+2-+0"
+    },
+    "ending_position_local_m": [
+      1150.3550166738685,
+      -51.13572986617267,
+      419.08473670262134
+    ],
+    "facade_collision_loaded": true,
+    "longest_contact_gap_ticks": [
+      0,
+      0
+    ],
+    "maximum_along_m": 117.56120618184619,
+    "powered_ticks": 19164,
+    "remaining_m": 1.0777802240718302,
+    "route_sha256": "3201c1123d54d8dc24e575897d35b1c9f6c89e3a33b84904b730e7ad772cf48a",
+    "stop": true,
+    "stop_reason": "destination",
+    "wheel_contact_ticks": [
+      19164,
+      19164
+    ]
+  },
+  "powered_mura_to_colle_aperto": {
+    "completed": true,
+    "diagnostic": {
+      "minimum_mapped_edge_clearance_m": 1.3127993557691007,
+      "path_length_m": 1736.5673810835842,
+      "section": "junction to Colle Aperto",
+      "spawn": [
+        1200.7711294499907,
+        344.2562202189558,
+        -0.8283533745734322,
+        -0.5602059325219674
+      ],
+      "start_part": "ground-+2-+0"
+    },
+    "ending_position_local_m": [
+      132.9216190705954,
+      8.7491935488309,
+      82.63409445067805
+    ],
+    "facade_collision_loaded": true,
+    "longest_contact_gap_ticks": [
+      0,
+      0
+    ],
+    "maximum_along_m": 1735.421394724371,
+    "powered_ticks": 180484,
+    "remaining_m": 1.1459863592131114,
+    "route_sha256": "3201c1123d54d8dc24e575897d35b1c9f6c89e3a33b84904b730e7ad772cf48a",
+    "stop": true,
+    "stop_reason": "destination",
+    "wheel_contact_ticks": [
+      180484,
+      180484
+    ]
+  },
+  "preservation": {
+    "baseline_gate_and_facade_faces_kept": 1656,
+    "colle_aperto_identical_seam_edges": 514,
+    "ground_xy_and_faces_match_baseline_for_all_parts": true,
+    "preserved_assets": {
+      "colle-aperto-apron/mesh.brmesh": "8f18ccd5e5d8dbb7878fee677b1f5af012908f5cb63743aab5ad87b46a1154a5",
+      "colle-aperto-apron/street-material-preview.glb": "f1134725d7010a9ad855b89a0fd0135582e4e1dd21ce5c24020cde337261b5ef",
+      "colle-aperto/landmarks-provisional.glb": "ceb7a0c8c71c7f110655dde00aa72d295d3f04bcd1970733797b9577dce5c6d5",
+      "colle-aperto/mesh.brmesh": "b2a2d4d418c89dd4c0866e1a5689b2bc0371005cb08f9c6ff7bf00221cd05256",
+      "colle-aperto/street-material-preview.glb": "1be99dfbb5682a94c703fc0e5831dc0bd4e21d50f7c846ea631931a15561b310",
+      "corridor-facades.brmesh": "86b0e84f3b7d0037306d857b12c1770614bf6ce400cd949bd61a8f7ae3100631",
+      "departure.json": "f486c3a85dab5fc724fe9287154a0e604140bd632a1607db4ef03aed8f7168b3",
+      "funicolare-bassa.glb": "490dfafa2b106d64e93e96d5f7a5c8e473686a2b48f7930aa0352d76293de79e",
+      "route.geojson": "3201c1123d54d8dc24e575897d35b1c9f6c89e3a33b84904b730e7ad772cf48a"
+    },
+    "vertices_within_11m_of_viale_match": true,
+    "zontes_scan_02_sha256": "5b3b3edea1d9abf2d3e1378d37925063886475df4fea32389c0e53b3d0cc2966"
+  },
+  "profile_after": {
+    "max_absolute_grade": 0.10726327755291168,
+    "max_mesh_dtm_difference_m": 0.12595578543108132,
+    "p95_absolute_grade": 0.07957636374808524,
+    "rise_m": 65.15758075769672,
+    "samples": 341,
+    "steep_intervals": []
+  },
+  "profile_before": {
+    "max_absolute_grade": 0.7337615934767581,
+    "max_mesh_dtm_difference_m": 6.68305470104854
+  },
+  "python_tests_passed": 5,
+  "section_m": 1697.1442273182624,
+  "source_and_test_logs": "output/c04-primary-20261212/mura-study",
+  "street_details": {
+    "paint_shapes": 288,
+    "parking_dividers": 57,
+    "provisional_lantern_locations": 16,
+    "stone_kerb_length_m": 914.3096161465943
+  },
+  "target_gpu_qualified": false,
+  "tree_locations": 487
+}

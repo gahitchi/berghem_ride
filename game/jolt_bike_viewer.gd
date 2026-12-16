@@ -5,6 +5,7 @@ const Metrics = preload("res://diagnostic_metrics.gd")
 const BikeVisual = preload("res://bike_visual.gd")
 const Electrics = preload("res://ride_electrics.gd")
 const RideCamera = preload("res://ride_camera.gd")
+const RideActuators = preload("res://ride_actuators.gd")
 const RideHUD = preload("res://ride_hud.gd")
 const RideSessionMenu = preload("res://ride_session_menu.gd")
 const RouteGuide = preload("res://br01_route_guide.gd")
@@ -50,6 +51,10 @@ var label: Label
 var speed := 0.0
 var assist := false
 var progressive := false
+var keyboard_riding := false
+var road_dynamics := false
+var actuators := RideActuators.new()
+var pending_shift := 0
 var running := false
 var focused := true
 var failed := false
@@ -82,6 +87,12 @@ var support_sha := ""
 var support_visual_sha := ""
 var facades_requested := false
 var facades_payload: PackedByteArray
+var c04_review_start := ""
+var c04_panorama := false
+var castle_overlook: Dictionary = {}
+var castle_arrival := Vector2.ZERO
+var castle_view := false
+var castle_hint: Label
 var facades_sha := ""
 var facades_visual_sha := ""
 var facades_pedestrian_sha: Variant=null
@@ -108,7 +119,11 @@ func _ready() -> void:
     var args := OS.get_cmdline_user_args()
     while args.size()>0:
         var flag: String = args[-1]
-        if flag=="--lean-assist" and not assist:
+        if flag=="--dynamics-candidate" and not road_dynamics:
+            road_dynamics=true
+        elif flag=="--keyboard-riding" and not keyboard_riding:
+            keyboard_riding=true
+        elif flag=="--lean-assist" and not assist:
             assist=true
         elif flag=="--progressive-clutch" and not progressive:
             progressive=true
@@ -117,6 +132,8 @@ func _ready() -> void:
             if c04_manifest_sha.length()!=64:
                 _fail("Invalid C04 manifest digest")
                 return
+        elif flag.begins_with("--review-start=") and c04_review_start.is_empty():
+            c04_review_start=flag.trim_prefix("--review-start=")
         elif flag=="--road-preview" and not road_preview:
             road_preview=true
         elif flag=="--facade-collision" and not facades_requested:
@@ -171,6 +188,16 @@ func _ready() -> void:
     if powertrain_candidate and not road_preview:
         _fail("Candidate powertrain requires road-preview mode")
         return
+    if road_dynamics and not keyboard_riding:
+        _fail("Road dynamics requires the rider input profile")
+        return
+    if keyboard_riding:
+        if not powertrain_candidate:
+            _fail("Rider controls require the road candidate")
+            return
+        if actuators.load_settings()!=OK:
+            push_warning("Invalid ride-controls.cfg; using default keyboard rates")
+        external_hud=true
     if not terrain_support_sha.is_empty() and not (road_preview and powertrain_candidate and terrain_preview):
         _fail("Terrain support requires explicit terrain ride preview")
         return
@@ -215,6 +242,22 @@ func _ready() -> void:
         if zone_binding is Dictionary and zone_binding.get("id")=="colle-aperto-01":
             ride_location="Colle Aperto"
         road_spawn=m.get("spawn",[])
+        if not c04_review_start.is_empty():
+            var starts: Variant=m.get("review_starts",null)
+            if c04_manifest_sha.is_empty() or corridor_parts.is_empty() or not starts is Dictionary or not starts.has(c04_review_start):
+                _fail("Unknown corridor review start")
+                return
+            var review: Variant=starts[c04_review_start]
+            if not review is Dictionary or not review.get("spawn") is Array:
+                _fail("Invalid corridor review start")
+                return
+            var start_id: String=str(review.get("start_part",""))
+            if not corridor_parts.any(func(part): return part["id"]==start_id):
+                _fail("Unknown corridor review tile")
+                return
+            corridor_start=start_id
+            road_spawn=review["spawn"]
+            ride_location=c04_review_start.replace("-"," ").capitalize()
         if road_spawn.size()!=4:
             _fail("Road spawn missing")
             return
@@ -251,6 +294,44 @@ func _ready() -> void:
     if facades_requested and not _read_facades(folder,m):
         _fail("Facade collision identity rejected")
         return
+    if not corridor_parts.is_empty() and m.has("corridor_facade_sha256"):
+        facades_sha=str(m["corridor_facade_sha256"])
+        facades_payload=_c04_read(folder.path_join("corridor-facades.brmesh"),facades_sha,4*1024*1024)
+        if facades_payload.is_empty() or not m.has("departure_sha256"):
+            _fail("Corridor facade collision identity rejected")
+            return
+        if m.has("mura_facade_sha256"):
+            facades_sha=str(m["mura_facade_sha256"])
+            facades_payload=_c04_read(folder.path_join("mura-facades.brmesh"),facades_sha,4*1024*1024)
+            if facades_payload.is_empty() or not m.has("mura_sha256"):
+                _fail("Mura facade collision identity rejected")
+                return
+        if m.has("hills_facade_sha256"):
+            facades_sha=str(m["hills_facade_sha256"])
+            facades_payload=_c04_read(folder.path_join("west-hills-facades.brmesh"),facades_sha,4*1024*1024)
+            if facades_payload.is_empty() or not m.has("hills_sha256"):
+                _fail("Western corridor facade collision identity rejected")
+                return
+        if m.has("castle_facade_sha256"):
+            facades_sha=str(m["castle_facade_sha256"])
+            facades_payload=_c04_read(folder.path_join("castle-facades.brmesh"),facades_sha,4*1024*1024)
+            if facades_payload.is_empty():
+                _fail("San Vigilio facade collision identity rejected")
+                return
+            castle_overlook=m["castle_overlook"]
+            var arrival: Array=m["review_starts"]["castle-forecourt"]["spawn"]
+            castle_arrival=Vector2(arrival[0],arrival[1])
+            castle_hint=Label.new()
+            hud.add_child(castle_hint)
+            castle_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+            castle_hint.offset_left=-284
+            castle_hint.offset_right=284
+            castle_hint.offset_top=-48
+            castle_hint.offset_bottom=-18
+            castle_hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+            castle_hint.add_theme_constant_override("outline_size",6)
+            castle_hint.mouse_filter=Control.MOUSE_FILTER_IGNORE
+            castle_hint.hide()
     if not _reset():
         return
     var ground:=MeshInstance3D.new()
@@ -356,6 +437,12 @@ func _ready() -> void:
         settings.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
         settings.ambient_light_color=Color(.79,.85,.94)
         settings.ambient_light_energy=.55
+        c04_panorama=m.has("panorama_sha256") and not corridor_parts.is_empty()
+        if c04_panorama:
+            settings.fog_enabled=true
+            settings.fog_light_color=Color(.68,.77,.84)
+            settings.fog_density=.00046
+            settings.fog_sky_affect=.25
         env.environment=settings
         add_child(env)
     chassis=MeshInstance3D.new()
@@ -389,7 +476,7 @@ func _ready() -> void:
     camera=Camera3D.new()
     add_child(camera)
     camera.current=true
-    camera.far=400
+    camera.far=5700 if c04_panorama else 400
     if road_preview:
         ride_camera=RideCamera.new()
         ride_hud=RideHUD.new()
@@ -423,12 +510,14 @@ func _ready() -> void:
             add_child(ride_audio)
         presentation_ready=true
         session_menu=RideSessionMenu.new()
+        session_menu.keyboard_riding=keyboard_riding
         hud.add_child(session_menu)
         session_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
         session_menu.resume_requested.connect(request_resume)
         session_menu.restart_requested.connect(request_restart)
         session_menu.quit_requested.connect(func():get_tree().quit())
         ride_hud.show_help(false)
+        ride_hud.set_keyboard_riding(keyboard_riding)
     var light:=DirectionalLight3D.new()
     add_child(light)
     light.rotation_degrees=Vector3(-50,-30,0)
@@ -602,12 +691,27 @@ func _validate_c04(folder: String,m: Dictionary) -> bool:
 func _validate_corridor(folder: String,m: Dictionary) -> bool:
     if m.get("origin_east_north_height")!=[551120.0,5061740.0,360.0] or m.get("source_ground_sha256")!="b2a2d4d418c89dd4c0866e1a5689b2bc0371005cb08f9c6ff7bf00221cd05256" or m.get("source_member_sha256")!="48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e":
         return false
+    if m.has("hills_sha256") != m.has("hills_facade_sha256") or (m.has("hills_sha256") and not m.has("mura_facade_sha256")):
+        return false
+    if m.has("castle_sha256") != m.has("castle_facade_sha256"):
+        return false
+    if m.has("castle_sha256"):
+        var overlook: Variant=m.get("castle_overlook")
+        var starts: Variant=m.get("review_starts")
+        if not m.has("hills_sha256") or not overlook is Dictionary or not starts is Dictionary:
+            return false
+        var approach: Variant=starts.get("castle-forecourt")
+        if not approach is Dictionary or not _finite_coordinate_list(approach.get("spawn"),4):
+            return false
+        for field in ["position","target"]:
+            if not _finite_coordinate_list(overlook.get(field),3):
+                return false
     var entries: Variant=m.get("parts")
     if not entries is Array or entries.size()<2 or entries.size()>17:
         return false
     var ids: Dictionary={}
     corridor_start=str(m.get("start_part",""))
-    var validator:=RegEx.create_from_string("^(ground-[+-][0-9]+-[+-][0-9]+|colle-aperto)$")
+    var validator:=RegEx.create_from_string("^(ground-[+-][0-9]+-[+-][0-9]+|colle-aperto(?:-apron)?)$")
     for row in entries:
         if not row is Dictionary:
             return false
@@ -627,7 +731,15 @@ func _validate_corridor(folder: String,m: Dictionary) -> bool:
         var high:=Vector3(payload_part.decode_double(72),payload_part.decode_double(80),payload_part.decode_double(88))
         corridor_parts.append({"id":id,"data":payload_part,"sha":sha,"street":row.get("street_sha256",""),
             "probes":probes,"bounds":AABB(low,high-low)})
-    return corridor_start!="colle-aperto" and ids.has(corridor_start) and ids.has("colle-aperto")
+    return corridor_start.begins_with("ground-") and ids.has(corridor_start) and ids.has("colle-aperto")
+
+func _finite_coordinate_list(values: Variant,count: int) -> bool:
+    if not values is Array or values.size()!=count:
+        return false
+    for item in values:
+        if typeof(item) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(float(item)):
+            return false
+    return true
 
 func _load_c04_visuals(folder: String,m: Dictionary) -> bool:
     const LANDMARK_SHA := "ceb7a0c8c71c7f110655dde00aa72d295d3f04bcd1970733797b9577dce5c6d5"
@@ -638,6 +750,17 @@ func _load_c04_visuals(folder: String,m: Dictionary) -> bool:
         for part in corridor_parts:
             specs.append([part["id"].path_join("street-material-preview.glb"),part["street"]])
         specs.append(["colle-aperto/landmarks-provisional.glb",LANDMARK_SHA])
+        if m.has("departure_sha256"):
+            specs.append(["funicolare-bassa.glb",m["departure_sha256"]])
+        if m.has("mura_sha256"):
+            specs.append(["viale-delle-mura.glb",m["mura_sha256"]])
+        if m.has("panorama_sha256"):
+            specs.append(["bergamo-panorama.glb",m["panorama_sha256"]])
+            specs.append(["bergamo-terrain.glb",m.get("panorama_terrain_sha256","")])
+        if m.has("hills_sha256"):
+            specs.append(["west-hills.glb",m["hills_sha256"]])
+        if m.has("castle_sha256"):
+            specs.append(["san-vigilio-castle.glb",m["castle_sha256"]])
     for spec in specs:
         var bytes:=_c04_read(folder.path_join(str(spec[0])),str(spec[1]),12*1024*1024)
         if bytes.is_empty():
@@ -651,6 +774,14 @@ func _load_c04_visuals(folder: String,m: Dictionary) -> bool:
             if visual!=null:
                 visual.free()
             return false
+        if spec[0] in ["bergamo-panorama.glb", "bergamo-terrain.glb"]:
+            visual.set_meta(&"c04_distant_scenery", true)
+        if spec[0] == "west-hills.glb":
+            for detail in visual.find_children("*", "MeshInstance3D", true, false):
+                if detail.name.begins_with("tree_trunk") or detail.name.begins_with("shutter") or detail.name.begins_with("glazing"):
+                    detail.visibility_range_end = 210.0
+                elif detail.name.begins_with("tree_crown") or detail.name.begins_with("crown_light") or detail.name.begins_with("cypress"):
+                    detail.visibility_range_end = 560.0
         add_child(visual)
     return true
 
@@ -860,6 +991,8 @@ func _refresh_session_menu() -> void:
     var message: String="Development preview • temporary motorcycle\nStart or resume the simulation, then use the riding controls."
     if not corridor_parts.is_empty():
         message="Primary corridor • geographic diagnostic\nStart beside Funicolare Bassa and follow the road toward Porta Sant’Agostino."
+        if not castle_overlook.is_empty():
+            message="Primary corridor • closed-course preview\nRide to the Via al Castello forecourt. The castle paths are on foot."
     elif c04_visual_ready:
         message="C04 continuous-ground diagnostic • provisional scenery\nBuildings and trees have no collision. Terrain heights are unverified."
     if failed:
@@ -890,6 +1023,8 @@ func request_resume() -> void:
 
 func request_pause() -> void:
     running=false
+    pending_shift=0
+    actuators.clear_transient()
     if state.get("valid",false):
         gear=int(state["gear"])
     metrics.suspend_frames()
@@ -907,6 +1042,8 @@ func _reset() -> bool:
     running=false
     gear=0
     clutch=0
+    pending_shift=0
+    actuators.reset()
     notice=""
     perf_text=""
     metrics.reset()
@@ -926,7 +1063,7 @@ func _reset() -> bool:
         bike_visual.reset_instruments()
     var loaded: bool
     if road_preview:
-        loaded=world.load_road_preview(payload,checksum,speed,assist,float(road_spawn[0]),float(road_spawn[1]),float(road_spawn[2]),float(road_spawn[3]),powertrain_candidate,rear_preload_mm/1000.0,candidate_abs,not c04_manifest_sha.is_empty())
+        loaded=world.load_road_preview(payload,checksum,speed,assist,float(road_spawn[0]),float(road_spawn[1]),float(road_spawn[2]),float(road_spawn[3]),powertrain_candidate,rear_preload_mm/1000.0,candidate_abs,not c04_manifest_sha.is_empty(),keyboard_riding,road_dynamics)
     else:
         loaded=world.load_ground(payload,checksum,speed,assist)
     if not loaded:
@@ -943,7 +1080,7 @@ func _reset() -> bool:
         if not world.load_terrain_support(part["data"],part["sha"]):
             _fail("Native terrain support rejected")
             return false
-    if facades_requested and not world.load_facade_collision(facades_payload,facades_sha):
+    if not facades_payload.is_empty() and not world.load_facade_collision(facades_payload,facades_sha):
         _fail("Native facade collision rejected")
         return false
     state=world.snapshot()
@@ -972,7 +1109,7 @@ func _mirror() -> void:
         bike_visual.set_cockpit(ride_camera.mode_name()=="Cockpit")
         bike_visual.update_instruments(state,trip_m)
         ride_hud.set_instruments_visible(external_hud and ride_camera.mode_name()!="Cockpit")
-        ride_hud.update_state(state,running,assist,progressive,trip_m,notice+(" | pedestrian support candidate" if support_requested else "")+(" | facade collision candidate" if facades_requested else "")+(" | terrain support candidate" if not terrain_support_parts.is_empty() else ""),terrain_visible,ride_camera.mode_name(),c04_visual_ready)
+        ride_hud.update_state(state,running,assist,progressive,trip_m,notice+(" | pedestrian support candidate" if support_requested else "")+(" | facade collision candidate" if facades_requested else "")+(" | terrain support candidate" if not terrain_support_parts.is_empty() else ""),terrain_visible,ride_camera.mode_name(),c04_visual_ready,not facades_payload.is_empty(),c04_panorama)
         _refresh_session_menu()
         return
     camera.position=chassis.position+Vector3(-2.8,1.8,3.8)
@@ -988,6 +1125,12 @@ func _mirror() -> void:
         v.length()*3.6,rad_to_deg(float(state["lean_rad"])),state["rpm"],state["gear"],100*clutch,
         "progressive" if progressive else "binary",notice,perf_text]
 
+func set_analogue_controls(axes: Vector4,engagement: float) -> bool:
+    return keyboard_riding and running and focused and actuators.set_analogue(axes,engagement)
+
+func release_analogue_controls() -> void:
+    actuators.clear_analogue()
+
 func _physics_process(_delta: float) -> void:
     if not running or failed or not focused:
         return
@@ -996,7 +1139,30 @@ func _physics_process(_delta: float) -> void:
     var front:=float(Input.is_physical_key_pressed(KEY_S))
     var rear:=float(Input.is_physical_key_pressed(KEY_X))
     var next_clutch:=clutch
-    if gear!=int(state["gear"]):
+    if keyboard_riding:
+        var pull:=Input.is_physical_key_pressed(KEY_SPACE)
+        var retract:=Input.is_physical_key_pressed(KEY_C)
+        actuators.advance({
+            "left":steer>0.0,"right":steer<0.0,"throttle":throttle>0.0,
+            "front":front>0.0,"rear":rear>0.0,"fine":Input.is_physical_key_pressed(KEY_SHIFT),
+            "engage":Input.is_physical_key_pressed(KEY_V),"disengage":retract,"lever":pull
+        },float(ticks)/240.0)
+        steer=actuators.steer
+        throttle=actuators.throttle
+        front=actuators.front
+        rear=actuators.rear
+        next_clutch=actuators.clutch
+        if pending_shift!=0:
+            if next_clutch==0.0 and clutch==0.0:
+                gear=clampi(gear+pending_shift,0,6)
+                pending_shift=0
+                notice=""
+            elif not (pull or retract):
+                pending_shift=0
+                notice="Pull the clutch before shifting."
+        if gear!=int(state["gear"]):
+            next_clutch=0.0
+    elif gear!=int(state["gear"]):
         next_clutch=0
     else:
         var c:=Input.is_physical_key_pressed(KEY_C)
@@ -1079,10 +1245,23 @@ func _process(delta: float) -> void:
         if streaming.failed:
             _fail("Visual stream payload rejected")
             return
-    if session_menu!=null and not running:
+    if session_menu!=null and not running and not castle_view:
         _refresh_session_menu()
     if presentation_ready and not failed and ride_camera!=null:
-        ride_camera.present(camera,chassis,wheels,delta)
+        var glance:=0.0
+        if c04_panorama and focused:
+            glance=float(Input.is_physical_key_pressed(KEY_LEFT))-float(Input.is_physical_key_pressed(KEY_RIGHT))
+        if castle_view:
+            present_castle_overlook(glance)
+        else:
+            ride_camera.present(camera,chassis,wheels,delta,glance)
+        if castle_hint!=null:
+            var near:=Vector2(chassis.position.x,chassis.position.z).distance_to(castle_arrival)<24.0
+            castle_hint.visible=near or castle_view
+            if castle_view:
+                castle_hint.text="Belvedere • Pedestrian viewpoint   |   F10 return to motorcycle"
+            elif near:
+                castle_hint.text="Castello di San Vigilio • Stop before the park   |   F10 view from the Belvedere"
         if focused:
             var e: Dictionary=electrics.advance(delta,running and accepted_braking,Input.is_physical_key_pressed(KEY_L))
             electrical_lamps=0
@@ -1105,8 +1284,27 @@ func _process(delta: float) -> void:
         var r: Dictionary=metrics.report("jolt_bike_comparison")
         perf_text="Frame p95 %.2f ms | native batch p95 %.2f ms | snapshot p95 %.2f ms" % [r["frame"]["p95_ms"],r["native_batch"]["p95_ms"],r["snapshot"]["p95_ms"]]
 
+func present_castle_overlook(glance: float) -> void:
+    var p: Array=castle_overlook["position"]
+    var t: Array=castle_overlook["target"]
+    camera.position=Vector3(p[0],p[1],p[2])
+    camera.look_at(Vector3(t[0],t[1],t[2]),Vector3.UP)
+    camera.rotate(Vector3.UP,deg_to_rad(52.0)*glance)
+    camera.fov=65.0
+
 func _unhandled_key_input(event: InputEvent) -> void:
     if failed or world==null or not focused or not (event is InputEventKey) or event.echo:
+        return
+    if event.physical_keycode==KEY_F10 and event.pressed and castle_hint!=null:
+        var near:=Vector2(chassis.position.x,chassis.position.z).distance_to(castle_arrival)<24.0
+        var parked: Vector3=state["velocity"]
+        if castle_view or (near and parked.length()<.10):
+            castle_view=not castle_view
+            running=false
+            session_menu.visible=not castle_view
+            ride_camera.reset()
+        return
+    if castle_view:
         return
     if presentation_ready and event.physical_keycode==KEY_K:
         if event.pressed:
@@ -1196,13 +1394,19 @@ func _unhandled_key_input(event: InputEvent) -> void:
         KEY_R:
             request_restart()
         KEY_Q,KEY_E:
+            var change:=1 if event.physical_keycode==KEY_E else -1
             if running and clutch==0 and gear==int(state["gear"]):
-                gear=clampi(gear+(1 if event.physical_keycode==KEY_E else -1),0,6)
+                gear=clampi(gear+change,0,6)
                 notice=""
+            elif keyboard_riding and running and pending_shift==0 and (Input.is_physical_key_pressed(KEY_SPACE) or Input.is_physical_key_pressed(KEY_C)):
+                pending_shift=change
+                notice="Shift queued while the clutch disengages"
             else:
                 notice="Shift requires running, clutch disengaged, no pending shift."
         KEY_F2:
-            if not running and clutch==0 and gear==int(state["gear"]):
+            if keyboard_riding:
+                notice="Keyboard clutch: C disengage, V engage, Space hold lever"
+            elif not running and clutch==0 and gear==int(state["gear"]):
                 progressive=not progressive
                 notice=""
             else:
@@ -1215,6 +1419,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
     if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
         focused=false
+        pending_shift=0
+        actuators.clear_transient()
         if ride_audio!=null:
             ride_audio.suspend()
         set_pressed_msec=-1

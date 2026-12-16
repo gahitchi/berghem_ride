@@ -1,5 +1,13 @@
 # C04 primary riding corridor
 
+[Resumed corridor build, zone-by-zone audit and Funicolare Bassa visual review](C04-environment-reconstruction.md)
+
+[Current Funicolare Bassa and Viale Vittorio Emanuele II reconstruction](C04-viale-reconstruction.md)
+
+[Viale delle Mura and lower-city panorama reconstruction](C04-mura-reconstruction.md)
+
+[Beltrami, Cavagnis and San Vigilio connection reconstruction](C04-hills-reconstruction.md)
+
 ## Decisions
 
 Owner direction, 2026-12-12. Defer architectural detailing until the primary corridor is geographically faithful and playable. Keep the owner-accepted Colle Aperto–Porta Sant’Alessandro ground and visual package pinned. Use its metre scale, axes and reconstruction methods. Keep the original standalone scene available. The geographic road package is separate from motorcycle physics, controls and audio.
@@ -42,3 +50,7 @@ PYTHONPATH="$PWD/output/c04-terrain-20261212/deps" "$geo_python" -B -m tools.c04
   --accepted output/c04-terrain-20261212/final-ride \
   --output "$batch/build-05"
 ```
+
+[Keyboard riding and cornering qualification](C04-riding-controls.md)
+
+[Castle Review 04 and complete priority-route qualification](C04-castle-reconstruction.md)

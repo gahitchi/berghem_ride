@@ -52,8 +52,8 @@ func present(state: Dictionary,enabled: bool,cockpit: bool) -> void:
             contact+=.5
     var target: Dictionary={
         "rpm":float(state["rpm"]),
-        "firing":electrical.get("engine_running",false),
-        "demand":float(acoustic.get("throttle_request",0.0)),
+        "firing":electrical.get("engine_running",false) and not acoustic.get("combustion_interrupted",false),
+        "demand":float(acoustic.get("engine_load",acoustic.get("throttle_request",0.0))),
         "starter":clampf(float(electrical.get("starter_a",0.0))/60.0,0.0,1.0) if electrical.get("starter_active",false) else 0.0,
         "speed":velocity.length(),
         "road":clampf(contact,0.0,1.0),

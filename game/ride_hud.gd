@@ -12,6 +12,8 @@ var status: Label
 var warning: Label
 var help_panel: PanelContainer
 var help_visible := true
+var keyboard_riding := false
+var help_text: Label
 
 func _style(bg: Color) -> StyleBoxFlat:
     var s:=StyleBoxFlat.new()
@@ -84,8 +86,13 @@ func _ready() -> void:
     help_panel.offset_top=18
     help_panel.add_theme_stylebox_override("panel",_style(Color(.045,.055,.07,.92)))
     help_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
-    _label(help_panel,14,Color(.92,.94,.97),"RIDING CONTROLS\nW  Throttle      A/D  Steer\nS  Front brake   X  Rear brake\nQ/E  Shift       C/V  Clutch\nP  Ride/pause    R  Reset\nTab  Camera      H  Help\nM  LCD MOD      K  LCD SET\nI  PKE/LCD preview (paused)\nY  Starter (candidate, P running)\nO  Engine stop   T  Side stand\nF/G  Left/right foot (candidate)\nZ/B  Left/right   J  Hazards\nU  High beam    L  Pass flash\nF4  External telemetry\nF5  Route guide\nF6  Audio mute (candidate)\nF7  Pavement evidence\nF8  Roadside point evidence\nF2  Clutch mode (paused)\nEsc  Session menu")
+    help_text=_label(help_panel,14,Color(.92,.94,.97),"RIDING CONTROLS\nW  Throttle      A/D  Steer\nS  Front brake   X  Rear brake\nQ/E  Shift       C/V  Clutch\nP  Ride/pause    R  Reset\nTab  Camera      H  Help\nM  LCD MOD      K  LCD SET\nI  PKE/LCD preview (paused)\nY  Starter (candidate, P running)\nO  Engine stop   T  Side stand\nF/G  Left/right foot (candidate)\nZ/B  Left/right   J  Hazards\nU  High beam    L  Pass flash\nF4  External telemetry\nF5  Route guide\nF6  Audio mute (candidate)\nF7  Pavement evidence\nF8  Roadside point evidence\nF2  Clutch mode (paused)\nEsc  Session menu")
     show_help(true)
+
+func set_keyboard_riding(enabled: bool) -> void:
+    keyboard_riding=enabled
+    if enabled:
+        help_text.text="W  Throttle  |  Shift+W  Fine throttle\nA/D  Steer  |  S/X  Front/rear brake\nC/V  Disengage/engage clutch; release to hold\nSpace  Hold clutch lever  |  Q/E  Shift\nY  Starter  |  F/G  Feet\nP  Ride/pause  |  R  Reset  |  Tab  Camera\nF4  External telemetry  |  Esc  Session menu"
 
 func show_help(value: bool) -> void:
     help_visible=value
@@ -95,7 +102,7 @@ func show_help(value: bool) -> void:
 func toggle_help() -> void:
     show_help(not help_visible)
 
-func update_state(state: Dictionary,running: bool,assist: bool,progressive: bool,trip_m: float,notice: String,terrain: bool,camera_mode: String,c04: bool=false) -> void:
+func update_state(state: Dictionary,running: bool,assist: bool,progressive: bool,trip_m: float,notice: String,terrain: bool,camera_mode: String,c04: bool=false,structures: bool=false,panorama: bool=false) -> void:
     if speed_label==null or not state.get("valid",false):
         return
     var v: Vector3=state["velocity"]
@@ -105,9 +112,10 @@ func update_state(state: Dictionary,running: bool,assist: bool,progressive: bool
     gear_label.text="N" if gear==0 else str(gear)
     var rpm:=float(state["rpm"])
     rpm_label.text="%d RPM  |  %.1f° lean"%[roundi(rpm),rad_to_deg(float(state["lean_rad"]))]
+    rpm_bar.max_value=12000.0 if state.get("road_dynamics",false) else 1050.0*60.0/TAU
     rpm_bar.value=rpm
     detail.text="Trip %.2f km  |  clutch %.0f%%"%[trip_m/1000,100*float(state["clutch"])]
-    status.text=("%s · %s · %s"%["RIDE" if running else "PAUSED","assist" if assist else "raw","progressive" if progressive else "binary"])
+    status.text=("%s · %s · %s"%["RIDE" if running else "PAUSED","assist" if assist else "raw","keyboard" if keyboard_riding else ("progressive" if progressive else "binary")])
     var powertrain: String="provisional Zontes map" if state.get("powertrain_candidate",false) else "synthetic powertrain"
     var electrical: Dictionary=state.get("electrical_candidate",{})
     if not electrical.is_empty():
@@ -119,7 +127,9 @@ func update_state(state: Dictionary,running: bool,assist: bool,progressive: bool
         status.text+=" | feet %.0f/%.0f N"%[float(feet[0].get("normal_n",0.0)),float(feet[1].get("normal_n",0.0))]
     warning.text="BR-01 DEVELOPMENT PREVIEW\n%s | %s\nTemporary bike • %s%s"%[camera_mode,"visual terrain (unverified)" if terrain else "road only",powertrain,"\n"+notice if not notice.is_empty() else ""]
     if c04:
-        warning.text="C04 GROUND DIAGNOSTIC\n%s | unified ground, unverified heights\nScenery has no collision%s"%[camera_mode,"\n"+notice if not notice.is_empty() else ""]
+        var collider_status: String="Structure collision enabled" if structures else "Scenery preview"
+        var glance_help: String=" | ←/→ look" if panorama else ""
+        warning.text="C04 DEVELOPMENT PREVIEW\n%s | unified ground\n%s%s%s"%[camera_mode,collider_status,glance_help,"\n"+notice if not notice.is_empty() else ""]
 
 func set_instruments_visible(value: bool) -> void:
     if instruments!=null:

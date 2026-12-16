@@ -1,0 +1,518 @@
+{
+  "belvedere_camera_handoff": true,
+  "candidate": "Castle Review 04",
+  "cavagnis_hairpin": {
+    "both_supported": 225,
+    "peak_lean_deg": 3.151921633313672,
+    "peak_speed_m_s": 2.306146397105105,
+    "sampled_trace_rows": 225
+  },
+  "changes": {
+    "access": {
+      "mapped_reverse_oneway_ways": [
+        27424537,
+        861192570
+      ],
+      "municipal_notice": "https://bergamo2030.it/cantiere/interventi-di-riqualificazione-di-citta-alta/",
+      "pedestrian_paths": [
+        51044531,
+        613811992
+      ],
+      "scenario": "closed-course diagnostic permanent layout",
+      "temporary_restrictions_until": "2027-01-15",
+      "vehicle_arrival": "Via al Castello forecourt, under ordinary access rules"
+    },
+    "barrier_inventory": {
+      "12173": {
+        "added_m": 2.549252583381531,
+        "unresolved_m": 16.652549724970957,
+        "verified_existing_m": 0.0
+      },
+      "3270": {
+        "added_m": 0.0,
+        "unresolved_m": 1.3433124774024974,
+        "verified_existing_m": 0.0
+      },
+      "32851": {
+        "added_m": 4.959047207769042,
+        "unresolved_m": 1.0409527922309612,
+        "verified_existing_m": 0.0
+      },
+      "7042": {
+        "added_m": 0.0,
+        "unresolved_m": 1.9999999999999885,
+        "verified_existing_m": 0.0
+      }
+    },
+    "mura_parapet_restored_m": 18.55270409924702,
+    "native_parts_changed": [
+      "ground--2--1",
+      "ground--1--1"
+    ],
+    "scenery": {
+      "batches": 31,
+      "bytes": 759172,
+      "tiles": 8,
+      "triangles": 9920
+    }
+  },
+  "commit": "4952e7e2cd99cccdf677bf7e737d5f6ebf336f11",
+  "comparison_sha256": "9ef1e8a1af0d962d96362e080ac84a05101dd6b9832fbb7697ea10b901ead363",
+  "fixtures": {
+    "departures": [
+      {
+        "before_braking_m_s": 4.8207049369812,
+        "case": "flat",
+        "distance_at_brake_m": 10.0939834213257,
+        "final_velocity_m_s": 0.00404868321493268,
+        "first_to_final_gear": 2,
+        "maximum_brake_step": 0.0375,
+        "peak_speed_m_s": 4.85894966125488,
+        "rollback_m": 0.00246267557144164
+      },
+      {
+        "before_braking_m_s": 1.49379301071167,
+        "case": "16% uphill",
+        "distance_at_brake_m": 4.52871633529663,
+        "final_velocity_m_s": 0.0254844967275858,
+        "first_to_final_gear": 1,
+        "maximum_brake_step": 0.0375,
+        "peak_speed_m_s": 1.49770271778107,
+        "rollback_m": 0.0977615022659302
+      }
+    ],
+    "maneuvers": [
+      {
+        "batches": 228,
+        "both_supported_batches": 228,
+        "case": "slow-turn",
+        "countersteer_deg": 0.0,
+        "input_speed_m_s": 2.0,
+        "left_deg": 6.76236411089405,
+        "max_lateral_position_m": 7.48265743255615,
+        "peak_lateral_m_s2": 2.94108295440674,
+        "right_deg": -0.0312584908036423
+      },
+      {
+        "batches": 192,
+        "both_supported_batches": 192,
+        "case": "connected-turn",
+        "countersteer_deg": 0.0,
+        "input_speed_m_s": 6.0,
+        "left_deg": 32.3366324555495,
+        "max_lateral_position_m": 14.3332471847534,
+        "peak_lateral_m_s2": 4.85139226913452,
+        "right_deg": 0.0
+      },
+      {
+        "batches": 240,
+        "both_supported_batches": 240,
+        "case": "direction-change",
+        "countersteer_deg": -0.10443259856361,
+        "input_speed_m_s": 17.0,
+        "left_deg": 27.0446514054951,
+        "max_lateral_position_m": 17.2592906951904,
+        "peak_lateral_m_s2": 5.09498357772827,
+        "right_deg": -26.8633030528421
+      }
+    ],
+    "passed": true,
+    "sha256": "73f3de99ae5ee4be431cdc657aebe905def8d3ba8301375103a9ce6273186f03"
+  },
+  "geometry_sha256": "c839b26921111fe504a906914b79153a4d7b1aeac649ce952ee1b16a559abf0d",
+  "godot_runtime": {
+    "beltrami": {
+      "brake": {
+        "after_brake_m_s": 0.136739194393158,
+        "clutch": 0.0,
+        "total_forward_m": 1.84797787666321
+      },
+      "drive": {
+        "before_brake_m_s": 1.38891422748566,
+        "both_wheel_contact_fraction": 1.0,
+        "clutch": 1.0,
+        "drive_samples": 104,
+        "forward_m": 1.51821804046631,
+        "peak_speed_m_s": 1.38891422748566
+      },
+      "misses": 0,
+      "probes": 223266,
+      "sha256": "b2f85e415086c35b7e404d7ef58517dc6b718d719bc83b26ebd04799c2ca9065"
+    },
+    "castle-forecourt": {
+      "brake": {
+        "after_brake_m_s": 0.0805816724896431,
+        "clutch": 0.0,
+        "total_forward_m": 1.98207068443298
+      },
+      "drive": {
+        "before_brake_m_s": 1.57969832420349,
+        "both_wheel_contact_fraction": 1.0,
+        "clutch": 1.0,
+        "drive_samples": 88,
+        "forward_m": 1.50520372390747,
+        "peak_speed_m_s": 1.57969832420349
+      },
+      "misses": 0,
+      "probes": 223266,
+      "sha256": "05f117765ccfd993cd44da9ef2aa3f4e42da656a15ce0db41bec932ed822b6ca"
+    },
+    "cavagnis-hairpin": {
+      "brake": {
+        "after_brake_m_s": 0.132898449897766,
+        "clutch": 0.0,
+        "total_forward_m": 1.89881360530853
+      },
+      "drive": {
+        "before_brake_m_s": 1.49903047084808,
+        "both_wheel_contact_fraction": 1.0,
+        "clutch": 1.0,
+        "drive_samples": 95,
+        "forward_m": 1.5053870677948,
+        "peak_speed_m_s": 1.49903047084808
+      },
+      "misses": 0,
+      "probes": 223266,
+      "sha256": "e0fd994acf50f6e4e3f92aa3d9cb278b51119c133aea9e5c4db727d043ae109f"
+    }
+  },
+  "limitations": [
+    "Closed-course test uses two mapped one-way segments in reverse",
+    "Temporary municipal restrictions are not simulated",
+    "Survey barrier inventory has segments pending site confirmation",
+    "Rider guidance and weight shift remain reduced-model approximations",
+    "The frozen Scan 02 Blender source is not deployed to the procedural gameplay rig"
+  ],
+  "manifest_sha256": "7d31ccc7d182ca1a8cd733a33243a8b8dca508083935127e194f7caa53cc051d",
+  "mura_parapet_paired_impact_m": {
+    "with_collision": -0.4051930029555204,
+    "without_collision": 5.972024120876636
+  },
+  "powered": {
+    "completed": true,
+    "longest_contact_gap_ticks": [
+      0,
+      0
+    ],
+    "maximum_along_m": 4754.897184819648,
+    "powered_ticks": 493286,
+    "remaining_m": 1.1418517225420146,
+    "rider_steering": true,
+    "stop_events": [
+      {
+        "kind": "RIDER_STOP",
+        "name": "Viale",
+        "speed_m_s": 0.00378909,
+        "station_m": 353.466,
+        "tick": 35887
+      },
+      {
+        "kind": "RIDER_RESTART",
+        "name": "Viale",
+        "speed_m_s": 1.73488,
+        "station_m": 355.104,
+        "tick": 36847
+      },
+      {
+        "kind": "RIDER_STOP",
+        "name": "Mura",
+        "speed_m_s": 0.00446322,
+        "station_m": 1183.55,
+        "tick": 119807
+      },
+      {
+        "kind": "RIDER_RESTART",
+        "name": "Mura",
+        "speed_m_s": 1.69068,
+        "station_m": 1185.16,
+        "tick": 120767
+      },
+      {
+        "kind": "RIDER_STOP",
+        "name": "Beltrami",
+        "speed_m_s": 0.0339307,
+        "station_m": 2618.99,
+        "tick": 265384
+      },
+      {
+        "kind": "RIDER_RESTART",
+        "name": "Beltrami",
+        "speed_m_s": 1.40468,
+        "station_m": 2620.35,
+        "tick": 266344
+      },
+      {
+        "kind": "RIDER_STOP",
+        "name": "Cavagnis",
+        "speed_m_s": 0.0230469,
+        "station_m": 3684.65,
+        "tick": 379368
+      },
+      {
+        "kind": "RIDER_RESTART",
+        "name": "Cavagnis",
+        "speed_m_s": 1.5831,
+        "station_m": 3686.07,
+        "tick": 380328
+      },
+      {
+        "kind": "RIDER_STOP",
+        "name": "Castle approach",
+        "speed_m_s": 0.019157,
+        "station_m": 4675.17,
+        "tick": 483884
+      },
+      {
+        "kind": "RIDER_RESTART",
+        "name": "Castle approach",
+        "speed_m_s": 1.50601,
+        "station_m": 4676.52,
+        "tick": 484844
+      }
+    ],
+    "stop_reason": "destination",
+    "wheel_contact_ticks": [
+      493286,
+      493286
+    ]
+  },
+  "powered_summary_sha256": "f806c138bf6eeb07811abfb4c0480455ab3d0774f490f2a4ece68294b3ebaaba",
+  "previous_files_with_identical_sha256": {
+    "bergamo-panorama.glb": "edad4a467a6b8815c26a637b5879ed9dbf75de7f64f2e9ea5fb14dab39f51f43",
+    "bergamo-terrain.glb": "7deb0a38eb65904cdcbdb3a2853d84e24e70f6dc8c586ddae20b661522ce1a66",
+    "colle-aperto/mesh.brmesh": "b2a2d4d418c89dd4c0866e1a5689b2bc0371005cb08f9c6ff7bf00221cd05256",
+    "funicolare-bassa.glb": "490dfafa2b106d64e93e96d5f7a5c8e473686a2b48f7930aa0352d76293de79e",
+    "route.geojson": "3201c1123d54d8dc24e575897d35b1c9f6c89e3a33b84904b730e7ad772cf48a",
+    "viale-delle-mura.glb": "4fc8a9643ce83fafb95a58cd11b9b32e676fecfe6d60f9c5ef7b1ff0b147f438",
+    "west-hills.glb": "e58bca9111eb4f59455adee0b30a1c6d8a246a06f3921e580791767ea834ace1"
+  },
+  "same_input_beltrami_ab": {
+    "False": {
+      "clutch-feed": {
+        "peak_foot_drag_n_during_launch": 524.242625497282,
+        "sample_at_about_4_3_s_after_launch": {
+          "advance": 1.17241597175598,
+          "clutch": 0.417718734741211,
+          "firing": true,
+          "foot_tangent_n": 367.096120119095,
+          "front_brake": 0.0,
+          "front_contact": true,
+          "gear": 1,
+          "mode": "clutch-feed",
+          "rear_brake": 0.0,
+          "rear_contact": true,
+          "rear_grip_limit_n": 685.29648603742,
+          "rear_normal_n": 830.987949371338,
+          "rear_spin_rad_s": 11.5268030166626,
+          "rise": 0.145697593688965,
+          "rolling_nm": [
+            -1.86726592053289,
+            -3.82480317767774
+          ],
+          "rpm": 3616.21484375,
+          "s": 6.78333333333333,
+          "speed": 0.305476546287537,
+          "throttle": 1.0
+        }
+      },
+      "feet-down": {
+        "peak_foot_drag_n_during_launch": 514.938521906734,
+        "sample_at_about_4_3_s_after_launch": {
+          "advance": 1.17262041568756,
+          "clutch": 0.418892707824707,
+          "firing": true,
+          "foot_tangent_n": 371.263629198074,
+          "front_brake": 0.0,
+          "front_contact": true,
+          "gear": 1,
+          "mode": "feet-down",
+          "rear_brake": 0.0,
+          "rear_contact": true,
+          "rear_grip_limit_n": 681.709117435162,
+          "rear_normal_n": 826.545295715332,
+          "rear_spin_rad_s": 3.57212805747986,
+          "rise": 0.14738941192627,
+          "rolling_nm": [
+            -1.89827696516373,
+            -3.79821410772831
+          ],
+          "rpm": 1343.81970214844,
+          "s": 6.78333333333333,
+          "speed": 0.309215009212494,
+          "throttle": 0.395328486328125
+        }
+      },
+      "friction-zone": {
+        "peak_foot_drag_n_during_launch": 514.938521906734,
+        "sample_at_about_4_3_s_after_launch": {
+          "advance": 1.17262041568756,
+          "clutch": 0.418892707824707,
+          "firing": true,
+          "foot_tangent_n": 371.263629198074,
+          "front_brake": 0.0,
+          "front_contact": true,
+          "gear": 1,
+          "mode": "friction-zone",
+          "rear_brake": 0.0,
+          "rear_contact": true,
+          "rear_grip_limit_n": 681.709117435162,
+          "rear_normal_n": 826.545295715332,
+          "rear_spin_rad_s": 3.57212805747986,
+          "rise": 0.14738941192627,
+          "rolling_nm": [
+            -1.89827696516373,
+            -3.79821410772831
+          ],
+          "rpm": 1343.81970214844,
+          "s": 6.78333333333333,
+          "speed": 0.309215009212494,
+          "throttle": 0.395328486328125
+        }
+      },
+      "keyboard": {
+        "peak_foot_drag_n_during_launch": 538.726085722446,
+        "sample_at_about_4_3_s_after_launch": {
+          "advance": 1.39990854263306,
+          "clutch": 1.0,
+          "firing": true,
+          "foot_tangent_n": 370.484697818756,
+          "front_brake": 0.0,
+          "front_contact": true,
+          "gear": 1,
+          "mode": "keyboard",
+          "rear_brake": 0.0,
+          "rear_contact": true,
+          "rear_grip_limit_n": 688.817138483738,
+          "rear_normal_n": 835.624408721924,
+          "rear_spin_rad_s": 11.7731437683105,
+          "rise": 0.176345825195312,
+          "rolling_nm": [
+            -1.89540339357563,
+            -3.845785712593
+          ],
+          "rpm": 3495.48095703125,
+          "s": 6.78333333333333,
+          "speed": 0.311221361160278,
+          "throttle": 1.0
+        }
+      }
+    },
+    "True": {
+      "clutch-feed": {
+        "peak_foot_drag_n_during_launch": 0.0,
+        "sample_at_about_4_3_s_after_launch": {
+          "advance": 9.53340530395508,
+          "clutch": 1.0,
+          "firing": true,
+          "foot_tangent_n": 0.0,
+          "front_brake": 0.0,
+          "front_contact": true,
+          "gear": 1,
+          "mode": "clutch-feed",
+          "rear_brake": 0.0,
+          "rear_contact": true,
+          "rear_grip_limit_n": 22.5247258716565,
+          "rear_normal_n": 1318.2479095459,
+          "rear_spin_rad_s": 16.8194274902344,
+          "rise": 1.18717670440674,
+          "rolling_nm": [
+            -2.98738337812267,
+            -6.50538177173431
+          ],
+          "rpm": 4460.20556640625,
+          "s": 6.78333333333333,
+          "speed": 4.12637138366699,
+          "throttle": 1.0
+        }
+      },
+      "feet-down": {
+        "peak_foot_drag_n_during_launch": 394.509800504893,
+        "sample_at_about_4_3_s_after_launch": {
+          "advance": 4.33438014984131,
+          "clutch": 0.823443641662598,
+          "firing": true,
+          "foot_tangent_n": 0.0,
+          "front_brake": 0.0,
+          "front_contact": true,
+          "gear": 1,
+          "mode": "feet-down",
+          "rear_brake": 0.0,
+          "rear_contact": true,
+          "rear_grip_limit_n": 1007.00903469328,
+          "rear_normal_n": 1206.56330108643,
+          "rear_spin_rad_s": 5.0738844871521,
+          "rise": 0.549181938171387,
+          "rolling_nm": [
+            -3.97280573873566,
+            -5.43181262687311
+          ],
+          "rpm": 1612.1103515625,
+          "s": 6.78333333333333,
+          "speed": 1.57236123085022,
+          "throttle": 0.336869260253906
+        }
+      },
+      "friction-zone": {
+        "peak_foot_drag_n_during_launch": 0.0,
+        "sample_at_about_4_3_s_after_launch": {
+          "advance": 4.73400211334229,
+          "clutch": 0.826199340820313,
+          "firing": true,
+          "foot_tangent_n": 0.0,
+          "front_brake": 0.0,
+          "front_contact": true,
+          "gear": 1,
+          "mode": "friction-zone",
+          "rear_brake": 0.0,
+          "rear_contact": true,
+          "rear_grip_limit_n": 271.301939313029,
+          "rear_normal_n": 1253.27865600586,
+          "rear_spin_rad_s": 5.63474035263062,
+          "rise": 0.586381912231445,
+          "rolling_nm": [
+            -3.83639865544382,
+            -5.82994107218963
+          ],
+          "rpm": 1635.8662109375,
+          "s": 6.78333333333333,
+          "speed": 1.58540987968445,
+          "throttle": 0.331104250488281
+        }
+      },
+      "keyboard": {
+        "peak_foot_drag_n_during_launch": 0.0,
+        "sample_at_about_4_3_s_after_launch": {
+          "advance": 9.45193862915039,
+          "clutch": 1.0,
+          "firing": true,
+          "foot_tangent_n": 0.0,
+          "front_brake": 0.0,
+          "front_contact": true,
+          "gear": 1,
+          "mode": "keyboard",
+          "rear_brake": 0.0,
+          "rear_contact": true,
+          "rear_grip_limit_n": 24.6695624473856,
+          "rear_normal_n": 1322.96298980713,
+          "rear_spin_rad_s": 16.3973617553711,
+          "rise": 1.18788433074951,
+          "rolling_nm": [
+            -3.04596692177975,
+            -6.54026362870273
+          ],
+          "rpm": 4345.03076171875,
+          "s": 6.38333333333333,
+          "speed": 4.00952196121216,
+          "throttle": 1.0
+        }
+      }
+    }
+  },
+  "scan02_sha256": "5b3b3edea1d9abf2d3e1378d37925063886475df4fea32389c0e53b3d0cc2966",
+  "schema": 1,
+  "target_hardware": {
+    "failure": "X11 and Wayland unavailable with NVIDIA device nodes absent",
+    "headless_view_count": 13,
+    "target_hardware_measured": false
+  }
+}

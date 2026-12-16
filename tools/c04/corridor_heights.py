@@ -4,11 +4,32 @@ import numpy as np
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
+from scipy.ndimage import gaussian_filter1d
 import shapely
 from shapely.strtree import STRtree
 
 from tools.c04.road_grade_reconstruction import STEP, basis
-from tools.c04.corridor_sources import as_local, rows
+from tools.c04.corridor_sources import ORIGIN, as_local, rows
+
+STATION_FRONTAGE = [(551772.17, 5061036.20), (551783.13, 5061033.71)]
+# Along this open street the unrelated upper surfaces contradict both the
+# municipal bare-earth road strip and transport spot levels. Keep their XY.
+VIALE_DTM_CONTROLS = (3113, 1913, 1765, 3482, 3836)
+
+
+def station_frame():
+    a, b = as_local(STATION_FRONTAGE)
+    tangent = (b - a) / np.linalg.norm(b - a)
+    return a + .55 * (b - a), tangent, np.array([-tangent[1], tangent[0]])
+
+
+def station_forecourt():
+    middle, tangent, outward = station_frame()
+    # From the surveyed frontage to the stone apron visible in the 2024
+    # orthophoto. The outer collar blends into the existing mapped pavement.
+    extents = np.array([[-5.65, -.2], [4.85, -.2], [5.4, 5.2],
+                        [6.9, 8.8], [-9.2, 10.1], [-7.3, 5.1]])
+    return shapely.Polygon(middle + extents[:, :1] * tangent + extents[:, 1:] * outward)
 
 
 def survey_axes(ds, bounds, corridor, roads, sample):
@@ -38,6 +59,8 @@ def survey_axes(ds, bounds, corridor, roads, sample):
     discrepant = np.zeros(len(xyz), dtype=bool)
     ids = np.asarray(source_ids)
     for fid in np.unique(ids):
+        if fid in VIALE_DTM_CONTROLS:
+            continue
         idx = np.flatnonzero(ids == fid)
         for i in idx[np.abs(difference[idx]) > .65]:
             near = idx[np.linalg.norm(xyz[idx, :2] - xyz[i, :2], axis=1) < 4]
@@ -166,3 +189,93 @@ def height_field(xy, face_ids, road, barrier, sample, field):
     height[near] += (field(xy[near]) - height[near]) * weight
     height[face_ids] = field(xy[face_ids])
     return height
+
+
+def viale_carriageway(line, xy, heights, sample):
+    """Keep the measured road plane between the separate uphill terraces."""
+    stations = np.linspace(0, line.length, 1 + int(np.ceil(line.length)))
+
+    def frame(s):
+        middle = shapely.get_coordinates(shapely.line_interpolate_point(line, s))
+        head = shapely.get_coordinates(shapely.line_interpolate_point(line, np.minimum(s + 2, line.length)))
+        tail = shapely.get_coordinates(shapely.line_interpolate_point(line, np.maximum(s - 2, 0)))
+        direction = head - tail
+        normal = direction[:, ::-1] * [-1, 1] / np.linalg.norm(direction, axis=1)[:, None]
+        return middle, normal
+
+    center, cross = frame(stations)
+    slopes = np.column_stack([sample(center - cross), sample(center), sample(center + cross)])
+    levels = gaussian_filter1d(np.median(slopes, axis=1), 1.6, mode="nearest")
+    camber = gaussian_filter1d(np.clip((slopes[:, 2] - slopes[:, 0]) / 2, -.06, .06), 2.2, mode="nearest")
+    points = shapely.points(xy)
+    near = shapely.dwithin(points, line, 7.)
+    chainage = shapely.line_locate_point(line, points[near])
+    center, cross = frame(chainage)
+    offset = np.sum((xy[near] - center) * cross, axis=1)
+    # Keep both the longitudinal grade and the fitting transition along the
+    # mapped street. Higher parallel drives remain beyond the road collar.
+    weight = smooth((6.4 - abs(offset)) / 2.45)
+    weight *= smooth(chainage / 9) * smooth((line.length - chainage) / 8)
+    profile = np.interp(chainage, stations, levels) + offset * np.interp(chainage, stations, camber)
+    correction = (profile - heights[near]) * weight
+    heights[near] += correction
+    return {"municipal_profile_samples": len(stations), "max_change_m": float(max(abs(correction)))}
+
+
+def station_apron(ds, xy, height, sample, roads, road_vertices):
+    """Reconcile the lower frontage with DTM and same-level transport spots."""
+    center = as_local([551777., 5061023.])
+    reach = 25.
+    bounds = (551752., 5060998., 551802., 5061048.)
+    source = []
+    for layer, source_id in (("AC_VEI", 1269), ("AC_PED", 2286)):
+        geom = next(g for fid, g, _ in rows(ds, layer, bounds) if fid == source_id)
+        source.append(shapely.force_2d(geom))
+    nearby_road, apron = shapely.transform(shapely.make_valid(source), as_local)
+    region = shapely.union(nearby_road, apron)
+    window = shapely.Point(center).buffer(reach)
+    interior = region.buffer(-.85).intersection(window)
+    points, _, _ = grid(interior.bounds, 1, 0)
+    points = points[shapely.covers(interior, shapely.points(points))]
+    observations = sample(points)
+    supported = (observations + ORIGIN[2] >= 271.7) & (observations + ORIGIN[2] <= 273.25)
+    points, observations = points[supported], observations[supported]
+    if len(points) < 30:
+        raise ValueError("insufficient lower station pavement controls")
+
+    def basis_plane(coords):
+        return np.column_stack([coords - center, np.ones(len(coords))])
+
+    coefficients, _, rank, _ = np.linalg.lstsq(basis_plane(points), observations, rcond=None)
+    if rank != 3:
+        raise ValueError("station plane controls are collinear")
+    forecourt = station_forecourt()
+    candidates = shapely.points(xy)
+    near = shapely.covers(forecourt.buffer(8.), candidates)
+    middle, _, outward = station_frame()
+    depth = (xy - middle) @ outward
+    near &= (depth >= -.22) & (depth < 18.)
+    on_road = np.zeros(len(xy), bool)
+    on_road[road_vertices] = True
+    # The canonical arrangement rounds vertices to a 1/64 m lattice. A
+    # small collar absorbs differences between its edges and the survey ring.
+    low_drive = nearby_road.buffer(.08)
+    near &= ~on_road | shapely.covers(low_drive, candidates)
+    points_near = xy[near]
+    distance = shapely.distance(candidates[near], forecourt)
+    road_distance = shapely.distance(candidates[near], roads.intersection(window).difference(low_drive))
+    plane = basis_plane(points_near) @ coefficients
+    separated = abs(sample(points_near) - plane)
+    clear_collar = smooth((.9-separated) / .55) * smooth(1 - distance / 8.)
+    weight = np.maximum(smooth(1 - distance / 2.4), clear_collar)
+    weight *= smooth(road_distance / .85)
+    before = height[near].copy()
+    height[near] += (plane - height[near]) * weight
+    return {
+        "paved_source_fids": {"AC_VEI": 1269, "AC_PED": 2286},
+        "fit_control_count": len(observations),
+        "fit_rms_m": float(np.sqrt(np.mean((basis_plane(points) @ coefficients - observations)**2))),
+        "max_height_change_m": float(np.max(np.abs(height[near] - before))),
+        "reference_transport_spot_fid": 11969,
+        "estimated_sill_asl_m": float((basis_plane(middle[None, :]) @ coefficients)[0] + ORIGIN[2]),
+    }

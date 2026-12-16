@@ -64,21 +64,46 @@ def prepare(a):
     (a.output/"README.txt").write_text("C04 diagnostic. Unified native ground, unverified elevations; buildings, trees and landmarks have NO collision. No gameplay or geographic admission.\n"+"\n".join(m["attribution"])+"\n")
     print(json.dumps(m,sort_keys=True))
 
-def launch(a):
-    root=a.session.resolve()
+def load_preview_manifest(root):
     raw=(root/"manifest.json").read_bytes()
     if len(raw)>65536:raise ValueError("manifest budget")
     m=json.loads(raw)
     if m.get("production_admitted") is not False:
         raise ValueError("session identity")
+    return m, sha(raw)
+
+def corridor_command(godot, root, manifest, digest, start, engine_args, entry, *, keyboard=True, assist=True, dynamics=False):
+    if manifest.get("kind")!=CORRIDOR_KIND:
+        raise ValueError("corridor session identity")
+    if start and start not in manifest.get("review_starts", {}):
+        raise ValueError("review start is not in this package")
+    argv=[str(godot.resolve()),"--path",str(ROOT/"game"),*engine_args,*entry]
+    argv+=["--",str(root),"--road-preview","--powertrain-candidate","--progressive-clutch","--c04-preview="+digest]
+    if assist:
+        argv.append("--lean-assist")
+    if keyboard:
+        argv.append("--keyboard-riding")
+    if dynamics:
+        argv.append("--dynamics-candidate")
+    if start:
+        argv.append("--review-start="+start)
+    return argv
+
+def launch(a):
+    root=a.session.resolve()
+    m,digest=load_preview_manifest(root)
     if m.get("kind")==CORRIDOR_KIND:
-        argv=[str(a.godot.resolve()),"--path",str(ROOT/"game")]
         if a.headless_smoke:
-            argv+=["--headless","--script","res://qualify_colle_aperto.gd"]
+            engine_args=["--headless"]
+            entry=["--script","res://qualify_colle_aperto.gd"]
         else:
-            argv+=["res://jolt_bike_viewer.tscn"]
-        argv+=["--",str(root),"--road-preview","--powertrain-candidate","--lean-assist","--progressive-clutch","--c04-preview="+sha(raw)]
+            engine_args=[]
+            entry=["res://jolt_bike_viewer.tscn"]
+        argv=corridor_command(a.godot,root,m,digest,a.start,engine_args,entry,
+                              keyboard=not a.legacy_driving,assist=not a.no_lean_assist,dynamics=a.dynamics_candidate)
         return subprocess.run(argv,timeout=240 if a.headless_smoke else None,check=False).returncode
+    if a.start or a.dynamics_candidate:
+        raise ValueError("review start or dynamics profile requires the primary corridor package")
     if m.get("spawn")!=SPAWN or m.get("source_ground_sha256")!=GROUND:
         raise ValueError("session identity")
     if m.get("kind")==RECONSTRUCTED_KIND:
@@ -88,7 +113,7 @@ def launch(a):
     argv=[str(a.godot.resolve()),"--path",str(ROOT/"game")]
     if a.headless_smoke:argv+=["--headless","--script","res://qualify_colle_aperto.gd"]
     else:argv+=["res://jolt_bike_viewer.tscn"]
-    argv+=["--",str(root),"--road-preview","--powertrain-candidate","--lean-assist","--progressive-clutch","--c04-preview="+sha(raw)]
+    argv+=["--",str(root),"--road-preview","--powertrain-candidate","--lean-assist","--progressive-clutch","--c04-preview="+digest]
     if a.headless_smoke:
         return subprocess.run(argv,timeout=180,check=False).returncode
     return subprocess.run(argv,check=False).returncode
@@ -97,7 +122,11 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="action",required=True)
     b=sub.add_parser("prepare")
     for x in ("ground","street","landmarks","output"):b.add_argument("--"+x,type=Path,required=True)
-    l=sub.add_parser("launch");l.add_argument("session",type=Path);l.add_argument("--godot",type=Path,required=True);l.add_argument("--headless-smoke",action="store_true")
+    l=sub.add_parser("launch");l.add_argument("session",type=Path);l.add_argument("--godot",type=Path,required=True);l.add_argument("--headless-smoke",action="store_true");l.add_argument("--start",help="named start from the preview manifest")
+    profile=l.add_mutually_exclusive_group()
+    profile.add_argument("--legacy-driving",action="store_true",help="use the original C04 input and steering")
+    profile.add_argument("--dynamics-candidate",action="store_true",help="use the experimental road steering and crank response")
+    l.add_argument("--no-lean-assist",action="store_true",help="disable Jolt's optional balancing impulse for C04")
     a=p.parse_args()
     if a.action=="prepare":prepare(a);return 0
     return launch(a)

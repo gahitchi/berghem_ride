@@ -1,0 +1,101 @@
+{
+  "accepted_seam_edges": 514,
+  "baseline": "funicolare-04",
+  "building_volumes": 57,
+  "c04_python_tests_passed": 5,
+  "collider_building_volumes": 57,
+  "comparison_sha256": "a496d99ef11b8490e6c692c0b136ff97f853f966c758aacff43dcee22ae315c9",
+  "ctest_passed": 10,
+  "estimated_sill_asl_m": 272.9954166802046,
+  "facade_collider_triangles": 1656,
+  "forecourt": {
+    "estimated_sill_asl_m": 272.9767698427322,
+    "fit_control_count": 243,
+    "fit_rms_m": 0.09280615650435223,
+    "max_height_change_m": 5.615623965257157,
+    "paved_source_fids": {
+      "AC_PED": 2286,
+      "AC_VEI": 1269
+    },
+    "reference_transport_spot_fid": 11969
+  },
+  "gate": {
+    "chainage_m": [
+      777.3575945895005,
+      801.3716797950942
+    ],
+    "fid": 22,
+    "modeled_main_opening_m": [
+      5.2,
+      4.1
+    ],
+    "opening_dimensions_measured": false,
+    "reference": "https://www.lombardiabeniculturali.it/architetture/schede/BG020-00659/"
+  },
+  "gate_chassis_probe": {
+    "maximum_station_beyond_frontage_with_collider_m": -0.657,
+    "maximum_station_beyond_frontage_without_collider_m": 3.235,
+    "test_speed_m_s": 3.5
+  },
+  "godot": {
+    "braking_m_s": 0.0300777424126863,
+    "floor_misses": 0,
+    "floor_probes": 223266,
+    "passed": true,
+    "powered_departure_m": 1.51703810691833
+  },
+  "grade_percent_at_514_to_524_m": {
+    "baseline": 18.117,
+    "municipal_lidar_dtm": 3.298,
+    "revised": 3.187
+  },
+  "new_scenery_triangles": 74897,
+  "owner_visual_acceptance": false,
+  "package_manifest_sha256": "fa9aebe003e32c576bc4c817efbd80f26849588f12547aeaef7322b5c787f2d3",
+  "powered_route": {
+    "completed": false,
+    "ending_position_local_m": [
+      1174.3512117748871,
+      -56.335450106184624,
+      328.1888112250691
+    ],
+    "facade_collision_loaded": true,
+    "longest_contact_gap_ticks": [
+      0,
+      0
+    ],
+    "maximum_along_m": 816.1916945435855,
+    "powered_ticks": 163743,
+    "remaining_m": 4014.480899452293,
+    "route_sha256": "3201c1123d54d8dc24e575897d35b1c9f6c89e3a33b84904b730e7ad772cf48a",
+    "stop": true,
+    "wheel_contact_ticks": [
+      163743,
+      163743
+    ]
+  },
+  "preserved_files": {
+    "colle-aperto-apron/mesh.brmesh": "8f18ccd5e5d8dbb7878fee677b1f5af012908f5cb63743aab5ad87b46a1154a5",
+    "colle-aperto/landmarks-provisional.glb": "ceb7a0c8c71c7f110655dde00aa72d295d3f04bcd1970733797b9577dce5c6d5",
+    "colle-aperto/mesh.brmesh": "b2a2d4d418c89dd4c0866e1a5689b2bc0371005cb08f9c6ff7bf00221cd05256",
+    "colle-aperto/street-material-preview.glb": "1be99dfbb5682a94c703fc0e5831dc0bd4e21d50f7c846ea631931a15561b310",
+    "route.geojson": "3201c1123d54d8dc24e575897d35b1c9f6c89e3a33b84904b730e7ad772cf48a"
+  },
+  "preserved_zontes_sha256": "5b3b3edea1d9abf2d3e1378d37925063886475df4fea32389c0e53b3d0cc2966",
+  "review_package": "output/c04-primary-20261212/viale-review-04",
+  "target_gpu_qualified": false,
+  "tree_locations": 188,
+  "unsupported_source_volumes": [
+    {
+      "reason": "unsupported building extrusion/portion: 02/04",
+      "volume_fid": 2812
+    }
+  ],
+  "viale_profile": {
+    "max_absolute_grade": 0.12064658565460966,
+    "max_mesh_dtm_difference_m": 0.16494529108452838,
+    "p95_absolute_grade": 0.07227484481423982,
+    "rise_m": 30.65294633487865,
+    "samples": 165
+  }
+}

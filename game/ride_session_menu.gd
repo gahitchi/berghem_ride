@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 extends Control
+var keyboard_riding := false
 ## Free-ride presentation only. The native scene owns all simulation state.
 signal resume_requested
 signal restart_requested
@@ -57,6 +58,8 @@ func _ready() -> void:
     controls_button.pressed.connect(_toggle_controls)
     controls_label=Label.new()
     controls_label.text="Y  Hold starter in neutral after startup lights\nE  First gear, clutch disengaged\nV  Engage clutch  |  C  Disengage\nW  Throttle  |  A/D  Steer\nS/X  Front/rear brake  |  F/G  Feet\nTab  Camera  |  Esc  Pause"
+    if keyboard_riding:
+        controls_label.text="Y  Start in neutral, then E for first\nV/C  Engage/disengage clutch; release to hold\nSpace  Hold clutch lever  |  Q/E  Shift\nW  Throttle  |  Shift+W  Fine throttle\nA/D  Steer  |  S/X  Front/rear brake\nF/G  Feet  |  Tab  Camera  |  Esc  Pause"
     controls_label.add_theme_font_size_override("font_size",13)
     stack.add_child(controls_label)
     controls_label.hide()

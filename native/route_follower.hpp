@@ -13,6 +13,8 @@ struct RoutePoint { double x{},z{}; };
 struct RouteCommand {
     double steer{},along_m{},offset_m{},remaining_m{};
     bool stop{};
+    double heading_error_rad{};
+    const char* stop_reason{};
 };
 struct RoutePace {
     double target_m_s{},throttle{},front{},rear{},clutch{1.};
@@ -88,8 +90,11 @@ public:
         const double angle=std::atan2(heading.x*tz-heading.z*tx,heading.x*tx+heading.z*tz);
         // BR command positive = left; world +Z is right when heading +X.
         // This is a bounded heading-feedback input, not calibrated tire control.
-        const bool stop=remaining<=1.5||best>1.5||std::abs(angle)>1.2;
-        return {stop?0.:std::clamp(-angle*.8,-.35,.35),along_,best,remaining,stop};
+        const char* reason=nullptr;
+        if(remaining<=1.5)reason="destination";
+        else if(best>1.5)reason="cross_track";
+        else if(std::abs(angle)>1.2)reason="heading";
+        return {reason?0.:std::clamp(-angle*.8,-.35,.35),along_,best,remaining,reason!=nullptr,angle,reason};
     }
 };
 }

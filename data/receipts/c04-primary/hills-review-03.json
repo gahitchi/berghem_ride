@@ -1,0 +1,316 @@
+{
+  "attribution_sha256": "ec4f7d136cc3626a132cd1eed3230b7af30e3fc2c3405056dc396a41463386ff",
+  "base_chassis_triangles_kept": 9990,
+  "baseline": "mura-review-08",
+  "c04_python_tests_passed": 5,
+  "combined_chassis_triangles": 19328,
+  "comparison_sha256": "199139b49cc154d73846cecfc8dd80176606687935b88f1646c4c2e1caed6690",
+  "ctest_passed": 10,
+  "eastern_approach_axis_fid": 2697,
+  "geometry_receipt_sha256": "ebb6ce50c1aed81a38b938cecb0b6e311a056badf44491262dfb11ae7df392b4",
+  "heritage_volume_fids": [
+    860,
+    3344,
+    3347,
+    5571,
+    10507,
+    15029,
+    16346,
+    16481,
+    18250,
+    19732,
+    20657,
+    22552,
+    23440
+  ],
+  "manifest_sha256": "a9a32eb09a7a31ef4f7f2e2841b1895ef9054d1ed53b9bf8dbe61f245059e22a",
+  "owner_review_of_baseline": "approved as prototype quality for continued reconstruction",
+  "package": "output/c04-primary-20261212/hills-review-03",
+  "paired_chassis_impacts": [
+    {
+      "initial_speed_m_s": 3.5,
+      "local_xz": [
+        147.30001831054688,
+        -16.911646842956543
+      ],
+      "off_on_travel_past_face_m": [
+        11.48,
+        -0.392
+      ],
+      "section": 0,
+      "station_m": 80.2642178640084
+    },
+    {
+      "initial_speed_m_s": 3.5,
+      "local_xz": [
+        -614.7923889160156,
+        -291.95359802246094
+      ],
+      "off_on_travel_past_face_m": [
+        1.94,
+        -0.409
+      ],
+      "section": 2,
+      "station_m": 30.392555040211533
+    }
+  ],
+  "physics_changed": false,
+  "powered_west_corridor": {
+    "completed": true,
+    "diagnostic": {
+      "minimum_mapped_edge_clearance_m": 0.8280989094511472,
+      "path_length_m": 2098.9802572235963,
+      "section": "Colle Aperto to San Vigilio",
+      "spawn": [
+        135.9908743705175,
+        120.66050555519266,
+        0.40315409503832617,
+        -0.9151321083066796
+      ],
+      "start_part": "colle-aperto"
+    },
+    "ending_position_local_m": [
+      -519.6903076261176,
+      102.49003859041161,
+      -126.43890088995232
+    ],
+    "facade_collision_loaded": true,
+    "longest_contact_gap_ticks": [
+      0,
+      0
+    ],
+    "maximum_along_m": 2097.857035375334,
+    "powered_ticks": 464289,
+    "remaining_m": 1.1486758513729,
+    "route_sha256": "3201c1123d54d8dc24e575897d35b1c9f6c89e3a33b84904b730e7ad772cf48a",
+    "stop": true,
+    "stop_reason": "destination",
+    "wheel_contact_ticks": [
+      464289,
+      464289
+    ]
+  },
+  "preservation": {
+    "every_xy_and_face_equal": true,
+    "original_and_review_starts_preserved": true,
+    "pinned_assets": {
+      "bergamo-panorama.glb": "edad4a467a6b8815c26a637b5879ed9dbf75de7f64f2e9ea5fb14dab39f51f43",
+      "bergamo-terrain.glb": "7deb0a38eb65904cdcbdb3a2853d84e24e70f6dc8c586ddae20b661522ce1a66",
+      "colle-aperto-apron/mesh.brmesh": "8f18ccd5e5d8dbb7878fee677b1f5af012908f5cb63743aab5ad87b46a1154a5",
+      "colle-aperto-apron/street-material-preview.glb": "f1134725d7010a9ad855b89a0fd0135582e4e1dd21ce5c24020cde337261b5ef",
+      "colle-aperto/landmarks-provisional.glb": "ceb7a0c8c71c7f110655dde00aa72d295d3f04bcd1970733797b9577dce5c6d5",
+      "colle-aperto/mesh.brmesh": "b2a2d4d418c89dd4c0866e1a5689b2bc0371005cb08f9c6ff7bf00221cd05256",
+      "colle-aperto/street-material-preview.glb": "1be99dfbb5682a94c703fc0e5831dc0bd4e21d50f7c846ea631931a15561b310",
+      "corridor-facades.brmesh": "86b0e84f3b7d0037306d857b12c1770614bf6ce400cd949bd61a8f7ae3100631",
+      "funicolare-bassa.glb": "490dfafa2b106d64e93e96d5f7a5c8e473686a2b48f7930aa0352d76293de79e",
+      "mura-facades.brmesh": "8051740812833c3bb0c56f48c9970f49075fe82971c537eba664296c483c6e29",
+      "route.geojson": "3201c1123d54d8dc24e575897d35b1c9f6c89e3a33b84904b730e7ad772cf48a",
+      "viale-delle-mura.glb": "4fc8a9643ce83fafb95a58cd11b9b32e676fecfe6d60f9c5ef7b1ff0b147f438"
+    },
+    "prior_streets_ground_protected": true,
+    "regraded_parts": [
+      "ground--2--2",
+      "ground--2--1",
+      "ground--1--1",
+      "ground--1-+0",
+      "ground-+0--1"
+    ],
+    "unchanged_parts": [
+      "ground-+0-+0",
+      "ground-+0-+1",
+      "ground-+1-+0",
+      "ground-+1-+1",
+      "ground-+2-+0",
+      "ground-+2-+1",
+      "colle-aperto-apron",
+      "colle-aperto"
+    ]
+  },
+  "profiles": {
+    "via_costantino_beltrami": {
+      "after": {
+        "max_absolute_grade": 0.13313907165393019,
+        "max_mesh_dtm_difference_m": 0.20503098176228818,
+        "p95_absolute_grade": 0.11444887683352065,
+        "rise_m": 10.051688924627813,
+        "samples": 96
+      },
+      "before": {
+        "max_absolute_grade": 0.17103163578768676,
+        "max_mesh_dtm_difference_m": 2.49798726144682,
+        "p95_absolute_grade": 0.13547920161624952,
+        "rise_m": 10.069235551802796,
+        "samples": 96
+      }
+    },
+    "via_costantino_beltrami_branch": {
+      "after": {
+        "max_absolute_grade": 0.06347847296067868,
+        "max_mesh_dtm_difference_m": 0.11781503441707386,
+        "p95_absolute_grade": 0.032975833444418644,
+        "rise_m": 1.5502542188771713,
+        "samples": 63
+      },
+      "before": {
+        "max_absolute_grade": 0.1745728218338066,
+        "max_mesh_dtm_difference_m": 1.914368609415117,
+        "p95_absolute_grade": 0.11015249354427338,
+        "rise_m": 2.444541300933107,
+        "samples": 63
+      }
+    },
+    "via_felice_cavagnis": {
+      "after": {
+        "max_absolute_grade": 0.1965276412344609,
+        "max_mesh_dtm_difference_m": 0.08680453305541391,
+        "p95_absolute_grade": 0.1046319786990341,
+        "rise_m": 73.56760296871079,
+        "samples": 269
+      },
+      "before": {
+        "max_absolute_grade": 1.0694741771967955,
+        "max_mesh_dtm_difference_m": 10.663258595323924,
+        "p95_absolute_grade": 0.22868009337327214,
+        "rise_m": 73.6104679946628,
+        "samples": 269
+      }
+    },
+    "via_felice_cavagnis_branch": {
+      "after": {
+        "max_absolute_grade": 0.06342594066213823,
+        "max_mesh_dtm_difference_m": 0.049256469111170986,
+        "p95_absolute_grade": 0.05886694542182638,
+        "rise_m": -8.498579433691631,
+        "samples": 61
+      },
+      "before": {
+        "max_absolute_grade": 0.27110881661339564,
+        "max_mesh_dtm_difference_m": 3.0764992651461966,
+        "p95_absolute_grade": 0.2204139878971821,
+        "rise_m": -8.751163291714235,
+        "samples": 61
+      }
+    },
+    "via_san_vigilio": {
+      "after": {
+        "max_absolute_grade": 0.06692199397765754,
+        "max_mesh_dtm_difference_m": 0.2581566272373692,
+        "p95_absolute_grade": 0.0638095950450782,
+        "rise_m": 8.063428459221498,
+        "samples": 48
+      },
+      "before": {
+        "max_absolute_grade": 0.263578786449907,
+        "max_mesh_dtm_difference_m": 2.53364841178022,
+        "p95_absolute_grade": 0.17839765809009528,
+        "rise_m": 7.825725712333323,
+        "samples": 48
+      }
+    },
+    "via_san_vigilio_eastern_approach": {
+      "after": {
+        "max_absolute_grade": 0.3174667148461011,
+        "max_mesh_dtm_difference_m": 1.2897451891813745,
+        "p95_absolute_grade": 0.18708100741781525,
+        "rise_m": -79.58433405998908,
+        "samples": 112
+      },
+      "before": {
+        "max_absolute_grade": 0.4354224956373805,
+        "max_mesh_dtm_difference_m": 4.412390788306865,
+        "p95_absolute_grade": 0.270067589367049,
+        "rise_m": -79.53995754448701,
+        "samples": 112
+      }
+    },
+    "via_san_vigilio_western_belvedere": {
+      "after": {
+        "max_absolute_grade": 0.06730534614285227,
+        "max_mesh_dtm_difference_m": 0.06829088293896746,
+        "p95_absolute_grade": 0.05513560532357134,
+        "rise_m": 0.8834792939966718,
+        "samples": 50
+      },
+      "before": {
+        "max_absolute_grade": 0.40270898267310523,
+        "max_mesh_dtm_difference_m": 2.674634313128479,
+        "p95_absolute_grade": 0.2224506303975706,
+        "rise_m": 0.8178892350049551,
+        "samples": 50
+      }
+    }
+  },
+  "rtx_4050_render_harness": {
+    "graphical_attempt_blocker": "command sandbox had no display or Vulkan adapter access",
+    "hills_additional_smoke_cases": 2,
+    "mura_smoke_cases": 8,
+    "target_hardware_qualified": false
+  },
+  "scenery": {
+    "batches": 221,
+    "bytes": 9962180,
+    "tiles": 24,
+    "triangles": 314132
+  },
+  "standard_godot_smoke": {
+    "beltrami": {
+      "collider-off_drive": {
+        "before_brake_m_s": 0.312827855348587,
+        "both_wheel_contact_fraction": 1.0,
+        "clutch": 1.0,
+        "drive_samples": 240,
+        "forward_m": 1.74102139472961,
+        "peak_speed_m_s": 0.925390899181366
+      },
+      "forward_m": 1.74102139472961,
+      "hills-review-03_drive": {
+        "before_brake_m_s": 0.312827855348587,
+        "both_wheel_contact_fraction": 1.0,
+        "clutch": 1.0,
+        "drive_samples": 240,
+        "forward_m": 1.74102139472961,
+        "peak_speed_m_s": 0.925390899181366
+      },
+      "misses": 0,
+      "passed": false,
+      "probes": 223266,
+      "speed_before_braking_m_s": 0.312827855348587,
+      "wheel_contact_fraction": 1.0
+    },
+    "beltrami-fork": {
+      "forward_m": 1.50866842269897,
+      "misses": 0,
+      "passed": true,
+      "probes": 223266,
+      "speed_before_braking_m_s": 1.07498121261597,
+      "wheel_contact_fraction": 1.0
+    },
+    "hairpin": {
+      "forward_m": 2.4637131690979,
+      "misses": 0,
+      "passed": true,
+      "probes": 223266,
+      "speed_before_braking_m_s": 0.800609230995178,
+      "wheel_contact_fraction": 1.0
+    },
+    "san-vigilio": {
+      "forward_m": 1.50712668895721,
+      "misses": 0,
+      "passed": true,
+      "probes": 223266,
+      "speed_before_braking_m_s": 1.08891665935516,
+      "wheel_contact_fraction": 1.0
+    },
+    "station": {
+      "forward_m": 1.51703810691833,
+      "misses": 0,
+      "passed": true,
+      "probes": 223266,
+      "speed_before_braking_m_s": 1.1480541229248,
+      "wheel_contact_fraction": 1.0
+    }
+  },
+  "study_dir": "output/c04-primary-20261212/hills-study",
+  "visual_qualification_pending": true,
+  "zontes_scan_02_sha256": "5b3b3edea1d9abf2d3e1378d37925063886475df4fea32389c0e53b3d0cc2966"
+}

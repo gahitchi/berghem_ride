@@ -15,7 +15,7 @@ Dictionary pose(const br_baseline::Pose& p){
 namespace br {
 void BRJoltBike::_bind_methods(){
     ClassDB::bind_method(D_METHOD("load_ground","data","sha","speed","assist"),&BRJoltBike::load_ground);
-    ClassDB::bind_method(D_METHOD("load_road_preview","data","sha","speed","assist","rear_x","rear_z","forward_x","forward_z","powertrain_candidate","rear_preload_m","use_abs","require_all_triangles"),&BRJoltBike::load_road_preview,DEFVAL(false),DEFVAL(.010),DEFVAL(true),DEFVAL(false));
+    ClassDB::bind_method(D_METHOD("load_road_preview","data","sha","speed","assist","rear_x","rear_z","forward_x","forward_z","powertrain_candidate","rear_preload_m","use_abs","require_all_triangles","rider_steering","road_dynamics"),&BRJoltBike::load_road_preview,DEFVAL(false),DEFVAL(.010),DEFVAL(true),DEFVAL(false),DEFVAL(false),DEFVAL(false));
     ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","throttle","front","rear","gear","clutch","powered","kill_enabled","starter","stand_down","lamps","feet"),&BRJoltBike::step_ticks,DEFVAL(true),DEFVAL(true),DEFVAL(false),DEFVAL(false),DEFVAL(0),DEFVAL(0));
     ClassDB::bind_method(D_METHOD("load_facade_collision","data","sha"),&BRJoltBike::load_facade_collision);
     ClassDB::bind_method(D_METHOD("load_pedestrian_support","data","sha"),&BRJoltBike::load_pedestrian_support);
@@ -34,18 +34,18 @@ bool BRJoltBike::load_ground(const PackedByteArray& data,const String& sha,doubl
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Baseline load rejected: ")+String(e.what()));return false;}
 }
-bool BRJoltBike::load_road_preview(const PackedByteArray& data,const String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate,double rear_preload_m,bool use_abs,bool require_all_triangles){
+bool BRJoltBike::load_road_preview(const PackedByteArray& data,const String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate,double rear_preload_m,bool use_abs,bool require_all_triangles,bool rider_steering,bool road_dynamics){
     world_.reset();faulted_=false;
     try{
         mesh_=decode_checked_payload(data,sha);
         const br_baseline::RoadSpawn spawn{rear_x,rear_z,forward_x,forward_z};
         ensure_jolt_runtime();
-        world_=std::make_unique<br_baseline::Baseline>(mesh_,speed,assist,&spawn,powertrain_candidate,rear_preload_m,use_abs,require_all_triangles);
+        world_=std::make_unique<br_baseline::Baseline>(mesh_,speed,assist,&spawn,powertrain_candidate,rear_preload_m,use_abs,require_all_triangles,rider_steering,road_dynamics);
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Road preview load rejected: ")+String(e.what()));return false;}
 }
 bool BRJoltBike::load_facade_collision(const PackedByteArray& data,const String& sha){
-    if(!world_||faulted_||mesh_.version!=1)return false;
+    if(!world_||faulted_||!world_->uses_candidate_powertrain())return false;
     try{
         const auto q=decode_checked_payload(data,sha);
         if(q.origin.east!=mesh_.origin.east||q.origin.north!=mesh_.origin.north||q.origin.height!=mesh_.origin.height)
@@ -100,6 +100,18 @@ Dictionary BRJoltBike::snapshot() const{
         d["terrain_support_parts"]=static_cast<int>(world_->terrain_support_count());
         d["tick"]=static_cast<int64_t>(s.tick);d["lean_assist"]=s.assist;
         d["chassis"]=pose(s.chassis);d["velocity"]=v3(s.velocity);d["lean_rad"]=s.lean;d["rpm"]=s.rpm;
+        d["requested_lean_rad"]=s.requested_lean;d["rider_offset_m"]=s.rider_offset;
+        d["lateral_acceleration_m_s2"]=s.lateral_acceleration;
+        d["angular_velocity"]=v3(s.angular_velocity);
+        d["steering_torque_nm"]=s.steering_torque;
+        Dictionary crank;
+        crank["plate"]=s.crank.plate;
+        crank["combustion_nm"]=s.crank.combustion_nm;crank["losses_nm"]=s.crank.losses_nm;
+        crank["clutch_nm"]=s.crank.clutch_nm;crank["capacity_nm"]=s.crank.capacity_nm;
+        crank["ratio"]=s.crank.ratio;crank["clutch_slip_rad_s"]=s.crank.clutch_slip_rad_s;
+        crank["limiter"]=s.crank.limiter;
+        d["crank"]=crank;
+        d["road_dynamics"]=world_->uses_road_dynamics();
         d["gear"]=s.gear;d["clutch"]=s.clutch;d["powertrain_candidate"]=world_->uses_candidate_powertrain();
         if(world_->uses_candidate_powertrain()){
             Dictionary geometry;
@@ -175,6 +187,10 @@ Dictionary BRJoltBike::snapshot() const{
             d["electrical_candidate"]=electrical;
             Dictionary audio;
             audio["throttle_request"]=s.command.throttle;
+            if(world_->uses_road_dynamics()){
+                audio["engine_load"]=std::clamp(s.crank.combustion_nm/13.,0.,1.);
+                audio["combustion_interrupted"]=s.crank.limiter;
+            }
             audio["calibrated"]=false;
             d["audio_candidate"]=audio;
             const auto& t=world_->thermal_state();
@@ -197,6 +213,8 @@ Dictionary BRJoltBike::snapshot() const{
             a["contact_surface"]=w.contact_surface;
             a["contact"]=w.contact;a["evaluated"]=w.evaluated;a["spin_rad_s"]=w.spin;a["steer_rad"]=w.steer;
             a["suspension_m"]=w.suspension;a["normal_lambda_nms"]=w.normal_lambda;
+            a["longitudinal_lambda_nms"]=w.longitudinal_lambda;a["lateral_lambda_nms"]=w.lateral_lambda;
+            a["longitudinal_slip"]=w.longitudinal_slip;a["slip_angle_rad"]=w.slip_angle;
             wheels.append(a);
         }
         d["wheels"]=wheels;d["valid"]=true;
