@@ -123,7 +123,170 @@ def projected(mesh, mat, span):
     )
 
 
-class Site:
+class ArchitectureKit:
+    """Metre-based façade frame, instanced shutter arrays, vegetation and material batches."""
+
+    def facade(self, origin, t, n):
+        self.o, self.t, self.n = origin, t, n
+
+    def point(self, x, y, d):
+        a, b = self.o + self.t * x + self.n * d
+        return [a, self.y + y, b]
+
+    def box(self, k, x, y, d, w, h, b, solid=False):
+        g = obj.panel(self.o, self.t, self.n, (w, h, b), (x, self.y + y, d))
+        self.groups[k].append(g)
+        if solid:
+            self.colliders.append(g)
+
+    def label(self, text, x, y, d, w, h, bg, fg, sz=80):
+        width = 1024
+        height = max(64, round(width * h / w))
+        legend = " " in text and x == -1.2
+        im = (
+            Image.new("RGBA", (width, height), (*fg, 0))
+            if legend
+            else Image.new("RGB", (width, height), bg)
+        )
+        draw = ImageDraw.Draw(im)
+        font = ImageFont.truetype(FONT, sz)
+        draw.text((width / 2, height / 2), text, anchor="mm", font=font, fill=fg)
+        pts = [
+            self.point(x + i * w / 2, y + j * h / 2, d)
+            for i, j in [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+        ]
+        g = obj.surface(pts, [[0, 1, 2], [0, 2, 3]])
+        mat = material(
+            text, baseColorTexture=im, metallicFactor=0, roughnessFactor=0.87
+        )
+        if legend:
+            mat.alphaMode = "MASK"
+            mat.alphaCutoff = 0.35
+        add(self.scene, textured(g, mat, [[0, 0], [1, 0], [1, 1], [0, 1]]), text)
+
+    def cylinder(self, k, a, b, r):
+        self.groups[k].append(
+            trimesh.creation.cylinder(radius=r, segment=[a, b], sections=9)
+        )
+
+    def window(self, x, y, i, j):
+        self.count["bays"] += 1
+        B = self.box
+        B("trim", x, y, 0.054, 1.42, 2.05, 0.14)
+        B("black", x, y, 0.127, 1.18, 1.805, 0.048)
+        B("glass" if (i + j) % 3 else "sky", x, y, 0.16, 1.053, 1.687, 0.034)
+        B("white", x, y, 0.195, 0.054, 1.739, 0.045)
+        B("white", x, y + 0.32, 0.195, 1.08, 0.044, 0.046)
+        B("trim", x, y - 0.998, 0.121, 1.59, 0.125, 0.36)
+        B("stone", x, y + 1.04, 0.135, 1.56, 0.078, 0.33)
+        for side in [-1, 1]:
+            dx = 0.309 if (i + 3 * j) % 7 == 1 else 0.882
+            xx = x + side * dx
+            k = "sage" if j % 2 else "gate"
+            B(k, xx, y, 0.24, 0.53, 1.763, 0.071)
+            if j < 3:
+                v = np.array(self.model["vertices"])
+                points = (
+                    self.o + (v[:, :1] + xx) * self.t + (0.302 - v[:, 1:2]) * self.n
+                )
+                self.groups[k].append(
+                    obj.surface(
+                        np.column_stack(
+                            [points[:, 0], v[:, 2] + y + self.y - 0.594, points[:, 1]]
+                        ),
+                        self.model["faces"],
+                    )
+                )
+                self.count["shutter_arrays"] += 1
+
+    def bush(self, xy, y, r, count):
+        # Irregular branch clusters with a second layer of masked leaf sprays.
+        for _ in range(count):
+            center = np.array([xy[0], y, xy[1]]) + self.rng.normal(size=3) * r * [
+                0.59,
+                0.48,
+                0.59,
+            ]
+            g = trimesh.creation.icosphere(subdivisions=0)
+            g.vertices *= self.rng.uniform(0.36, 0.69, (len(g.vertices), 1)) * r
+            g.apply_translation(center)
+            key = self.rng.choice(["leaf", "leaf2", "leaf3"], p=[0.44, 0.41, 0.15])
+            self.groups[key].append(g)
+            for theta in self.rng.uniform(0, np.pi * 2, 5):
+                axis = np.array([np.sin(theta), 0.19, np.cos(theta)]) * r
+                up = np.array([0.18, 0.97, -0.13]) * r
+                self.cards.append(
+                    [
+                        center + axis * i + up * j
+                        for i, j in [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+                    ]
+                )
+
+    def leaf_cards(self):
+        im = Image.new("RGBA", (192, 192), (63, 92, 37, 0))
+        draw = ImageDraw.Draw(im)
+        for i in range(245):
+            x, y = self.rng.normal(96, 36, 2)
+            if (x - 96) ** 2 + (y - 96) ** 2 > 86**2:
+                continue
+            green = int(self.rng.uniform(44, 119))
+            draw.ellipse(
+                [x - 5, y - 3, x + 5, y + 4],
+                fill=(int(green * 0.68), green, int(green * 0.37), 255),
+            )
+        v = np.asarray(self.cards).reshape(-1, 3)
+        f = np.arange(len(self.cards))[:, None] * 4 + np.array([0, 1, 2, 0, 2, 3])
+        m = material(
+            "Foliage",
+            baseColorTexture=im,
+            alphaMode="MASK",
+            alphaCutoff=0.45,
+            metallicFactor=0,
+            roughnessFactor=0.9,
+        )
+        add(
+            self.scene,
+            textured(
+                obj.surface(v, f.reshape(-1, 3)),
+                m,
+                np.tile([[0, 0], [1, 0], [1, 1], [0, 1]], (len(self.cards), 1)),
+            ),
+            "Leaf sprays",
+        )
+
+    def batch(self, prefix="C06 "):
+        refs = self.root / "refs"
+        for name, h in MAPS.items():
+            pinned(refs / (name + ".jpg"), h)
+        arm = Image.open(refs / "arm.jpg")
+        masonry = material(
+            "Castle Wall Variation • Poly Haven CC0",
+            baseColorTexture=Image.open(refs / "diff.jpg"),
+            normalTexture=Image.open(refs / "nor_gl.jpg"),
+            metallicRoughnessTexture=arm,
+            occlusionTexture=arm,
+            metallicFactor=0,
+            roughnessFactor=1.0,
+        )
+        plaster = proxy("plaster")
+        plaster.baseColorFactor = [0.93, 0.98, 1.0, 1.0]
+        for k, batch in self.groups.items():
+            mesh = trimesh.util.concatenate(batch)
+            if k in ["masonry", "intonaco"]:
+                mesh = projected(mesh, masonry if k == "masonry" else plaster, 3.6)
+            else:
+                reflective = k in ("glass", "sky", "iron", "brass")
+                m = material(
+                    k,
+                    baseColorFactor=[*COLORS[k], 1.0],
+                    metallicFactor=0.27 if reflective else 0,
+                    roughnessFactor=0.43 if reflective else 0.86,
+                )
+                mesh.visual = trimesh.visual.TextureVisuals(material=m)
+            add(self.scene, mesh, prefix + k)
+
+
+class Site(ArchitectureKit):
     def __init__(self, root, manifest):
         self.root = root
         self.model = json.loads((root / "model.json").read_bytes())
@@ -173,49 +336,6 @@ class Site:
         ):
             raise ValueError("station extrusion changed")
         self.facade(MID, T, N)
-
-    def facade(self, origin, t, n):
-        self.o, self.t, self.n = origin, t, n
-
-    def point(self, x, y, d):
-        a, b = self.o + self.t * x + self.n * d
-        return [a, self.y + y, b]
-
-    def box(self, k, x, y, d, w, h, b, solid=False):
-        g = obj.panel(self.o, self.t, self.n, (w, h, b), (x, self.y + y, d))
-        self.groups[k].append(g)
-        if solid:
-            self.colliders.append(g)
-
-    def label(self, text, x, y, d, w, h, bg, fg, sz=80):
-        width = 1024
-        height = max(64, round(width * h / w))
-        legend = " " in text and x == -1.2
-        im = (
-            Image.new("RGBA", (width, height), (*fg, 0))
-            if legend
-            else Image.new("RGB", (width, height), bg)
-        )
-        draw = ImageDraw.Draw(im)
-        font = ImageFont.truetype(FONT, sz)
-        draw.text((width / 2, height / 2), text, anchor="mm", font=font, fill=fg)
-        pts = [
-            self.point(x + i * w / 2, y + j * h / 2, d)
-            for i, j in [(-1, -1), (1, -1), (1, 1), (-1, 1)]
-        ]
-        g = obj.surface(pts, [[0, 1, 2], [0, 2, 3]])
-        mat = material(
-            text, baseColorTexture=im, metallicFactor=0, roughnessFactor=0.87
-        )
-        if legend:
-            mat.alphaMode = "MASK"
-            mat.alphaCutoff = 0.35
-        add(self.scene, textured(g, mat, [[0, 0], [1, 0], [1, 1], [0, 1]]), text)
-
-    def cylinder(self, k, a, b, r):
-        self.groups[k].append(
-            trimesh.creation.cylinder(radius=r, segment=[a, b], sections=9)
-        )
 
     def station(self):
         B = self.box
@@ -492,36 +612,6 @@ class Site:
                 B("roof", x, 21.32, -1.77, 0.95, 0.18, 0.87)
         self.facade(MID, T, N)
 
-    def window(self, x, y, i, j):
-        self.count["bays"] += 1
-        B = self.box
-        B("trim", x, y, 0.054, 1.42, 2.05, 0.14)
-        B("black", x, y, 0.127, 1.18, 1.805, 0.048)
-        B("glass" if (i + j) % 3 else "sky", x, y, 0.16, 1.053, 1.687, 0.034)
-        B("white", x, y, 0.195, 0.054, 1.739, 0.045)
-        B("white", x, y + 0.32, 0.195, 1.08, 0.044, 0.046)
-        B("trim", x, y - 0.998, 0.121, 1.59, 0.125, 0.36)
-        B("stone", x, y + 1.04, 0.135, 1.56, 0.078, 0.33)
-        for side in [-1, 1]:
-            dx = 0.309 if (i + 3 * j) % 7 == 1 else 0.882
-            xx = x + side * dx
-            k = "sage" if j % 2 else "gate"
-            B(k, xx, y, 0.24, 0.53, 1.763, 0.071)
-            if j < 3:
-                v = np.array(self.model["vertices"])
-                points = (
-                    self.o + (v[:, :1] + xx) * self.t + (0.302 - v[:, 1:2]) * self.n
-                )
-                self.groups[k].append(
-                    obj.surface(
-                        np.column_stack(
-                            [points[:, 0], v[:, 2] + y + self.y - 0.594, points[:, 1]]
-                        ),
-                        self.model["faces"],
-                    )
-                )
-                self.count["shutter_arrays"] += 1
-
     def wall(self, a, b, h):
         t, n = frame(a, b)
         length = np.linalg.norm(b - a)
@@ -598,29 +688,6 @@ class Site:
             p = plan(-9.45, 0.81 * i)
             self.bush(p, max(self.ground(p[None])[0], self.y + 5.25) + 0.49, 1.57, 9)
 
-    def bush(self, xy, y, r, count):
-        # Irregular branch clusters with a second layer of masked leaf sprays.
-        for _ in range(count):
-            center = np.array([xy[0], y, xy[1]]) + self.rng.normal(size=3) * r * [
-                0.59,
-                0.48,
-                0.59,
-            ]
-            g = trimesh.creation.icosphere(subdivisions=0)
-            g.vertices *= self.rng.uniform(0.36, 0.69, (len(g.vertices), 1)) * r
-            g.apply_translation(center)
-            key = self.rng.choice(["leaf", "leaf2", "leaf3"], p=[0.44, 0.41, 0.15])
-            self.groups[key].append(g)
-            for theta in self.rng.uniform(0, np.pi * 2, 5):
-                axis = np.array([np.sin(theta), 0.19, np.cos(theta)]) * r
-                up = np.array([0.18, 0.97, -0.13]) * r
-                self.cards.append(
-                    [
-                        center + axis * i + up * j
-                        for i, j in [(-1, -1), (1, -1), (1, 1), (-1, 1)]
-                    ]
-                )
-
     def trees(self):
         trees = set(json.loads((BASE / "departure.json").read_bytes())["tree_fids"])
         for fid, (pt, _) in self.features["ALBERO"].items():
@@ -648,36 +715,7 @@ class Site:
                 self.cylinder("bark", pos(height * 0.46), tip, 0.085)
                 self.bush(tip[[0, 2]], tip[1], 1.38, 4)
             self.count["trees"] += 1
-        im = Image.new("RGBA", (192, 192), (63, 92, 37, 0))
-        draw = ImageDraw.Draw(im)
-        for i in range(245):
-            x, y = self.rng.normal(96, 36, 2)
-            if (x - 96) ** 2 + (y - 96) ** 2 > 86**2:
-                continue
-            green = int(self.rng.uniform(44, 119))
-            draw.ellipse(
-                [x - 5, y - 3, x + 5, y + 4],
-                fill=(int(green * 0.68), green, int(green * 0.37), 255),
-            )
-        v = np.asarray(self.cards).reshape(-1, 3)
-        f = np.arange(len(self.cards))[:, None] * 4 + np.array([0, 1, 2, 0, 2, 3])
-        m = material(
-            "Foliage",
-            baseColorTexture=im,
-            alphaMode="MASK",
-            alphaCutoff=0.45,
-            metallicFactor=0,
-            roughnessFactor=0.9,
-        )
-        add(
-            self.scene,
-            textured(
-                obj.surface(v, f.reshape(-1, 3)),
-                m,
-                np.tile([[0, 0], [1, 0], [1, 1], [0, 1]], (len(self.cards), 1)),
-            ),
-            "Leaf sprays",
-        )
+        self.leaf_cards()
 
     def public_space(self):
         B = self.box
@@ -912,37 +950,6 @@ class Site:
         result = glb(out / path, target)
         m["panorama_terrain_sha256"] = result["sha256"]
         return result
-
-    def batch(self):
-        refs = self.root / "refs"
-        for name, h in MAPS.items():
-            pinned(refs / (name + ".jpg"), h)
-        arm = Image.open(refs / "arm.jpg")
-        masonry = material(
-            "Castle Wall Variation • Poly Haven CC0",
-            baseColorTexture=Image.open(refs / "diff.jpg"),
-            normalTexture=Image.open(refs / "nor_gl.jpg"),
-            metallicRoughnessTexture=arm,
-            occlusionTexture=arm,
-            metallicFactor=0,
-            roughnessFactor=1.0,
-        )
-        plaster = proxy("plaster")
-        plaster.baseColorFactor = [0.93, 0.98, 1.0, 1.0]
-        for k, batch in self.groups.items():
-            mesh = trimesh.util.concatenate(batch)
-            if k in ["masonry", "intonaco"]:
-                mesh = projected(mesh, masonry if k == "masonry" else plaster, 3.6)
-            else:
-                reflective = k in ("glass", "sky", "iron", "brass")
-                m = material(
-                    k,
-                    baseColorFactor=[*COLORS[k], 1.0],
-                    metallicFactor=0.27 if reflective else 0,
-                    roughnessFactor=0.43 if reflective else 0.86,
-                )
-                mesh.visual = trimesh.visual.TextureVisuals(material=m)
-            add(self.scene, mesh, "C06 " + k)
 
     def scenery(self, m, out):
         self.cards = []

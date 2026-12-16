@@ -752,6 +752,8 @@ func _load_c04_visuals(folder: String,m: Dictionary) -> bool:
         specs.append(["colle-aperto/landmarks-provisional.glb",LANDMARK_SHA])
         if m.has("departure_sha256"):
             specs.append(["funicolare-bassa.glb",m["departure_sha256"]])
+        if m.has("viale_architecture_sha256"):
+            specs.append(["viale-architecture.glb",m["viale_architecture_sha256"]])
         if m.has("mura_sha256"):
             specs.append(["viale-delle-mura.glb",m["mura_sha256"]])
         if m.has("panorama_sha256"):

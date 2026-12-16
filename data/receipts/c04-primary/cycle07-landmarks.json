@@ -1,0 +1,83 @@
+{
+  "architecture": {
+    "batches": 14,
+    "bytes": 1262068,
+    "sha256": "a4f82cb1a106034e7586c72ad2af9d6b2226ec5f86e0fc02f1e992a91ae43954",
+    "triangles": 9009
+  },
+  "asphalt_imported": false,
+  "cameras": {
+    "gate": {
+      "origin": [
+        1207.2663236148505,
+        -59.95269026901101,
+        348.64884552008016
+      ],
+      "out": [
+        0.8283521816118381,
+        0.5602076965009569
+      ],
+      "photo": "g3.jpg",
+      "right": [
+        0.5602076965009569,
+        -0.8283521816118381
+      ]
+    },
+    "villa": {
+      "origin": [
+        855.0636499999091,
+        -58.0,
+        562.8304000003263
+      ],
+      "out": [
+        0.2396843380846911,
+        0.970850873243107
+      ],
+      "photo": "l1.jpg",
+      "right": [
+        0.970850873243107,
+        -0.2396843380846911
+      ]
+    }
+  },
+  "continuous_ride_executed": false,
+  "detailed_edges": [],
+  "graphics_executed": false,
+  "headless_runtime_smoke_passed": true,
+  "manifest_sha256": "d5d2f0ac499697badff10134533b845e55836b806d733c996896746193af8b17",
+  "owner_accepted": false,
+  "parent": "55a87db785a21d1d55e1792adb28fe6d93c3832a2a036b241154fe1d2002e37a",
+  "parent_commit": "cde9c12fc249cfa2e7254e07edb315708faf3226",
+  "references": {
+    "Diffuse.jpg": "1aa5ce99f58a625c71d48cfc3e68b65ca85ccb00f39e045c0a928608a0ea25ed",
+    "arm.jpg": "56bd8e591a3db579846fcb5185f60b0651e0bd4ea85c3529c339e6746243c9cf",
+    "g0.jpg": "f4f725a7f91e1dcb5d69708715a813fda6bc039094447999f1470c866e9b91b6",
+    "g1.jpg": "5ba46f2d6bfc4771e3171fe8e90d39684ac7148c976d91b781fdc00a60c27bb1",
+    "g2.jpg": "47eaff145e5d1477b678f32eefef8ec535f7f97d815a07fb72b1a4d3b5c9085b",
+    "g3.jpg": "4c0b8828b8d40c15f137c874bf6fc23882450e78d1473d18e114b4cb13bf4e77",
+    "g4.jpg": "dbc458396249d0126a56221708d189861e64f52e850a679ab0e75b86721d5ec2",
+    "g5.jpg": "bf7be75dace27dd8ae1a7a2169798fbdb6f24a0632bb2a71981cd3492b1a162e",
+    "g6.jpg": "bb28cc46c2fc861068028bd07f484c55adb440cc9dc96b72ac1f0b612df5d5df",
+    "g7.jpg": "8637744404afa34b5909e0a20a6b3b8ceb53a34955866ecd5b8bc93c6d2c87a4",
+    "g8.jpg": "2e467b8cd168482e31efd8d27d45f1c40a8f307e3d313d0a551c338813ae3904",
+    "l0.jpg": "7d3af7c99af96df72873c860e6dc56d07b47b008fadf8a57fc4de85925027ee6",
+    "l1.jpg": "cfbce48f623a2ff925ca65deb380264b2a808ed5ade54ee7661e91c0c7860136",
+    "nor_gl.jpg": "42a1c381b53204e83a982db2864479a30bc127bbdeebb1006f8ee51bff099df3"
+  },
+  "scope": "Villa Leidi and Porta Sant'Agostino exterior study only",
+  "smoke_log_sha256": "11f25285873b14311ef5df882ec34fb15708fd47a543fae716091e4319e9cd3f",
+  "sources": {
+    "g0.jpg": "https://upload.wikimedia.org/wikipedia/commons/b/b0/057BergamoPortaSAgostino.JPG",
+    "g1.jpg": "https://upload.wikimedia.org/wikipedia/commons/d/d0/628BergamoPtaSAgostino.jpg",
+    "g2.jpg": "https://upload.wikimedia.org/wikipedia/commons/f/f5/630BergamoPtaSAgostino.jpg",
+    "g3.jpg": "https://upload.wikimedia.org/wikipedia/commons/c/c7/631BergamoPtaSAgostino.jpg",
+    "g4.jpg": "https://upload.wikimedia.org/wikipedia/commons/b/b0/632BergamoPtaSAgostino.jpg",
+    "g5.jpg": "https://upload.wikimedia.org/wikipedia/commons/d/d9/633BergamoPtaSAgostino.jpg",
+    "g6.jpg": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Bergamo_mura_porta.jpg",
+    "g7.jpg": "https://upload.wikimedia.org/wikipedia/commons/3/35/Bergamo_Mura_Veneziane_porta_S.Agostino.jpg",
+    "g8.jpg": "https://upload.wikimedia.org/wikipedia/commons/b/bc/BergamoPortaSantAgostino.JPG",
+    "l0.jpg": "https://www.lombardiabeniculturali.it/assets/immagini/liv1/A310RL/SC/A/BG020/00/A_BG020-00515_IMG-0000169989.jpg",
+    "l1.jpg": "https://www.lombardiabeniculturali.it/assets/immagini/liv1/A310RL/SC/A/BG020/00/A_BG020-00515_IMG-0000169990.jpg"
+  },
+  "trees": []
+}
