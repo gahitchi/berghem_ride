@@ -47,9 +47,12 @@ func present(state: Dictionary,enabled: bool,cockpit: bool) -> void:
     var velocity: Vector3=state["velocity"]
     var wheels: Array=state.get("wheels",[])
     var contact:=0.0
+    var scrub_w:=0.0
     for wheel in wheels:
         if wheel.get("contact",false):
             contact+=.5
+            if wheel.has("tyre"):
+                scrub_w+=float(wheel["tyre"]["slip_heat_w"])
     var target: Dictionary={
         "rpm":float(state["rpm"]),
         "firing":electrical.get("engine_running",false) and not acoustic.get("combustion_interrupted",false),
@@ -57,6 +60,7 @@ func present(state: Dictionary,enabled: bool,cockpit: bool) -> void:
         "starter":clampf(float(electrical.get("starter_a",0.0))/60.0,0.0,1.0) if electrical.get("starter_active",false) else 0.0,
         "speed":velocity.length(),
         "road":clampf(contact,0.0,1.0),
+        "scrub":smoothstep(80.,2900.,scrub_w),
         "fan":state.get("thermal_candidate",{}).get("fan",false),
         "cockpit":cockpit
     }

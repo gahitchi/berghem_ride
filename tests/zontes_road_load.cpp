@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "zontes_road_load_candidate.hpp"
 #include "road_response.hpp"
+#include "contact_tyre.hpp"
 #include <iostream>
 using namespace br::zontes_candidate;
 int main(){
@@ -45,6 +46,32 @@ int main(){
     check(armed.update(1.,0.,.3,500.,0.,0.,true,dt)==1.,"static brake hold");
     check(road::lift_scale(100.,225.,1.355,.8)==1.&&
           road::lift_scale(1800.,225.,1.355,.8)<1.,"rear lift margin");
+    br::contact::Tyre tire,soft;
+    tire.setup(false,.2929,.110);
+    soft.setup(false,.2929,.110,175.);
+    for(auto* t:{&tire,&soft}){
+        t->load=1100.;
+        for(int i=0;i<120;++i)t->cast_radius(dt);
+        t->contact_angle(0.);
+        t->advance(1100.,0.,0.,0.,0.,0.,0.,350.,0.,dt);
+        check(t->disc_heat_w==0.&&t->slip_heat_w==0.,"no static friction heat");
+    }
+    check(soft.deflection>tire.deflection&&soft.patch_length>tire.patch_length,"inflation compliance");
+    const double upright=tire.rolling_radius;
+    tire.contact_angle(.5);
+    check(tire.rolling_radius<upright&&tire.rolling_radius>.2159,"banked rolling circumference");
+    for(int i=0;i<100;++i)tire.advance(1100.,12.,1.,0.,-800.,-60.,0.,200.,0.,dt);
+    check(tire.grip<.8&&tire.temperature>20.&&tire.pressure_kpa>250.,"sliding friction and heat");
+    const double hot=tire.temperature;
+    tire.advance(0.,0.,0.,0.,0.,0.,0.,0.,0.,dt);
+    for(int i=0;i<120;++i)tire.cast_radius(dt);
+    check(tire.slip_x==0.&&tire.slip_y==0.&&tire.patch_length==0.&&tire.deflection<1.e-6
+          &&tire.temperature<hot&&tire.temperature>20.,"detachment recovery and thermal memory");
+    tire.disc_c=500.;
+    check(tire.brake_factor()<1.&&tire.brake_factor()>.65,"hot brake fade");
+    check(br::contact::unlock_impulse(-2.,3.,.3,.5,10.)==0.,"brake holds wheel");
+    check(std::abs(br::contact::unlock_impulse(-3.,2.,.3,.5,10.)-.3)<1.e-10,"road spins wheel up");
+    check(std::abs(br::contact::unlock_impulse(3.,2.,.3,.5,-10.)+.3)<1.e-10,"reverse road spin");
     check(std::abs(rolling_torque(.0001,10000.,.3,.5,dt))*dt<=.0001*.5+1.e-12,"no reverse spin");
     if(!failed)std::cout<<"Zontes road-load candidate PASS\n";
     return failed?1:0;

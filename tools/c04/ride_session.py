@@ -72,7 +72,7 @@ def load_preview_manifest(root):
         raise ValueError("session identity")
     return m, sha(raw)
 
-def corridor_command(godot, root, manifest, digest, start, engine_args, entry, *, keyboard=True, assist=True, dynamics=False, response02=False):
+def corridor_command(godot, root, manifest, digest, start, engine_args, entry, *, keyboard=True, assist=True, dynamics=False, response02=False, physics03=False, contact=None):
     if manifest.get("kind")!=CORRIDOR_KIND:
         raise ValueError("corridor session identity")
     if start and start not in manifest.get("review_starts", {}):
@@ -83,7 +83,13 @@ def corridor_command(godot, root, manifest, digest, start, engine_args, entry, *
         argv.append("--lean-assist")
     if keyboard:
         argv.append("--keyboard-riding")
-    if response02:
+    if contact is not None:
+        if not physics03 or len(contact)!=3 or not (150<=contact[0]<=330 and 150<=contact[1]<=330 and .3<=contact[2]<=1.2):
+            raise ValueError("contact requires physics 03, 150–330 kPa per axle and grip scale 0.3–1.2")
+        argv.append("--contact="+",".join(map(str,contact)))
+    if physics03:
+        argv.append("--physics-03")
+    elif response02:
         argv.append("--response-02")
     elif dynamics:
         argv.append("--dynamics-candidate")
@@ -102,9 +108,9 @@ def launch(a):
             engine_args=[]
             entry=["res://jolt_bike_viewer.tscn"]
         argv=corridor_command(a.godot,root,m,digest,a.start,engine_args,entry,
-                              keyboard=not a.legacy_driving,assist=not a.no_lean_assist,dynamics=a.dynamics_candidate,response02=a.response_02)
+                              keyboard=not a.legacy_driving,assist=not a.no_lean_assist,dynamics=a.dynamics_candidate,response02=a.response_02,physics03=a.physics_03,contact=a.contact)
         return subprocess.run(argv,timeout=240 if a.headless_smoke else None,check=False).returncode
-    if a.start or a.dynamics_candidate or a.response_02:
+    if a.start or a.dynamics_candidate or a.response_02 or a.physics_03 or a.contact is not None:
         raise ValueError("review start or dynamics profile requires the primary corridor package")
     if m.get("spawn")!=SPAWN or m.get("source_ground_sha256")!=GROUND:
         raise ValueError("session identity")
@@ -127,8 +133,11 @@ def main():
     l=sub.add_parser("launch");l.add_argument("session",type=Path);l.add_argument("--godot",type=Path,required=True);l.add_argument("--headless-smoke",action="store_true");l.add_argument("--start",help="named start from the preview manifest")
     profile=l.add_mutually_exclusive_group()
     profile.add_argument("--legacy-driving",action="store_true",help="use the original C04 input and steering")
+    profile.add_argument("--physics-03",action="store_true",help="keyboard handling with deformable tyres and dynamic grip")
     profile.add_argument("--response-02",action="store_true",help="use the second road handling candidate")
     profile.add_argument("--dynamics-candidate",action="store_true",help="use the experimental road steering and crank response")
+    l.add_argument("--contact",nargs=3,type=float,metavar=("FRONT_KPA","REAR_KPA","GRIP_SCALE"),
+                   help="override simulated cold tyre pressures and uniform grip in physics 03")
     l.add_argument("--no-lean-assist",action="store_true",help="disable Jolt's optional balancing impulse for C04")
     a=p.parse_args()
     if a.action=="prepare":prepare(a);return 0

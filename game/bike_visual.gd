@@ -13,6 +13,7 @@ var cluster: Control
 var helmet: MeshInstance3D
 var helmet_visor: MeshInstance3D
 var wheels: Array[MeshInstance3D]
+var tyre_nodes: Array[MeshInstance3D]=[]
 var steering: Node3D
 var torso: MeshInstance3D
 var forks: Array[MeshInstance3D]=[]
@@ -121,7 +122,7 @@ func _wheel(root: MeshInstance3D,front: bool,model_radius: float,model_width: fl
     # Use the same nominal tyre envelope as the selected native physics mode.
     if zontes_candidate:
         var bead_width:=TyreMesh.bead_width(front)
-        _instance(root,TyreMesh.make(model_radius,model_width,bead_width),rubber)
+        tyre_nodes.append(_instance(root,TyreMesh.make(model_radius,model_width,bead_width),rubber))
         # Candidate cross-section, with bead seats at documented dimensions.
         var rim:=_instance(root,RimMesh.make(bead_width),black)
         rim.name="CandidateRim"
@@ -163,6 +164,7 @@ func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D],zontes_can
         discs.assign(loaded["nodes"])
     body=chassis
     wheels=wheel_nodes
+    tyre_nodes.clear()
     body.mesh=null
     orange=_mat(Color(.95,.29,.035),.33,.12)
     blue=_mat(Color(.075,.25,.64),.33,.12)
@@ -285,6 +287,9 @@ func _bend(a: Vector3,b: Vector3,bias: Vector3,l1: float,l2: float) -> Vector3:
 func update_pose(state: Dictionary) -> void:
     if body==null or steering==null:
         return
+    if state.get("physics03",false):
+        for i in range(tyre_nodes.size()):
+            TyreMesh.deform(tyre_nodes[i],state["wheels"][i]["tyre"],rubber.albedo_color)
     var front: Vector3=body.to_local(wheels[0].global_position)
     var rear: Vector3=body.to_local(wheels[1].global_position)
     var caster:=deg_to_rad(25.0)

@@ -54,6 +54,8 @@ var progressive := false
 var keyboard_riding := false
 var road_dynamics := false
 var response02 := false
+var physics03 := false
+var contact_settings := PackedFloat64Array()
 var actuators := RideActuators.new()
 var pending_shift := 0
 var running := false
@@ -120,8 +122,9 @@ func _ready() -> void:
     var args := OS.get_cmdline_user_args()
     while args.size()>0:
         var flag: String = args[-1]
-        if flag in ["--dynamics-candidate","--response-02"] and not road_dynamics:
-            response02=flag=="--response-02"
+        if flag in ["--dynamics-candidate","--response-02","--physics-03"] and not road_dynamics:
+            physics03=flag=="--physics-03"
+            response02=physics03 or flag=="--response-02"
             road_dynamics=true
         elif flag=="--keyboard-riding" and not keyboard_riding:
             keyboard_riding=true
@@ -173,11 +176,24 @@ func _ready() -> void:
                 return
             rear_preload_mm=raw.to_float()
             preload_override=true
+        elif flag.begins_with("--contact=") and contact_settings.is_empty():
+            var values:=flag.trim_prefix("--contact=").split(",")
+            if values.size()!=3:
+                _fail("Expected simulated front and rear pressures and grip multiplier")
+                return
+            for value in values:
+                if not value.is_valid_float():
+                    _fail("Invalid contact condition")
+                    return
+                contact_settings.append(value.to_float())
         elif flag=="--abs-off" and candidate_abs:
             candidate_abs=false
         else:
             break
         args.remove_at(args.size()-1)
+    if not contact_settings.is_empty() and not physics03:
+        _fail("Contact conditions require --physics-03")
+        return
     if not is_finite(rear_preload_mm) or rear_preload_mm<0 or rear_preload_mm>30 or ((preload_override or not candidate_abs) and not powertrain_candidate):
         _fail("Rear preload 0–30 mm and ABS override require candidate mode")
         return
@@ -1081,11 +1097,14 @@ func _reset() -> bool:
         bike_visual.reset_instruments()
     var loaded: bool
     if road_preview:
-        loaded=world.load_road_preview(payload,checksum,speed,assist,float(road_spawn[0]),float(road_spawn[1]),float(road_spawn[2]),float(road_spawn[3]),powertrain_candidate,rear_preload_mm/1000.0,candidate_abs,not c04_manifest_sha.is_empty(),keyboard_riding,road_dynamics,response02)
+        loaded=world.load_road_preview(payload,checksum,speed,assist,float(road_spawn[0]),float(road_spawn[1]),float(road_spawn[2]),float(road_spawn[3]),powertrain_candidate,rear_preload_mm/1000.0,candidate_abs,not c04_manifest_sha.is_empty(),keyboard_riding,road_dynamics,response02,physics03)
     else:
         loaded=world.load_ground(payload,checksum,speed,assist)
     if not loaded:
         _fail("Native baseline rejected")
+        return false
+    if not contact_settings.is_empty() and not world.configure_contact(contact_settings[0],contact_settings[1],contact_settings[2]):
+        _fail("Invalid simulated tyre pressure or grip multiplier")
         return false
     if support_requested and not world.load_pedestrian_support(support_payload,support_sha):
         _fail("Native pedestrian support rejected")

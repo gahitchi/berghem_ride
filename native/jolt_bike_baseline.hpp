@@ -30,6 +30,7 @@
 #include "zontes_foot_support.hpp"
 #include "road_rider.hpp"
 #include "road_response.hpp"
+#include "contact_tyre.hpp"
 #include <algorithm>
 #include <cmath>
 #include <array>
@@ -123,10 +124,12 @@ class Baseline {
     }
     SpecifiedObjectLayerFilter support_filter{ground_layer};
     Ref<VehicleConstraint> constraint;
-    bool attached{},listening{},lean_assist{},candidate_powertrain{},road_rider{},road_dynamics{},response02{};
+    bool attached{},listening{},lean_assist{},candidate_powertrain{},road_rider{},road_dynamics{},response02{},physics03{};
+    std::array<br::contact::Tyre,2> tyres{};
+    std::array<double,2> lock_hold{};
     std::array<br::response::Damper,2> dampers{};
     std::array<br::response::BrakeLine,2> lines{};
-    double road_weight{},bank{};
+    double road_weight{},bank{},surface_grip{1.};
     std::uint64_t tick{};
     double steer_command{},throttle_command{},front_command{},rear_command{},clutch_command{};
     unsigned gear_command{};
@@ -197,8 +200,9 @@ class Baseline {
         terrain_count=0;terrain_triangles=0;
     }
 public:
-    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false,bool rider_steering=false,bool dynamics=false,bool response=false):lean_assist(assist),candidate_powertrain(powertrain_candidate),road_rider(rider_steering),road_dynamics(dynamics),response02(response),abs_enabled(powertrain_candidate&&use_abs){
+    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false,bool rider_steering=false,bool dynamics=false,bool response=false,bool physical=false):lean_assist(assist),candidate_powertrain(powertrain_candidate),road_rider(rider_steering),road_dynamics(dynamics),response02(response),physics03(physical),abs_enabled(powertrain_candidate&&use_abs){
         if(candidate_powertrain&&!road)throw std::invalid_argument("candidate powertrain requires road preview");
+        if(physics03&&!response02)throw std::invalid_argument("contact tyres require road response 02");
         if(response02&&(!road_dynamics||!candidate_powertrain))throw std::invalid_argument("response 02 requires road dynamics");
         if(road_dynamics&&!road_rider)throw std::invalid_argument("road dynamics requires rider steering");
         if(road_rider&&!candidate_powertrain)throw std::invalid_argument("rider steering requires candidate bike");
@@ -368,6 +372,29 @@ public:
             auto* tester=new VehicleCollisionTesterCastCylinder(bike_layer,1.f);
             tester->SetObjectLayerFilter(&support_filter);
             constraint->SetVehicleCollisionTester(tester);
+            if(physics03){
+                tyres[0].setup(false,front->mRadius,front->mWidth);
+                tyres[1].setup(true,rear->mRadius,rear->mWidth);
+                constraint->SetPreStepCallback([this,front,rear](VehicleConstraint&,const PhysicsStepListenerContext&){
+                    for(unsigned i=0;i<2;++i)
+                        (i==0?front:rear)->mRadius=static_cast<float>(tyres[i].cast_radius(dt));
+                });
+                constraint->SetPostStepCallback([this](VehicleConstraint& vehicle,const PhysicsStepListenerContext&){
+                    // This callback follows drivetrain integration and precedes
+                    // the friction solve. For a locked wheel moving over the road,
+                    // use the sliding tyre ceiling instead of capping the reaction
+                    // at leftover caliper torque. Jolt still applies it only once.
+                    lock_hold={};
+                    for(unsigned i=0;i<2;++i){
+                        auto* w=static_cast<WheelWV*>(vehicle.GetWheel(i));
+                        if(!w->HasContact()||w->mBrakeImpulse<=0.f)continue;
+                        const auto rel=vehicle.GetVehicleBody()->GetPointVelocity(w->GetContactPosition())-w->GetContactPointVelocity();
+                        if(std::abs(rel.Dot(w->GetContactLongitudinal()))<2.7f)continue;
+                        lock_hold[i]=w->mBrakeImpulse;
+                        w->mBrakeImpulse=std::numeric_limits<float>::max();
+                    }
+                });
+            }
             if(response02){
                 // Settings are unique to this constraint. The callback runs
                 // after the casts and before Jolt builds the spring constraints.
@@ -375,7 +402,19 @@ public:
                     for(unsigned i=0;i<2;++i){
                         const auto* wheel=vehicle.GetWheel(i);
                         const auto& setup=i==0?chassis_setup.front:chassis_setup.rear;
-                        (i==0?front:rear)->mSuspensionSpring.mDamping=static_cast<float>(
+                        auto* settings=i==0?front:rear;
+                        if(physics03){
+                            // The cast used the loaded casing. The drivetrain and
+                            // rolling constraints now use the belt speed radius.
+                            const auto axle=vehicle.GetWheelWorldTransform(i,Vec3::sAxisY(),Vec3::sAxisZ()).GetAxisY();
+                            tyres[i].contact_angle(wheel->HasContact()?axle.Dot(wheel->GetContactNormal()):0.);
+                            settings->mRadius=static_cast<float>(tyres[i].rolling_radius);
+                            // Progressive bump rubber in the final 22% of travel.
+                            const double travel=(setup.max_m-wheel->GetSuspensionLength())/(setup.max_m-setup.min_m);
+                            const double stop=std::clamp((travel-.78)/.22,0.,1.);
+                            settings->mSuspensionSpring.mStiffness=static_cast<float>(setup.rate_n_m*(1.+.65*stop*stop));
+                        }
+                        settings->mSuspensionSpring.mDamping=static_cast<float>(
                             dampers[i].update(setup.damping_ns_m,wheel->GetSuspensionLength(),wheel->HasContact(),dt,road_weight));
                     }
                 });
@@ -383,6 +422,17 @@ public:
                 constraint->SetCombineFriction([this,combine](uint i,float& x,float& y,const Body& surface,const SubShapeID& id){
                     // Allow static adhesion even when the previous slip sample
                     // was zero. Keep the upstream sliding falloff and material mix.
+                    if(physics03){
+                        // CombineFunction takes the geometric mean with the
+                        // actual surface. Apply the state multiplier once.
+                        const float peak=static_cast<float>(1.45*tyres[i].grip*tyres[i].grip);
+                        x=std::lerp(x,peak,static_cast<float>(road_weight));
+                        y=std::lerp(y,peak,static_cast<float>(road_weight));
+                        combine(i,x,y,surface,id);
+                        x*=static_cast<float>(surface_grip);
+                        y*=static_cast<float>(surface_grip);
+                        return;
+                    }
                     const auto* w=static_cast<const WheelWV*>(constraint->GetWheel(i));
                     x=br::response::adhesion(x,w->mLongitudinalSlip,.06f,.20f,road_weight);
                     y=br::response::adhesion(y,w->mLateralSlip,DegreesToRadians(3.f),DegreesToRadians(20.f),road_weight);
@@ -402,6 +452,15 @@ public:
                         const float demand=w->mBrakeImpulse>0.f?w->mBrakeImpulse:
                             w->GetLongitudinalLambda()+slip*s->mInertia/s->mRadius;
                         budget=br::response::allocate(budget,normal,mux,muy,sx,demand,bank,road_weight);
+                        if(physics03){
+                            // The casing takes finite travel to build cornering
+                            // support. Reserve immediate static grip at low slip.
+                            const auto& tyre=tyres[axle];
+                            const double shear=std::abs(tyre.slip_y)/.095;
+                            const double rise=br::chrono_reference::characteristic(std::min(1.,shear),{3.,1.,1.,3.2,.76});
+                            const double lateral=normal*muy*budget.load_factor*(.32+.68*rise);
+                            budget.lateral=std::lerp(budget.lateral,std::min(budget.lateral,lateral),road_weight);
+                        }
                     }
                     if(axle<grip_limits.size())grip_limits[axle]=budget;
                     x=static_cast<float>(budget.longitudinal);
@@ -557,6 +616,11 @@ public:
                     const double capacity=i==0?chassis_setup.front_brake_nm:chassis_setup.rear_brake_nm;
                     const double r=w->GetSettings()->mRadius;
                     demands[i]=lines[i].update(demands[i],load,r,capacity,bank,weight,abs_controller.armed,dt);
+                    if(physics03){
+                        if(demands[i]<.001 && (i==0?in.front:in.rear)==0.)
+                            demands[i]=lines[i].pressure=0.;
+                        demands[i]*=tyres[i].brake_factor();
+                    }
                     force+=demands[i]*capacity/r;
                 }
                 if(abs_controller.armed){
@@ -593,6 +657,10 @@ public:
                 // Previous-step support impulse is a load estimate, not a sensor.
                 const double load=tick>0&&w->HasContact()?std::max(0.,static_cast<double>(w->GetSuspensionLambda())/dt):0.;
                 rolling_torque_nm[axle]=br::zontes_candidate::rolling_torque(w->GetAngularVelocity(),load,settings->mRadius,settings->mInertia,dt);
+                if(physics03){
+                    const double stop=std::abs(w->GetAngularVelocity())*settings->mInertia/dt;
+                    rolling_torque_nm[axle]=std::clamp(rolling_torque_nm[axle]*tyres[axle].rolling_scale,-stop,stop);
+                }
                 w->ApplyTorque(static_cast<float>(rolling_torque_nm[axle]),dt);
             }
         }
@@ -603,8 +671,37 @@ public:
             static_cast<float>((in.front*chassis_setup.front_brake_nm/zontes_front_radius+
                 in.rear*chassis_setup.rear_brake_nm/zontes_rear_radius)/((zontes_running_mass+zontes_rider_mass)*9.81)));
         controller()->GetTransmission().Set(static_cast<int>(in.gear),static_cast<float>(in.clutch));
+        const std::array<float,2> spins{constraint->GetWheel(0)->GetAngularVelocity(),
+                                        constraint->GetWheel(1)->GetAngularVelocity()};
         const auto e=system.Update(dt,1,&temp,&jobs);
         if(e!=EPhysicsUpdateError::None)throw std::runtime_error("baseline Jolt update failed");
+        if(physics03){
+            for(unsigned i=0;i<2;++i){
+                auto& tyre=tyres[i];
+                auto* w=static_cast<WheelWV*>(constraint->GetWheel(i));
+                double vx=0.,vy=0.,load=0.,fx=0.,fy=0.;
+                if(w->HasContact()){
+                    const auto rel=constraint->GetVehicleBody()->GetPointVelocity(w->GetContactPosition())-w->GetContactPointVelocity();
+                    vx=rel.Dot(w->GetContactLongitudinal());
+                    vy=rel.Dot(w->GetContactLateral());
+                    load=w->GetSuspensionLambda()/dt;
+                    fx=w->GetLongitudinalLambda()/dt;
+                    fy=w->GetLateralLambda()/dt;
+                    if(lock_hold[i]>0.){
+                        const auto* settings=w->GetSettings();
+                        const double impulse=br::contact::unlock_impulse(w->GetLongitudinalLambda(),lock_hold[i],
+                            settings->mRadius,settings->mInertia,vx);
+                        w->ApplyTorque(static_cast<float>(impulse/dt),dt);
+                        w->mBrakeImpulse=static_cast<float>(lock_hold[i]);
+                    }
+                    const double scaled=load*grip_limits[i].load_factor;
+                    const double mx=w->mCombinedLongitudinalFriction,my=w->mCombinedLateralFriction;
+                    tyre.utilization=scaled>.01&&mx>0.&&my>0.?std::hypot(fx/mx,fy/my)/scaled:0.;
+                }
+                const double brake=i==0?front*chassis_setup.front_brake_nm:rear*chassis_setup.rear_brake_nm;
+                tyre.advance(load,vx,vy,w->GetAngularVelocity(),fx,fy,rolling_torque_nm[i],brake,spins[i],dt);
+            }
+        }
         if(candidate_powertrain){
             const auto v=system.GetBodyInterface().GetLinearVelocity(bike);
             const auto q=system.GetBodyInterface().GetRotation(bike);
@@ -619,6 +716,18 @@ public:
     }
     std::uint64_t current_tick() const{return tick;}
     bool uses_candidate_powertrain() const{return candidate_powertrain;}
+    // Simulation experiments only. Conditions are immutable after launch.
+    bool configure_contact(double front_kpa,double rear_kpa,double grip){
+        if(!physics03||tick!=0||!(front_kpa>=150.&&front_kpa<=330.&&rear_kpa>=150.&&rear_kpa<=330.
+                                 &&grip>=.3&&grip<=1.2))return false;
+        tyres[0].setup(false,zontes_front_radius,zontes_front_width,front_kpa);
+        tyres[1].setup(true,zontes_rear_radius,zontes_rear_width,rear_kpa);
+        surface_grip=grip;
+        return true;
+    }
+    double surface_scale() const{return surface_grip;}
+    bool uses_physics03() const{return physics03;}
+    const br::contact::Tyre& tyre(unsigned i) const{return tyres.at(i);}
     bool uses_response02() const{return response02;}
     double damping(unsigned axle) const{return constraint->GetWheel(axle)->GetSettings()->mSuspensionSpring.mDamping;}
     bool uses_road_dynamics() const{return road_dynamics;}

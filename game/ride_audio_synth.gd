@@ -19,6 +19,8 @@ var pulse_count := 0
 var seed := 872341
 var air_lp := 0.0
 var road_lp := 0.0
+var scrub := 0.0
+var scrub_lp := 0.0
 var dc_in := 0.0
 var dc_out := 0.0
 
@@ -38,9 +40,10 @@ func render(frames: int,target: Dictionary) -> PackedVector2Array:
     var tstarter:=clampf(float(target.get("starter",0.0)),0.0,1.0)
     var tspeed:=clampf(float(target.get("speed",0.0)),0.0,50.0)
     var troad:=clampf(float(target.get("road",0.0)),0.0,1.0)
+    var tscrub:=clampf(float(target.get("scrub",0.0)),0.0,1.0)
     var tfan:=1.0 if target.get("fan",false) else 0.0
     var tcockpit:=1.0 if target.get("cockpit",false) else 0.0
-    for value in [trpm,tdemand,tstarter,tspeed,troad]:
+    for value in [trpm,tdemand,tstarter,tspeed,troad,tscrub]:
         if not is_finite(value):
             buffer.fill(Vector2.ZERO)
             return buffer
@@ -80,6 +83,12 @@ func render(frames: int,target: Dictionary) -> PackedVector2Array:
         road_lp+=(noise()-road_lp)*.035
         var wind:=(n-air_lp)*.11*pow(speed/50.0,1.5)
         var tyre:=road_lp*.18*road*clampf(speed/25.0,0.0,1.0)
+        # A band of friction noise rises with dissipated slip power.
+        # Reuse the noise sample to preserve the original engine sequence.
+        if tscrub>0.0 or scrub>.00001:
+            scrub+=(tscrub-scrub)*(.003 if tscrub>scrub else .00065)
+            scrub_lp+=(n-scrub_lp)*.55
+            tyre+=(scrub_lp-air_lp)*scrub*.32*road*clampf(speed/4.0,0.0,1.0)
         fan_phase=fposmod(fan_phase+180.0/RATE,1.0)
         var cooling:=(sin(TAU*fan_phase)*.013+air_lp*.012)*fan
         var engine_mix:=(exhaust+mechanical+crank_motor+cooling)*(1.0-.17*cockpit)

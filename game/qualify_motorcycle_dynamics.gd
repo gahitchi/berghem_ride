@@ -10,6 +10,7 @@ var straight: PackedByteArray
 var slope: PackedByteArray
 var bumps: PackedByteArray
 var response02 := false
+var physics03 := false
 var advanced := false
 var output: FileAccess
 var failed := false
@@ -19,15 +20,16 @@ func _initialize() -> void:
 
 func _run() -> void:
     var args := OS.get_cmdline_user_args()
-    if args.size() not in [5, 6] or args[3] not in ["castle", "candidate", "response02"]:
-        push_error("Supply flat, slope, straight, castle/candidate/response02, JSONL and optional bump mesh")
+    if args.size() not in [5, 6] or args[3] not in ["castle", "candidate", "response02", "physics03"]:
+        push_error("Supply flat, slope, straight, castle/candidate/response02/physics03, JSONL and optional bump mesh")
         quit(2)
         return
     flat = FileAccess.get_file_as_bytes(args[0])
     slope = FileAccess.get_file_as_bytes(args[1])
     straight = FileAccess.get_file_as_bytes(args[2])
     advanced = args[3] != "castle"
-    response02 = args[3] == "response02"
+    physics03 = args[3] == "physics03"
+    response02 = physics03 or args[3] == "response02"
     if args.size() == 6:
         bumps = FileAccess.get_file_as_bytes(args[5])
         if bumps.is_empty() or not advanced:
@@ -60,30 +62,42 @@ func _run() -> void:
         _scenario("tap_100", 62.0 / 3.6, 3.0)
         _scenario("pulse_turn", 62.0 / 3.6, 5.0)
         _scenario("pulse_power", 0.0, 11.0)
+        if physics03:
+            _scenario("rear_lock", 62.0 / 3.6, 5.0)
+            _scenario("stop_low_grip", 50.0 / 3.6, 9.0)
+            _scenario("soft_front", 40.0 / 3.6, 4.0)
     output.close()
     quit(1 if failed else 0)
 
 func _scenario(label: String, speed: float, duration: float) -> void:
     var bytes := slope if label == "hill_start" else (straight if label == "gears" else flat)
-    if label == "bumps":
+    if label in ["bumps", "soft_front"]:
         bytes = bumps
     var hash := HashingContext.new()
     hash.start(HashingContext.HASH_SHA256)
     hash.update(bytes)
     var params: Array = [bytes, hash.finish().hex_encode(), speed, true, 0.0, 0.0, 0.0, 1.0,
         true, 0.01, true, true, true]
+    if label == "rear_lock":
+        params[10] = false
     if advanced:
         params.append(true)
     if response02:
+        params.append(true)
+    if physics03:
         params.append(true)
     var rig := BRJoltBike.new()
     if not rig.callv("load_road_preview", params):
         failed = true
         push_error(label + " load rejected")
         return
+    if (label == "stop_low_grip" and not rig.configure_contact(250.,250.,.55)) or (label == "soft_front" and not rig.configure_contact(175.,250.,1.)):
+        failed = true
+        push_error("Rejected test contact conditions")
+        return
     var input := Actuators.new()
     var state := rig.snapshot()
-    if state.get("response02", false) != response02:
+    if state.get("response02", false) != response02 or state.get("physics03", false) != physics03:
         failed = true
         push_error("Wrong native handling profile")
         return
@@ -108,10 +122,12 @@ func _scenario(label: String, speed: float, duration: float) -> void:
             keys["rear"] = true
             keys["engage"] = t >= 2.7 and t < 6.0
             keys["lever"] = t >= 6.0
+        elif label == "rear_lock":
+            keys["rear"] = t >= 1.0 and t < 2.0
         elif label.begins_with("stop_"):
             keys["front"] = t >= 1.0 and label != "stop_rear"
             keys["rear"] = t >= 1.0 and label != "stop_front"
-        elif label == "bumps":
+        elif label in ["bumps", "soft_front"]:
             pass # Coast with open clutch.
         elif label == "tap_100":
             keys["left"] = i >= 60 and i < 66
@@ -216,6 +232,13 @@ func _record(label: String, t: float, keys: Dictionary, input: RefCounted, state
         row["brakes"] = []
         for axle: Dictionary in state["chassis_candidate"]["axles"]:
             row["brakes"].append([axle["brake_applied"], axle["braking_slip"], axle["abs_intervening"]])
+    if physics03:
+        row["tyres"] = []
+        for wheel: Dictionary in state["wheels"]:
+            var tyre: Dictionary = wheel["tyre"].duplicate()
+            tyre.erase("point")
+            tyre.erase("normal")
+            row["tyres"].append(tyre)
     output.store_line(JSON.stringify(row))
 
 func _force(wheel: Dictionary, key: String) -> Variant:

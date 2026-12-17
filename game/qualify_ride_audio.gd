@@ -51,5 +51,17 @@ func _run() -> void:
     var rolling: PackedVector2Array=a.render(1024,{"speed":12.0,"road":1.0})
     if not _require(rolling.size()==1024,"rolling_transition"):
         return
+    var loaded:=Synth.new()
+    var sliding:=Synth.new()
+    var healthy:=true
+    var extra_power:=0.0
+    for i in range(4):
+        var dry:=loaded.render(1024,{"speed":12.0,"road":1.0})
+        var skid:=sliding.render(1024,{"speed":12.0,"road":1.0,"scrub":1.0})
+        for j in range(1024):
+            healthy=healthy and skid[j].is_finite() and absf(skid[j].x)<1.0
+            extra_power+=skid[j].length_squared()-dry[j].length_squared()
+    if not _require(healthy and extra_power>0.0,"bounded_sliding_noise"):
+        return
     print(JSON.stringify({"scope":"ride_audio_synthesis_contract","checks":checks,"passed":true,"acoustically_calibrated":false,"device_verified":false}))
     quit(0)

@@ -84,7 +84,10 @@ func _qualify() -> void:
     if not _check(not scene.failed and scene.road_preview and scene.powertrain_candidate and (scene.ride_location=="Colle Aperto" or scene.c04_visual_ready) and scene.state.get("valid",false) and scene.state["tick"]==0 and scene.session_menu!=null and scene.session_menu.visible and not scene.running,"actual_zone_scene_and_spawn"):
         return
     var c04: bool=scene.c04_visual_ready
-    if "--response-02" in OS.get_cmdline_user_args():
+    if "--physics-03" in OS.get_cmdline_user_args():
+        if not _check(scene.state.get("physics03",false) and scene.state["wheels"][0].has("tyre"), "native_physics03"):
+            return
+    if "--response-02" in OS.get_cmdline_user_args() or "--physics-03" in OS.get_cmdline_user_args():
         if not _check(scene.state.get("response02", false), "native_response02"):
             return
     if c04:
@@ -150,7 +153,7 @@ func _qualify() -> void:
     scene.session_menu.resume_button.pressed.emit()
     if not _check(scene.running and not scene.session_menu.visible,"menu_enters_ride"):
         return
-    if "--response-02" in OS.get_cmdline_user_args() and not _check_mouse_look():
+    if scene.state.get("response02",false) and not _check_mouse_look():
         return
     _hold(KEY_F,true)
     _hold(KEY_G,true)

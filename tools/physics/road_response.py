@@ -72,6 +72,25 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def additional_checks(new, extra_new, extra_old):
+    return {
+        'tap_and_hold': 0 < new['tap_100']['roll_deg'][1] < new['turn_in']['roll_deg'][1]
+                        < new['hold_70']['roll_deg'][1],
+        'partial_bank': new['tap_100']['roll_deg'][1] < new['pulse_turn']['roll_deg'][1]
+                        < new['hold_70']['roll_deg'][1]
+                        and abs(extra_new['keyboard']['pulse_release_deg_at_4s']) < 2.,
+        'faster_reversal': extra_new['keyboard']['slalom_cross_ms'] < extra_old['keyboard']['slalom_cross_ms'],
+        'three_supported_stops': all(extra_new[k]['held'] and extra_new[k]['distance_m'] is not None
+                                     and new[k]['both_supported'] == new[k]['samples']
+                                     and max(map(abs, new[k]['roll_deg'])) < 2.5
+                                     for k in ('stop_front', 'stop_rear', 'stop_both')),
+        'bump_response': new['bumps']['samples'] == new['bumps']['both_supported']
+                         and extra_new['bumps']['rms_vertical_accel_m_s2'] < extra_old['bumps']['rms_vertical_accel_m_s2'],
+        'power_modulation': extra_new['roll_on']['9'] > extra_new['roll_on']['7'] > 0.
+                            and extra_new['roll_on']['12'] < extra_new['roll_on']['9']
+                            and all(new[k]['both_supported'] == new[k]['samples'] for k in ('pulse_power', 'roll_on')),
+    }
+
 def run(output, godot, archive):
     baseline = json.loads((ROOT / 'data/receipts/motorcycle-dynamics-01.json').read_text())
     if sha(archive) != baseline['fixture_summary_sha256']:
@@ -104,26 +123,8 @@ def run(output, godot, archive):
         checks = qualification({'castle': castle, 'candidate': {k: stats[k] for k in castle}})
         comparison[profile] = {'checks': checks, 'extra': extra(cases), 'stats': stats}
     comparison['walking_identical'] = turns[0] == turns[1]
-    new = comparison['response02']['stats']
-    extra_new = comparison['response02']['extra']
-    extra_old = comparison['candidate']['extra']
-    comparison['additional_checks'] = {
-        'tap_and_hold': 0 < new['tap_100']['roll_deg'][1] < new['turn_in']['roll_deg'][1]
-                        < new['hold_70']['roll_deg'][1],
-        'partial_bank': new['tap_100']['roll_deg'][1] < new['pulse_turn']['roll_deg'][1]
-                        < new['hold_70']['roll_deg'][1]
-                        and abs(extra_new['keyboard']['pulse_release_deg_at_4s']) < 2.,
-        'faster_reversal': extra_new['keyboard']['slalom_cross_ms'] < extra_old['keyboard']['slalom_cross_ms'],
-        'three_supported_stops': all(extra_new[k]['held'] and extra_new[k]['distance_m'] is not None
-                                     and new[k]['both_supported'] == new[k]['samples']
-                                     and max(map(abs, new[k]['roll_deg'])) < 2.5
-                                     for k in ('stop_front', 'stop_rear', 'stop_both')),
-        'bump_response': new['bumps']['samples'] == new['bumps']['both_supported']
-                         and extra_new['bumps']['rms_vertical_accel_m_s2'] < extra_old['bumps']['rms_vertical_accel_m_s2'],
-        'power_modulation': extra_new['roll_on']['9'] > extra_new['roll_on']['7'] > 0.
-                            and extra_new['roll_on']['12'] < extra_new['roll_on']['9']
-                            and all(new[k]['both_supported'] == new[k]['samples'] for k in ('pulse_power', 'roll_on')),
-    }
+    comparison['additional_checks'] = additional_checks(comparison['response02']['stats'], comparison['response02']['extra'],
+                                                       comparison['candidate']['extra'])
     comparison['sha256'] = {p.name: sha(p) for p in [archive, godot, ROOT / 'game/bin/libbr_extension.so',
                             ROOT / 'game/qualify_motorcycle_dynamics.gd', ROOT / 'game/ride_actuators.gd', Path(__file__),
                             *sorted(output.glob('*.brmesh')), *sorted(output.glob('*.jsonl'))]}

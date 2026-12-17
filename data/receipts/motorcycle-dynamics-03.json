@@ -1,0 +1,229 @@
+{
+  "branch": "dynamics/zontes-contact-03",
+  "base": "82b4627cf21354db5198af218c7d6ccf272d26e0",
+  "opt_in": "--physics-03",
+  "owner_accepted": false,
+  "oem_calibrated": false,
+  "external_imports": [],
+  "godot": "4.4.1.stable.official.49a5bc7b6",
+  "jolt": "0373ec0dd762e4bc2f6acdb08371ee84fa23c6db",
+  "chrono_curve": "795dff3cc702996b03ac7bac1fa8042d1eb2c81f",
+  "ctest_passed": 10,
+  "audio_contract": {
+    "acoustically_calibrated": false,
+    "checks": [
+      "stationary_engine_off_silence",
+      "frame_budget",
+      "finite_bounded_combustion",
+      "four_stroke_6000rpm_50hz",
+      "repeatable_synthesis",
+      "rolling_transition",
+      "bounded_sliding_noise"
+    ],
+    "device_verified": false,
+    "passed": true,
+    "scope": "ride_audio_synthesis_contract"
+  },
+  "mesh_contract": true,
+  "profiles_01_02_byte_identical": true,
+  "checks": {
+    "neutral_response": true,
+    "active_rev_limiter": true,
+    "six_gears_and_clutch": true,
+    "engine_braking": true,
+    "stall_and_restart": true,
+    "standing_starts": true,
+    "walking_speed_turn": true,
+    "transient_steering": true,
+    "sustained_banking": true,
+    "constant_radius": true,
+    "direction_changes": true,
+    "combined_braking": true,
+    "upright_recovery": true,
+    "supported_manoeuvres": true,
+    "tap_and_hold": true,
+    "partial_bank": true,
+    "faster_reversal": true,
+    "three_supported_stops": true,
+    "bump_response": true,
+    "power_modulation": true,
+    "pressure_response": true,
+    "pitch_load_transfer": true,
+    "camber_radius": true,
+    "combined_budget": true,
+    "lock_and_recovery": true,
+    "grip_sensitivity": true,
+    "thermal_response": true,
+    "extra_contact": true,
+    "walking_bank": true
+  },
+  "metrics": {
+    "stop_front": {
+      "entry_kmh": 48.43855934143056,
+      "peak_slip_above_2_7_mps": [
+        0.130083737697517,
+        0.0
+      ],
+      "missing_contact_frames": 0,
+      "distance_m": 17.972184182942556,
+      "time_s": 2.56666666666667,
+      "held": true
+    },
+    "stop_rear": {
+      "entry_kmh": 48.43855934143056,
+      "peak_slip_above_2_7_mps": [
+        0.0,
+        0.0472531785491435
+      ],
+      "missing_contact_frames": 0,
+      "distance_m": 33.262822158461766,
+      "time_s": 4.86666666666667,
+      "held": true
+    },
+    "stop_both": {
+      "entry_kmh": 48.43855934143056,
+      "peak_slip_above_2_7_mps": [
+        0.117064570918853,
+        0.0193625636536907
+      ],
+      "missing_contact_frames": 0,
+      "distance_m": 17.150492668883015,
+      "time_s": 2.46666666666667,
+      "held": true
+    },
+    "corner_brake": {
+      "entry_kmh": 57.467800140381,
+      "peak_slip_above_2_7_mps": [
+        0.0,
+        3.36905245261126e-05
+      ],
+      "missing_contact_frames": 0,
+      "drop_kmh": 9.01181373596208
+    },
+    "roll_on": {
+      "4": 6.165217924118028,
+      "5": 7.704507637023911,
+      "7": 10.181692886352552,
+      "9": 29.585642623901354,
+      "12": 18.586249351501465
+    },
+    "bumps": {
+      "rms_vertical_accel_m_s2": 1.358871944063487,
+      "peak_vertical_accel_m_s2": 4.419699534773827,
+      "missing_contact_frames": 0
+    },
+    "keyboard": {
+      "slalom_cross_ms": 483.3333333333303,
+      "second_gear_return_ms": 383.3333333333293,
+      "pulse_throttle_kmh_at_9s": 19.691341781616217,
+      "pulse_release_deg_at_4s": 0.04290840229446387
+    },
+    "tyres": {
+      "coast_front": {
+        "deflection_m": 0.00662122784426121,
+        "length_m": 0.0990821824301235,
+        "width_m": 0.0503096728939805,
+        "pressure_kpa": 250.021284265674,
+        "rolling_radius_m": 0.290692920092573
+      },
+      "soft_front": {
+        "deflection_m": 0.00802147645515752,
+        "length_m": 0.108925066463632,
+        "width_m": 0.0620794312080089,
+        "pressure_kpa": 175.020455040896,
+        "rolling_radius_m": 0.290226170556857
+      },
+      "low_grip_stop_m": 19.200211614780716,
+      "braking_deflection_m": [
+        0.0107048629149809,
+        0.00168338280910575
+      ],
+      "coasting_deflection_m": [
+        0.00663389881536461,
+        0.00571317005178234
+      ],
+      "banked_rolling_radius_m": 0.27740441791337,
+      "peak_utilization": 1.00000011433749,
+      "locked_grip_factor": 0.760988006349126,
+      "recovery_s": 0.3666666666666698,
+      "peak_front_disc_c": 42.5998886303205,
+      "peak_rear_tyre_c": 21.0105938457054
+    }
+  },
+  "walking_peak_deg": 11.268121658701446,
+  "scenes": {
+    "scene-3.log": {
+      "start": "mura-east",
+      "headless": true,
+      "contact": [
+        250,
+        250,
+        1
+      ],
+      "ground_probes": 223266,
+      "misses": 0,
+      "mouse_look_chase_cockpit": true,
+      "passed": true
+    },
+    "scene-override.log": {
+      "start": "mura-east",
+      "headless": true,
+      "contact": [
+        240,
+        250,
+        0.95
+      ],
+      "ground_probes": 223266,
+      "misses": 0,
+      "mouse_look_chase_cockpit": true,
+      "passed": true
+    }
+  },
+  "render": "RTX 4050 Laptop GPU, Forward+, native stationary front contact at Mura East",
+  "scripted_route": {
+    "keyboard": false,
+    "stop_reason": "destination",
+    "along_m": 4754.54,
+    "restart_m_s": [
+      1.70805,
+      1.70716,
+      1.51056,
+      1.58024,
+      1.50656
+    ],
+    "ticks": 574060,
+    "front_supported": 574060,
+    "rear_supported": 574060,
+    "peak_sampled_kmh": 10.62509989083076
+  },
+  "earlier_failure": "Rear wheel remained locked at t=5 s after key release at t=2 in runs 1 and 2. Run 3 includes traction-driven release.",
+  "sha256": {
+    "output/motorcycle-dynamics-03/run-3.jsonl": "ac527e879b7cf9f6f948b962edb34d57022602742d72713bf5af4e90e12fc234",
+    "output/motorcycle-dynamics-03/run-3.summary.json": "cc40dd5fb05078b754e344d63179e59a07e8e689b9a8d19c8fa5ba02f37317b7",
+    "output/motorcycle-dynamics-03/ctest-03.log": "a8508019fee5ba6b7a252774550405e0d379b8e928c79ea451d25bff6524c622",
+    "output/motorcycle-dynamics-03/audio-03.log": "f872b9196664d836134c6383e06e676b6c11c56d380882d7a53a0b29987c4652",
+    "output/motorcycle-dynamics-03/tyre-mesh.log": "5222bbe2676b4c8113457044a4d2144bc7e8c5da4c24a677742e5cfb12ecdb80",
+    "output/motorcycle-dynamics-03/build-03.log": "bf5eb340d317895c120ee16eec7cc0e92d301a08bbc5cee2c664e93cdf58385f",
+    "output/motorcycle-dynamics-03/scene-3.log": "bd9a44f20b79c53507bb23ac6d7122815c25c3dd76a775c5ad4a80ed3af7fd15",
+    "output/motorcycle-dynamics-03/scene-override.log": "e5851b70bef0caa8ca05d4c9ac8c2fa6ef7131efde2f60739563954310a71a13",
+    "output/motorcycle-dynamics-03/ride-03/command.json": "cafd50f608de01bf31633598b66548a5c543c2e0e0020c8e959f4410e78d9e40",
+    "output/motorcycle-dynamics-03/ride-03/ride.jsonl": "918e119f818ef45e2c928c6b92b8d5b32bf1707623a94fd5fa9f5b961fb7c219",
+    "output/motorcycle-dynamics-03/ride-03/native.log": "dc82056208ef930ac095687cf9b01b935f0a305ef820f07681a86aa7fff5e37a",
+    "output/motorcycle-dynamics-03/render-01/renderer.log": "91d2839704a6ec7c6ad1f68756ca9bf0a002e61fa8f8c2428745653d8131bfa0",
+    "output/motorcycle-dynamics-03/render-01/front-loaded.png": "50fc8e683e659f1295776c4354f670cbaa3d643eea6fe9acf47d8eb0bec38259",
+    "output/motorcycle-dynamics-03/profiles-regression/summary.json": "e2fdb6e56d6481b1ebfa3f9e9a3b2adf1292299033534dc4a137ab566f3e808c",
+    "output/motorcycle-dynamics-03/profiles-regression/candidate.jsonl": "d0c9b90c4b65d53e5773abd68c951281cd70408935a293be358a9a89c757365f",
+    "output/motorcycle-dynamics-03/profiles-regression/response02.jsonl": "ad286432edc254384ab65746261ca0f110146894b0549429718d9d6476238cf0",
+    "output/cycle08/owner-review/manifest.json": "bee06c396a97edc7472706434f264ddb85c7e1976f429c822853a2420374290d",
+    "build-zone/br_jolt_bike_runner": "33c4b6f8a54a2a7c791b230464cbaea08bc1408da0c194d27e8c3a56f47827e4",
+    "game/bin/libbr_extension.so": "7a9286d568c23f35b1ec79f131a6539f94067e5bda04dd94854c96e3074a9976",
+    "game/qualify_motorcycle_dynamics.gd": "d2102fb3d6abb8ca6999a903b538b39793273798577a5d661be87be1eb496c54",
+    "native/contact_tyre.hpp": "0bb4ad712d70695b2eac196b03fa2ed7165caa98441ff63889779545507b677d",
+    "tools/physics/contact_tyre.py": "413ab2e9e22ac3f0a1ec191b3257d0c872009a3a26098ef1afa3d2ff0318551a",
+    "profiles/bikes/zontes-zt125-u-2024-italian-manual.json": "19d8fa3ee71ac5fe2e6c6d23ec0c007112a1a3d61f7c424a7e45723e1e2df8be",
+    "output/motorcycle-dynamics-02/attempt-06/bumps.brmesh": "2a1b75c08bc9d735501a5bb00c59f39f1e2e9e29e9b296b5f9840898f3b2cc69",
+    "output/motorcycle-dynamics-02/attempt-06/flat.brmesh": "28e5d3f7eb2f0615e961e49c2db541326f498ceb33af21dfd1554d0f5f4c7590",
+    "output/motorcycle-dynamics-02/attempt-06/slope.brmesh": "0d98e63863bf42be10325cc8be3edc753b402c13657187a03c02df3841179725",
+    "output/motorcycle-dynamics-02/attempt-06/straight.brmesh": "bde4e6219d104b0388d58a1c2adbf0fe49ec15da898190611753e9f3cc5d6649"
+  }
+}
