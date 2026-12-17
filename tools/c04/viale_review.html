@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BergamoRide · Viale Vittorio Emanuele II</title>
+<style>
+*{box-sizing:border-box}body{background:#121c20;color:#e5e9e9;font:16px/1.5 system-ui,sans-serif;max-width:1700px;margin:auto;padding:2vw}a{color:#92d8cb}small,figcaption{color:#aec6ce}h1{font-size:clamp(24px,3vw,48px);margin:0}h2{margin-bottom:6px}nav{display:flex;gap:12px;flex-wrap:wrap;margin:15px 0}button,select{background:#23363e;border:1px solid #71898e;border-radius:4px;padding:.6em;color:white;font:inherit}button[aria-pressed=true]{background:#ade9d7;color:#132b28}section{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0}img,video{display:block;width:100%;margin-top:5px}#refs img{aspect-ratio:4/3;object-fit:cover}video{max-width:1100px}p{max-width:85ch}@media(max-width:780px){section{grid-template-columns:1fr}}
+</style>
+<small>BERGAMORIDE &nbsp; / &nbsp; CYCLE 07 &nbsp; / &nbsp; OWNER REVIEW</small>
+<h1>Viale Vittorio Emanuele II</h1>
+<p>Funicolare Bassa to Porta Sant’Agostino · Godot 4.4.1 · 1920 × 1080 Forward+<br>Open any frame at full size. The simulated camera and lighting match between builds.</p>
+<nav><select id="station" aria-label="Distance along the route"></select>
+<button id="street" aria-pressed="true">Street</button><button id="rider" aria-pressed="false">Cockpit</button>
+<a href="#photos">Photo matches</a><a href="#ride">Continuous ride</a></nav>
+<section id="road"></section>
+<h2 id="photos">Photographic comparisons</h2>
+<p>Centre crops use the photographs’ aspect ratio. The fitted cameras use approximate architectural controls, including an elevated villa viewpoint. The gate retains its 5.2 m central opening.</p>
+<section id="refs"></section>
+<p><small>Gate · <a href="https://commons.wikimedia.org/wiki/File:631BergamoPtaSAgostino.jpg">Geobia, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a><br>Villa · <a href="https://www.lombardiabeniculturali.it/architetture/schede/BG020-00515/">Lombardia Beni Culturali, BG020-00515</a> · local reference only</small></p>
+<h2 id="ride">Continuous ride</h2>
+<p>Native Jolt telemetry replayed at 10 Hz from the start through the gate. Wheel rotation is approximate. No audio.</p>
+<video controls preload="metadata" src="film/ride.mp4"></video>
+<p><small>Survey plans from Regione Lombardia DBGT and aerial reference © AGEA 2024, CC BY 4.0. See the parent package for full attribution. This review stays on the laptop.</small></p>
+<script>
+const byId=id=>document.getElementById(id)
+const gallery=(id,pairs)=>byId(id).innerHTML=pairs.map(([url,label])=>`<figure><figcaption>${label}</figcaption><a href="${url}"><img alt="${label}" src="${url}"></a></figure>`).join('')
+const distance=byId('station')
+for(const s of [128,230,314,405,535,630,706,752,785,805])distance.add(new Option(s+' m',s))
+let view='street'
+function show(){
+  for(const name of ['street','rider'])byId(name).setAttribute('aria-pressed',String(name===view))
+  const frame=view+'-'+distance.value+'.png'
+  gallery('road',[['accepted/'+frame,'06 · Accepted'],['candidate/'+frame,'07 · Candidate']])
+}
+distance.onchange=show
+for(const name of ['street','rider'])byId(name).onclick=()=>{view=name;show()}
+show()
+gallery('refs',[['../refs/g3.jpg','Porta Sant’Agostino · Geobia'],['candidate/gate.png','Cycle 07 · Gate'],['../refs/l1.jpg','Villa Leidi · SIRBeC'],['candidate/villa.png','Cycle 07 · Terrace']])
+</script>
+</html>

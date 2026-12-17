@@ -22,7 +22,7 @@ func shot(cam, tag, crop=false):
 
 func capture():
     root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
-    root.content_scale_size = Vector2i(1920,1080)
+    root.content_scale_size = Vector2i(1280,720) if OS.get_environment("VIALE_FILM_ONLY")=="1" else Vector2i(1920,1080)
     root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
     await process_frame
     var ride=Scene.instantiate()
@@ -36,6 +36,18 @@ func capture():
     ride._mirror()
     ride.label.get_parent().hide()
     ride.ride_camera.present(ride.camera,ride.chassis,ride.wheels,0.0)
+    var avenue = OS.get_environment("VIALE_CAMERAS")
+    if OS.get_environment("VIALE_FILM_ONLY")=="1":
+        await film(ride)
+        quit(2 if failed else 0)
+        return
+    if not avenue.is_empty():
+        await viale(ride,avenue)
+    else:
+        await station(ride)
+    await profile(ride)
+
+func station(ride):
     await shot(ride.camera,"rider")
     ride.chassis.hide()
     for w in ride.wheels:
@@ -65,12 +77,14 @@ func capture():
     ride.camera.look_at(Vector3(691,-82,723))
     ride.camera.fov=62
     await shot(ride.camera,"opposite")
+
+func profile(ride):
     var size := root.get_texture().get_image().get_size()
     if size != Vector2i(1920,1080):
         push_error("Unexpected render target")
         quit(3)
         return
-    var samples = JSON.parse_string(FileAccess.get_file_as_string(trace+"/replay.json"))
+    var samples = avenue_samples() if not OS.get_environment("VIALE_CAMERAS").is_empty() else JSON.parse_string(FileAccess.get_file_as_string(trace+"/replay.json"))
     ride.chassis.show()
     for wheel in ride.wheels:
         wheel.show()
@@ -102,6 +116,13 @@ func vec(a):
 func rot(a):
     return Quaternion(a[0],a[1],a[2],a[3]).normalized()
 
+# Jolt GetWheelWorldTransform uses local +Y as the model axle and
+# +Z as its reference up. The telemetry omits angular phase.
+func wheel_rotation(q,front,steer,spin):
+    var axle=Basis(Vector3.FORWARD,Vector3.LEFT,Vector3.UP).get_rotation_quaternion()
+    var axis=Vector3.UP.rotated(Vector3.RIGHT,deg_to_rad(-25.0)) if front else Vector3.UP
+    return q*Quaternion(axis,steer)*Quaternion(Vector3.RIGHT,spin)*axle
+
 func pose(ride,frame):
     var cam=ride.camera
     var q=rot(frame.rotation)
@@ -110,24 +131,45 @@ func pose(ride,frame):
     for i in range(2):
         ride.wheels[i].position=ride.chassis.position+q*Vector3(0,-.52,.68 if i==0 else -.66)
         ride.wheels[i].quaternion=q
+        if frame.has("wheels"):
+            ride.wheels[i].position=vec(frame.wheels[i].position)
+            ride.wheels[i].quaternion=wheel_rotation(q,i==0,frame.wheels[i].steer_rad,0)
+            ride.state.wheels[i].steer_rad=frame.wheels[i].steer_rad
+    if frame.has("wheels"):
+        ride.state.rider_offset_m=frame.offset
+        ride.bike_visual.update_pose(ride.state)
     cam.position=vec(frame.position)+q*Vector3(0,.84,-.015)
     cam.quaternion=q*Quaternion(Vector3.UP,PI)*Quaternion(Vector3.RIGHT,deg_to_rad(-14))
     cam.fov=78
 
 func film(ride):
     var source := FileAccess.open(trace+"/ride.jsonl",FileAccess.READ)
-    var stream := FileAccess.open(folder+"/ride.mjpeg",FileAccess.WRITE)
+    var encoder={}
+    var stream: FileAccess
+    if OS.get_environment("VIALE_FILM_ONLY")=="1":
+        encoder=OS.execute_with_pipe("ffmpeg",["-nostdin","-loglevel","error","-f","mjpeg","-framerate","10","-i","pipe:0","-pix_fmt","yuv420p","-c:v","libx264","-preset","veryfast","-crf","25","-maxrate","2800k","-bufsize","5600k","-threads","4","-movflags","+faststart",folder+"/ride.mp4"])
+        stream=encoder.get("stdio")
+    else:
+        stream=FileAccess.open(folder+"/ride.mjpeg",FileAccess.WRITE)
+    if stream == null:
+        push_error("Could not start recording")
+        failed=true
+        return
     var a=JSON.parse_string(source.get_line())
     ride.ride_camera.mode=0
     ride.ride_camera.reset()
     ride.bike_visual.set_cockpit(false)
     var spin=[0.0,0.0]
     var frames=0
+    var avenue=not OS.get_environment("VIALE_CAMERAS").is_empty()
+    var limit=810 if avenue else 105
+    var steps=1 if avenue else 3
+    var dt=0.1/steps
     while not source.eof_reached():
         var b=JSON.parse_string(source.get_line())
-        if b.get("route",{}).get("along_m",0)>105: break
-        for j in range(3):
-            var t=j/3.0
+        if b.get("route",{}).get("along_m",0)>limit: break
+        for j in range(steps):
+            var t=float(j)/steps
             var q=rot(a.rotation_xyzw).slerp(rot(b.rotation_xyzw),t)
             ride.chassis.position=vec(a.position).lerp(vec(b.position),t)
             ride.chassis.quaternion=q
@@ -136,15 +178,69 @@ func film(ride):
             for i in range(2):
                 var wheel=ride.wheels[i]
                 wheel.position=vec(a.wheels[i].position).lerp(vec(b.wheels[i].position),t)
-                spin[i]+=a.wheels[i].spin_rad_s/30.0
-                wheel.quaternion=q*Quaternion(Vector3.UP,a.wheels[i].steer_rad)*Quaternion(Vector3.RIGHT,spin[i])
+                spin[i]+=a.wheels[i].spin_rad_s*dt
+                wheel.quaternion=wheel_rotation(q,i==0,a.wheels[i].steer_rad,spin[i])
+                ride.state.wheels[i].steer_rad=a.wheels[i].steer_rad
+            ride.state.rider_offset_m=a.rider_offset_m
+            ride.bike_visual.update_pose(ride.state)
             ride.ride_camera.update_target(ride.chassis,ride.state,ride.road_spawn)
-            ride.ride_camera.present(ride.camera,ride.chassis,ride.wheels,1.0/30)
+            ride.ride_camera.present(ride.camera,ride.chassis,ride.wheels,dt)
             await RenderingServer.frame_post_draw
             var im := root.get_texture().get_image()
-            im.resize(1280,720,Image.INTERPOLATE_BILINEAR)
+            if im.get_size()!=Vector2i(1280,720):
+                im.resize(1280,720,Image.INTERPOLATE_BILINEAR)
             stream.store_buffer(im.save_jpg_to_buffer(.89))
             frames+=1
         a=b
     stream.close()
+    if not encoder.is_empty():
+        while OS.is_process_running(encoder.pid):
+            await process_frame
+        if OS.get_process_exit_code(encoder.pid)!=0:
+            failed=true
+            push_error("Encoder failed")
     print("replay frames ",frames)
+
+func avenue_samples():
+    var source := FileAccess.open(trace+"/ride.jsonl",FileAccess.READ)
+    var samples=[]
+    while not source.eof_reached():
+        var frame=JSON.parse_string(source.get_line())
+        var along=frame.get("route",{}).get("along_m",0.0)
+        if along > 810:
+            break
+        samples.append({"position":frame.position,"rotation":frame.rotation_xyzw,"along":along,"wheels":frame.wheels,"offset":frame.rider_offset_m})
+    return samples
+
+func viale(ride,path):
+    var cam=ride.camera
+    var samples=avenue_samples()
+    var index=0
+    for distance in [128,230,314,405,535,630,706,752,785,805]:
+        while samples[index].along<distance:
+            index+=1
+        var sample=samples[index]
+        pose(ride,sample)
+        ride.chassis.show()
+        for w in ride.wheels:
+            w.show()
+        await shot(cam,"rider-%03d"%distance)
+        ride.chassis.hide()
+        for w in ride.wheels:
+            w.hide()
+        var q=rot(sample.rotation)
+        cam.position=vec(sample.position)+q*Vector3(0,1.08,0)
+        cam.look_at(cam.position+q*Vector3(0,.085,1))
+        cam.fov=57
+        await shot(cam,"street-%03d"%distance)
+    var setup=JSON.parse_string(FileAccess.get_file_as_string(path))
+    var fits=JSON.parse_string(FileAccess.get_file_as_string(path.get_base_dir()+"/../cameras/fits.json"))
+    for key in ["gate","villa"]:
+        var f=setup.cameras[key]
+        var p=fits[key].params
+        var across=Basis(Vector3.UP,-atan2(f.right[1],f.right[0]))
+        var axes=Basis(Vector3.RIGHT,-PI/2)
+        var orientation=Basis.from_euler(Vector3(PI/2+p[4],p[5],p[3]),EULER_ORDER_ZYX)
+        cam.transform=Transform3D(across*axes*orientation,vec(f.origin)+across*Vector3(p[0],p[2],p[1]))
+        cam.fov=rad_to_deg(2*atan(fits[key].pixels[1]*.5/p[6]))
+        await shot(cam,key)

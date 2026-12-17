@@ -15,9 +15,10 @@ from shapely.geometry import Point, shape
 
 from geo.archive import digest
 from tools.c04 import corridor_viale_objects as obj
+from tools.c04 import viale_street as street
 from tools.c04.corridor_departure import corridor_floor
 from tools.c04.corridor_ground import local
-from tools.c04.corridor_overlay import stage
+from tools.c04.corridor_overlay import FACADE, stage
 from tools.c04.corridor_sources import DBGT, rows, write_json
 from tools.c04.funicolare import SRC, ArchitectureKit, frame
 from tools.c04.roadside_pass import glb, pinned, verified_scene
@@ -74,7 +75,14 @@ class Avenue(ArchitectureKit):
         self.ground, self.road, self.parts = corridor_floor(PARENT, m, area)
         ds = ogr.Open(str(SRC / "dbgt.gpkg"))
         self.features = {}
-        for name in ["UN_VOL", "AC_PED", "AC_VEI", "ALBERO", "MN_MAU_MN_MAU_SUP"]:
+        for name in [
+            "UN_VOL",
+            "AC_PED",
+            "AC_VEI",
+            "ALBERO",
+            "FIL_AL",
+            "MN_MAU_MN_MAU_SUP",
+        ]:
             self.features[name] = {
                 i: local(shapely.force_2d(g))
                 for i, g, _ in rows(ds, name, area.bounds)
@@ -92,6 +100,11 @@ class Avenue(ArchitectureKit):
         self.scene = trimesh.Scene()
 
     def flush(self, out, m, name):
+        # Creases in the rusticated gate must not share smoothed box normals.
+        if name == "architecture":
+            for k in ["stone", "trim", "sand"]:
+                for mesh in self.groups[k]:
+                    mesh.unmerge_vertices()
         self.batch("Viale ")
         result = glb(out / f"viale-{name}.glb", self.scene)
         m[f"viale_{name}_sha256"] = result["sha256"]
@@ -202,6 +215,29 @@ class Avenue(ArchitectureKit):
             B("white", 11.13, 13.66, d, 6.04, 0.135, 0.13)
         B("trim", 11.2, 11.46, 3.76, 6.21, 0.27, 6.62)
         B("white", 8.23, 13.66, 3.79, 0.138, 0.14, 5.51)
+        # Screen the exposed plinth with the two stepped garden terraces.
+        B("masonry", 11.24, -6.14, 3.72, 5.91, 7.1, 6.33)
+        B("masonry", 0, -9.41, 1.22, 24, 8.48, 2.4)
+        B("stone", 0, -5.11, 1.19, 24.3, 0.24, 2.81)
+        B("leaf", 0, -0.52, 1.22, 21.7, 1.82, 1.62)
+        for x in np.linspace(-10.52, 10.52, 17):
+            self.bush(self.o + x * t + 2 * n, self.y - 0.65, 0.85, 6)
+            self.bush(self.o + x * t + 2.6 * n, self.y - 4.58, 1.37, 7)
+        for x in np.linspace(-11.5, 11.5, 7):
+            B("masonry", x, -5.18, 2.58, 0.85, 1.56, 0.64)
+            B("roof", x, -4.34, 2.58, 0.97, 0.15, 0.78)
+        for x in [-11.4, 8.5, 10.3]:
+            for j in range(7):
+                self.bush(
+                    self.o + x * t + 3.1 * n,
+                    self.y + j * 1.52 - 3.1,
+                    1.72 - 0.11 * j,
+                    9,
+                )
+        for x in np.arange(-8.84, 10.08, 1.56):
+            self.bush(self.o + x * t - 0.91 * n, self.y + 9.84, 0.49, 4)
+        self.leaf_cards()
+        self.cards = []
         # Close only the visible upper shell at the DBGT footprint, outside riding support.
         upper = ring(self.volume[1465])
         for a, b in itertools.pairwise(upper):
@@ -362,6 +398,22 @@ class Avenue(ArchitectureKit):
         )
         B("trim", 0, 10.06, 0.64, 5.94, 0.28, 0.69)
         B("stone", 0, 9.78, 0.75, 5.46, 0.25, 0.38)
+        # Recessed stone courses and chamfered lateral frames.
+        for sign in [-1, 1]:
+            for dx in [4.8, 5.9]:
+                B("trim", sign * dx, 4.27, 0.782, 0.19, 1.13, 0.14)
+            B("stone", sign * 5.34, 4.84, 0.81, 1.44, 0.14, 0.15)
+            for j in range(6):
+                B("trim", sign * 5.34, 4.72 - j * 0.144, 0.771, 0.93, 0.133, 0.05)
+            for dx in [2.85, 4.18, 6.49, 7.91]:
+                for j in range(12):
+                    B("stone", sign * dx, j * 0.417 + 0.22, 0.716, 0.376, 0.39, 0.14)
+        # Ground the outside piers into the sloping escarpment without
+        # narrowing or filling the pedestrian passage.
+        for sign in [-1, 1]:
+            B("masonry", sign * 7.42, -2.62, 0.21, 2.26, 5.27, 1.02, True)
+            B("masonry", sign * 11.42, -1.92, -0.52, 6.1, 10.48, 1.47, True)
+            B("trim", sign * 11.42, 3.37, -0.52, 6.18, 0.18, 1.64)
         # Plain city-side plaster surround in the reverse view.
         self.facade(far, -across, forward)
         self.y = self.ground((far - 0.15 * forward)[None])[0]
@@ -375,17 +427,44 @@ class Avenue(ArchitectureKit):
 
 
 def build(out):
-    manifest = stage(PARENT, out, SHA, set())
+    pinned(PARENT / "manifest.json", SHA)
+    manifest = json.loads((PARENT / "manifest.json").read_bytes())
     site = Avenue(manifest)
+    changes = {
+        FACADE,
+        "funicolare-bassa.glb",
+        *(p["id"] + "/" + street.STREET for p, _, _ in site.parts),
+    }
+    stage(PARENT, out, SHA, changes)
     site.villa()
     site.gate()
     site.flush(out, manifest, "architecture")
+    edges = list(street.facade_edges(site))
+    trunks = street.replace_context(site, out, manifest, edges)
+    for start, end, tag in [
+        (103, 260, "lower"),
+        (260, 440, "terraces"),
+        (440, 712, "upper"),
+    ]:
+        for edge in edges:
+            if start <= edge[1] < end:
+                street.residence(site, edge)
+        street.roofs(site, {e[0] for e in edges if start <= e[1] < end})
+        site.flush(out, manifest, tag)
+    street.public_realm(site)
+    site.flush(out, manifest, "streetscape")
+    for tag, group in zip(["grove", "gardens"], np.array_split(trunks, 2), strict=True):
+        street.trees(site, group)
+        site.flush(out, manifest, tag)
+    site.report["collision"] = street.collision(site, PARENT, out, manifest)
+    street.surface_pass(site, PARENT, out, REF, ASPHALT)
     site.report.update(
         parent=SHA,
         owner_accepted=False,
-        scope="Villa Leidi and Porta Sant'Agostino exterior study only",
+        scope="Viale Vittorio Emanuele II through Porta Sant’Agostino",
         references={p.name: digest(p) for p in sorted(REF.glob("*.jpg"))},
-        asphalt_imported=False,
+        asphalt_imported=True,
+        counts=dict(site.count),
     )
     write_json(out / "viale.json", site.report)
     manifest["viale_receipt_sha256"] = digest(out / "viale.json")

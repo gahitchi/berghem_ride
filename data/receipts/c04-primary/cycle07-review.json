@@ -1,0 +1,580 @@
+{
+  "accepted": {
+    "captures": {
+      "gate.png": "47fa2f5617fd31faa4d349a6b3e54007479b9470d62ba093ee1ebf329bae0ee7",
+      "rider-128.png": "a1ed049f406f1ba3671f2589339892dc4d891b68db262d74c47aed4f90bd7b94",
+      "rider-230.png": "e15477abc186e87ea1b901530df74dd4ecb716f5d9f0107e05e78c0d3746a8e7",
+      "rider-314.png": "4492f1268452a1758fd0bacd36862bb77c3edc52768eb3bd120ca4c7d780eaa5",
+      "rider-405.png": "142eba30c4346b2785f04ae87f73f2a26d788040aa9662aa18eb53c699aa6c69",
+      "rider-535.png": "dda5bcb7f62405e4aa478d76be232f0806f49d9a80ba65afa72fd48d8a941be3",
+      "rider-630.png": "98fe0273e021de9de26c18e51bdb178f74394946f0defacbe582a3a0dfaefc7c",
+      "rider-706.png": "06f6f8dbb372710cac2c0785f8b9fe078399b4327306d5c533a867935be7bcc0",
+      "rider-752.png": "6d32bfac52648754a43f2433e98a56f9e19164d409b3a34c7bfaf796f5b3426f",
+      "rider-785.png": "344f5e34e480f16e8eaab01cfac25b4c2a6f197b607ab0c54740189a01e4fb8c",
+      "rider-805.png": "cef82ac489440f4b8558c10e3d5e04d43afaf2e16141dfdc1c339f1bdad9da51",
+      "street-128.png": "17e3d1d9825ee429934d21224b1b38b0db9113c77265949fe141f02fed2d6566",
+      "street-230.png": "3f7cd7f27116e21bdca3d7f418624744b302f9f8674c48264111845c3eb9fe43",
+      "street-314.png": "e07e77586f43848632de3e76e8c5d1e79ebf8872373b51ba75274119c7c0c3e5",
+      "street-405.png": "9a0204eb84bb778e552bb657e2b9ebb25183e2275d2988b075f584c612dc957d",
+      "street-535.png": "7e71feedb1116f14c0d94ab694138b8d2d18c0d4c24c3e2058551bbb122704e9",
+      "street-630.png": "3bf110847370f8d73594a8a22d3961e37521fd9dbd9741eca6fc196208e85e13",
+      "street-706.png": "452b6855572383e860c515dd01927ba37fd7e67cdab91c6da1ee83a59df9dcd9",
+      "street-752.png": "b0e6a14c3226c23c73f12ed8eef061190a842ece78c8442c735bb5da73cf309a",
+      "street-785.png": "73aa1eb88f77752de44dba748bdb6a3bce69812a8c4073870ef5ec718ec43cfd",
+      "street-805.png": "01aedfa34bae7e357dc581faaaf018fabca397aabe4d153f00f3a198947f851a",
+      "villa.png": "ce1e30ac2e6442a679d2ecf6fa76882043f8d02f17b086d5e51cf6bf6405ee93"
+    },
+    "fps": 633.5208590756932,
+    "frames": 4498,
+    "godot_peak_bytes": 558269712,
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "mean_ms": 1.578479991107159,
+    "metrics_sha256": "bee9af2c75dcfd59ea4700738e97d4d3e63aa87cd6bec268b4e188736ebf6e0a",
+    "p95_ms": 2.21215,
+    "p99_ms": 2.6864199999999965,
+    "peak_draws": 877
+  },
+  "camera_fits": {
+    "gate": {
+      "controls": [
+        [
+          -8.44,
+          -0.7,
+          0,
+          148,
+          468
+        ],
+        [
+          8.44,
+          -0.7,
+          0,
+          708,
+          464
+        ],
+        [
+          -8.8,
+          -0.94,
+          7.13,
+          168,
+          239
+        ],
+        [
+          8.8,
+          -0.94,
+          7.13,
+          694,
+          242
+        ],
+        [
+          -7.82,
+          -0.61,
+          9.98,
+          195,
+          146
+        ],
+        [
+          7.82,
+          -0.61,
+          9.98,
+          658,
+          150
+        ],
+        [
+          0,
+          -0.85,
+          11.37,
+          429,
+          109
+        ],
+        [
+          0,
+          -0.75,
+          4.1,
+          427,
+          342
+        ],
+        [
+          -5.34,
+          -0.75,
+          3.36,
+          261,
+          392
+        ],
+        [
+          5.34,
+          -0.75,
+          3.36,
+          593,
+          393
+        ],
+        [
+          0,
+          -0.85,
+          8.66,
+          430,
+          207
+        ]
+      ],
+      "errors_px": [
+        7.214100747823564,
+        9.734279397423371,
+        16.033362045776336,
+        9.186574144071336,
+        16.098011181162462,
+        16.720700530171626,
+        12.451600958361066,
+        3.9084201552838698,
+        29.304808133245814,
+        30.086609208913046,
+        7.195161970039781
+      ],
+      "params": [
+        -1.5261168606327276,
+        22.970192681584845,
+        1.3771512608117118,
+        -0.025924647497838915,
+        0.17757702637520997,
+        -0.0002703135319307175,
+        710.573925413013
+      ],
+      "photo": "g3.jpg",
+      "pixels": [
+        800,
+        600
+      ],
+      "rms_px": 16.550345730853586
+    },
+    "villa": {
+      "controls": [
+        [
+          -7.65,
+          -0.66,
+          4.5,
+          209,
+          326
+        ],
+        [
+          -3.66,
+          -0.66,
+          4.5,
+          308,
+          328
+        ],
+        [
+          0.33,
+          -0.66,
+          4.5,
+          408,
+          330
+        ],
+        [
+          4.32,
+          -0.66,
+          4.5,
+          508,
+          331
+        ],
+        [
+          -7.65,
+          -0.66,
+          0.51,
+          201,
+          401
+        ],
+        [
+          0.33,
+          -0.66,
+          0.51,
+          407,
+          414
+        ],
+        [
+          -7.39,
+          1.54,
+          8,
+          262,
+          263
+        ],
+        [
+          0.55,
+          1.54,
+          8,
+          417,
+          264
+        ],
+        [
+          8.49,
+          1.54,
+          8,
+          579,
+          264
+        ],
+        [
+          -10.72,
+          1.0,
+          11.61,
+          195,
+          222
+        ],
+        [
+          11.44,
+          1.0,
+          11.61,
+          633,
+          224
+        ],
+        [
+          8.23,
+          -6.41,
+          13.66,
+          680,
+          98
+        ]
+      ],
+      "errors_px": [
+        19.706067826217062,
+        14.10953196900686,
+        8.206905404225182,
+        5.564752827700528,
+        3.4040500010635126,
+        8.0703780464783,
+        12.535061014280837,
+        17.244339432112472,
+        32.005872298490694,
+        28.942614225026674,
+        13.006551905366774,
+        52.091378362529234
+      ],
+      "params": [
+        -1.2901666336307724,
+        24.35879960088519,
+        -7.262465151222891,
+        -0.04640563407904181,
+        0.5185831063444529,
+        -0.06687238886102638,
+        641.4651170686432
+      ],
+      "photo": "l1.jpg",
+      "pixels": [
+        768,
+        576
+      ],
+      "rms_px": 22.289149451300393
+    }
+  },
+  "candidate": {
+    "captures": {
+      "gate.png": "29df7c9a45e193ad25a7de5631fb91e327c6fc2adfbe8884878bf0d6092bd27d",
+      "rider-128.png": "42438ef02b526abd43aa5330d879959cba1e2db35051ad1167c5c455b32fc22c",
+      "rider-230.png": "904e2bb16bf3dc007745081c7a4bbd5036af43752cd5f9ae114c3dde32f956d1",
+      "rider-314.png": "3dfaa491384b82628e7351912b21c1aa2c8f7f6c54d67a77b99931381c6b7e13",
+      "rider-405.png": "26035ecb2df9e5def379693ada45ce753b23d6f0404c430d0a78f9650506a6e4",
+      "rider-535.png": "0df40319db9c0b955ee2e03e1840b4ef75b6e6e30b235bade9b6beeb7934334b",
+      "rider-630.png": "cde1a9ce8820226e3ef563b8b86a1826129fb713088fe9b4a6ac34db97942f20",
+      "rider-706.png": "efbc522c65995ea597e351662a54dd5d6415bcac1767045319d4970e281c10a8",
+      "rider-752.png": "4a720798a4aebe15ae3ded85c4d74caf275092fd0ff1dc543366dc9d396db7d2",
+      "rider-785.png": "974a8b18e3d4a2238adf31e53aa87b153a076a498bd94d942699606d9adebe5d",
+      "rider-805.png": "e8ac4e9e3c8ff94051f787716b51da9d8b1ed38a0206d45d7f4ed80bc99d3217",
+      "street-128.png": "135a030b6fb40ff2b91eb64183cc29359bf14d64da93cc1751cdf5565222323c",
+      "street-230.png": "04dee4a57e4caaccd96f65385a6ec258ffbc7b98f4995c9dc1c0887e8f04b830",
+      "street-314.png": "2d19af7a446fc68f7643bebd4fbe721ce5460e7b8084bfbfd3d6e96295f958e7",
+      "street-405.png": "3cae74142dc7b9e906187f2c0bcec2c2d62962df6cb4e21874233a5f8f5599f8",
+      "street-535.png": "11930e02fe520645457689319e3521866ce3aa27bde234cf0cf51836fbd87128",
+      "street-630.png": "bf19ad35794e010092e5435c5769d8ead8ef2a8822e59766ec644eaba52a4596",
+      "street-706.png": "c2120b7493d1c119d5a2b8514b2b7f5044d16fd6d22f27427feb37ee33696100",
+      "street-752.png": "35f451b4ac68df1b60df684d625c2a0f1c1ac3e1637c55a880213373dee1e5d5",
+      "street-785.png": "5e4f770a51b2c16d8e561b6ecee399fb9e83bd07c73fcef4e2d34a96a77a62b7",
+      "street-805.png": "afb3ea9c7d511e27444fa56b5a3c31f590ef0d5528825529add9c061e64831d9",
+      "villa.png": "b6e73d3d8ef694baecc554201d239467b754c82dfe8a6258b8ad1466f956c0f0"
+    },
+    "fps": 293.2210080009961,
+    "frames": 4498,
+    "godot_peak_bytes": 678745616,
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "mean_ms": 3.410396843041352,
+    "metrics_sha256": "ad7ddcb348a9b3498ef51e6e405f22df92b0a08da77972d71c16dbf145380458",
+    "p95_ms": 4.197,
+    "p99_ms": 4.545119999999999,
+    "peak_draws": 1137
+  },
+  "counts": {
+    "bays": 244,
+    "bollards": 10,
+    "frontages": 117,
+    "garden_clusters": 52,
+    "kerbs": 1003,
+    "lamps": 13,
+    "roof_caps": 7,
+    "shutter_arrays": 488,
+    "trees": 146,
+    "volumes": 36,
+    "wall_sections": 449
+  },
+  "cycle06_comparison": {
+    "accepted_faces": 20544,
+    "added_faces": 5568,
+    "manifest": "be04d98f4dcdf368f897fbf7013141ec5cc2ad30ca6728ff7e929a77ec8f16a0",
+    "max_outward_chassis_travel": {
+      "bollard": {
+        "accepted_m": 16.201570660256902,
+        "candidate_m": 3.3895547285774112,
+        "chainage": 763.36,
+        "part": "ground-+2-+0",
+        "side": 1
+      },
+      "driveway": {
+        "accepted_m": 5.00465063770846,
+        "candidate_m": 4.027035979281709,
+        "chainage": 149,
+        "part": "ground-+1-+1",
+        "side": -1
+      },
+      "lamp": {
+        "accepted_m": 14.136864077368953,
+        "candidate_m": 4.805339327531197,
+        "chainage": 307,
+        "part": "ground-+1-+1",
+        "side": 1
+      },
+      "parapet": {
+        "accepted_m": 16.07500655177389,
+        "candidate_m": 4.47183089136575,
+        "chainage": 749,
+        "part": "ground-+2-+0",
+        "side": 1
+      },
+      "tree": {
+        "accepted_m": 12.088121783616327,
+        "candidate_m": 3.9954059929285,
+        "chainage": 217.3,
+        "part": "ground-+1-+1",
+        "side": 1
+      },
+      "wall": {
+        "accepted_m": 5.018241662632311,
+        "candidate_m": 4.326078002838548,
+        "chainage": 128,
+        "part": "ground-+1-+1",
+        "side": -1
+      }
+    },
+    "min_edge_distance_m": 2.9484296844113462
+  },
+  "generation": "5f11111967b819e3d483e644cda8b70777516c690d0990ae9853347c011aa3dc",
+  "layers": {
+    "architecture": {
+      "batches": 18,
+      "bytes": 2220072,
+      "sha256": "00fb36a8fc2b5601358b3318bedc2d4ba45e6d04b2f5f611237917813f12583a",
+      "triangles": 24525
+    },
+    "gardens": {
+      "batches": 5,
+      "bytes": 2669328,
+      "sha256": "5d30a9fdfe40d4615c639189aca47643d1afc737ab8f89be3fc99b1458ed5049",
+      "triangles": 68328
+    },
+    "grove": {
+      "batches": 5,
+      "bytes": 2669132,
+      "sha256": "34857dcf63976382a250cf8b5467ad75abee9541a2ec989b279a08193fdd5bdb",
+      "triangles": 68328
+    },
+    "lower": {
+      "batches": 13,
+      "bytes": 1267648,
+      "sha256": "0f09a523ccc9609a27a778ab72229b3bcb1af9939c37e3f70f9b08d8793d18c3",
+      "triangles": 44777
+    },
+    "streetscape": {
+      "batches": 20,
+      "bytes": 9134348,
+      "sha256": "3d041b08a7605c048f42492cbc06a5970fdd086a2ee5180301dddb34a42e69cf",
+      "triangles": 219949
+    },
+    "terraces": {
+      "batches": 13,
+      "bytes": 1065172,
+      "sha256": "26ae435e1d29401ae6bed9ffd2c222db3eae51aad218a75e30c5ac676afb022b",
+      "triangles": 37634
+    },
+    "upper": {
+      "batches": 13,
+      "bytes": 1599384,
+      "sha256": "dadaf61a27d9cd7d7fe60724f6f8b4dbd2af960386855a74dfccd399b8f5f43a",
+      "triangles": 57268
+    }
+  },
+  "live_departure": {
+    "captures": {},
+    "displacement_m": 6.91079950332642,
+    "fps": 279.5941039195365,
+    "frames": 300,
+    "godot_peak_bytes": 688804208,
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "mean_ms": 3.576613333333334,
+    "metrics_sha256": "beb0445437325a4e6149ffe438caa061bff94f3d87b2418beed7605c81398552",
+    "p95_ms": 3.854750000000001,
+    "p99_ms": 6.24627,
+    "ticks_per_frame": 4
+  },
+  "manifest": "be04d98f4dcdf368f897fbf7013141ec5cc2ad30ca6728ff7e929a77ec8f16a0",
+  "movie": {
+    "codec_name": "h264",
+    "duration": "449.700000",
+    "height": 720,
+    "nb_frames": "4497",
+    "sha256": "a174236fc68077944258cb30291bc218fb3add9a05eb323c3fccc805e9d86e52",
+    "width": 1280
+  },
+  "native": {
+    "added": 6332,
+    "contact": [
+      630194,
+      630194,
+      630194,
+      0,
+      0
+    ],
+    "facade": true,
+    "final": {
+      "along_m": 4754.87433204232,
+      "heading_error_rad": 0.01003562575329922,
+      "offset_m": 0.014481855571229949,
+      "remaining_m": 1.164704499869913,
+      "steer": 0,
+      "stop": true,
+      "stop_reason": "destination"
+    },
+    "ground_parts": 13,
+    "impacts": {
+      "bench": [
+        0.5294759354405159,
+        4.213358314502005
+      ],
+      "bin": [
+        0.46048776170310934,
+        2.6275268723507903
+      ],
+      "bollard": [
+        2.7238360243205273,
+        9.589140866518305
+      ],
+      "entrance": [
+        0.44727312073252845,
+        0.44727312073252845
+      ],
+      "left_pier": [
+        0.4326463339786111,
+        1.7642051032691104
+      ],
+      "planter": [
+        4.553624270652662,
+        4.553624270652662
+      ],
+      "planter_edge": [
+        2.136298204256029,
+        4.407493817768982
+      ],
+      "right_pier": [
+        0.4905400443600363,
+        1.7699702955432617
+      ]
+    },
+    "manifest": "be04d98f4dcdf368f897fbf7013141ec5cc2ad30ca6728ff7e929a77ec8f16a0",
+    "old_faces": 19780,
+    "runner": "3d8caa02c20cc99b03a78cb87e6bd0b64722b4ac8f0eb6333b38fa06f0f389df",
+    "same_trace": true,
+    "stops": [
+      "RIDER_STOP 0 47815 353.474 0.000963651",
+      "RIDER_RESTART 0 48801 354.478 1.65964",
+      "RIDER_STOP 1 158364 1183.56 0.00300114",
+      "RIDER_RESTART 1 159354 1184.56 1.65796",
+      "RIDER_STOP 2 346955 2619 0.00195658",
+      "RIDER_RESTART 2 347967 2620 1.46889",
+      "RIDER_STOP 3 489209 3684.68 0.0206814",
+      "RIDER_RESTART 3 490329 3685.69 1.52154",
+      "RIDER_STOP 4 618597 4675.18 0.00619107",
+      "RIDER_RESTART 4 620200 4676.19 1.44384",
+      "ROUTE_STOP destination 4754.55 0.00843053 0.0168052",
+      "CORRIDOR_CONTACT 630194 630194 630194 0 0"
+    ],
+    "trace": "810b7cf0733f11d10246b166c2ea32b1310694cf37561cb07aae3d57653bb660"
+  },
+  "native_ground_samples": 223266,
+  "owner_accepted": false,
+  "package": "output/cycle07/review",
+  "parent": "55a87db785a21d1d55e1792adb28fe6d93c3832a2a036b241154fe1d2002e37a",
+  "references": {
+    "Diffuse.jpg": "1aa5ce99f58a625c71d48cfc3e68b65ca85ccb00f39e045c0a928608a0ea25ed",
+    "arm.jpg": "56bd8e591a3db579846fcb5185f60b0651e0bd4ea85c3529c339e6746243c9cf",
+    "g0.jpg": "f4f725a7f91e1dcb5d69708715a813fda6bc039094447999f1470c866e9b91b6",
+    "g1.jpg": "5ba46f2d6bfc4771e3171fe8e90d39684ac7148c976d91b781fdc00a60c27bb1",
+    "g2.jpg": "47eaff145e5d1477b678f32eefef8ec535f7f97d815a07fb72b1a4d3b5c9085b",
+    "g3.jpg": "4c0b8828b8d40c15f137c874bf6fc23882450e78d1473d18e114b4cb13bf4e77",
+    "g4.jpg": "dbc458396249d0126a56221708d189861e64f52e850a679ab0e75b86721d5ec2",
+    "g5.jpg": "bf7be75dace27dd8ae1a7a2169798fbdb6f24a0632bb2a71981cd3492b1a162e",
+    "g6.jpg": "bb28cc46c2fc861068028bd07f484c55adb440cc9dc96b72ac1f0b612df5d5df",
+    "g7.jpg": "8637744404afa34b5909e0a20a6b3b8ceb53a34955866ecd5b8bc93c6d2c87a4",
+    "g8.jpg": "2e467b8cd168482e31efd8d27d45f1c40a8f307e3d313d0a551c338813ae3904",
+    "l0.jpg": "7d3af7c99af96df72873c860e6dc56d07b47b008fadf8a57fc4de85925027ee6",
+    "l1.jpg": "cfbce48f623a2ff925ca65deb380264b2a808ed5ade54ee7661e91c0c7860136",
+    "nor_gl.jpg": "42a1c381b53204e83a982db2864479a30bc127bbdeebb1006f8ee51bff099df3"
+  },
+  "rendering": "1920x1080 Godot 4.4.1 Forward+ Vulkan, uncapped, 90 warmup, 0-810m cockpit trace replay, physics paused",
+  "smoke_sha256": "11f25285873b14311ef5df882ec34fb15708fd47a543fae716091e4319e9cd3f",
+  "sources": {
+    "g0.jpg": "https://upload.wikimedia.org/wikipedia/commons/b/b0/057BergamoPortaSAgostino.JPG",
+    "g1.jpg": "https://upload.wikimedia.org/wikipedia/commons/d/d0/628BergamoPtaSAgostino.jpg",
+    "g2.jpg": "https://upload.wikimedia.org/wikipedia/commons/f/f5/630BergamoPtaSAgostino.jpg",
+    "g3.jpg": "https://upload.wikimedia.org/wikipedia/commons/c/c7/631BergamoPtaSAgostino.jpg",
+    "g4.jpg": "https://upload.wikimedia.org/wikipedia/commons/b/b0/632BergamoPtaSAgostino.jpg",
+    "g5.jpg": "https://upload.wikimedia.org/wikipedia/commons/d/d9/633BergamoPtaSAgostino.jpg",
+    "g6.jpg": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Bergamo_mura_porta.jpg",
+    "g7.jpg": "https://upload.wikimedia.org/wikipedia/commons/3/35/Bergamo_Mura_Veneziane_porta_S.Agostino.jpg",
+    "g8.jpg": "https://upload.wikimedia.org/wikipedia/commons/b/bc/BergamoPortaSantAgostino.JPG",
+    "l0.jpg": "https://www.lombardiabeniculturali.it/assets/immagini/liv1/A310RL/SC/A/BG020/00/A_BG020-00515_IMG-0000169989.jpg",
+    "l1.jpg": "https://www.lombardiabeniculturali.it/assets/immagini/liv1/A310RL/SC/A/BG020/00/A_BG020-00515_IMG-0000169990.jpg"
+  },
+  "surface": {
+    "ground-+1-+1": {
+      "batches": 21,
+      "bytes": 9704124,
+      "faces": {
+        "asphalt": 969,
+        "masonry": 316,
+        "moss": 2114,
+        "slab": 757
+      },
+      "identical_faces": true,
+      "sha256": "b7127912300a40b7e5051d2f24ac5897eaec105cce676daf9dee9ab87718589f",
+      "triangles": 19728
+    },
+    "ground-+2-+0": {
+      "batches": 18,
+      "bytes": 6411636,
+      "faces": {
+        "asphalt": 1128,
+        "masonry": 52,
+        "moss": 1755,
+        "slab": 966
+      },
+      "identical_faces": true,
+      "sha256": "0e821fad270d09be53b059c21aaaf7f8768d01d1e9d07cb738929d7e16c840c6",
+      "triangles": 10805
+    },
+    "ground-+2-+1": {
+      "batches": 16,
+      "bytes": 5625296,
+      "faces": {
+        "asphalt": 1424,
+        "masonry": 277,
+        "moss": 2731,
+        "slab": 881
+      },
+      "identical_faces": true,
+      "sha256": "7dd18be6ebeb1d7c0409425ca1b504a975f1540347a3afc42d5eb02016cf80cd",
+      "triangles": 7524
+    }
+  }
+}
