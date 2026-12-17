@@ -520,6 +520,9 @@ func _ready() -> void:
         session_menu.quit_requested.connect(func():get_tree().quit())
         ride_hud.show_help(false)
         ride_hud.set_keyboard_riding(keyboard_riding)
+        if response02:
+            session_menu.controls_label.text+="\nRight mouse drag  |  Look around"
+            ride_hud.help_text.text+="\nRight mouse drag  |  Look around"
     var light:=DirectionalLight3D.new()
     add_child(light)
     light.rotation_degrees=Vector3(-50,-30,0)
@@ -1157,11 +1160,11 @@ func _physics_process(_delta: float) -> void:
     if keyboard_riding:
         var pull:=Input.is_physical_key_pressed(KEY_SPACE)
         var retract:=Input.is_physical_key_pressed(KEY_C)
-        actuators.advance({
+        actuators.advance_road({
             "left":steer>0.0,"right":steer<0.0,"throttle":throttle>0.0,
             "front":front>0.0,"rear":rear>0.0,"fine":Input.is_physical_key_pressed(KEY_SHIFT),
             "engage":Input.is_physical_key_pressed(KEY_V),"disengage":retract,"lever":pull
-        },float(ticks)/240.0)
+        },float(ticks)/240.0,state)
         steer=actuators.steer
         throttle=actuators.throttle
         front=actuators.front
@@ -1253,6 +1256,8 @@ func _physics_process(_delta: float) -> void:
     _mirror()
 
 func _process(delta: float) -> void:
+    if response02 and ride_camera!=null and not running:
+        ride_camera.end_look(true)
     if visual_stream!=null and not failed and focused and chassis!=null:
         visual_stream.update_focus(Vector2(chassis.position.x,chassis.position.z))
         var streaming: Dictionary=visual_stream.stats()
@@ -1306,6 +1311,14 @@ func present_castle_overlook(glance: float) -> void:
     camera.look_at(Vector3(t[0],t[1],t[2]),Vector3.UP)
     camera.rotate(Vector3.UP,deg_to_rad(52.0)*glance)
     camera.fov=65.0
+
+func _input(event: InputEvent) -> void:
+    if response02 and running and focused and ride_camera!=null and event is InputEventMouse:
+        ride_camera.mouse_look(event)
+
+func _exit_tree() -> void:
+    if response02 and ride_camera!=null:
+        ride_camera.end_look(true)
 
 func _unhandled_key_input(event: InputEvent) -> void:
     if failed or world==null or not focused or not (event is InputEventKey) or event.echo:
@@ -1434,6 +1447,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
     if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
         focused=false
+        if response02 and ride_camera!=null:
+            ride_camera.end_look(true)
         pending_shift=0
         actuators.clear_transient()
         if ride_audio!=null:

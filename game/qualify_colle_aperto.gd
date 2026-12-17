@@ -44,6 +44,34 @@ func _horizontal_speed() -> float:
     var velocity: Vector3=scene.state["velocity"]
     return Vector2(velocity.x,velocity.z).length()
 
+func _check_mouse_look() -> bool:
+    var before: int=scene.state["tick"]
+    var button:=InputEventMouseButton.new()
+    button.button_index=MOUSE_BUTTON_RIGHT
+    var drag:=InputEventMouseMotion.new()
+    drag.screen_relative=Vector2(230.0,-45.0)
+    for mode in [0,2]:
+        scene.ride_camera.mode=mode
+        scene.ride_camera.reset()
+        scene._process(1.0/60.0)
+        var start: Transform3D=scene.camera.transform
+        button.pressed=true
+        scene._input(button)
+        scene._input(drag)
+        scene._process(1.0/60.0)
+        var moved: bool=scene.camera.basis.z.dot(start.basis.z)<.90
+        button.pressed=false
+        scene._input(button)
+        for i in range(45):
+            scene._process(1.0/60.0)
+        if not _check(moved and scene.camera.transform.is_equal_approx(start)
+                and scene.state["tick"]==before and scene.actuators.steer==0.0
+                and not scene.ride_camera.looking,"look_and_recenter_%d"%mode):
+            return false
+    scene.ride_camera.mode=0
+    scene.ride_camera.reset()
+    return true
+
 func _qualify() -> void:
     var packed:=load("res://jolt_bike_viewer.tscn") as PackedScene
     if not _check(packed!=null,"scene_resource"):
@@ -56,6 +84,9 @@ func _qualify() -> void:
     if not _check(not scene.failed and scene.road_preview and scene.powertrain_candidate and (scene.ride_location=="Colle Aperto" or scene.c04_visual_ready) and scene.state.get("valid",false) and scene.state["tick"]==0 and scene.session_menu!=null and scene.session_menu.visible and not scene.running,"actual_zone_scene_and_spawn"):
         return
     var c04: bool=scene.c04_visual_ready
+    if "--response-02" in OS.get_cmdline_user_args():
+        if not _check(scene.state.get("response02", false), "native_response02"):
+            return
     if c04:
         if not _check(not scene.support_requested and not scene.facades_requested and scene.visual_stream==null and scene.terrain_support_parts.is_empty(),"single_native_ground_no_legacy_overlays"):
             return
@@ -118,6 +149,8 @@ func _qualify() -> void:
         return
     scene.session_menu.resume_button.pressed.emit()
     if not _check(scene.running and not scene.session_menu.visible,"menu_enters_ride"):
+        return
+    if "--response-02" in OS.get_cmdline_user_args() and not _check_mouse_look():
         return
     _hold(KEY_F,true)
     _hold(KEY_G,true)

@@ -1,0 +1,248 @@
+{
+  "branch": "dynamics/zontes-road-response-02",
+  "checkpoint": "7768157ce0840370bd932a8b9fed43e44f308c66",
+  "opt_in": "--response-02",
+  "owner_accepted": false,
+  "oem_calibrated": false,
+  "external_imports": [],
+  "jolt": "0373ec0dd762e4bc2f6acdb08371ee84fa23c6db",
+  "godot": "4.4.1.stable.official.49a5bc7b6",
+  "ctest_passed": 10,
+  "legacy_ride_controls_passed": true,
+  "fixture_checks": {
+    "neutral_response": true,
+    "active_rev_limiter": true,
+    "six_gears_and_clutch": true,
+    "engine_braking": true,
+    "stall_and_restart": true,
+    "standing_starts": true,
+    "walking_speed_turn": true,
+    "transient_steering": true,
+    "sustained_banking": true,
+    "constant_radius": true,
+    "direction_changes": true,
+    "combined_braking": true,
+    "upright_recovery": true,
+    "supported_manoeuvres": true
+  },
+  "additional_checks": {
+    "tap_and_hold": true,
+    "partial_bank": true,
+    "faster_reversal": true,
+    "three_supported_stops": true,
+    "bump_response": true,
+    "power_modulation": true
+  },
+  "legacy_identical": true,
+  "walking_identical": true,
+  "scene": {
+    "start": "mura-east",
+    "headless": true,
+    "checks": [
+      "native_response02",
+      "look_and_recenter_0",
+      "look_and_recenter_2",
+      "native_engine_started",
+      "native_first_gear",
+      "powered_forward_movement",
+      "native_braking_and_stop",
+      "native_restart_at_spawn"
+    ],
+    "ground_probes": 223266,
+    "misses": 0,
+    "passed": true
+  },
+  "scripted_route": {
+    "keyboard": false,
+    "stop_reason": "destination",
+    "along_m": 4754.54,
+    "restart_m_s": [
+      1.71288,
+      1.71074,
+      1.51444,
+      1.58054,
+      1.50095
+    ],
+    "ticks": 573160,
+    "front_supported": 573160,
+    "rear_supported": 573160,
+    "peak_sampled_kmh": 10.639466884056574
+  },
+  "prior_failures": [
+    "Attempts 01–03 missed the combined braking gate.",
+    "The first route run failed at restart 4. The final run used the same route, controls and thresholds after revising clutch capacity."
+  ],
+  "sha256": {
+    "output/motorcycle-dynamics-02/ctest-06.log": "0b1949bca0d038a3e014c29d8ed7e09a0bb2d2105b7f358841dc9bd3c84327d6",
+    "output/motorcycle-dynamics-02/legacy-controls-06.log": "f07297c86933bb9e345817e300cd72891e0ab3bddf032c8c0d0573d1d3d96506",
+    "output/motorcycle-dynamics-02/build-06.log": "5b68ac41d6ab1f2e767b8a84dc36d0246cca0e6339d3404db8152dd3b8bd6f57",
+    "output/motorcycle-dynamics-02/mura-east-6.log": "e1cc8c2723f481f5a6860fa7b2218bba94a9a3a5546ec59311c7332eff1bc1a9",
+    "output/motorcycle-dynamics-02/ride/native.log": "450c8c77b482ec8e79125795078c6022de8644093e4dbfce80f84223651b1189",
+    "output/motorcycle-dynamics-02/ride-06/command.json": "55dec2695fa8a9aa114a3d21a5625cef939c54fd0b6ebffb3c5dbb0d995a2ea0",
+    "output/motorcycle-dynamics-02/ride-06/ride.jsonl": "9c6a1b5ffb233995dd7ae13626e58600828140486b1f9a7d0046918252f5a3e9",
+    "output/motorcycle-dynamics-02/ride-06/native.log": "88352453588857fd42944603847c80723a9c1b183f558f6551278ba56e4ff7b4",
+    "output/motorcycle-dynamics-02/attempt-06/summary.json": "383ea5a6f9f8d8b5b7bd4404f025323054102a8d52d96dcc3e73b2223e541d56",
+    "output/cycle08/owner-review/manifest.json": "bee06c396a97edc7472706434f264ddb85c7e1976f429c822853a2420374290d",
+    "build-zone/br_jolt_bike_runner": "1ece71db3190f67a89780330ea5b3356f2a1db195b01e8655e5d6e23d7cb5804",
+    "game/bin/libbr_extension.so": "9039c0b32edf90c1bb6f8be905fef39070a44c81c54dd196992cc910926b3c83",
+    "game/ride_camera.gd": "b2a8048ebcf6b72312d91f8dba2632c57a56091901a26aae703189b6cf1f1526",
+    "game/jolt_bike_viewer.gd": "1ba69197839ab53566f55c31aa2ff0ceb3d814d556c022a434d0e2cadc0191c9",
+    "game/qualify_colle_aperto.gd": "0dc6a0c7ac6eb1d7637e7474e9a150c0b0748bcab1ae6d14ffb227f744c3921a"
+  },
+  "fixture_sha256": {
+    "summary.json": "5de84df26d3b92a84e0a15c82f9a2727a2f94004cfddca29195fcaab01235341",
+    "Godot_v4.4.1-stable_linux.x86_64": "54215149d52efb1d653a3dec39d0993587bdf5daa2c56e787b5ee88417fb1339",
+    "libbr_extension.so": "9039c0b32edf90c1bb6f8be905fef39070a44c81c54dd196992cc910926b3c83",
+    "qualify_motorcycle_dynamics.gd": "2502aa0c2054ed9a7b1700263d013069d39d0cc84e8de3eec78aa8a5359c13a7",
+    "ride_actuators.gd": "5090d694a517ac15472888475e1af35704d9d7fa12cd1ac007b9423411293dc3",
+    "road_response.py": "c9aff7410df66791f3a093ae204091ac48ecda59408f8a9367b62a72a514dce2",
+    "bumps.brmesh": "2a1b75c08bc9d735501a5bb00c59f39f1e2e9e29e9b296b5f9840898f3b2cc69",
+    "flat.brmesh": "28e5d3f7eb2f0615e961e49c2db541326f498ceb33af21dfd1554d0f5f4c7590",
+    "slope.brmesh": "0d98e63863bf42be10325cc8be3edc753b402c13657187a03c02df3841179725",
+    "straight.brmesh": "bde4e6219d104b0388d58a1c2adbf0fe49ec15da898190611753e9f3cc5d6649",
+    "candidate.jsonl": "d0c9b90c4b65d53e5773abd68c951281cd70408935a293be358a9a89c757365f",
+    "response02.jsonl": "ad286432edc254384ab65746261ca0f110146894b0549429718d9d6476238cf0"
+  },
+  "candidate": {
+    "measures": {
+      "stop_front": {
+        "entry_kmh": 48.44887619018544,
+        "peak_slip_above_2_7_mps": [
+          0.188149576819258,
+          0.0
+        ],
+        "missing_contact_frames": 454,
+        "distance_m": 15.982294117168516,
+        "time_s": 3.4166666666666696,
+        "held": true
+      },
+      "stop_rear": {
+        "entry_kmh": 48.44887619018544,
+        "peak_slip_above_2_7_mps": [
+          0.0,
+          0.198185844582806
+        ],
+        "missing_contact_frames": 0,
+        "distance_m": 32.62235832485717,
+        "time_s": 4.78333333333333,
+        "held": true
+      },
+      "stop_both": {
+        "entry_kmh": 48.44887619018544,
+        "peak_slip_above_2_7_mps": [
+          0.084887359991179,
+          1.0
+        ],
+        "missing_contact_frames": 77,
+        "distance_m": 13.459377364252559,
+        "time_s": 1.9,
+        "held": true
+      },
+      "corner_brake": {
+        "entry_kmh": 57.485326766967724,
+        "peak_slip_above_2_7_mps": [
+          0.243753741185556,
+          0.462910509397323
+        ],
+        "missing_contact_frames": 2,
+        "drop_kmh": 8.17901229858408
+      },
+      "roll_on": {
+        "4": 5.918535375595092,
+        "5": 6.983545732498152,
+        "7": 8.196146678924569,
+        "9": 25.998954963684085,
+        "12": 15.957281112670909
+      },
+      "bumps": {
+        "rms_vertical_accel_m_s2": 1.8713486342664654,
+        "peak_vertical_accel_m_s2": 5.422733724117282,
+        "missing_contact_frames": 0
+      },
+      "keyboard": {
+        "slalom_cross_ms": 550.0000000000002,
+        "second_gear_return_ms": 1366.6666666666697,
+        "pulse_throttle_kmh_at_9s": 13.223538494110116,
+        "pulse_release_deg_at_4s": 0.016694189620807813
+      }
+    },
+    "peak_bank_deg": {
+      "tap_100": 1.610044634553962,
+      "turn_in": 7.92084572951145,
+      "pulse_turn": 2.950042158902427,
+      "hold_70": 39.27514842579869,
+      "tight_turn": 11.44385218076216
+    }
+  },
+  "response02": {
+    "measures": {
+      "stop_front": {
+        "entry_kmh": 48.44873886108408,
+        "peak_slip_above_2_7_mps": [
+          0.172279789894642,
+          0.0
+        ],
+        "missing_contact_frames": 0,
+        "distance_m": 18.088745117914392,
+        "time_s": 2.6,
+        "held": true
+      },
+      "stop_rear": {
+        "entry_kmh": 48.44873886108408,
+        "peak_slip_above_2_7_mps": [
+          0.0,
+          0.0472175880574565
+        ],
+        "missing_contact_frames": 0,
+        "distance_m": 33.27068710771139,
+        "time_s": 4.86666666666667,
+        "held": true
+      },
+      "stop_both": {
+        "entry_kmh": 48.44873886108408,
+        "peak_slip_above_2_7_mps": [
+          0.119982983233956,
+          0.0186649787012571
+        ],
+        "missing_contact_frames": 0,
+        "distance_m": 17.187397003364833,
+        "time_s": 2.46666666666667,
+        "held": true
+      },
+      "corner_brake": {
+        "entry_kmh": 57.91911163330068,
+        "peak_slip_above_2_7_mps": [
+          0.0,
+          7.72476009834645e-05
+        ],
+        "missing_contact_frames": 0,
+        "drop_kmh": 8.448438262939197
+      },
+      "roll_on": {
+        "4": 6.169533491134657,
+        "5": 7.72168407440184,
+        "7": 10.195319366455069,
+        "9": 29.548409271240242,
+        "12": 18.569762992858898
+      },
+      "bumps": {
+        "rms_vertical_accel_m_s2": 1.454570432894197,
+        "peak_vertical_accel_m_s2": 4.998085163533692,
+        "missing_contact_frames": 0
+      },
+      "keyboard": {
+        "slalom_cross_ms": 483.3333333333303,
+        "second_gear_return_ms": 383.3333333333302,
+        "pulse_throttle_kmh_at_9s": 19.664509391784684,
+        "pulse_release_deg_at_4s": 0.04418580441676162
+      }
+    },
+    "peak_bank_deg": {
+      "tap_100": 3.007060578093692,
+      "turn_in": 10.48709721107331,
+      "pulse_turn": 12.189594432458936,
+      "hold_70": 39.779008065775926,
+      "tight_turn": 11.44385218076216
+    }
+  }
+}

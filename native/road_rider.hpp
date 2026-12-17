@@ -20,6 +20,6 @@ JPH::MotorcycleControllerSettings* make_road_rider_settings(bool dynamics,bool r
 double prepare_road_crank(JPH::MotorcycleController& controller, double throttle, bool firing,
                           double electrical_torque, float dt);
 CrankMotion road_crank_motion(const JPH::MotorcycleController& controller);
-void set_road_rider_turn(JPH::MotorcycleController& controller,float intent);
+void set_road_rider_turn(JPH::MotorcycleController& controller,float intent,float brake_demand);
 RiderMotion road_rider_motion(const JPH::MotorcycleController& controller);
 }

@@ -15,7 +15,7 @@ namespace {
 // previous-step lateral tyre lambdas omit the balancing reaction that Jolt
 // applies at the contact line, and can report an upright target while turning.
 class RoadRider final : public JPH::MotorcycleController {
-    float intent_{}, lean_request_{}, torso_{}, measured_lateral_{};
+    float intent_{}, brake_demand_{}, lean_request_{}, torso_{}, measured_lateral_{};
     JPH::Vec3 previous_velocity_{JPH::Vec3::sZero()};
     bool have_velocity_{}, dynamics_{}, response02_{};
     float steer_angle_{}, steer_rate_{}, steering_torque_{}, longitudinal_accel_{};
@@ -35,7 +35,7 @@ class RoadRider final : public JPH::MotorcycleController {
 public:
     RoadRider(const JPH::MotorcycleControllerSettings& settings, JPH::VehicleConstraint& constraint, bool dynamics, bool response02)
         : MotorcycleController(settings,constraint), dynamics_(dynamics), response02_(response02) {}
-    void set_turn(float intent) { intent_=intent; }
+    void set_turn(float intent,float brake_demand) { intent_=intent; brake_demand_=brake_demand; }
     float lean_request() const { return lean_request_; }
     float torso_offset() const { return torso_; }
     float lateral_acceleration() const { return measured_lateral_; }
@@ -107,7 +107,10 @@ protected:
         have_velocity_=true;
         measured_lateral_+=filter*(raw_lateral-measured_lateral_);
         if(dynamics_){
-            const float reserve=std::clamp(-longitudinal_accel_/(.92f*gravity),0.f,.92f);
+            // Anticipate load transfer from rider input before line pressure
+            // builds. Retain the measured demand during brake release.
+            const float measured=std::clamp(-longitudinal_accel_/(.92f*gravity),0.f,.92f);
+            const float reserve=response02_?std::max(measured,std::min(.72f,brake_demand_/.92f)):measured;
             longitudinal_accel_+=filter*(raw_longitudinal-longitudinal_accel_);
             const float lean_limit=std::atan(std::tan(mMaxLeanAngle)*std::sqrt(1.f-reserve*reserve));
             // Work in bank at speed, keeping the direct bars below walking pace.
@@ -177,9 +180,11 @@ protected:
         const float drive=mEngine.GetTorque(mForwardInput);
         const float ratio=mTransmission.GetCurrentRatio()*mDifferentials.front().mDifferentialRatio;
         const float lever=mTransmission.GetClutchFriction();
-        // Lengthen the friction zone without changing free play or locked capacity.
+        // A shallow initial ramp must still carry the launch load. Match
+        // the earlier capacity near 32% lever (~2.5 Nm) and ease the
+        // middle of the stroke without changing free play or lock-up.
         const float travel=std::max(0.f,(lever-.14f)/.86f);
-        const float pack=response02_?travel*(.12f+.88f*travel):std::pow(travel,1.55f);
+        const float pack=response02_?travel*(.30f+.70f*travel):std::pow(travel,1.55f);
         const float capacity=28.f*pack; // crank-equivalent wet pack capacity
         const float slope=2.8f*pack; // viscous slope near synchronous speed
         const float brake=mBrakeInput*wheel->mMaxBrakeTorque+mHandBrakeInput*wheel->mMaxHandBrakeTorque;
@@ -232,8 +237,8 @@ CrankMotion road_crank_motion(const JPH::MotorcycleController& controller){
     return static_cast<const RoadRider&>(controller).crank();
 }
 
-void set_road_rider_turn(JPH::MotorcycleController& controller,float intent){
-    static_cast<RoadRider&>(controller).set_turn(intent);
+void set_road_rider_turn(JPH::MotorcycleController& controller,float intent,float brake_demand){
+    static_cast<RoadRider&>(controller).set_turn(intent,brake_demand);
 }
 RiderMotion road_rider_motion(const JPH::MotorcycleController& controller){
     const auto& rider=static_cast<const RoadRider&>(controller);

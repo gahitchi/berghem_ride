@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 extends RefCounted
 
-# Per-second actuator slew rates. The input mapping knows nothing about
-# speed, tyres, a selected assist, or the simulation's internal forces.
+# Base actuator rates per second. The optional road keyboard profile
+# shapes key travel only. Jolt still solves steering and contact.
 const DEFAULTS = {
     "steering": Vector2(2.0, 3.8),
     "throttle": Vector2(1.7, 4.0),
@@ -69,7 +69,15 @@ func reset() -> void:
     clutch=0.0
     clutch_latch=0.0
 
-func advance(keys: Dictionary,dt: float) -> void:
+func advance_road(keys: Dictionary,dt: float,state: Dictionary) -> void:
+    var speed:=0.0
+    if state.get("response02",false):
+        var velocity: Vector3=state["velocity"]
+        var rotation: Quaternion=state["chassis"]["rotation"]
+        speed=velocity.dot(rotation*Vector3.BACK)
+    advance(keys,dt,speed)
+
+func advance(keys: Dictionary,dt: float,road_speed_mps: float=0.0) -> void:
     if analogue!=null:
         var axes: Vector4=analogue[0]
         steer=axes.x
@@ -79,8 +87,28 @@ func advance(keys: Dictionary,dt: float) -> void:
         clutch=analogue[1]
         clutch_latch=clutch
         return
+    # Same transition as the native rider. Zero speed selects the original
+    # profile for all legacy callers and preserves walking-speed inputs.
+    var road:=smoothstep(2.7,6.4,road_speed_mps)
     var target: float=float(keys.get("left",false))-float(keys.get("right",false))
     var steering_rate: Vector2=rates["steering"]
+    var throttle_rate: Vector2=rates["throttle"]
+    var front_rate: Vector2=rates["front_brake"]
+    var rear_rate: Vector2=rates["rear_brake"]
+    var pulling: bool=keys.get("lever",false)
+    if road>0.0:
+        # A released key eases out of a bend. Deliberate counter-input
+        # crosses centre faster. Repeated taps can sustain a partial bank.
+        var magnitude:=absf(steer)
+        steering_rate.x*=lerpf(1.0,1.05-.24*magnitude,road)
+        var unwind:=1.24 if steer*target<0.0 else .28+.72*magnitude
+        steering_rate.y*=lerpf(1.0,unwind,road)
+        # Feather W through a bend. A brake or clutch pull keeps the
+        # normal quick throttle cut. Ease the final part of brake release.
+        if not (pulling or keys.get("disengage") or keys.get("front") or keys.get("rear")):
+            throttle_rate.y*=lerpf(1.0,.38+.62*throttle,road)
+        front_rate.y*=lerpf(1.0,.55+.45*front,road)
+        rear_rate.y*=lerpf(1.0,.55+.45*rear,road)
     if steer*target<0.0:
         var neutral_time:=absf(steer)/steering_rate.y
         steer=move_toward(steer,0.0,steering_rate.y*dt)
@@ -89,10 +117,9 @@ func advance(keys: Dictionary,dt: float) -> void:
     else:
         steer=move_toward(steer,target,(steering_rate.y if target==0.0 else steering_rate.x)*dt)
     var limit:=TRIM_THROTTLE if keys.get("fine",false) else 1.0
-    throttle=_slew(throttle,limit if keys.get("throttle",false) else 0.0,rates["throttle"],dt)
-    front=_slew(front,float(keys.get("front",false)),rates["front_brake"],dt)
-    rear=_slew(rear,float(keys.get("rear",false)),rates["rear_brake"],dt)
-    var pulling: bool=keys.get("lever",false)
+    throttle=_slew(throttle,limit if keys.get("throttle",false) else 0.0,throttle_rate,dt)
+    front=_slew(front,float(keys.get("front",false)),front_rate,dt)
+    rear=_slew(rear,float(keys.get("rear",false)),rear_rate,dt)
     if not pulling:
         if keys.get("disengage",false):
             clutch_latch=_clutch_move(clutch_latch,0.0,dt)
@@ -101,7 +128,9 @@ func advance(keys: Dictionary,dt: float) -> void:
     if pulling:
         clutch=_slew(clutch,0.0,rates["clutch"],dt)
     elif absf(clutch-clutch_latch)>1.0e-6:
-        clutch=_clutch_move(clutch,clutch_latch,dt)
+        # Return the temporary Space lever promptly on a moving shift.
+        # Manual V/C travel through the bite zone is unchanged.
+        clutch=_clutch_move(clutch,clutch_latch,dt*(1.0+2.5*road))
 
 func _clutch_move(value: float,target: float,dt: float) -> float:
     var speed: Vector2=rates["clutch"]

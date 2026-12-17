@@ -383,8 +383,9 @@ public:
                 constraint->SetCombineFriction([this,combine](uint i,float& x,float& y,const Body& surface,const SubShapeID& id){
                     // Allow static adhesion even when the previous slip sample
                     // was zero. Keep the upstream sliding falloff and material mix.
-                    const float floor=static_cast<float>(road_weight)*1.12f;
-                    x=std::max(x,floor);y=std::max(y,floor);
+                    const auto* w=static_cast<const WheelWV*>(constraint->GetWheel(i));
+                    x=br::response::adhesion(x,w->mLongitudinalSlip,.06f,.20f,road_weight);
+                    y=br::response::adhesion(y,w->mLateralSlip,DegreesToRadians(3.f),DegreesToRadians(20.f),road_weight);
                     combine(i,x,y,surface,id);
                 });
             }
@@ -400,7 +401,7 @@ public:
                         const float slip=w->GetAngularVelocity()-rel.Dot(w->GetContactLongitudinal())/s->mRadius;
                         const float demand=w->mBrakeImpulse>0.f?w->mBrakeImpulse:
                             w->GetLongitudinalLambda()+slip*s->mInertia/s->mRadius;
-                        budget=br::response::allocate(normal,mux,muy,sx,sy,step,demand,bank,road_weight);
+                        budget=br::response::allocate(budget,normal,mux,muy,sx,demand,bank,road_weight);
                     }
                     if(axle<grip_limits.size())grip_limits[axle]=budget;
                     x=static_cast<float>(budget.longitudinal);
@@ -542,10 +543,29 @@ public:
         if(candidate_powertrain){
             const auto v=system.GetBodyInterface().GetLinearVelocity(bike);
             abs_controller.arm(in.powered,abs_enabled,std::hypot(v.GetX(),v.GetZ()));
+            double demands[2]={front,rear};
             if(response02){
                 const auto q=system.GetBodyInterface().GetRotation(bike);
-                road_weight=br::response::road_weight(v.Dot(q*Vec3::sAxisZ()));
+                const double speed=v.Dot(q*Vec3::sAxisZ());
+                road_weight=br::response::road_weight(speed);
                 bank=std::atan2(-(q*Vec3::sAxisX()).GetY(),(q*Vec3::sAxisY()).GetY());
+                const double weight=br::response::braking_weight(speed);
+                double force=0.;
+                for(unsigned i=0;i<2;++i){
+                    const auto* w=constraint->GetWheel(i);
+                    const double load=tick>0&&w->HasContact()?std::max(0.f,w->GetSuspensionLambda()/dt):0.;
+                    const double capacity=i==0?chassis_setup.front_brake_nm:chassis_setup.rear_brake_nm;
+                    const double r=w->GetSettings()->mRadius;
+                    demands[i]=lines[i].update(demands[i],load,r,capacity,bank,weight,abs_controller.armed,dt);
+                    force+=demands[i]*capacity/r;
+                }
+                if(abs_controller.armed){
+                    // Keep the total limit through standstill. Fading the limit
+                    // at ABS cut-out produces a second pitch impulse.
+                    const double scale=br::response::lift_scale(force,zontes_running_mass+zontes_rider_mass,
+                        zontes_wheelbase,.80);
+                    for(auto& d:demands)d*=scale;
+                }
             }
             for(unsigned i=0;i<2;++i){
                 const auto* w=constraint->GetWheel(i);
@@ -556,13 +576,7 @@ public:
                     speed_at_wheel=rel.Dot(w->GetContactLongitudinal());
                 }
                 const double wheel_speed=w->GetAngularVelocity()*w->GetSettings()->mRadius;
-                double demand=i==0?in.front:in.rear;
-                if(response02){
-                    const double load=contact?std::max(0.f,w->GetSuspensionLambda()/dt):0.;
-                    const double capacity=i==0?chassis_setup.front_brake_nm:chassis_setup.rear_brake_nm;
-                    demand=lines[i].update(demand,load,w->GetSettings()->mRadius,capacity,bank,road_weight,abs_controller.armed,dt);
-                }
-                const auto applied=abs_controller.modulate(i,contact,speed_at_wheel,wheel_speed,demand,dt);
+                const auto applied=abs_controller.modulate(i,contact,speed_at_wheel,wheel_speed,demands[i],dt);
                 if(i==0)front=applied;else rear=applied;
             }
         }
@@ -585,7 +599,9 @@ public:
         // Jolt alone owns tyre contact forces, brake impulses and load transfer.
         controller()->SetDriverInput(static_cast<float>(acceleration),static_cast<float>(-in.steer),
             static_cast<float>(front),static_cast<float>(rear));
-        if(road_rider)br::set_road_rider_turn(*controller(),static_cast<float>(in.steer));
+        if(road_rider)br::set_road_rider_turn(*controller(),static_cast<float>(in.steer),
+            static_cast<float>((in.front*chassis_setup.front_brake_nm/zontes_front_radius+
+                in.rear*chassis_setup.rear_brake_nm/zontes_rear_radius)/((zontes_running_mass+zontes_rider_mass)*9.81)));
         controller()->GetTransmission().Set(static_cast<int>(in.gear),static_cast<float>(in.clutch));
         const auto e=system.Update(dt,1,&temp,&jobs);
         if(e!=EPhysicsUpdateError::None)throw std::runtime_error("baseline Jolt update failed");
