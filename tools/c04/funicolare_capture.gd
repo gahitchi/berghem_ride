@@ -5,6 +5,12 @@ const Scene = preload("res://jolt_bike_viewer.tscn")
 var folder := OS.get_environment("CAPTURE_DIR")
 var trace := OS.get_environment("C06_TRACE")
 var failed := false
+var mura := OS.get_environment("MURA_WINDOW")
+var window := {}
+
+func _init():
+    if not mura.is_empty():
+        window=JSON.parse_string(FileAccess.get_file_as_string(mura))
 
 func _initialize():
     call_deferred("capture")
@@ -163,6 +169,10 @@ func film(ride):
     var frames=0
     var avenue=not OS.get_environment("VIALE_CAMERAS").is_empty()
     var limit=810 if avenue else 105
+    if not window.is_empty():
+        for i in range(window.first):
+            a=JSON.parse_string(source.get_line())
+        limit=window.end_m
     var steps=1 if avenue else 3
     var dt=0.1/steps
     while not source.eof_reached():
@@ -207,7 +217,9 @@ func avenue_samples():
     while not source.eof_reached():
         var frame=JSON.parse_string(source.get_line())
         var along=frame.get("route",{}).get("along_m",0.0)
-        if along > 810:
+        if not window.is_empty() and along<window.begin_m:
+            continue
+        if along > window.get("end_m",810):
             break
         samples.append({"position":frame.position,"rotation":frame.rotation_xyzw,"along":along,"wheels":frame.wheels,"offset":frame.rider_offset_m})
     return samples
@@ -216,8 +228,10 @@ func viale(ride,path):
     var cam=ride.camera
     var samples=avenue_samples()
     var index=0
-    for distance in [128,230,314,405,535,630,706,752,785,805]:
-        while samples[index].along<distance:
+    var stations=window.get("stations",[128,230,314,405,535,630,706,752,785,805])
+    for distance in stations:
+        var target=distance if window.is_empty() else window.targets[str(int(distance))]
+        while samples[index].along<target:
             index+=1
         var sample=samples[index]
         pose(ride,sample)
@@ -235,7 +249,14 @@ func viale(ride,path):
         await shot(cam,"street-%03d"%distance)
     var setup=JSON.parse_string(FileAccess.get_file_as_string(path))
     var fits=JSON.parse_string(FileAccess.get_file_as_string(path.get_base_dir()+"/../cameras/fits.json"))
-    for key in ["gate","villa"]:
+    if not window.is_empty():
+        for key in window.views:
+            var view=window.views[key]
+            cam.position=vec(view[0])
+            cam.look_at(vec(view[1]))
+            cam.fov=view[2]
+            await shot(cam,key)
+    for key in setup.cameras:
         var f=setup.cameras[key]
         var p=fits[key].params
         var across=Basis(Vector3.UP,-atan2(f.right[1],f.right[0]))

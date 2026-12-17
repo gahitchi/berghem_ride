@@ -748,7 +748,13 @@ func _load_c04_visuals(folder: String,m: Dictionary) -> bool:
         specs=[["street-material-preview.glb",m.get("street_sha256","")],["landmarks-provisional.glb",LANDMARK_SHA]]
     else:
         for part in corridor_parts:
-            specs.append([part["id"].path_join("street-material-preview.glb"),part["street"]])
+            var street_path: String=part["id"].path_join("street-material-preview.glb")
+            if part["id"]=="colle-aperto" and m.has("mura_arrival_sha256"):
+                if _c04_read(folder.path_join(street_path),part["street"],12*1024*1024).is_empty():
+                    return false
+                specs.append(["mura-arrival.glb",m.mura_arrival_sha256])
+            else:
+                specs.append([street_path,part["street"]])
         specs.append(["colle-aperto/landmarks-provisional.glb",LANDMARK_SHA])
         if m.has("departure_sha256"):
             specs.append(["funicolare-bassa.glb",m["departure_sha256"]])
@@ -758,6 +764,9 @@ func _load_c04_visuals(folder: String,m: Dictionary) -> bool:
                 specs.append(["viale-%s.glb" % layer,m[key]])
         if m.has("mura_sha256"):
             specs.append(["viale-delle-mura.glb",m["mura_sha256"]])
+        for layer in ["ramparts","monuments","join","east","andrea","palazzi","grata","west","promenade","grove0","grove1","grove2","grove3","grove4"]:
+            if m.get("mura_layers",{}).has(layer):
+                specs.append(["mura-%s.glb" % layer,m.mura_layers[layer]])
         if m.has("panorama_sha256"):
             specs.append(["bergamo-panorama.glb",m["panorama_sha256"]])
             specs.append(["bergamo-terrain.glb",m.get("panorama_terrain_sha256","")])

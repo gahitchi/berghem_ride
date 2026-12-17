@@ -1,6 +1,6 @@
 # Cycle 07 · Viale Vittorio Emanuele II
 
-**Ready for owner review.** Keep Cycle 06 at `cde9c12` and `output/cycle06/accepted`. Cycle 07 runs from `output/cycle07/review` on `environment/cycle07-viale-vittorio-emanuele`. Its manifest starts with `be04d98f`. The branch also accepts the earlier landmarks package. No production promotion or work on Viale delle Mura.
+**Owner accepted as the MVP environmental baseline on 17 December 2026.** Keep Cycle 06 at `cde9c12` and `output/cycle06/accepted`. Cycle 07 runs from `output/cycle07/review` on `environment/cycle07-viale-vittorio-emanuele`. Its manifest starts with `be04d98f`. Preserve checkpoint `f335ad8053ee9f9af3926c8b63ccb5dc3be3c126` and the earlier landmarks package. [Cycle 08](C04-cycle08-mura.md) uses a separate branch and scene delta.
 
 ## Run on the laptop
 

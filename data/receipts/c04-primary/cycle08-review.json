@@ -1,0 +1,990 @@
+{
+  "accepted": {
+    "captures": {
+      "alessandro.png": "5bfe4787224c661b4387ce689b3b2414401869fba1bbc1f428651eecbe9ef421",
+      "bastion.png": "e33ef66920ba43151e1146b09d3352b301eb3eb307f19d741c0eb12d18dde501",
+      "city.png": "76d034ef1cb48680c97a376da8cf9642d523504547d51070d04c613b0f9fb7f9",
+      "clock.png": "04fa3b2ead0aa29c6203c2a507ba02beedd46751eeb0bd8257c4877b44b054d5",
+      "colle.png": "c6eaafaa0efa21fa0fa65310acd46f6687c8677c1d56cc3f0bcada1f4c1e0f3b",
+      "curtain.png": "2839ee54142068fc4bde470cbe3b37fe1855196e7de59d36cf1985510a7f4c0b",
+      "marble.png": "cf106d95b2ca262c1dda123e34eabe7368c08b4194f0e7130655c06407336ef4",
+      "palace.png": "4d4eb994b2b7ddd901e29c1f7a8e747055f781e46c7a98af2adf016d59c47162",
+      "rider-018.png": "eddf6aa914826d569910274c8ea0f1993cd3dcdde9173d00f623939ee17ba349",
+      "rider-096.png": "8cca8b36b19539f8869c39ca96f3235475f1a03f4582b2e9518d839e0275aad6",
+      "rider-1094.png": "b4a161c319b5154d2fd1d33d11ba350658da1c76d48d713cbec862b77d21f87b",
+      "rider-1190.png": "efcba7cda706999e1929108f6dce6f2647f22d0ba6d10b5220d29cbac730815e",
+      "rider-1315.png": "c34fcd7ffe991897644854bd9a2e03a41e24e5a7d56b36075ae79a0acb5da17e",
+      "rider-1435.png": "0026c50889e8cb2757b8e4ec15a89d9cae2f75f74fbba852081f98312c4beb41",
+      "rider-1510.png": "cd85aa75ca8c09e51cc5ec7cc775cad089944fd7211702d137673742bf379500",
+      "rider-1610.png": "3b5b8f0cfed1390ac48ea37e9c6fac56b5e28ad03293cf62782b018d6be411e5",
+      "rider-1683.png": "4eafd4f084c90a95e13bf8cc49b8239550a00ea308ff41b6621fcc4f04b35ca0",
+      "rider-212.png": "7925849fd1a3cf117a54f28ce4627bcae504cc78523c70b967dfdc6bcb4b5dce",
+      "rider-345.png": "40c2846381ab81b761af4d5692c9a5c5f1692351b515b255f3a2343c2028df4b",
+      "rider-488.png": "3164ede0f47e527b86a039828d62bd79628cb78693f4366d098c3025178419a6",
+      "rider-629.png": "bd1f6c8b048ed28a71ec096a31503eef40f3301f50c0f3c20d13e9a9d1fcd2b8",
+      "rider-748.png": "54293828653bc91e741a333a0a5d5859335043f0c7a3912c412c0b9402ef935b",
+      "rider-807.png": "4c4f148abe7fdcd5d6ee5e1d52b287249699d71e825df6a3e20e54d525271258",
+      "rider-824.png": "0a99d4ff1a121a79f5b33c90d93efbaea22076d08f6853b614eb0af1f9fb689d",
+      "rider-872.png": "a3ddac8925c7c15debcab2b37ecb883e32ecaf66810a7a2459e82b883bd85709",
+      "rider-984.png": "4e16c0c8d0cb4a720bfc6d6dc9c7e38d761a8adb72fda1f4b242cc2d259e6a90",
+      "street-018.png": "3d788ceb4a1ffea0106bc79331f9fe9c698aa98828640d26029293d475a5afcb",
+      "street-096.png": "ae295e17f268ae5c93d4133bf84a73402c37639edf5a0cf1bf86a4ae5fa105cd",
+      "street-1094.png": "a65c43bdcd6dbc7a10c615c5fe2336c89a48bb4f26c35a4989d555f1b677ba68",
+      "street-1190.png": "d23a5ba6b5b8df06293644272b25a63004eda64204eec26c94d66f12f4add9a7",
+      "street-1315.png": "c21ad11ef937a1725a392705741f5bc43f663621b31438d095cf2fc9276717c8",
+      "street-1435.png": "72fc9e04004035a534f3267fd68711608edd7a19675cf78a5d19ec447126a848",
+      "street-1510.png": "f0376c4f83c81f6ca59543d644d1a7221b004871b224af36d8bc01ad82fea43c",
+      "street-1610.png": "6b4b5a8275a1e42a129605f951e477e8ff9a4705bd737676028cda4c7b9cf11a",
+      "street-1683.png": "871195cc3f9c7f9a2718c40c2f9f5750f44270a6d36a0aa1958253a08da16fd3",
+      "street-212.png": "b94a100c7003880ccebdd951efeb24135a2875870caa6f039c439be6ecd63b7e",
+      "street-345.png": "dcef781bf2bca1a9c2180c9353582da547ed099e286fd68f6e56ec9331e78e64",
+      "street-488.png": "f06b7974923a69134fd736a09cc62300f34f700295339f0005612fd39ad8f6fa",
+      "street-629.png": "23e3b925a2b054d3ae2426b1ace97562476fcc4b22931c6b4d86f3e22467aefc",
+      "street-748.png": "5526a4b8caec00ec2686ab4bada2cfcf7912f4a61759639363b89c31d041be76",
+      "street-807.png": "43664817ebde268c7d63108eeacb49e8a0458f91c286e173f8d50f6c1a921cfb",
+      "street-824.png": "b9500906f3344231698d946658f0da666ab2ede8a4dff10baa3090b72075bec9",
+      "street-872.png": "3aa57dda3a30f403aed6899ff0531cf984e58d58063107e64877c2998d291db1",
+      "street-984.png": "0c3108320600d1cf2e2af63a3dda1e35e45ba3eb2ec3eda0b906f7916972f9ae",
+      "vaults.png": "9b9513d17573517c6d5597952d26cd21d7ed7b044264b0f29596ad219b5baed7"
+    },
+    "fps": 534.4786648562113,
+    "frames": 9371,
+    "godot_peak_bytes": 678745616,
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "mean_ms": 1.8709820723508694,
+    "metrics_sha256": "22b9ce8f3d0b6a9bd652730316ac9079c93714c1033083a98eda70edaceb35ef",
+    "p95_ms": 2.928,
+    "p99_ms": 3.375899999999998,
+    "peak_draws": 1244
+  },
+  "arrival": {
+    "batches": 54,
+    "bytes": 6651748,
+    "sha256": "0fc956f20c7ede23f7622a249b09141575964f13fab5cb9198c3fcd16ddbd6e3",
+    "source": "1be99dfbb5682a94c703fc0e5831dc0bd4e21d50f7c846ea631931a15561b310",
+    "triangles": 54460,
+    "unchanged_ground_and_shell_faces": true
+  },
+  "camera_fits": {
+    "alessandro": {
+      "controls": [
+        [
+          -10.28,
+          -0.16,
+          0.6,
+          114,
+          497
+        ],
+        [
+          10.28,
+          -0.16,
+          0.6,
+          746,
+          492
+        ],
+        [
+          -10.28,
+          -0.4,
+          7,
+          114,
+          282
+        ],
+        [
+          10.28,
+          -0.4,
+          7,
+          744,
+          284
+        ],
+        [
+          -10.28,
+          -0.17,
+          10.5,
+          116,
+          154
+        ],
+        [
+          10.28,
+          -0.17,
+          10.5,
+          747,
+          155
+        ],
+        [
+          0,
+          -0.47,
+          11.63,
+          432,
+          119
+        ],
+        [
+          0,
+          -0.72,
+          9.05,
+          433,
+          212
+        ],
+        [
+          -5.85,
+          -0.2,
+          10,
+          252,
+          181
+        ],
+        [
+          5.85,
+          -0.2,
+          10,
+          620,
+          181
+        ],
+        [
+          0,
+          -0.26,
+          5.2,
+          432,
+          366
+        ],
+        [
+          -5.44,
+          -0.22,
+          3.5,
+          251,
+          431
+        ],
+        [
+          5.38,
+          -0.22,
+          3.5,
+          620,
+          431
+        ]
+      ],
+      "errors_px": [
+        17.039703340196162,
+        17.601476351047374,
+        13.032976755882514,
+        12.954751862877329,
+        20.76947124922447,
+        25.08187747707365,
+        20.503092236760732,
+        7.895983798624019,
+        8.62772462119956,
+        12.865041928106475,
+        24.351606104129914,
+        34.13240930996797,
+        36.54126001717653
+      ],
+      "params": [
+        -3.368079597290271,
+        28.64866124922592,
+        3.473135631442131,
+        -0.07625714162711282,
+        0.10680000805188544,
+        0.0064144172050427505,
+        918.4045454116231
+      ],
+      "photo": "3.jpg",
+      "pixels": [
+        800,
+        600
+      ],
+      "rms_px": 21.148331646362518
+    },
+    "marble": {
+      "controls": [
+        [
+          -10.55,
+          -0.5,
+          0.15,
+          44,
+          529
+        ],
+        [
+          10.55,
+          -0.5,
+          0.15,
+          731,
+          509
+        ],
+        [
+          -10.9,
+          -0.9,
+          9.55,
+          51,
+          222
+        ],
+        [
+          10.9,
+          -0.9,
+          9.55,
+          733,
+          229
+        ],
+        [
+          -8.4,
+          -0.35,
+          14.1,
+          135,
+          80
+        ],
+        [
+          8.4,
+          -0.35,
+          14.1,
+          647,
+          88
+        ],
+        [
+          0,
+          -1.32,
+          15.46,
+          395,
+          38
+        ],
+        [
+          0,
+          -1,
+          11.74,
+          398,
+          167
+        ],
+        [
+          0,
+          -0.26,
+          4.89,
+          396,
+          379
+        ],
+        [
+          -6.5,
+          -0.27,
+          2.64,
+          183,
+          446
+        ],
+        [
+          6.5,
+          -0.27,
+          2.64,
+          604,
+          444
+        ],
+        [
+          0,
+          -0.64,
+          8.18,
+          397,
+          277
+        ]
+      ],
+      "errors_px": [
+        2.6131822385012935,
+        13.084561724165589,
+        6.158286771514773,
+        4.596650658587461,
+        9.817009814965084,
+        12.13231594934293,
+        5.032732143578155,
+        11.654224903716658,
+        8.463467903879389,
+        3.3255188203355646,
+        3.0074623502088675,
+        10.860879392996093
+      ],
+      "params": [
+        -2.042128804563232,
+        28.96393971007643,
+        1.8113560878613502,
+        -0.07249853464512833,
+        0.18362739597018793,
+        0.01106499691810021,
+        915.3197661331809
+      ],
+      "photo": "6.jpg",
+      "pixels": [
+        800,
+        600
+      ],
+      "rms_px": 8.423663041600793
+    },
+    "vaults": {
+      "controls": [
+        [
+          -10.55,
+          0,
+          9,
+          229,
+          232
+        ],
+        [
+          10.55,
+          0,
+          9,
+          631,
+          287
+        ],
+        [
+          0,
+          0,
+          12.58,
+          484,
+          178
+        ],
+        [
+          -6.55,
+          0,
+          4.27,
+          331,
+          374
+        ],
+        [
+          0,
+          0,
+          4.89,
+          462,
+          364
+        ],
+        [
+          6.55,
+          0,
+          4.27,
+          535,
+          377
+        ],
+        [
+          -9.16,
+          0,
+          2.1,
+          266,
+          429
+        ],
+        [
+          -3.95,
+          0,
+          2.1,
+          386,
+          425
+        ],
+        [
+          1.95,
+          0,
+          3.34,
+          497,
+          395
+        ],
+        [
+          -10.55,
+          6.12,
+          9.55,
+          126,
+          236
+        ],
+        [
+          -8.4,
+          6.47,
+          14.1,
+          206,
+          88
+        ]
+      ],
+      "errors_px": [
+        16.170287040926432,
+        15.187232953544832,
+        18.692033313675537,
+        2.421832164677362,
+        2.992233028619567,
+        26.481790894493777,
+        10.934541446323228,
+        11.674287896101927,
+        9.04639930251973,
+        26.80317472472279,
+        20.532188103239932
+      ],
+      "params": [
+        -26.785764329338452,
+        24.67069275950681,
+        4.890902502275476,
+        -0.7621298892673177,
+        0.06269904522268327,
+        -0.051450367173428255,
+        932.3919024647834
+      ],
+      "photo": "7.jpg",
+      "pixels": [
+        800,
+        600
+      ],
+      "rms_px": 16.61132629529343
+    }
+  },
+  "candidate": {
+    "captures": {
+      "alessandro.png": "537cf64d2ad81854cf4f99c6201910847efbd2827bab9fdde86f6fcde18b17e7",
+      "bastion.png": "9267ca71b0b767bb7ed3a048b47aad292dd6748b334d5d3c883fa226a89782f9",
+      "city.png": "64985c570a4c3212dc20fe2da50c38e038768f06f4582664d12fb176e6f2aee9",
+      "clock.png": "66ccd36c7854a597b2c4259a23a40ce95caa4b401b11eff2b90ebf1c23abdaa4",
+      "colle.png": "96b9ab34164ef598456709b9b91b7f24f5a7fe40bd01a927e19097294e4e69e0",
+      "curtain.png": "e871025d23de30253e2d9808794b601e9c0629caa0439a8c494f9aebefa4aa27",
+      "marble.png": "af7df66d4134c8dab83af3f3d8464d7c9b5241c490bb1e9cddded73b6f80aa07",
+      "palace.png": "d97364e0bd9502004337677170b12801ff7aaaa7eab9cb5782e9adc771d54943",
+      "rider-018.png": "486d0d3f03638870d6e4fa2de03efd74983b27ec6999fa1c4fe11164d05e49ac",
+      "rider-096.png": "8d5eefecc66eeb37dbc0821c2ab1e7a227a52a5751cff986acf350bf9dd5bfc0",
+      "rider-1094.png": "587f08824628cf532e1445ca684dd01e2e1893574a68791e4d55743014353a81",
+      "rider-1190.png": "c272759418105ebe6d900a4fe7dce8801b26d02f999d21793833cfc7104497d0",
+      "rider-1315.png": "c126afe4cd91cbe12d36d7939eef01f72779521a60ed8c0ddf435bb46be59925",
+      "rider-1435.png": "57563583f1a7cdc580ca6ba9a79a4bfe495828bd4b3e1a130769c6583804427b",
+      "rider-1510.png": "058058c5a99cf905af246bc83e92d3685a37123b391bbcd258156ff806efda8b",
+      "rider-1610.png": "7cb915f4ed78a9a64a2102d78899d9f141bc71f30e82a6deae35b551c305053f",
+      "rider-1683.png": "5a52f9a2fece6cb1be3623f5d9a992f713a98412ff8ce85247bd17de2f8ff7c4",
+      "rider-212.png": "8b436b3f046153fb3a46b32bad6530e35b4d253c2429063d9834a0bd42754513",
+      "rider-345.png": "27f18e797209638df5e1d5a6450d8c672da2e8d5a1296e60b6b13e1c9f59435d",
+      "rider-488.png": "4039ccd8699c7908b6b39d7e16e7ebdf7fe4f8d896d88ae35e3b51ff7fae04e4",
+      "rider-629.png": "91d027ec3b73330190944a251436287c8959269b461144ebabeec7a6ff3daa12",
+      "rider-748.png": "ebc871447a91b5e2dbaf65e60d7acb0ee22a151d500f61f775a615584b9e3cbb",
+      "rider-807.png": "844206ac7e7afe46ed502649419b2b7fd97adfde92d806e1904c335d4ca6831f",
+      "rider-824.png": "558d160bd2db248cb8b42753343bc353ced32545e725f165c75fd421df4b60e4",
+      "rider-872.png": "a9739283b0f4b9e71e605254660f9c8a32073f7b907eff3de91338d4f816911c",
+      "rider-984.png": "f7768b156dd50d66a674ccc0df1feef7ed765c19e9b941128ef2e0ca77d80cfd",
+      "street-018.png": "4448ef86a43e3378d30c3caff33f87e53e9b22d17456f8539af5c5a1bc5484f7",
+      "street-096.png": "96ec5890f68d77b1087d4d1e9e12706ed65df412019c59e5c9f511cda8a034c1",
+      "street-1094.png": "2dc9c83231bad873a9b2da7023ec88168a4e119ab60482c6126b56449e203bb8",
+      "street-1190.png": "309fc4dcd9f4272d5f385c6c82fa5ecc3a75eb0b092c1037bd9e592ed03771df",
+      "street-1315.png": "7249d174bd4926cf2617ebbe31e1fb73a076cf1ce05e6d0cdd87bb0ac6483c90",
+      "street-1435.png": "4b5c01f6e31ce66a35e29c96c6b8245e11be1c7dbf1fb04fbbc9d00aad5c144e",
+      "street-1510.png": "caf2cf0b369de608d9e9a096cd4c465ef297273879403e3eda5438dc35f101fe",
+      "street-1610.png": "126c9c2845962250b7239917d5b44bd9e4626841e3f279d341cbb2f45c44fef4",
+      "street-1683.png": "ef1ec04b4d1eb690ece46ad83d7a2acd3c3909a0ec1d2f1a915f0204f8d41d09",
+      "street-212.png": "fc22726d5aea3e821f51980c229ed90ab100de05f32307a57d8cc0051ac1968e",
+      "street-345.png": "635b7eaa898658e4581f22d808431f92a289bced21d0ffb5433fe98c54e6529a",
+      "street-488.png": "6bf37a414f260d2cd2847051b432b5968f0d60a5a6bd97dfcbf11cac66aa6da1",
+      "street-629.png": "fc6fadc28f703037d6213946c3bc4c2695ebd68a2580c5d0c2444111cfe5ab07",
+      "street-748.png": "51855ace8604bb896b237baf18a67ac570137c2a27714f22ad5f36d769349591",
+      "street-807.png": "669402d1591b3117b4106b1ccb82bba4074c88107d799f44c03e1919ac83bc14",
+      "street-824.png": "40301d78968aeeff3c5a57b4a84ea32543b6f84fbd7c718fc134e6cb6061ba8c",
+      "street-872.png": "82b093dd7df31b9330d037283e1a098d0597863025f79520a4366c2a40131223",
+      "street-984.png": "2d362e08140e3ab7275372da233402bb7c0f7e17ef196d393dae8e5d009216c8",
+      "vaults.png": "468651d9a30214077c0bc0f5b9277f598dee4800208c55136b63f1c9a57eea74"
+    },
+    "fps": 253.54181355258515,
+    "frames": 9371,
+    "godot_peak_bytes": 878124528,
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "mean_ms": 3.9441226123145867,
+    "metrics_sha256": "3dcef691d620552e2b468dae53eca1be3d65b14b1fee3704f5d415ace7a68fc3",
+    "p95_ms": 5.224,
+    "p99_ms": 5.608299999999999,
+    "peak_draws": 1605
+  },
+  "counts": {
+    "arrival_trees": 28,
+    "bays": 270,
+    "benches": 8,
+    "cordon_m": 2066.1956316001074,
+    "cypresses": 7,
+    "fortification_faces": 6310,
+    "frontages": 315,
+    "hedge_clusters": 338,
+    "kerb_m": 2184.783494910719,
+    "lamps": 16,
+    "plinth_m": 438.0645530062458,
+    "retaining_m": 1086.0694787397058,
+    "roof_caps": 4,
+    "shutter_arrays": 540,
+    "trees": 487,
+    "volumes": 122
+  },
+  "cycle07_comparison": {
+    "accepted_faces": 26112,
+    "added_faces": 8442,
+    "failed_probes": [
+      "giovanni"
+    ],
+    "manifest": "bee06c396a97edc7472706434f264ddb85c7e1976f429c822853a2420374290d",
+    "max_outward_chassis_travel": {
+      "andrea": {
+        "accepted_m": 5.064899780428243,
+        "candidate_m": 4.371433162045649,
+        "chainage": 385,
+        "part": "ground-+1-+1",
+        "side": 1
+      },
+      "east": {
+        "accepted_m": 6.608511249506394,
+        "candidate_m": 5.532483612173938,
+        "chainage": 60,
+        "part": "ground-+2-+0",
+        "side": 1
+      },
+      "giovanni": {
+        "accepted_m": 3.9134405148984888,
+        "candidate_m": 3.9134405148984888,
+        "chainage": 1360,
+        "part": "ground-+0-+0",
+        "side": 1
+      },
+      "grata": {
+        "accepted_m": 9.770227207308075,
+        "candidate_m": 6.7175793761330915,
+        "chainage": 1125,
+        "part": "ground-+0-+1",
+        "side": 1
+      },
+      "terrace": {
+        "accepted_m": 9.047038151968046,
+        "candidate_m": 5.532529461095368,
+        "chainage": 515,
+        "part": "ground-+1-+1",
+        "side": 1
+      },
+      "upper": {
+        "accepted_m": 5.557179466847806,
+        "candidate_m": 4.831397571385871,
+        "chainage": 1035,
+        "part": "ground-+0-+1",
+        "side": 1
+      }
+    },
+    "min_edge_distance_m": 3.434991285177816,
+    "san_giovanni_diagnostic": {
+      "ground_offset_rise_m": [
+        [
+          3.8,
+          -0.028
+        ],
+        [
+          3.9,
+          -0.029
+        ],
+        [
+          4.0,
+          -0.03
+        ],
+        [
+          4.1,
+          -0.032
+        ],
+        [
+          4.2,
+          -0.033
+        ],
+        [
+          4.3,
+          -0.034
+        ],
+        [
+          4.4,
+          -0.035
+        ],
+        [
+          4.5,
+          0.429
+        ],
+        [
+          4.6,
+          0.908
+        ],
+        [
+          4.7,
+          1.386
+        ],
+        [
+          4.8,
+          1.865
+        ],
+        [
+          4.9,
+          2.344
+        ],
+        [
+          5.0,
+          2.823
+        ]
+      ],
+      "new_wall_offsets_m": [
+        4.3348,
+        4.433,
+        4.5313,
+        4.8645,
+        7.8235,
+        8.2476
+      ],
+      "speed_sweep": {
+        "6": [
+          4.364378629372517,
+          4.04187505663488
+        ],
+        "8": [
+          4.486015014969405,
+          4.194322219082052
+        ]
+      }
+    }
+  },
+  "generation": "58c276d1e60f73bc170db3b456be3726a04e056c9f3664db866a65d7e96a7896",
+  "geography": {
+    "agea_reference": "f36262452490ab6183567ed0b9dd2f4748c4e52193790800f1e8aa91623e2fca",
+    "chassis": "942735c37d5e26164331cba0edb47f83aa2ea74d5bd38f9695545bbf0bd6f30a",
+    "context": "3b513c8021ebf031664eb144ec55028f4b316254c4ea0680f0d43a729b73e2ab",
+    "route": "3201c1123d54d8dc24e575897d35b1c9f6c89e3a33b84904b730e7ad772cf48a",
+    "survey": "48f7bf0874ef823738408dc17cbcc8c8d5552a093744ac1e27b5ac6063ba850e",
+    "terrain": "77c910b8f3596eeb6dfc0a923eff0e2d4b14274ed6a3f3b1b111de799a373e6b"
+  },
+  "layers": {
+    "andrea": {
+      "batches": 13,
+      "bytes": 1897672,
+      "sha256": "16fc553973a83468663601bd2747fa624ce69783ab638150d1fb73290518ba57",
+      "triangles": 67316
+    },
+    "east": {
+      "batches": 13,
+      "bytes": 676836,
+      "sha256": "fa2800e89e61db2bfc58707787ccb364c4ab42eaf53d05d16ab449f9020b036a",
+      "triangles": 23688
+    },
+    "grata": {
+      "batches": 13,
+      "bytes": 1094476,
+      "sha256": "1dcbbb42582a15fcb86fa8a5fcede392b45caa2d0c410cbd5deb6c87647c1a8b",
+      "triangles": 38616
+    },
+    "grove0": {
+      "batches": 5,
+      "bytes": 3295016,
+      "sha256": "9e3dde457c8e208d773e28428e20ed1daf41be45925513cada1869782c74ea11",
+      "triangles": 84234
+    },
+    "grove1": {
+      "batches": 5,
+      "bytes": 3259428,
+      "sha256": "835fd1d90135daae16e795aeb5edba69fa9959fed3fab16857842e6cbda03e07",
+      "triangles": 83382
+    },
+    "grove2": {
+      "batches": 5,
+      "bytes": 3127164,
+      "sha256": "a99cf6b51b91315128743ce77d180935808096fc3c1cb687927b4537bf0450de",
+      "triangles": 80136
+    },
+    "grove3": {
+      "batches": 5,
+      "bytes": 3126932,
+      "sha256": "f83fd50fada30cbd493d203d226d64b23947b5afd8d316e8f89bc29972402960",
+      "triangles": 80136
+    },
+    "grove4": {
+      "batches": 5,
+      "bytes": 3286072,
+      "sha256": "19275be19b9cebc8598038622689c204195a9641241c3692217ffc0d74d503a7",
+      "triangles": 83970
+    },
+    "join": {
+      "batches": 21,
+      "bytes": 3520208,
+      "sha256": "4cd9808b349a315fd302d4b53e8cd7479559cee1e735f553c08a0faf78dcdf14",
+      "triangles": 59896
+    },
+    "monuments": {
+      "batches": 19,
+      "bytes": 3489052,
+      "sha256": "47cbff89e396f96ebb95a29dd41ea007eb88b0b48c1a27137dec3f0904f41393",
+      "triangles": 20144
+    },
+    "palazzi": {
+      "batches": 13,
+      "bytes": 2287720,
+      "sha256": "c3634349a1d41a62dbde60a916c23d16ff51b59b43e2b8434697f7dfee9a0570",
+      "triangles": 81278
+    },
+    "promenade": {
+      "batches": 15,
+      "bytes": 1200416,
+      "sha256": "bf8eb55dbb5af7e2c8662cdc9dd0924f77390394331f88f139014f00df5fb1e9",
+      "triangles": 39596
+    },
+    "ramparts": {
+      "batches": 8,
+      "bytes": 6940772,
+      "sha256": "424df6c38288d54f70201d3ffa2743183fba9d3b5b6ea406fce60d3621a33b3b",
+      "triangles": 164848
+    },
+    "west": {
+      "batches": 13,
+      "bytes": 2266296,
+      "sha256": "4427fb6faf7a6fcd6f839bf48187b330b6ec37eb49e243643bbd456501933f39",
+      "triangles": 80508
+    }
+  },
+  "live_mura_east": {
+    "captures": {},
+    "displacement_m": 6.70172882080078,
+    "fps": 217.7324184700959,
+    "frames": 300,
+    "godot_peak_bytes": 888553040,
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "mean_ms": 4.592793333333334,
+    "metrics_sha256": "d65253d039ce0551f5fe80160a597e0e52c78c25208af2b85c9c93c17c20bac0",
+    "p95_ms": 6.06775,
+    "p99_ms": 6.337319999999999,
+    "ticks_per_frame": 4
+  },
+  "manifest": "bee06c396a97edc7472706434f264ddb85c7e1976f429c822853a2420374290d",
+  "movie": {
+    "codec_name": "h264",
+    "duration": "937.000000",
+    "height": 720,
+    "nb_frames": "9370",
+    "sha256": "7c4ed35d95dc9062d69d5c5764c47db7578bd9ce2612900b89954b9cedc8f84c",
+    "width": 1280
+  },
+  "native": {
+    "added": 14774,
+    "contact": [
+      630194,
+      630194,
+      630194,
+      0,
+      0
+    ],
+    "facade": true,
+    "final": {
+      "along_m": 4754.87433204232,
+      "heading_error_rad": 0.01003562575329922,
+      "offset_m": 0.014481855571229949,
+      "remaining_m": 1.164704499869913,
+      "steer": 0,
+      "stop": true,
+      "stop_reason": "destination"
+    },
+    "ground_parts": 13,
+    "impacts": {
+      "bench": [
+        0.5294759354405159,
+        4.213358314502005
+      ],
+      "bin": [
+        0.46048776170310934,
+        2.6275268723507903
+      ],
+      "bollard": [
+        2.7238360243205273,
+        9.589140873924755
+      ],
+      "entrance": [
+        0.44727312073252845,
+        0.44727312073252845
+      ],
+      "left_pier": [
+        0.4326463339786111,
+        1.7642051032691104
+      ],
+      "planter": [
+        4.553624270652662,
+        4.553624270652662
+      ],
+      "planter_edge": [
+        2.136298204256029,
+        4.407493817768982
+      ],
+      "right_pier": [
+        0.4905400443600363,
+        1.7715752945174634
+      ]
+    },
+    "manifest": "bee06c396a97edc7472706434f264ddb85c7e1976f429c822853a2420374290d",
+    "old_faces": 19780,
+    "runner": "3d8caa02c20cc99b03a78cb87e6bd0b64722b4ac8f0eb6333b38fa06f0f389df",
+    "same_trace": true,
+    "stops": [
+      "RIDER_STOP 0 47815 353.474 0.000963651",
+      "RIDER_RESTART 0 48801 354.478 1.65964",
+      "RIDER_STOP 1 158364 1183.56 0.00300114",
+      "RIDER_RESTART 1 159354 1184.56 1.65796",
+      "RIDER_STOP 2 346955 2619 0.00195658",
+      "RIDER_RESTART 2 347967 2620 1.46889",
+      "RIDER_STOP 3 489209 3684.68 0.0206814",
+      "RIDER_RESTART 3 490329 3685.69 1.52154",
+      "RIDER_STOP 4 618597 4675.18 0.00619107",
+      "RIDER_RESTART 4 620200 4676.19 1.44384",
+      "ROUTE_STOP destination 4754.55 0.00843053 0.0168052",
+      "CORRIDOR_CONTACT 630194 630194 630194 0 0"
+    ],
+    "trace": "810b7cf0733f11d10246b166c2ea32b1310694cf37561cb07aae3d57653bb660"
+  },
+  "native_ground_samples": 223266,
+  "owner_accepted": false,
+  "package": "output/cycle08/owner-review",
+  "parent": "be04d98f4dcdf368f897fbf7013141ec5cc2ad30ca6728ff7e929a77ec8f16a0",
+  "references": {
+    "0.jpg": "c735e8326c4eaacc4656e934a9657032bdebf0ee0c051ee05acd77e4edd9a08d",
+    "1.jpg": "35524279815ec125f1a4f3770dce49f3af2421f179eb2962bfc9cb453eac4e0f",
+    "2.jpg": "8dfe2c6032d2248576685edb3dea8459c8eafd93f34eeacb132ada0975a7ee7a",
+    "3.jpg": "45a709ca5593d6d0d0208403d30a25438875ceaf60304ae0a7f2fd875eb1dc3e",
+    "4.jpg": "0fc5861119a75a0c8de469f130bc09dd224e9ff5a1d542dff6af5aaad6fdc34b",
+    "5.jpg": "bb5fce024e40075bdb7c0ec1b9cf0e48c06ce31d528fe7c790ea9c739e1c6248",
+    "6.jpg": "27be5c9785c368ee0b83b404e45aab81c006bc4aa190558f088b9449af7090a7",
+    "7.jpg": "e3d9e79f235f43659bf2f2364e8dbbaea04d9d564255a9e7d8814637c8f29178",
+    "8.jpg": "be8f401d311d4d75a396cb80ecbeae8f9bebc3414ac099cf54e88f425fe470c4",
+    "9.jpg": "9015c75c383d3668d9fc675f15edd8c29d3bce4ecfe92f8b078ca5745511ab2c"
+  },
+  "renderer_warnings": {
+    "accepted": [],
+    "candidate": [],
+    "film": [],
+    "live": [
+      "WARNING: ObjectDB instances leaked at exit (run with --verbose for details)."
+    ]
+  },
+  "rendering": "1920x1080 Godot 4.4.1 Forward+ Vulkan, uncapped, 90 warmup, cockpit trace replay, physics paused",
+  "smoke_sha256": "11f25285873b14311ef5df882ec34fb15708fd47a543fae716091e4319e9cd3f",
+  "sources": {
+    "0.jpg": "https://upload.wikimedia.org/wikipedia/commons/d/d0/113BergamoPortaSAlessandro.JPG",
+    "1.jpg": "https://upload.wikimedia.org/wikipedia/commons/b/b5/746BergamoPtaSAlessandro.jpg",
+    "2.jpg": "https://upload.wikimedia.org/wikipedia/commons/0/07/749BergamoPtaSAlessandro.jpg",
+    "3.jpg": "https://upload.wikimedia.org/wikipedia/commons/a/a3/750BergamoPtaSAlessandro.jpg",
+    "4.jpg": "https://upload.wikimedia.org/wikipedia/commons/0/04/014BergamoPortaSGiacomo.JPG",
+    "5.jpg": "https://upload.wikimedia.org/wikipedia/commons/8/8b/016BergamoPortaSGiacomo.JPG",
+    "6.jpg": "https://upload.wikimedia.org/wikipedia/commons/1/14/019BergamoPortaSGiacomo.JPG",
+    "7.jpg": "https://upload.wikimedia.org/wikipedia/commons/4/45/023BergamoPortaSGiacomo.JPG",
+    "8.jpg": "https://upload.wikimedia.org/wikipedia/commons/1/1a/077BergamoVialeMura.JPG",
+    "9.jpg": "https://upload.wikimedia.org/wikipedia/commons/1/18/Bergamo_-_Citt%C3%A0_Alta_-_Via_S._Giacomo_e_Palazzo_Medolago.jpg"
+  },
+  "street_face_counts_verified": {
+    "colle-aperto": 49196,
+    "colle-aperto-apron": 574,
+    "ground-+0-+0": 10516,
+    "ground-+0-+1": 8694,
+    "ground-+1-+0": 759,
+    "ground-+1-+1": 19728,
+    "ground-+2-+0": 10805,
+    "ground-+2-+1": 7524
+  },
+  "strict_impact_gate_passed": false,
+  "window": {
+    "begin_m": 790.1084594173542,
+    "end_m": 2495.446482085058,
+    "first": 4388,
+    "last": 13758,
+    "stations": [
+      18,
+      96,
+      212,
+      345,
+      488,
+      629,
+      748,
+      807,
+      824,
+      872,
+      984,
+      1094,
+      1190,
+      1315,
+      1435,
+      1510,
+      1610,
+      1683
+    ],
+    "targets": {
+      "1094": 1894.551399562357,
+      "1190": 1990.672016948315,
+      "1315": 2115.582430541323,
+      "1435": 2235.6534574555294,
+      "1510": 2309.009068795082,
+      "1610": 2409.1402431631736,
+      "1683": 2482.122823235707,
+      "18": 823.4020115426558,
+      "212": 1016.8279067237547,
+      "345": 1149.7521236273362,
+      "488": 1292.6809884190052,
+      "629": 1433.7576999037815,
+      "748": 1552.4430141686082,
+      "807": 1610.7253313946937,
+      "824": 1626.8710439412064,
+      "872": 1674.5659469637894,
+      "96": 901.1263138276092,
+      "984": 1784.7797705709654
+    },
+    "views": {
+      "bastion": [
+        [
+          215,
+          21,
+          713
+        ],
+        [
+          315,
+          -18,
+          523
+        ],
+        40
+      ],
+      "city": [
+        [
+          312,
+          -7.65,
+          551
+        ],
+        [
+          645,
+          -67,
+          1400
+        ],
+        14
+      ],
+      "clock": [
+        [
+          503,
+          -20.54,
+          699
+        ],
+        [
+          975,
+          -74,
+          1320
+        ],
+        8
+      ],
+      "colle": [
+        [
+          134,
+          10.43,
+          79
+        ],
+        [
+          99,
+          12,
+          89
+        ],
+        37
+      ],
+      "curtain": [
+        [
+          620,
+          -22,
+          682
+        ],
+        [
+          728,
+          -44,
+          550
+        ],
+        32
+      ],
+      "palace": [
+        [
+          488.5,
+          -19,
+          660
+        ],
+        [
+          474,
+          -12,
+          672
+        ],
+        69
+      ]
+    }
+  }
+}

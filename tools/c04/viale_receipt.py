@@ -21,7 +21,7 @@ def check(value, why):
         raise ValueError(why)
 
 
-def profile(folder, manifest):
+def profile(folder, manifest, *, expected_screens=22):
     check(
         (folder / "manifest.sha256").read_text().strip() == manifest, "capture source"
     )
@@ -36,7 +36,7 @@ def profile(folder, manifest):
             im.verify()
         screens[path.name] = digest(path)
     live = folder.name == "live"
-    check(len(screens) == (0 if live else 22), "incomplete capture")
+    check(len(screens) == (0 if live else expected_screens), "incomplete capture")
     raw = load(folder / "metrics.json")
     ms = np.asarray(raw["ms"])
     check(raw["resolution"] == [1920, 1080] and np.all(ms > 0), "metrics")
