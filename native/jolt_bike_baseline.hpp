@@ -29,6 +29,7 @@
 #include "zontes_road_load_candidate.hpp"
 #include "zontes_foot_support.hpp"
 #include "road_rider.hpp"
+#include "road_response.hpp"
 #include <algorithm>
 #include <cmath>
 #include <array>
@@ -122,7 +123,10 @@ class Baseline {
     }
     SpecifiedObjectLayerFilter support_filter{ground_layer};
     Ref<VehicleConstraint> constraint;
-    bool attached{},listening{},lean_assist{},candidate_powertrain{},road_rider{},road_dynamics{};
+    bool attached{},listening{},lean_assist{},candidate_powertrain{},road_rider{},road_dynamics{},response02{};
+    std::array<br::response::Damper,2> dampers{};
+    std::array<br::response::BrakeLine,2> lines{};
+    double road_weight{},bank{};
     std::uint64_t tick{};
     double steer_command{},throttle_command{},front_command{},rear_command{},clutch_command{};
     unsigned gear_command{};
@@ -193,8 +197,9 @@ class Baseline {
         terrain_count=0;terrain_triangles=0;
     }
 public:
-    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false,bool rider_steering=false,bool dynamics=false):lean_assist(assist),candidate_powertrain(powertrain_candidate),road_rider(rider_steering),road_dynamics(dynamics),abs_enabled(powertrain_candidate&&use_abs){
+    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false,bool rider_steering=false,bool dynamics=false,bool response=false):lean_assist(assist),candidate_powertrain(powertrain_candidate),road_rider(rider_steering),road_dynamics(dynamics),response02(response),abs_enabled(powertrain_candidate&&use_abs){
         if(candidate_powertrain&&!road)throw std::invalid_argument("candidate powertrain requires road preview");
+        if(response02&&(!road_dynamics||!candidate_powertrain))throw std::invalid_argument("response 02 requires road dynamics");
         if(road_dynamics&&!road_rider)throw std::invalid_argument("road dynamics requires rider steering");
         if(road_rider&&!candidate_powertrain)throw std::invalid_argument("rider steering requires candidate bike");
         if(!std::isfinite(speed)||speed<0||speed>20)throw std::invalid_argument("invalid initial speed");
@@ -318,7 +323,7 @@ public:
                 w->mAngularDamping=0;
             };
             setup(front,true);setup(rear,false);
-            MotorcycleControllerSettings* cs=road_rider?br::make_road_rider_settings(road_dynamics):new MotorcycleControllerSettings;
+            MotorcycleControllerSettings* cs=road_rider?br::make_road_rider_settings(road_dynamics,response02):new MotorcycleControllerSettings;
             vs.mController=cs;
             const br::DriveParameters p=candidate_powertrain?br::zontes_candidate::parameters():br::DriveParameters{};
             cs->mMaxLeanAngle=road_dynamics?.70f:.48f;
@@ -363,11 +368,40 @@ public:
             auto* tester=new VehicleCollisionTesterCastCylinder(bike_layer,1.f);
             tester->SetObjectLayerFilter(&support_filter);
             constraint->SetVehicleCollisionTester(tester);
+            if(response02){
+                // Settings are unique to this constraint. The callback runs
+                // after the casts and before Jolt builds the spring constraints.
+                constraint->SetPostCollideCallback([this,front,rear](VehicleConstraint& vehicle,const PhysicsStepListenerContext&){
+                    for(unsigned i=0;i<2;++i){
+                        const auto* wheel=vehicle.GetWheel(i);
+                        const auto& setup=i==0?chassis_setup.front:chassis_setup.rear;
+                        (i==0?front:rear)->mSuspensionSpring.mDamping=static_cast<float>(
+                            dampers[i].update(setup.damping_ns_m,wheel->GetSuspensionLength(),wheel->HasContact(),dt,road_weight));
+                    }
+                });
+                const auto combine=constraint->GetCombineFriction();
+                constraint->SetCombineFriction([this,combine](uint i,float& x,float& y,const Body& surface,const SubShapeID& id){
+                    // Allow static adhesion even when the previous slip sample
+                    // was zero. Keep the upstream sliding falloff and material mix.
+                    const float floor=static_cast<float>(road_weight)*1.12f;
+                    x=std::max(x,floor);y=std::max(y,floor);
+                    combine(i,x,y,surface,id);
+                });
+            }
             if(candidate_powertrain){
                 // Pinned upstream callback limits native constraints rather than
                 // applying another tyre force alongside the Jolt solver.
                 controller()->SetTireMaxImpulseCallback([this](uint axle,float& x,float& y,float normal,float mux,float muy,float sx,float sy,float step){
-                    const auto budget=br::zontes_candidate::grip_budget(normal,mux,muy,sx,sy,step);
+                    auto budget=br::zontes_candidate::grip_budget(normal,mux,muy,sx,sy,step);
+                    if(response02&&road_weight>0.){
+                        const auto* w=static_cast<const WheelWV*>(constraint->GetWheel(axle));
+                        const auto* s=w->GetSettings();
+                        const auto rel=constraint->GetVehicleBody()->GetPointVelocity(w->GetContactPosition())-w->GetContactPointVelocity();
+                        const float slip=w->GetAngularVelocity()-rel.Dot(w->GetContactLongitudinal())/s->mRadius;
+                        const float demand=w->mBrakeImpulse>0.f?w->mBrakeImpulse:
+                            w->GetLongitudinalLambda()+slip*s->mInertia/s->mRadius;
+                        budget=br::response::allocate(normal,mux,muy,sx,sy,step,demand,bank,road_weight);
+                    }
                     if(axle<grip_limits.size())grip_limits[axle]=budget;
                     x=static_cast<float>(budget.longitudinal);
                     y=static_cast<float>(budget.lateral);
@@ -508,6 +542,11 @@ public:
         if(candidate_powertrain){
             const auto v=system.GetBodyInterface().GetLinearVelocity(bike);
             abs_controller.arm(in.powered,abs_enabled,std::hypot(v.GetX(),v.GetZ()));
+            if(response02){
+                const auto q=system.GetBodyInterface().GetRotation(bike);
+                road_weight=br::response::road_weight(v.Dot(q*Vec3::sAxisZ()));
+                bank=std::atan2(-(q*Vec3::sAxisX()).GetY(),(q*Vec3::sAxisY()).GetY());
+            }
             for(unsigned i=0;i<2;++i){
                 const auto* w=constraint->GetWheel(i);
                 const bool contact=tick>0&&w->HasContact();
@@ -517,7 +556,13 @@ public:
                     speed_at_wheel=rel.Dot(w->GetContactLongitudinal());
                 }
                 const double wheel_speed=w->GetAngularVelocity()*w->GetSettings()->mRadius;
-                const auto applied=abs_controller.modulate(i,contact,speed_at_wheel,wheel_speed,i==0?in.front:in.rear,dt);
+                double demand=i==0?in.front:in.rear;
+                if(response02){
+                    const double load=contact?std::max(0.f,w->GetSuspensionLambda()/dt):0.;
+                    const double capacity=i==0?chassis_setup.front_brake_nm:chassis_setup.rear_brake_nm;
+                    demand=lines[i].update(demand,load,w->GetSettings()->mRadius,capacity,bank,road_weight,abs_controller.armed,dt);
+                }
+                const auto applied=abs_controller.modulate(i,contact,speed_at_wheel,wheel_speed,demand,dt);
                 if(i==0)front=applied;else rear=applied;
             }
         }
@@ -558,6 +603,8 @@ public:
     }
     std::uint64_t current_tick() const{return tick;}
     bool uses_candidate_powertrain() const{return candidate_powertrain;}
+    bool uses_response02() const{return response02;}
+    double damping(unsigned axle) const{return constraint->GetWheel(axle)->GetSettings()->mSuspensionSpring.mDamping;}
     bool uses_road_dynamics() const{return road_dynamics;}
     const br::zontes_candidate::ThermalState& thermal_state() const{return thermal;}
     const br::zontes_candidate::IgnitionState& ignition_state() const{return ignition;}

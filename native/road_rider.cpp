@@ -17,7 +17,7 @@ namespace {
 class RoadRider final : public JPH::MotorcycleController {
     float intent_{}, lean_request_{}, torso_{}, measured_lateral_{};
     JPH::Vec3 previous_velocity_{JPH::Vec3::sZero()};
-    bool have_velocity_{}, dynamics_{};
+    bool have_velocity_{}, dynamics_{}, response02_{};
     float steer_angle_{}, steer_rate_{}, steering_torque_{}, longitudinal_accel_{};
     CrankMotion crank_;
 
@@ -33,8 +33,8 @@ class RoadRider final : public JPH::MotorcycleController {
     }
 
 public:
-    RoadRider(const JPH::MotorcycleControllerSettings& settings, JPH::VehicleConstraint& constraint, bool dynamics)
-        : MotorcycleController(settings,constraint), dynamics_(dynamics) {}
+    RoadRider(const JPH::MotorcycleControllerSettings& settings, JPH::VehicleConstraint& constraint, bool dynamics, bool response02)
+        : MotorcycleController(settings,constraint), dynamics_(dynamics), response02_(response02) {}
     void set_turn(float intent) { intent_=intent; }
     float lean_request() const { return lean_request_; }
     float torso_offset() const { return torso_; }
@@ -46,10 +46,13 @@ public:
         using namespace zontes_candidate;
         const double rpm=mEngine.GetCurrentRPM();
         const double omega=mEngine.GetAngularVelocity();
-        const double response=1.-std::exp(-dt/(throttle>crank_.plate?.065:.045));
+        const bool opening=throttle>crank_.plate;
+        const double tau=response02_?(opening?.038:.075):(opening?.065:.045);
+        const double response=1.-std::exp(-dt/tau);
         crank_.plate+=response*(throttle-crank_.plate);
         crank_.limiter=firing&&(rpm>=10300.||(crank_.limiter&&rpm>10000.));
-        const double open=crank_.plate*(.60+.40*crank_.plate);
+        // More usable part throttle. The end points and full-load map stay fixed.
+        const double open=crank_.plate*(response02_?.86+.14*crank_.plate:.60+.40*crank_.plate);
         const double idle_omega=idle_rpm*2.*pi/60.;
         const double motoring=std::min(1.,omega/idle_omega)*(1.55+.0044*omega);
         const double warm_idle_loss=1.55+.0044*idle_omega;
@@ -107,16 +110,21 @@ protected:
             const float reserve=std::clamp(-longitudinal_accel_/(.92f*gravity),0.f,.92f);
             longitudinal_accel_+=filter*(raw_longitudinal-longitudinal_accel_);
             const float lean_limit=std::atan(std::tan(mMaxLeanAngle)*std::sqrt(1.f-reserve*reserve));
-            const float demand_bank=lean_limit*intent_*(.90f+.10f*std::abs(intent_));
+            // Work in bank at speed, keeping the direct bars below walking pace.
+            const float demand_bank=lean_limit*intent_*(response02_?1.f:.90f+.10f*std::abs(intent_));
             const float direct=intent_*std::min(full,angle_limit);
             const float direct_bank=std::atan2(speed_sq*std::sin(direct)*fork/base,gravity);
             const float reference=direct_bank+(demand_bank-direct_bank)*blend;
-            lean_request_+=(1.f-std::exp(-dt/.080f))*(reference-lean_request_);
+            const float response=response02_?blend:0.f;
+            lean_request_+=(1.f-std::exp(-dt/(.080f-.034f*response)))*(reference-lean_request_);
 
             // Equilibrium curvature follows achieved bank. Roll error and
             // roll velocity move the contact patch to initiate and catch it.
-            const float lateral=gravity*std::tan(std::clamp(roll,-.78f,.78f))+
-                                18.f*(roll-lean_request_)+2.5f*roll_rate;
+            // The steer axis banks with the frame. Reduce the upright bicycle
+            // approximation as the contact plane tilts through a corner.
+            const float bank=std::clamp(roll,-.78f,.78f);
+            const float lateral=gravity*std::tan(bank)*(1.f+response*(std::cos(bank)-1.f))+
+                                (18.f-6.f*response)*(roll-lean_request_)+(2.5f-.8f*response)*roll_rate;
             const float angle=std::asin(std::clamp(base*lateral/std::max(.01f,speed_sq*fork),-.75f,.75f));
             const float target=direct+blend*(std::clamp(angle,-1.45f*angle_limit,1.45f*angle_limit)-direct);
             const float steer=steer_with_torque(std::clamp(target,-full,full),full,dt);
@@ -169,7 +177,9 @@ protected:
         const float drive=mEngine.GetTorque(mForwardInput);
         const float ratio=mTransmission.GetCurrentRatio()*mDifferentials.front().mDifferentialRatio;
         const float lever=mTransmission.GetClutchFriction();
-        const float pack=std::pow(std::max(0.f,(lever-.14f)/.86f),1.55f);
+        // Lengthen the friction zone without changing free play or locked capacity.
+        const float travel=std::max(0.f,(lever-.14f)/.86f);
+        const float pack=response02_?travel*(.12f+.88f*travel):std::pow(travel,1.55f);
         const float capacity=28.f*pack; // crank-equivalent wet pack capacity
         const float slope=2.8f*pack; // viscous slope near synchronous speed
         const float brake=mBrakeInput*wheel->mMaxBrakeTorque+mHandBrakeInput*wheel->mMaxHandBrakeTorque;
@@ -203,17 +213,17 @@ private:
 };
 
 class RoadRiderSettings final : public JPH::MotorcycleControllerSettings {
-    bool dynamics_;
+    bool dynamics_,response02_;
 public:
-    explicit RoadRiderSettings(bool dynamics):dynamics_(dynamics) {}
+    explicit RoadRiderSettings(bool dynamics,bool response02):dynamics_(dynamics), response02_(response02) {}
     JPH::VehicleController* ConstructController(JPH::VehicleConstraint& constraint) const override {
-        return new RoadRider(*this,constraint,dynamics_);
+        return new RoadRider(*this,constraint,dynamics_,response02_);
     }
 };
 
 }
-JPH::MotorcycleControllerSettings* make_road_rider_settings(bool dynamics){
-    return new RoadRiderSettings(dynamics);
+JPH::MotorcycleControllerSettings* make_road_rider_settings(bool dynamics,bool response02){
+    return new RoadRiderSettings(dynamics,response02);
 }
 double prepare_road_crank(JPH::MotorcycleController& controller,double throttle,bool firing,double electrical_torque,float dt){
     return static_cast<RoadRider&>(controller).prepare_crank(throttle,firing,electrical_torque,dt);

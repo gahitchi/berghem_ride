@@ -15,7 +15,7 @@ Dictionary pose(const br_baseline::Pose& p){
 namespace br {
 void BRJoltBike::_bind_methods(){
     ClassDB::bind_method(D_METHOD("load_ground","data","sha","speed","assist"),&BRJoltBike::load_ground);
-    ClassDB::bind_method(D_METHOD("load_road_preview","data","sha","speed","assist","rear_x","rear_z","forward_x","forward_z","powertrain_candidate","rear_preload_m","use_abs","require_all_triangles","rider_steering","road_dynamics"),&BRJoltBike::load_road_preview,DEFVAL(false),DEFVAL(.010),DEFVAL(true),DEFVAL(false),DEFVAL(false),DEFVAL(false));
+    ClassDB::bind_method(D_METHOD("load_road_preview","data","sha","speed","assist","rear_x","rear_z","forward_x","forward_z","powertrain_candidate","rear_preload_m","use_abs","require_all_triangles","rider_steering","road_dynamics","response02"),&BRJoltBike::load_road_preview,DEFVAL(false),DEFVAL(.010),DEFVAL(true),DEFVAL(false),DEFVAL(false),DEFVAL(false),DEFVAL(false));
     ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","throttle","front","rear","gear","clutch","powered","kill_enabled","starter","stand_down","lamps","feet"),&BRJoltBike::step_ticks,DEFVAL(true),DEFVAL(true),DEFVAL(false),DEFVAL(false),DEFVAL(0),DEFVAL(0));
     ClassDB::bind_method(D_METHOD("load_facade_collision","data","sha"),&BRJoltBike::load_facade_collision);
     ClassDB::bind_method(D_METHOD("load_pedestrian_support","data","sha"),&BRJoltBike::load_pedestrian_support);
@@ -34,13 +34,13 @@ bool BRJoltBike::load_ground(const PackedByteArray& data,const String& sha,doubl
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Baseline load rejected: ")+String(e.what()));return false;}
 }
-bool BRJoltBike::load_road_preview(const PackedByteArray& data,const String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate,double rear_preload_m,bool use_abs,bool require_all_triangles,bool rider_steering,bool road_dynamics){
+bool BRJoltBike::load_road_preview(const PackedByteArray& data,const String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate,double rear_preload_m,bool use_abs,bool require_all_triangles,bool rider_steering,bool road_dynamics,bool response02){
     world_.reset();faulted_=false;
     try{
         mesh_=decode_checked_payload(data,sha);
         const br_baseline::RoadSpawn spawn{rear_x,rear_z,forward_x,forward_z};
         ensure_jolt_runtime();
-        world_=std::make_unique<br_baseline::Baseline>(mesh_,speed,assist,&spawn,powertrain_candidate,rear_preload_m,use_abs,require_all_triangles,rider_steering,road_dynamics);
+        world_=std::make_unique<br_baseline::Baseline>(mesh_,speed,assist,&spawn,powertrain_candidate,rear_preload_m,use_abs,require_all_triangles,rider_steering,road_dynamics,response02);
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Road preview load rejected: ")+String(e.what()));return false;}
 }
@@ -112,6 +112,7 @@ Dictionary BRJoltBike::snapshot() const{
         crank["limiter"]=s.crank.limiter;
         d["crank"]=crank;
         d["road_dynamics"]=world_->uses_road_dynamics();
+        d["response02"]=world_->uses_response02();
         d["gear"]=s.gear;d["clutch"]=s.clutch;d["powertrain_candidate"]=world_->uses_candidate_powertrain();
         if(world_->uses_candidate_powertrain()){
             Dictionary geometry;
@@ -140,7 +141,7 @@ Dictionary BRJoltBike::snapshot() const{
                 Dictionary a;
                 a["min_m"]=spring.min_m;a["max_m"]=spring.max_m;
                 a["preload_m"]=spring.preload_m;a["rate_n_m"]=spring.rate_n_m;
-                a["damping_ns_m"]=spring.damping_ns_m;
+                a["damping_ns_m"]=world_->uses_response02()?world_->damping(axle):spring.damping_ns_m;
                 a["compression_from_droop_m"]=spring.max_m-s.wheels[axle].suspension;
                 a["brake_capacity_nm"]=axle==0?setup.front_brake_nm:setup.rear_brake_nm;
                 a["brake_demand"]=axle==0?s.command.front:s.command.rear;

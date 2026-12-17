@@ -124,13 +124,14 @@ struct RiderStops {
 }
 int main(int argc,char** argv){
     try{
-        bool assist=false,road=false,every_tick=false,powered_cycle=false,require_all_triangles=false,road_rider=false,road_dynamics=false;
+        bool assist=false,road=false,every_tick=false,powered_cycle=false,require_all_triangles=false,road_rider=false,road_dynamics=false,response02=false;
         br_baseline::RoadSpawn spawn{};
         std::string route_path,support_path,facade_path,stop_path;
         std::vector<std::string> corridor_parts;
         while(argc>1){
             const std::string flag=argv[argc-1];
             if(flag=="--lean-assist"&&!assist){assist=true;--argc;}
+            else if(flag=="--response-02"&&!road_dynamics){road_dynamics=response02=true;--argc;}
             else if(flag=="--road-dynamics"&&!road_dynamics){road_dynamics=true;--argc;}
             else if(flag=="--rider-steering"&&!road_rider){road_rider=true;--argc;}
             else if(flag=="--every-tick"&&!every_tick){every_tick=true;--argc;}
@@ -172,7 +173,7 @@ int main(int argc,char** argv){
                 road=true;--argc;
             }else break;
         }
-        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--powered-cycle] [--track-path=FILE] [--support-mesh=FILE] [--facade-mesh=FILE]");
+        if(argc!=4&&argc!=10)throw std::invalid_argument("usage: br_jolt_bike_runner MESH TICKS SPEED [STEER THROTTLE FRONT_BRAKE REAR_BRAKE GEAR CLUTCH] [--lean-assist] [--road-dynamics|--response-02] [--road-spawn=X,Z,DX,DZ] [--every-tick] [--powered-cycle] [--track-path=FILE] [--support-mesh=FILE] [--facade-mesh=FILE]");
         const double count=number(argv[2]),speed=number(argv[3]);
         const bool tracked_cycle=powered_cycle&&!route_path.empty()&&count>=7200;
         const bool corridor=!corridor_parts.empty();
@@ -236,7 +237,7 @@ int main(int argc,char** argv){
         };
         const auto mesh=read_mesh(argv[1]);
         br::ensure_jolt_runtime();
-        Baseline world(mesh,speed,assist,road?&spawn:nullptr,road,.010,true,require_all_triangles,road_rider||road_dynamics,road_dynamics);
+        Baseline world(mesh,speed,assist,road?&spawn:nullptr,road,.010,true,require_all_triangles,road_rider||road_dynamics,road_dynamics,response02);
         const auto overlay=[&](const std::string& path){
             auto q=read_mesh(path);
             if(q.origin.east!=mesh.origin.east||q.origin.north!=mesh.origin.north||q.origin.height!=mesh.origin.height)

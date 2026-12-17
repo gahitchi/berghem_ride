@@ -53,6 +53,7 @@ var assist := false
 var progressive := false
 var keyboard_riding := false
 var road_dynamics := false
+var response02 := false
 var actuators := RideActuators.new()
 var pending_shift := 0
 var running := false
@@ -119,7 +120,8 @@ func _ready() -> void:
     var args := OS.get_cmdline_user_args()
     while args.size()>0:
         var flag: String = args[-1]
-        if flag=="--dynamics-candidate" and not road_dynamics:
+        if flag in ["--dynamics-candidate","--response-02"] and not road_dynamics:
+            response02=flag=="--response-02"
             road_dynamics=true
         elif flag=="--keyboard-riding" and not keyboard_riding:
             keyboard_riding=true
@@ -1076,7 +1078,7 @@ func _reset() -> bool:
         bike_visual.reset_instruments()
     var loaded: bool
     if road_preview:
-        loaded=world.load_road_preview(payload,checksum,speed,assist,float(road_spawn[0]),float(road_spawn[1]),float(road_spawn[2]),float(road_spawn[3]),powertrain_candidate,rear_preload_mm/1000.0,candidate_abs,not c04_manifest_sha.is_empty(),keyboard_riding,road_dynamics)
+        loaded=world.load_road_preview(payload,checksum,speed,assist,float(road_spawn[0]),float(road_spawn[1]),float(road_spawn[2]),float(road_spawn[3]),powertrain_candidate,rear_preload_mm/1000.0,candidate_abs,not c04_manifest_sha.is_empty(),keyboard_riding,road_dynamics,response02)
     else:
         loaded=world.load_ground(payload,checksum,speed,assist)
     if not loaded:
