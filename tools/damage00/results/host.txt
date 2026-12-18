@@ -1,0 +1,11 @@
+model name	: 13th Gen Intel(R) Core(TM) i7-13620H
+16.2.1 20260810 C++ 202002
+3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810] 2.5.5 1.18.1
+Jolt 0373ec0dd762e4bc2f6acdb08371ee84fa23c6db
+ab8899e68be32775a9e39d33097d647c9787138992e16a5e5ff476f7eb05d86b  tools/damage00/bench.cpp
+6c6b93bf2efe4088b567014900a01cceb1ee57d2c1f36a38ca000e747e38876c  tools/damage00/sled.hpp
+d5c8208cf5cdfd4613740d4eb527007f45b255c6cdbaeb00fc4f71bbc2466e6e  tools/damage00/analyse.py
+7da3afbb6fee6b822410c1522cebd8a5806c6e7da6b60240c4b5cd1fd2be783a  tools/damage00/replay.py
+ae42740cd787eddc5128a1d320a0d83102ad1a3aa69bb869f9b0e78aefde2551  tools/damage00/run.sh
+1bdd337011080bc66b6a91239295e22b162d35dbea19e30d7364dc3a557b3b02  tools/damage00/replay.html
+1e7a3c84cbaf436d8ccb38a1eb7ed0ebb7c59167e325373f3b0174b7416e41ba  tools/damage00/CMakeLists.txt

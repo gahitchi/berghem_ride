@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Structural lab · Cycle 00</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:4vw auto;max-width:1220px;padding:0 24px;background:#101722;color:#dfebf7;font:16px/1.45 system-ui}
+header,.pair,.controls{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:clamp(23px,3vw,34px);margin:0}p,small{color:#aac0d9}
+small{letter-spacing:.14em;text-transform:uppercase}select,button{background:#233143;color:inherit;font:inherit;border:1px solid #405470;border-radius:6px;padding:7px 12px}
+button{cursor:pointer}input{flex:1;accent-color:#74d7ce;min-width:110px}
+section{flex:1 1 400px;background:#172333;border:1px solid #2e4055;border-radius:9px;padding:14px}
+canvas{display:block;width:100%;margin:12px 0}
+output,b{font-variant-numeric:tabular-nums}output{min-width:100px}
+.controls{margin:22px 0}.legend{font-size:14px}span{margin-right:20px}
+</style>
+<header><div><small>BergamoRide &nbsp; / &nbsp; Damage 00</small><h1>Front axle impulse</h1></div>
+<select id="test" aria-label="Initial energy"><option value="frame">108.72 J · moderate</option><option value="crush">2,996.60 J · severe</option></select></header>
+<p>Free assembly · 28 points · 138 links · 16 substeps per tick · 4 sweeps for Jolt and XPBD</p>
+<div class="pair"><section><select aria-label="First solver"></select><canvas width="940" height="590"></canvas><b></b></section>
+<section><select aria-label="Second solver"></select><canvas width="940" height="590"></canvas><b></b></section></div>
+<div class="controls"><button id="play">Play ×0.1</button><input id="time" type="range" min="0" max="96" value="8" aria-label="Tick"><output></output>
+<select aria-label="Projection" id="view"><option value=".35">Oblique</option><option value="0">Side</option><option value="1.57079633">End</option></select></div>
+<div class="legend"><span style="color:#75d8d1">● Intact</span><span style="color:#ffb65c">● Plastic travel</span><span style="color:#ff7788">● Cut endpoint</span>Grid spacing 0.25 m</div>
+<p>Synthetic truss in free space. The leftmost and rightmost groups start at the rear and front hubs. Detached groups can pass through the structure in this fixture. Both panels share the same tracking camera. Energy excludes plastic work and fracture release.</p>
+<script>
+const [links,data]=/*DATA*/;
+const by=id=>document.getElementById(id), time=by("time"), play=by("play");
+const panes=[...document.querySelectorAll("section")];
+const methods={verlet:"Velocity Verlet",jolt:"Jolt springs",xpbd:"XPBD",euler:"Symplectic Euler"};
+panes.forEach((p,i)=>{
+ const s=p.querySelector("select");
+ for(const [k,v] of Object.entries(methods))s.add(new Option(v,k));
+ s.selectedIndex=i;
+});
+function draw(){
+ const i=+time.value,a=+by("view").value;
+ document.querySelector("output").value=(i/0.24).toFixed(2)+" ms";
+ const frames=panes.map(p=>data[by("test").value+p.querySelector("select").value][i]);
+ const project=xyz=>Array.from({length:28},(_,j)=>[xyz[3*j]*Math.cos(a)+xyz[3*j+2]*Math.sin(a),xyz[3*j+1]]);
+ const points=frames.flatMap(f=>project(f[0])),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+ const x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2;
+ const scale=Math.min(490,820/(Math.max(...xs)-Math.min(...xs)),490/(Math.max(...ys)-Math.min(...ys)));
+ const px=u=>470+(u-x)*scale,py=v=>295-(v-y)*scale;
+ frames.forEach(([xyz,flow,cuts,e,d],k)=>{
+  const panel=panes[k],c=panel.querySelector("canvas").getContext("2d"),pts=project(xyz),ends=new Set();
+  panel.querySelector("b").textContent=e.toFixed(1)+" J mechanical   ·   "+d.toFixed(1)+" J plastic   ·   "+cuts.length+" cuts";
+  c.clearRect(0,0,940,590);
+  c.fillStyle="#23364a";
+  for(let q=-12;q<12;q+=.25){c.fillRect(px(q),0,2,590);c.fillRect(0,py(q),940,2)}
+  for(let j=0;j<links.length;j+=2){
+    let u=links[j],v=links[j+1];
+    if(cuts.includes(j/2)){ends.add(u);ends.add(v);continue}
+    const set=flow.includes(j/2);
+    c.strokeStyle=set?"#ffb65c":"#75d8d182";c.lineWidth=set?4:2;
+    c.beginPath();c.moveTo(px(pts[u][0]),py(pts[u][1]));c.lineTo(px(pts[v][0]),py(pts[v][1]));c.stroke();
+  }
+  pts.forEach(([u,v],j)=>{c.fillStyle=ends.has(j)?"#ff7788":"#effaff";c.beginPath();c.arc(px(u),py(v),6,0,2*Math.PI);c.fill()});
+ });
+}
+let timer;
+function stop(){clearInterval(timer);timer=null;play.textContent="Play ×0.1"}
+play.onclick=()=>{if(timer)return stop();if(+time.value===96)time.value=0;play.textContent="Pause";timer=setInterval(()=>{time.stepUp();draw();if(+time.value===96)stop()},1000/24)};
+document.oninput=()=>{stop();draw()};draw();
+</script></html>
