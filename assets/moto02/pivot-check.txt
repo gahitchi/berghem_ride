@@ -1,0 +1,7 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Runtime mesh count 49 triangles 646299 wheelbase 1.35500025749207 bounds [P: (-0.4225, 0.0, -0.350208), S: (0.845, 1.2268, 1.998078)]
+Pose 0.8 axle residual mm 0.00013864199389
+Pose -0.8 axle residual mm 0.0001387709716
+Pose 0.0 axle residual mm 0.0
+Pivot smoke passed
