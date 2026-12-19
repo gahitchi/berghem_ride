@@ -21,6 +21,7 @@ function(axle_source name digest)
         if (port != mBody) body_ids[num_bodies++] = port->GetID();
     }" code "${code}")
     string(REPLACE "force_point - mBody->GetCenterOfMassPosition()" "force_point - structure01::Ports::body(*this,&inWheel)->GetCenterOfMassPosition()" code "${code}")
+    string(REPLACE "if (mVehicleCollisionTester->Collide(" "if ((!GetUserData() || structure01::Ports::body(*this,w) != mBody) && mVehicleCollisionTester->Collide(" code "${code}")
     foreach(suffix "r1_plus_u" "*w->mContactBody")
       string(REPLACE "*mBody, ${suffix}" "*structure01::Ports::body(*this,w), ${suffix}" code "${code}")
     endforeach()

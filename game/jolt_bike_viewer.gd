@@ -123,7 +123,9 @@ func _ready() -> void:
     var args := OS.get_cmdline_user_args()
     while args.size()>0:
         var flag: String = args[-1]
-        if flag=="--elastic-01":
+        if flag=="--damage-01":
+            damage=2
+        elif flag=="--elastic-01":
             damage=1
         elif flag in ["--dynamics-candidate","--response-02","--physics-03"] and not road_dynamics:
             physics03=flag=="--physics-03"
@@ -1233,6 +1235,8 @@ func _physics_process(_delta: float) -> void:
     var after:=Time.get_ticks_usec()
     state=world.snapshot()
     var done:=Time.get_ticks_usec()
+    if not state.get("chain",true):
+        next_clutch=0.
     if not state.get("valid",false) or int(state["tick"])!=expected+ticks or int(state["gear"])!=gear or absf(float(state["clutch"])-next_clutch)>0.000001:
         _fail("Native acceptance mismatch")
         return

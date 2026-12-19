@@ -209,6 +209,7 @@ class Baseline {
     }
 public:
     Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false,bool rider_steering=false,bool dynamics=false,bool response=false,bool physical=false,int damage=0):lean_assist(assist),candidate_powertrain(powertrain_candidate),road_rider(rider_steering),road_dynamics(dynamics),response02(response),physics03(physical),abs_enabled(powertrain_candidate&&use_abs){
+        if(damage<0||damage>2)throw std::invalid_argument("Damage mode");
         if(candidate_powertrain&&!road)throw std::invalid_argument("candidate powertrain requires road preview");
         if(physics03&&!response02)throw std::invalid_argument("contact tyres require road response 02");
         if(response02&&(!road_dynamics||!candidate_powertrain))throw std::invalid_argument("response 02 requires road dynamics");
@@ -497,7 +498,7 @@ public:
             system.AddStepListener(constraint.GetPtr());listening=true;
             bi.SetLinearAndAngularVelocity(bike,road?orientation*Vec3(0,0,static_cast<float>(speed)):Vec3(static_cast<float>(speed),0,0),Vec3::sZero());
             for(unsigned i=0;i<2;++i)constraint->GetWheel(i)->SetAngularVelocity(static_cast<float>(speed)/(i==0?front_radius:rear_radius));
-            if(damage)structure=std::make_unique<structure01::Assembly>(system,*constraint,front,rear,chassis_setup);
+            if(damage)structure=std::make_unique<structure01::Assembly>(system,*constraint,front,rear,chassis_setup,damage==2);
             controller()->GetEngine().SetCurrentRPM(cs->mEngine.mMinRPM);
             controller()->GetTransmission().Set(0,0);
             system.OptimizeBroadPhase();
@@ -713,13 +714,17 @@ private:
                 w->ApplyTorque(static_cast<float>(rolling_torque_nm[axle]),dt);
             }
         }
+        if(structure){
+            if(!structure->rolling(0)||!structure->connected(structure01::Bars))front=0;
+            if(!structure->rolling(1))rear=0;
+        }
         // Jolt alone owns tyre contact forces, brake impulses and load transfer.
         controller()->SetDriverInput(static_cast<float>(acceleration),static_cast<float>(-in.steer),
             static_cast<float>(front),static_cast<float>(rear));
         if(road_rider)br::set_road_rider_turn(*controller(),static_cast<float>(in.steer),
             static_cast<float>((in.front*chassis_setup.front_brake_nm/zontes_front_radius+
                 in.rear*chassis_setup.rear_brake_nm/zontes_rear_radius)/((zontes_running_mass+zontes_rider_mass)*9.81)));
-        controller()->GetTransmission().Set(static_cast<int>(in.gear),static_cast<float>(in.clutch));
+        controller()->GetTransmission().Set(static_cast<int>(in.gear),structure&&!structure->drive()?0.f:static_cast<float>(in.clutch));
         const std::array<float,2> spins{constraint->GetWheel(0)->GetAngularVelocity(),
                                         constraint->GetWheel(1)->GetAngularVelocity()};
         const auto e=system.Update(dt,1,&temp,&jobs);
@@ -828,7 +833,13 @@ public:
             if(structure){
                 out.steer=i?0.f:structure->steer();
                 out.suspension=structure->travel(i);
-                out.pose.position=vector(structure->state[i?structure01::Rear:structure01::Front].p);
+                auto& hub=structure->state[i?structure01::Rear:structure01::Front];
+                out.pose.position=vector(hub.p);
+                if(!structure->rolling(i)){
+                    out.contact=false;
+                    out.pose.rotation=rotation(hub.q*Quat::sRotation(Vec3::sAxisX(),w->GetRotationAngle())*
+                        Quat::sRotation(Vec3::sAxisZ(),JPH_PI/2));
+                }
             }
             if(out.contact){
                 out.normal_lambda=w->GetSuspensionLambda();out.longitudinal_lambda=w->GetLongitudinalLambda();out.lateral_lambda=w->GetLateralLambda();

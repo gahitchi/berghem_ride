@@ -16,12 +16,15 @@ func run():
         quit(2)
         return
     var spawn: Array=scene.road_spawn.duplicate()
-    for trial in [["park",0.,5.],["slow",2.4,2.],["turn",8.,2.],["pulse",14.,1.5],["stop",14.,4.],["light",2.5,4.],["medium",6.,3.],["hard",16.,2.]]:
+    for trial in [["park",0.,5.],["slow",2.4,2.],["turn",8.,2.],["pulse",14.,1.5],["stop",14.,4.],["light",2.5,4.],["medium",6.,3.],["hard",16.,2.],["glance",12.,2.5]]:
         var label: String=trial[0]
         scene.speed=trial[1]
         scene.road_spawn=spawn.duplicate()
         if label in ["light","medium","hard"]:
             scene.road_spawn=[1163.2158182816815,386.6086685091463,-.9797744547530004,-.20010501696224575]
+        if label=="glance":
+            var heading:=Vector2(-.20010501696224575,.9797744547530004).rotated(.32)
+            scene.road_spawn=[1163.2158182816815,386.6086685091463,heading.x,heading.y]
         if not scene._reset():
             quit(2)
             return
@@ -49,5 +52,5 @@ func run():
             var r: Dictionary=s.wheels[1]
             file.store_csv_line(PackedStringArray([tick+1,steer,brake,x.x,x.y,x.z,Vector2(v.x,v.z).length(),rad_to_deg(s.lean_rad),int(f.contact),int(r.contact),f.suspension_m,r.suspension_m,s.get("substeps",1),s.get("gap",0),s.get("angle",0),s.get("plastic",0),s.get("cuts",0),s.get("islands",1),us]))
         file.close()
-        print(label," ",scene.state.velocity," ",scene.state.lean_rad)
+        print(label," ",scene.state.velocity," ",scene.state.lean_rad," ",scene.state.get("breaks",[]))
     quit(0)

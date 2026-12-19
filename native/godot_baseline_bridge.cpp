@@ -105,6 +105,11 @@ Dictionary BRJoltBike::snapshot() const{
                 auto& x=a->state[i];
                 members[structure01::parts[i].name]=pose({br_baseline::vector(x.p),br_baseline::rotation(x.q)});
             }
+            d["plastic"]=a->plastic;d["cuts"]=a->cuts;d["islands"]=a->islands;
+            d["chain"]=a->drive();
+            Array breaks;
+            for(auto& b:a->links())if(b.broken)breaks.append(String(structure01::parts[b.a].name)+"-"+structure01::parts[b.b].name);
+            d["breaks"]=breaks;
             d["structure"]=members;d["substeps"]=a->steps;d["gap"]=a->max_gap;d["angle"]=a->max_angle;
         }
         d["facade_collision_candidate"]=world_->has_facade_collision();
