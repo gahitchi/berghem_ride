@@ -22,8 +22,8 @@ class RoadRider final : public JPH::MotorcycleController {
     float steer_angle_{}, steer_rate_{}, steering_torque_{}, longitudinal_accel_{};
     CrankMotion crank_;
 
-    // Rider-facing steering actuator. The front wheel orientation is consumed
-    // by the native contact solver. There is no separate front fork body.
+    // Rider-facing input filter. On the structural path the resulting demand
+    // drives a hinge motor. Only the physical carrier steers the tyre cast.
     float steer_with_torque(float requested, float lock, float dt) {
         constexpr float fork_inertia=.40f, spring=340.f, damping=23.f, max_torque=9.f;
         steering_torque_=std::clamp(spring*(requested-steer_angle_),-max_torque,max_torque);

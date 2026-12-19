@@ -103,8 +103,13 @@ Dictionary BRJoltBike::snapshot() const{
             Dictionary members;
             for(int i=0;i<structure01::N;i++){
                 auto& x=a->state[i];
-                members[structure01::parts[i].name]=pose({br_baseline::vector(x.p),br_baseline::rotation(x.q)});
+                auto part=pose({br_baseline::vector(x.p),br_baseline::rotation(x.q)});
+                part["rest"]=v3(br_baseline::vector(structure01::parts[i].p));
+                part["connected"]=a->connected(i);
+                if(i==structure01::Front||i==structure01::Rear)part["phase"]=a->phase(i==structure01::Rear);
+                members[structure01::parts[i].name]=part;
             }
+            d["release_error"]=a->release_error;
             d["plastic"]=a->plastic;d["cuts"]=a->cuts;d["islands"]=a->islands;
             d["chain"]=a->drive();
             Array breaks;
@@ -136,7 +141,7 @@ Dictionary BRJoltBike::snapshot() const{
             Dictionary geometry;
             geometry["running_bike_mass_kg"]=br_baseline::zontes_running_mass;
             geometry["assumed_rider_mass_kg"]=br_baseline::zontes_rider_mass;
-            geometry["lumped_mass_kg"]=br_baseline::zontes_running_mass+br_baseline::zontes_rider_mass;
+            geometry[world_->assembly()?"system_mass_kg":"lumped_mass_kg"]=br_baseline::zontes_running_mass+br_baseline::zontes_rider_mass;
             geometry["wheelbase_m"]=br_baseline::zontes_wheelbase;
             geometry["front_radius_m"]=br_baseline::zontes_front_radius;
             geometry["rear_radius_m"]=br_baseline::zontes_rear_radius;

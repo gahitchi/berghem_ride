@@ -6,13 +6,14 @@
 // body lookup or lock is allowed inside the Jolt constraint solve.
 namespace structure01 {
 struct Ports {
- float steer{};
- JPH::Body *axle[2]{};
- static JPH::Body* body(const JPH::VehicleConstraint& v,const JPH::Wheel* w){
-  if(auto p=reinterpret_cast<Ports*>(v.GetUserData())){
-   if(auto b=p->axle[w==v.GetWheel(0)?0:1])return b;
-  }
-  return v.GetVehicleBody();
- }
+    float steer{};
+    JPH::Body *axle[2]{};
+    static JPH::Body *body(const JPH::VehicleConstraint &v, const JPH::Wheel *w) {
+        if (auto p = reinterpret_cast<Ports *>(v.GetUserData())) {
+            if (auto b = p->axle[w == v.GetWheel(0) ? 0 : 1])
+                return b;
+        }
+        return v.GetVehicleBody();
+    }
 };
-}
+} // namespace structure01

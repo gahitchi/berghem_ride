@@ -209,7 +209,7 @@ class Baseline {
     }
 public:
     Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false,bool rider_steering=false,bool dynamics=false,bool response=false,bool physical=false,int damage=0):lean_assist(assist),candidate_powertrain(powertrain_candidate),road_rider(rider_steering),road_dynamics(dynamics),response02(response),physics03(physical),abs_enabled(powertrain_candidate&&use_abs){
-        if(damage<0||damage>2)throw std::invalid_argument("Damage mode");
+        if(damage<0||damage>4)throw std::invalid_argument("Damage mode");
         if(candidate_powertrain&&!road)throw std::invalid_argument("candidate powertrain requires road preview");
         if(physics03&&!response02)throw std::invalid_argument("contact tyres require road response 02");
         if(response02&&(!road_dynamics||!candidate_powertrain))throw std::invalid_argument("response 02 requires road dynamics");
@@ -300,6 +300,7 @@ public:
                 bs.SetShape(new BoxShape(p.box));
                 bs.mMassPropertiesOverride.mMass=p.mass;
                 bs.mMassPropertiesOverride.mInertia=Mat44::sScale(p.inertia);
+                bs.mMaxAngularVelocity=500.f;
                 bs.mApplyGyroscopicForce=true;
             }
             bs.mLinearDamping=0;bs.mAngularDamping=0;
@@ -498,7 +499,7 @@ public:
             system.AddStepListener(constraint.GetPtr());listening=true;
             bi.SetLinearAndAngularVelocity(bike,road?orientation*Vec3(0,0,static_cast<float>(speed)):Vec3(static_cast<float>(speed),0,0),Vec3::sZero());
             for(unsigned i=0;i<2;++i)constraint->GetWheel(i)->SetAngularVelocity(static_cast<float>(speed)/(i==0?front_radius:rear_radius));
-            if(damage)structure=std::make_unique<structure01::Assembly>(system,*constraint,front,rear,chassis_setup,damage==2);
+            if(damage)structure=std::make_unique<structure01::Assembly>(system,*constraint,front,rear,chassis_setup,damage);
             controller()->GetEngine().SetCurrentRPM(cs->mEngine.mMinRPM);
             controller()->GetTransmission().Set(0,0);
             system.OptimizeBroadPhase();
@@ -783,7 +784,7 @@ public:
     bool uses_physics03() const{return physics03;}
     const br::contact::Tyre& tyre(unsigned i) const{return tyres.at(i);}
     bool uses_response02() const{return response02;}
-    double damping(unsigned axle) const{return constraint->GetWheel(axle)->GetSettings()->mSuspensionSpring.mDamping;}
+    double damping(unsigned axle) const{return structure?structure->damper(axle):constraint->GetWheel(axle)->GetSettings()->mSuspensionSpring.mDamping;}
     bool uses_road_dynamics() const{return road_dynamics;}
     const br::zontes_candidate::ThermalState& thermal_state() const{return thermal;}
     const br::zontes_candidate::IgnitionState& ignition_state() const{return ignition;}

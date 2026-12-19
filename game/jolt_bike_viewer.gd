@@ -123,7 +123,9 @@ func _ready() -> void:
     var args := OS.get_cmdline_user_args()
     while args.size()>0:
         var flag: String = args[-1]
-        if flag=="--damage-01":
+        if flag in ["--refine-elastic-01","--refine-damage-01"]:
+            damage=3 if flag=="--refine-elastic-01" else 4
+        elif flag=="--damage-01":
             damage=2
         elif flag=="--elastic-01":
             damage=1
@@ -196,6 +198,9 @@ func _ready() -> void:
         else:
             break
         args.remove_at(args.size()-1)
+    if damage and not (road_preview and physics03):
+        _fail("Damage 01 needs the Physics 03 road profile")
+        return
     if not contact_settings.is_empty() and not physics03:
         _fail("Contact conditions require --physics-03")
         return
@@ -495,6 +500,11 @@ func _ready() -> void:
         bike_visual=BikeVisual.new()
         if not bike_visual.build(chassis,wheels,powertrain_candidate,brake_asset_folder):
             _fail("Requested brake asset set rejected; see asset error")
+            return
+    if damage:
+        bike_visual.detail=preload("res://structure_visual.gd").new()
+        if not bike_visual.detail.attach(bike_visual):
+            _fail("Damage 01 needs the Reconstruction 02 asset")
             return
     camera=Camera3D.new()
     add_child(camera)

@@ -8,6 +8,7 @@ const BrakeAssets = preload("res://zontes_brake_assets.gd")
 const TyreMesh = preload("res://zontes_tyre_mesh.gd")
 const RimMesh = preload("res://zontes_rim_mesh.gd")
 const WheelDetails = preload("res://zontes_wheel_details.gd")
+var detail
 var body: MeshInstance3D
 var cluster: Control
 var helmet: MeshInstance3D
@@ -250,6 +251,7 @@ func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D],zontes_can
         forks.append(_link(body,.035,metal))
         sliders.append(_link(body,.026,black))
         swingarms.append(_link(body,.043,black))
+    var first_rider_node:=body.get_child_count()
     # Helmeted rider: presentation-only, attached to chassis with bent limbs.
     _oval(body,Vector3(0,.29,-.26),Vector3(.32,.24,.25),fabric)
     torso=_oval(body,Vector3(0,.53,-.18),Vector3(.38,.47,.25),fabric)
@@ -263,6 +265,8 @@ func build(chassis: MeshInstance3D,wheel_nodes: Array[MeshInstance3D],zontes_can
         shins.append(_link(body,.060,fabric))
         hands.append(_oval(body,Vector3.ZERO,Vector3(.09,.08,.105),black))
         boots.append(_box(body,Vector3.ZERO,Vector3(.105,.09,.19),black))
+    for idx in range(first_rider_node,body.get_child_count()):
+        body.get_child(idx).set_meta("rider",true)
     return true
 
 func _bend(a: Vector3,b: Vector3,bias: Vector3,l1: float,l2: float) -> Vector3:
@@ -287,7 +291,9 @@ func _bend(a: Vector3,b: Vector3,bias: Vector3,l1: float,l2: float) -> Vector3:
 func update_pose(state: Dictionary) -> void:
     if body==null or steering==null:
         return
-    if state.get("physics03",false):
+    if detail:
+        detail.pose(state)
+    elif state.get("physics03",false):
         for i in range(tyre_nodes.size()):
             TyreMesh.deform(tyre_nodes[i],state["wheels"][i]["tyre"],rubber.albedo_color)
     var front: Vector3=body.to_local(wheels[0].global_position)
@@ -302,6 +308,17 @@ func update_pose(state: Dictionary) -> void:
     helmet.rotation.z=torso.rotation.z
     helmet_visor.position.x=shift
     helmet_visor.rotation.z=torso.rotation.z
+    if detail:
+        var pose: Dictionary=state.structure.torso
+        var hip:=body.to_local(pose.position)
+        var relative:=body.global_basis.inverse()*Basis(pose.rotation as Quaternion)
+        torso.position=hip+relative*Vector3(0,.075,-.02)
+        torso.rotation.z=relative.get_euler().z
+        helmet.position=hip+relative*Vector3(0,.397,.05)
+        helmet_visor.position=helmet.position+relative*Vector3(0,.01,.104)
+        helmet.rotation.z=torso.rotation.z
+        helmet_visor.rotation.z=torso.rotation.z
+        shift=torso.position.x
     for i in range(2):
         var s: float=-1.0 if i==0 else 1.0
         var top: Vector3=steering.transform*Vector3(s*.085,0,0)
@@ -312,6 +329,12 @@ func update_pose(state: Dictionary) -> void:
         _place_link(swingarms[i],Vector3(s*.10,-.17,-.15),rear+Vector3(s*.075,0,0))
         var shoulder:=Vector3(s*.145+shift*.9,.64,-.14)
         var hand: Vector3=steering.transform*Vector3(s*.305,.19,-.055)
+        if detail:
+            var grip: Node3D=detail.asset.find_child("BR_RIGHT_GRIP" if i==0 else "BR_LEFT_GRIP",true,false)
+            if state.structure.bars.connected:
+                hand=body.to_local(grip.global_position)
+            else:
+                hand=shoulder+Vector3(s*.10,-.44,.15)
         var elbow:=_bend(shoulder,hand,Vector3(s*.7,-1,-.1),.30,.28)
         _place_link(upper_arms[i],shoulder,elbow)
         _place_link(forearms[i],elbow,hand)
