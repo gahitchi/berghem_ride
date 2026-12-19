@@ -15,7 +15,7 @@ Dictionary pose(const br_baseline::Pose& p){
 namespace br {
 void BRJoltBike::_bind_methods(){
     ClassDB::bind_method(D_METHOD("load_ground","data","sha","speed","assist"),&BRJoltBike::load_ground);
-    ClassDB::bind_method(D_METHOD("load_road_preview","data","sha","speed","assist","rear_x","rear_z","forward_x","forward_z","powertrain_candidate","rear_preload_m","use_abs","require_all_triangles","rider_steering","road_dynamics","response02","physics03"),&BRJoltBike::load_road_preview,DEFVAL(false),DEFVAL(.010),DEFVAL(true),DEFVAL(false),DEFVAL(false),DEFVAL(false),DEFVAL(false),DEFVAL(false));
+    ClassDB::bind_method(D_METHOD("load_road_preview","data","sha","speed","assist","rear_x","rear_z","forward_x","forward_z","powertrain_candidate","rear_preload_m","use_abs","require_all_triangles","rider_steering","road_dynamics","response02","physics03","damage"),&BRJoltBike::load_road_preview,DEFVAL(false),DEFVAL(.010),DEFVAL(true),DEFVAL(false),DEFVAL(false),DEFVAL(false),DEFVAL(false),DEFVAL(false),DEFVAL(0));
     ClassDB::bind_method(D_METHOD("configure_contact","front_kpa","rear_kpa","grip"),&BRJoltBike::configure_contact);
     ClassDB::bind_method(D_METHOD("step_ticks","expected_tick","count","steer","throttle","front","rear","gear","clutch","powered","kill_enabled","starter","stand_down","lamps","feet"),&BRJoltBike::step_ticks,DEFVAL(true),DEFVAL(true),DEFVAL(false),DEFVAL(false),DEFVAL(0),DEFVAL(0));
     ClassDB::bind_method(D_METHOD("load_facade_collision","data","sha"),&BRJoltBike::load_facade_collision);
@@ -35,13 +35,13 @@ bool BRJoltBike::load_ground(const PackedByteArray& data,const String& sha,doubl
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Baseline load rejected: ")+String(e.what()));return false;}
 }
-bool BRJoltBike::load_road_preview(const PackedByteArray& data,const String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate,double rear_preload_m,bool use_abs,bool require_all_triangles,bool rider_steering,bool road_dynamics,bool response02,bool physics03){
+bool BRJoltBike::load_road_preview(const PackedByteArray& data,const String& sha,double speed,bool assist,double rear_x,double rear_z,double forward_x,double forward_z,bool powertrain_candidate,double rear_preload_m,bool use_abs,bool require_all_triangles,bool rider_steering,bool road_dynamics,bool response02,bool physics03,int damage){
     world_.reset();faulted_=false;
     try{
         mesh_=decode_checked_payload(data,sha);
         const br_baseline::RoadSpawn spawn{rear_x,rear_z,forward_x,forward_z};
         ensure_jolt_runtime();
-        world_=std::make_unique<br_baseline::Baseline>(mesh_,speed,assist,&spawn,powertrain_candidate,rear_preload_m,use_abs,require_all_triangles,rider_steering,road_dynamics,response02,physics03);
+        world_=std::make_unique<br_baseline::Baseline>(mesh_,speed,assist,&spawn,powertrain_candidate,rear_preload_m,use_abs,require_all_triangles,rider_steering,road_dynamics,response02,physics03,damage);
         return true;
     }catch(const std::exception& e){faulted_=true;UtilityFunctions::push_error(String("Road preview load rejected: ")+String(e.what()));return false;}
 }
@@ -99,6 +99,14 @@ Dictionary BRJoltBike::snapshot() const{
     if(!world_||faulted_)return d;
     try{
         const auto s=world_->snapshot();
+        if(auto a=world_->assembly()){
+            Dictionary members;
+            for(int i=0;i<structure01::N;i++){
+                auto& x=a->state[i];
+                members[structure01::parts[i].name]=pose({br_baseline::vector(x.p),br_baseline::rotation(x.q)});
+            }
+            d["structure"]=members;d["substeps"]=a->steps;d["gap"]=a->max_gap;d["angle"]=a->max_angle;
+        }
         d["facade_collision_candidate"]=world_->has_facade_collision();
         d["pedestrian_support_candidate"]=world_->has_pedestrian_support();
         d["terrain_support_parts"]=static_cast<int>(world_->terrain_support_count());

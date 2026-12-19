@@ -66,6 +66,7 @@ if(BR_JOLT)
   FetchContent_Declare(jolt GIT_REPOSITORY https://github.com/jrouwe/JoltPhysics.git
     GIT_TAG 0373ec0dd762e4bc2f6acdb08371ee84fa23c6db SOURCE_SUBDIR Build)
   FetchContent_MakeAvailable(jolt)
+  include(tools/damage01/ports.cmake)
   add_library(br_jolt STATIC native/jolt_world.cpp native/jolt_runtime.cpp native/jolt_mesh_shape.cpp native/mesh_world.cpp native/collection_world.cpp native/bike_rig.cpp native/tire_mesh_support.cpp native/road_rider.cpp)
   # Match the pinned Jolt build for the translation unit subclassing its controller.
   if(NOT CPP_RTTI_ENABLED)

@@ -18,6 +18,8 @@
 #include <Jolt/Physics/Vehicle/VehicleCollisionTester.h>
 #include <Jolt/Physics/Vehicle/MotorcycleController.h>
 #include "jolt_runtime.hpp"
+#include "structure01.hpp"
+#include <memory>
 #include "jolt_mesh_shape.hpp"
 #include "tire_mesh_support.hpp"
 #include "drivetrain.hpp"
@@ -53,16 +55,17 @@ constexpr float zontes_rear_radius=zontes_rim_radius+.70f*zontes_rear_width;
 class Broad final:public BroadPhaseLayerInterface {
 public:
     uint GetNumBroadPhaseLayers() const override{return 2;}
-    BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer l) const override{return BroadPhaseLayer(static_cast<uint8>(l==bike_layer?1:0));}
+    BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer l) const override{return BroadPhaseLayer(static_cast<uint8>(l==bike_layer||l==structure01::rim?1:0));}
 #if defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
     const char* GetBroadPhaseLayerName(BroadPhaseLayer l) const override{return l==BroadPhaseLayer(0)?"ground":"bike";}
 #endif
 };
 class Pair final:public ObjectLayerPairFilter {
-public:bool ShouldCollide(ObjectLayer a,ObjectLayer b) const override{return (a==bike_layer&&(b==ground_layer||b==facade_layer))||(b==bike_layer&&(a==ground_layer||a==facade_layer));}
+public:bool ShouldCollide(ObjectLayer a,ObjectLayer b) const override{if(a==structure01::rim||b==structure01::rim)return a!=ground_layer&&b!=ground_layer;
+        return a==bike_layer||b==bike_layer;}
 };
 class ObjectBroad final:public ObjectVsBroadPhaseLayerFilter {
-public:bool ShouldCollide(ObjectLayer a,BroadPhaseLayer b) const override{return ((a==ground_layer||a==facade_layer)&&b==BroadPhaseLayer(1))||(a==bike_layer&&b==BroadPhaseLayer(0));}
+public:bool ShouldCollide(ObjectLayer a,BroadPhaseLayer b) const override{return ((a==ground_layer||a==facade_layer)&&b==BroadPhaseLayer(1))||a==bike_layer||a==structure01::rim;}
 };
 struct Control {
     double steer{},throttle{},front{},rear{},clutch{};
@@ -124,6 +127,10 @@ class Baseline {
     }
     SpecifiedObjectLayerFilter support_filter{ground_layer};
     Ref<VehicleConstraint> constraint;
+    std::unique_ptr<structure01::Assembly> structure;
+    float dt=br_baseline::dt,previous_dt=br_baseline::dt;
+    std::array<Vec3,2> impulses;
+    bool started() const{return tick||(structure&&structure->steps>1);}
     bool attached{},listening{},lean_assist{},candidate_powertrain{},road_rider{},road_dynamics{},response02{},physics03{};
     std::array<br::contact::Tyre,2> tyres{};
     std::array<double,2> lock_hold{};
@@ -191,6 +198,7 @@ class Baseline {
         }
     }
     void clear(){
+        structure.reset();
         if(listening)system.RemoveStepListener(constraint.GetPtr());
         if(attached)system.RemoveConstraint(constraint.GetPtr());
         constraint=nullptr;
@@ -200,7 +208,7 @@ class Baseline {
         terrain_count=0;terrain_triangles=0;
     }
 public:
-    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false,bool rider_steering=false,bool dynamics=false,bool response=false,bool physical=false):lean_assist(assist),candidate_powertrain(powertrain_candidate),road_rider(rider_steering),road_dynamics(dynamics),response02(response),physics03(physical),abs_enabled(powertrain_candidate&&use_abs){
+    Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false,bool rider_steering=false,bool dynamics=false,bool response=false,bool physical=false,int damage=0):lean_assist(assist),candidate_powertrain(powertrain_candidate),road_rider(rider_steering),road_dynamics(dynamics),response02(response),physics03(physical),abs_enabled(powertrain_candidate&&use_abs){
         if(candidate_powertrain&&!road)throw std::invalid_argument("candidate powertrain requires road preview");
         if(physics03&&!response02)throw std::invalid_argument("contact tyres require road response 02");
         if(response02&&(!road_dynamics||!candidate_powertrain))throw std::invalid_argument("response 02 requires road dynamics");
@@ -285,6 +293,14 @@ public:
                 bs.mOverrideMassProperties=EOverrideMassProperties::MassAndInertiaProvided;
                 bs.mMassPropertiesOverride.mInertia=Mat44::sScale(Vec3(47.f,43.f,16.f));
             }
+            if(damage){
+                if(!physical)throw std::invalid_argument("Damage 01 needs Physics 03");
+                const auto& p=structure01::parts[0];
+                bs.SetShape(new BoxShape(p.box));
+                bs.mMassPropertiesOverride.mMass=p.mass;
+                bs.mMassPropertiesOverride.mInertia=Mat44::sScale(p.inertia);
+                bs.mApplyGyroscopicForce=true;
+            }
             bs.mLinearDamping=0;bs.mAngularDamping=0;
             bs.mFriction=.65f;bs.mRestitution=0;bs.mAllowSleeping=false;
             bs.mMotionQuality=EMotionQuality::LinearCast;
@@ -327,7 +343,7 @@ public:
                 w->mAngularDamping=0;
             };
             setup(front,true);setup(rear,false);
-            MotorcycleControllerSettings* cs=road_rider?br::make_road_rider_settings(road_dynamics,response02):new MotorcycleControllerSettings;
+            MotorcycleControllerSettings* cs=road_rider?br::make_road_rider_settings(road_dynamics,response02,damage!=0):new MotorcycleControllerSettings;
             vs.mController=cs;
             const br::DriveParameters p=candidate_powertrain?br::zontes_candidate::parameters():br::DriveParameters{};
             cs->mMaxLeanAngle=road_dynamics?.70f:.48f;
@@ -388,7 +404,7 @@ public:
                     for(unsigned i=0;i<2;++i){
                         auto* w=static_cast<WheelWV*>(vehicle.GetWheel(i));
                         if(!w->HasContact()||w->mBrakeImpulse<=0.f)continue;
-                        const auto rel=vehicle.GetVehicleBody()->GetPointVelocity(w->GetContactPosition())-w->GetContactPointVelocity();
+                        const auto rel=structure01::Ports::body(vehicle,w)->GetPointVelocity(w->GetContactPosition())-w->GetContactPointVelocity();
                         if(std::abs(rel.Dot(w->GetContactLongitudinal()))<2.7f)continue;
                         lock_hold[i]=w->mBrakeImpulse;
                         w->mBrakeImpulse=std::numeric_limits<float>::max();
@@ -447,7 +463,7 @@ public:
                     if(response02&&road_weight>0.){
                         const auto* w=static_cast<const WheelWV*>(constraint->GetWheel(axle));
                         const auto* s=w->GetSettings();
-                        const auto rel=constraint->GetVehicleBody()->GetPointVelocity(w->GetContactPosition())-w->GetContactPointVelocity();
+                        const auto rel=structure01::Ports::body(*constraint,w)->GetPointVelocity(w->GetContactPosition())-w->GetContactPointVelocity();
                         const float slip=w->GetAngularVelocity()-rel.Dot(w->GetContactLongitudinal())/s->mRadius;
                         const float demand=w->mBrakeImpulse>0.f?w->mBrakeImpulse:
                             w->GetLongitudinalLambda()+slip*s->mInertia/s->mRadius;
@@ -473,6 +489,7 @@ public:
             system.AddStepListener(constraint.GetPtr());listening=true;
             bi.SetLinearAndAngularVelocity(bike,road?orientation*Vec3(0,0,static_cast<float>(speed)):Vec3(static_cast<float>(speed),0,0),Vec3::sZero());
             for(unsigned i=0;i<2;++i)constraint->GetWheel(i)->SetAngularVelocity(static_cast<float>(speed)/(i==0?front_radius:rear_radius));
+            if(damage)structure=std::make_unique<structure01::Assembly>(system,*constraint,front,rear);
             controller()->GetEngine().SetCurrentRPM(cs->mEngine.mMinRPM);
             controller()->GetTransmission().Set(0,0);
             system.OptimizeBroadPhase();
@@ -562,7 +579,31 @@ public:
     ~Baseline(){clear();}
     Baseline(const Baseline&)=delete;
     Baseline& operator=(const Baseline&)=delete;
+    const structure01::Assembly* assembly() const{return structure.get();}
     void step(const Control& in){
+        if(!structure) advance(in);
+        else {
+            structure->steps=0;
+            impulses.fill(Vec3::sZero());
+            float left=br_baseline::dt;
+            while(left>0){
+                if(++structure->steps>256)throw std::runtime_error("Unresolved structural mode");
+                dt=left/std::ceil(left/structure->limit());
+                structure->begin(dt,br::road_rider_motion(*controller()).torso_offset);
+                advance(in);
+                structure->end(dt);
+                previous_dt=dt;
+                left-=dt;
+                for(int i=0;i<2;i++){
+                    auto* w=constraint->GetWheel(i);
+                    if(w->HasContact())impulses[i]+=Vec3(w->GetSuspensionLambda(),w->GetLongitudinalLambda(),w->GetLateralLambda());
+                }
+            }
+        }
+        ++tick;
+    }
+private:
+    void advance(const Control& in){
         in.validate();
         if(tick==std::numeric_limits<std::uint64_t>::max())throw std::overflow_error("baseline tick overflow");
         // Positive BergamoRide command = left; Jolt input is named right.
@@ -612,7 +653,7 @@ public:
                 double force=0.;
                 for(unsigned i=0;i<2;++i){
                     const auto* w=constraint->GetWheel(i);
-                    const double load=tick>0&&w->HasContact()?std::max(0.f,w->GetSuspensionLambda()/dt):0.;
+                    const double load=started()&&w->HasContact()?std::max(0.f,w->GetSuspensionLambda()/previous_dt):0.;
                     const double capacity=i==0?chassis_setup.front_brake_nm:chassis_setup.rear_brake_nm;
                     const double r=w->GetSettings()->mRadius;
                     demands[i]=lines[i].update(demands[i],load,r,capacity,bank,weight,abs_controller.armed,dt);
@@ -633,10 +674,10 @@ public:
             }
             for(unsigned i=0;i<2;++i){
                 const auto* w=constraint->GetWheel(i);
-                const bool contact=tick>0&&w->HasContact();
+                const bool contact=started()&&w->HasContact();
                 double speed_at_wheel=0.;
                 if(contact){
-                    const auto rel=constraint->GetVehicleBody()->GetPointVelocity(w->GetContactPosition())-w->GetContactPointVelocity();
+                    const auto rel=structure01::Ports::body(*constraint,w)->GetPointVelocity(w->GetContactPosition())-w->GetContactPointVelocity();
                     speed_at_wheel=rel.Dot(w->GetContactLongitudinal());
                 }
                 const double wheel_speed=w->GetAngularVelocity()*w->GetSettings()->mRadius;
@@ -655,7 +696,7 @@ public:
                 auto* w=static_cast<WheelWV*>(constraint->GetWheel(axle));
                 const auto* settings=w->GetSettings();
                 // Previous-step support impulse is a load estimate, not a sensor.
-                const double load=tick>0&&w->HasContact()?std::max(0.,static_cast<double>(w->GetSuspensionLambda())/dt):0.;
+                const double load=started()&&w->HasContact()?std::max(0.,static_cast<double>(w->GetSuspensionLambda())/previous_dt):0.;
                 rolling_torque_nm[axle]=br::zontes_candidate::rolling_torque(w->GetAngularVelocity(),load,settings->mRadius,settings->mInertia,dt);
                 if(physics03){
                     const double stop=std::abs(w->GetAngularVelocity())*settings->mInertia/dt;
@@ -681,7 +722,7 @@ public:
                 auto* w=static_cast<WheelWV*>(constraint->GetWheel(i));
                 double vx=0.,vy=0.,load=0.,fx=0.,fy=0.;
                 if(w->HasContact()){
-                    const auto rel=constraint->GetVehicleBody()->GetPointVelocity(w->GetContactPosition())-w->GetContactPointVelocity();
+                    const auto rel=structure01::Ports::body(*constraint,w)->GetPointVelocity(w->GetContactPosition())-w->GetContactPointVelocity();
                     vx=rel.Dot(w->GetContactLongitudinal());
                     vy=rel.Dot(w->GetContactLateral());
                     load=w->GetSuspensionLambda()/dt;
@@ -710,10 +751,10 @@ public:
             thermal=br::zontes_candidate::thermal_step(thermal,shaft_w,std::hypot(v.GetX(),v.GetZ()),dt,burned_fuel);
             if(thermal.fuel_l<=0.)ignition.firing=false;
         }
-        ++tick;
         steer_command=in.steer;throttle_command=in.throttle;front_command=in.front;rear_command=in.rear;
         gear_command=in.gear;clutch_command=in.clutch;
     }
+public:
     std::uint64_t current_tick() const{return tick;}
     bool uses_candidate_powertrain() const{return candidate_powertrain;}
     // Simulation experiments only. Conditions are immutable after launch.
@@ -778,8 +819,13 @@ public:
             out.spin=w->GetAngularVelocity();out.steer=w->GetSteerAngle();out.suspension=w->GetSuspensionLength();
             if(out.contact){
                 out.normal_lambda=w->GetSuspensionLambda();out.longitudinal_lambda=w->GetLongitudinalLambda();out.lateral_lambda=w->GetLateralLambda();
+                if(structure){
+                    out.normal_lambda=impulses[i].GetX();
+                    out.longitudinal_lambda=impulses[i].GetY();
+                    out.lateral_lambda=impulses[i].GetZ();
+                }
                 out.point=vector(w->GetContactPosition());out.normal=vector(w->GetContactNormal());
-                const auto relative=constraint->GetVehicleBody()->GetPointVelocity(w->GetContactPosition())-w->GetContactPointVelocity();
+                const auto relative=structure01::Ports::body(*constraint,w)->GetPointVelocity(w->GetContactPosition())-w->GetContactPointVelocity();
                 const double longitudinal=relative.Dot(w->GetContactLongitudinal());
                 out.longitudinal_slip=(out.spin*w->GetSettings()->mRadius-longitudinal)/std::max(1.,std::abs(longitudinal));
                 out.slip_angle=std::atan2(relative.Dot(w->GetContactLateral()),std::max(.25,std::abs(longitudinal)));

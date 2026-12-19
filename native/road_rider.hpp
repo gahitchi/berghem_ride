@@ -16,7 +16,7 @@ struct CrankMotion {
 constexpr float road_crank_inertia = .015f;
 constexpr float road_crank_safety_rpm = 12500.f;
 constexpr float road_crank_map_end_rpm = 11000.f;
-JPH::MotorcycleControllerSettings* make_road_rider_settings(bool dynamics,bool response02=false);
+JPH::MotorcycleControllerSettings* make_road_rider_settings(bool dynamics,bool response02=false,bool articulated=false);
 double prepare_road_crank(JPH::MotorcycleController& controller, double throttle, bool firing,
                           double electrical_torque, float dt);
 CrankMotion road_crank_motion(const JPH::MotorcycleController& controller);

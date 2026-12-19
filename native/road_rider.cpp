@@ -17,7 +17,7 @@ namespace {
 class RoadRider final : public JPH::MotorcycleController {
     float intent_{}, brake_demand_{}, lean_request_{}, torso_{}, measured_lateral_{};
     JPH::Vec3 previous_velocity_{JPH::Vec3::sZero()};
-    bool have_velocity_{}, dynamics_{}, response02_{};
+    bool articulated_,have_velocity_{}, dynamics_{}, response02_{};
     float steer_angle_{}, steer_rate_{}, steering_torque_{}, longitudinal_accel_{};
     CrankMotion crank_;
 
@@ -33,8 +33,8 @@ class RoadRider final : public JPH::MotorcycleController {
     }
 
 public:
-    RoadRider(const JPH::MotorcycleControllerSettings& settings, JPH::VehicleConstraint& constraint, bool dynamics, bool response02)
-        : MotorcycleController(settings,constraint), dynamics_(dynamics), response02_(response02) {}
+    RoadRider(const JPH::MotorcycleControllerSettings& settings, JPH::VehicleConstraint& constraint, bool dynamics, bool response02,bool articulated)
+        : MotorcycleController(settings,constraint), articulated_(articulated),dynamics_(dynamics), response02_(response02) {}
     void set_turn(float intent,float brake_demand) { intent_=intent; brake_demand_=brake_demand; }
     float lean_request() const { return lean_request_; }
     float torso_offset() const { return torso_; }
@@ -68,6 +68,10 @@ public:
     }
 
 protected:
+    bool SolveLongitudinalAndLateralConstraints(float dt) override {
+        if(articulated_)return WheeledVehicleController::SolveLongitudinalAndLateralConstraints(dt);
+        return MotorcycleController::SolveLongitudinalAndLateralConstraints(dt);
+    }
     void PreCollide(float dt,JPH::PhysicsSystem& system) override {
         using namespace JPH;
         Body* body=mConstraint.GetVehicleBody();
@@ -137,6 +141,13 @@ protected:
                 const JPH::Vec3 upright=(vertical-forward*forward.Dot(vertical)).NormalizedOr(vertical);
                 const JPH::Vec3 lean=Quat::sRotation(forward,-lean_request_)*upright;
                 mTargetLean=(mTargetLean*(1.f-blend)+blend*lean).NormalizedOr(upright);
+            }
+            // The upstream balance controller cancels contact velocity at
+            // the lumped COM. On split bodies it accelerates the frame away
+            // from its tyres. Use a bounded external balance couple instead.
+            if(articulated_&&supported&&mEnableLeanController){
+                float moment=5100.f*(lean_request_-roll)-1100.f*roll_rate;
+                body->AddTorque(-std::clamp(moment,-500.f,500.f)*forward);
             }
             move_rider(dt,blend,supported,speed,*body,vertical,gravity);
             return;
@@ -210,7 +221,7 @@ private:
     void move_rider(float dt,float blend,bool supported,float speed,JPH::Body& body,JPH::Vec3Arg vertical,float gravity) {
         const float shift=supported&&speed>.8f?.095f*blend*intent_:0.f;
         torso_+=(1.f-std::exp(-dt/.16f))*(shift-torso_);
-        if(supported&&std::abs(torso_)>1.e-5f){
+        if(!articulated_&&supported&&std::abs(torso_)>1.e-5f){
             const JPH::Vec3 transverse=body.GetRotation()*JPH::Vec3::sAxisX();
             body.AddTorque((torso_*transverse).Cross(-36.f*gravity*vertical));
         }
@@ -218,17 +229,17 @@ private:
 };
 
 class RoadRiderSettings final : public JPH::MotorcycleControllerSettings {
-    bool dynamics_,response02_;
+    bool articulated_,dynamics_,response02_;
 public:
-    explicit RoadRiderSettings(bool dynamics,bool response02):dynamics_(dynamics), response02_(response02) {}
+    explicit RoadRiderSettings(bool dynamics,bool response02,bool articulated):articulated_(articulated),dynamics_(dynamics), response02_(response02) {}
     JPH::VehicleController* ConstructController(JPH::VehicleConstraint& constraint) const override {
-        return new RoadRider(*this,constraint,dynamics_,response02_);
+        return new RoadRider(*this,constraint,dynamics_,response02_,articulated_);
     }
 };
 
 }
-JPH::MotorcycleControllerSettings* make_road_rider_settings(bool dynamics,bool response02){
-    return new RoadRiderSettings(dynamics,response02);
+JPH::MotorcycleControllerSettings* make_road_rider_settings(bool dynamics,bool response02,bool articulated){
+    return new RoadRiderSettings(dynamics,response02,articulated);
 }
 double prepare_road_crank(JPH::MotorcycleController& controller,double throttle,bool firing,double electrical_torque,float dt){
     return static_cast<RoadRider&>(controller).prepare_crank(throttle,firing,electrical_torque,dt);
