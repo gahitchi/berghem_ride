@@ -7,7 +7,14 @@ p = argparse.ArgumentParser()
 p.add_argument("mode", choices=["ride", "smoke", "test", "render", "replay"])
 p.add_argument(
     "profile",
-    choices=["physics03", "elastic", "damage", "refine-elastic", "refine-damage"],
+    choices=[
+        "physics03",
+        "elastic",
+        "damage",
+        "refine-elastic",
+        "refine-damage",
+        "quarter-damage",
+    ],
 )
 p.add_argument(
     "--package", type=Path, default=Path("../repo/output/cycle08/owner-review")
