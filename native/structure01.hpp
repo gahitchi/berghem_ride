@@ -11,6 +11,11 @@
 #include <Jolt/Physics/Vehicle/VehicleCollisionTester.h>
 #include <Jolt/Physics/Vehicle/VehicleConstraint.h>
 #include "axle_port.hpp"
+#include "road_rider.hpp"
+#include <Jolt/Physics/Constraints/SliderConstraint.h>
+#include <Jolt/Physics/Constraints/DistanceConstraint.h>
+#include "zontes_chassis_candidate.hpp"
+#include "road_response.hpp"
 #include <array>
 #include <algorithm>
 #include <cmath>
@@ -19,7 +24,7 @@
 
 namespace structure01 {
 using namespace JPH;
-enum Part {Frame,Motor,Tank,Tail,Head,Yoke,Bars,Fork,Front,Pivot,Arm,Rear,Torso,N};
+enum Part {Frame,Motor,Tank,Tail,Head,Yoke,Bars,Fork,Front,Pivot,Arm,Rear,Lower,Torso,N};
 struct Station {const char* name; float mass; Vec3 p,inertia,box;};
 // SI. Local datum as in Physics 03. Positions relative to the rear contact
 // patch in the asset, translated to the frame datum here. Boxes are half sizes.
@@ -32,11 +37,12 @@ inline const Station parts[N]={
  {"head",6,{0,.76f,1.10f},{.11f,.09f,.08f},{.05f,.075f,.05f}},
  {"yoke",5,{0,.807f,1.15f},{.105f,.085f,.097f},{.122f,.085f,.045f}},
  {"bars",3,{0,.994f,1.04f},{.045f,.16f,.16f},{.354f,.028f,.037f}},
- {"fork",7,{0,.564f,1.23f},{.29f,.112f,.285f},{.108f,.144f,.038f}},
+ {"fork",4,{0,.665f,1.18f},{.126f,.067f,.126f},{.108f,.106f,.038f}},
  {"front",10,{0,.3029f,1.355f},{.429f,.225f,.225f},{.055f,.282f,.282f}},
  {"pivot",6,{0,.389f,.571f},{.105f,.122f,.118f},{.13f,.069f,.06f}},
  {"arm",10,{0,.355f,.31f},{.31f,.42f,.156f},{.135f,.04f,.16f}},
  {"rear",12,{0,.3169f,0},{.565f,.3f,.3f},{.065f,.296f,.296f}},
+ {"lower",3,{0,.437f,1.296f},{.09f,.055f,.09f},{.106f,.095f,.035f}},
  {"torso",36,{0,1.126f,.63f},{1.72f,.81f,1.59f},{.145f,.19f,.104f}}
 };
 struct Section {
@@ -90,17 +96,11 @@ inline std::vector<Beam> assembly(){
   add(Frame,Motor,bolt,{side,.6f,.811f},X);
   add(Pivot,Motor,bolt,{side,.44f,.614f},X);
   add(Yoke,Fork,tube,{side,.711f,1.16f},rake);
-  add(Fork,Front,weld,{side,.358f,1.33f},X);
-  add(Pivot,Arm,weld,{side,.389f,.571f},X);
+  add(Lower,Front,weld,{side,.358f,1.33f},X);
   add(Arm,Rear,weld,{side,.325f,.081f},X);
  }
  add(Frame,Tank,trim,{0,.782f,.841f},Y);
- add(Head,Yoke,weld,{0,.733f,1.136f},rake);
- add(Head,Yoke,weld,{0,.928f,1.045f},rake);
  add(Yoke,Bars,trim,{0,.942f,1.06f},X);
- // Upper shock seat to lower clevis. Only the compliance of the mount
- // appears here. VehicleConstraint owns spring, damper and bump travel.
- add(Frame,Arm,bolt,{0,.55f,.421f},{0,.29f,.13f});
  return beams;
 }
 inline float safe_step(float omega2,float loss){
@@ -116,8 +116,22 @@ class Assembly {
  VehicleConstraint& vehicle;
  BodyID id[N];
  Ports ports;
+ Vec3 spin_before[3];
+ Vec3 rotor(int i)const{
+  auto a=i==0?Front:(i==1?Rear:Motor);
+  float speed=i==2?static_cast<MotorcycleController*>(vehicle.GetController())->GetEngine().GetAngularVelocity():vehicle.GetWheel(i)->GetAngularVelocity();
+  float inertia=i==2?br::road_crank_inertia:static_cast<const WheelSettingsWV*>(wheels[i])->mInertia;
+  return (inertia*speed)*(bi.GetRotation(id[a])*Vec3::sAxisX());
+ }
  WheelSettings* wheels[2];
- Ref<HingeConstraint> hip;
+ Ref<HingeConstraint> hip,steering,pivot;
+ Ref<SliderConstraint> slider;
+ Ref<DistanceConstraint> spring[2];
+ br::zontes_candidate::ChassisSetup setup;
+ br::response::Damper damping[2];
+ static constexpr float leverage=.345f;
+ static constexpr float ratio[2]={1.f,leverage};
+
  Ref<GroupFilterTable> filter=new GroupFilterTable(N);
  std::vector<Beam> beams=assembly();
  void exclude(){
@@ -126,15 +140,15 @@ class Assembly {
   for(int i=0;i<N;i++)for(int j=0;j<i;j++){
    auto overlap=(parts[i].box+parts[j].box- (parts[i].p-parts[j].p).Abs()).ReduceMin();
    bool adjacent=std::any_of(beams.begin(),beams.end(),[&](auto& b){return (b.a==i&&b.b==j)||(b.b==i&&b.a==j);});
-   if(adjacent||overlap>-.04f||(i==Torso&&(j==Tank||j==Tail||j==Frame)))filter->DisableCollision(i,j);
+   if((i==Lower&&j==Fork)||(i==Arm&&j==Pivot)||adjacent||overlap>-.04f||(i==Torso&&(j==Tank||j==Tail||j==Frame)))filter->DisableCollision(i,j);
   }
  }
  public:
  State state[N];
  int steps{};
  float max_gap{},max_angle{};
- explicit Assembly(PhysicsSystem& sys_,VehicleConstraint& v,WheelSettings* f,WheelSettings* r)
- :sys(sys_),bi(sys.GetBodyInterface()),vehicle(v),wheels{f,r}{
+ explicit Assembly(PhysicsSystem& sys_,VehicleConstraint& v,WheelSettings* f,WheelSettings* r,br::zontes_candidate::ChassisSetup setup_)
+ :sys(sys_),bi(sys.GetBodyInterface()),vehicle(v),wheels{f,r},setup(setup_){
   id[Frame]=v.GetVehicleBody()->GetID();
   exclude();
   bi.SetCollisionGroup(id[Frame],CollisionGroup(filter,1,Frame));
@@ -175,11 +189,51 @@ class Assembly {
   hip=static_cast<HingeConstraint*>(bi.CreateConstraint(&h,id[Frame],id[Torso]));
   hip->SetMotorState(EMotorState::Position);
   sys.AddConstraint(hip);
+  auto point=[&](Vec3 p){return base+RVec3(rot*(p-origin));};
+  const Vec3 rake(0,.906308f,-.422618f);
+  h.mPoint1=h.mPoint2=point({0,.733f,1.136f});
+  h.mHingeAxis1=h.mHingeAxis2=rot*rake;
+  h.mLimitsMin=-.611f;h.mLimitsMax=.611f;
+  h.mMotorSettings=MotorSettings(18.f,.95f);
+  h.mMotorSettings.SetTorqueLimit(64.f);
+  steering=static_cast<HingeConstraint*>(bi.CreateConstraint(&h,id[Head],id[Yoke]));
+  steering->SetMotorState(EMotorState::Position);
+  sys.AddConstraint(steering);
+  h.mPoint1=h.mPoint2=point(parts[Pivot].p);
+  h.mHingeAxis1=h.mHingeAxis2=rot*Vec3::sAxisX();
+  h.mNormalAxis1=h.mNormalAxis2=rot*Vec3::sAxisY();
+  h.mLimitsMin=-.061f;h.mLimitsMax=.131f;
+  pivot=static_cast<HingeConstraint*>(bi.CreateConstraint(&h,id[Pivot],id[Arm]));
+  sys.AddConstraint(pivot);
+  SliderConstraintSettings slide;
+  slide.SetSliderAxis(rot*rake);
+  slide.mPoint1=slide.mPoint2=point(parts[Fork].p);
+  slide.mLimitsMin=-.04f;slide.mLimitsMax=.08f;
+  slider=static_cast<SliderConstraint*>(bi.CreateConstraint(&slide,id[Fork],id[Lower]));
+  sys.AddConstraint(slider);
+  for(int i=0;i<2;i++){
+   const auto& rate=i?setup.rear:setup.front;
+   DistanceConstraintSettings d;
+   d.mPoint1=point(i?Vec3(0,.664f,.49f):parts[Fork].p);
+   d.mPoint2=point(i?Vec3(0,.371f,.368f):parts[Fork].p-.27f*rake);
+   float length=float((d.mPoint1-d.mPoint2).Length())+ratio[i]*float(rate.max_m-.4+rate.preload_m);
+   d.mMinDistance=d.mMaxDistance=length;
+   spring[i]=static_cast<DistanceConstraint*>(bi.CreateConstraint(&d,id[i?Frame:Fork],id[i?Arm:Lower]));
+   sys.AddConstraint(spring[i]);
+   // Vehicle spring now models only the radial tyre constraint.
+   wheels[i]->mSuspensionMinLength=.38f;
+   wheels[i]->mSuspensionMaxLength=.4f;
+   wheels[i]->mSuspensionPreloadLength=0;
+  }
   read();
  }
  ~Assembly(){
   vehicle.SetUserData(0);
   sys.RemoveConstraint(hip);
+  sys.RemoveConstraint(steering);
+  sys.RemoveConstraint(slider);
+  sys.RemoveConstraint(pivot);
+  for(auto& d:spring)sys.RemoveConstraint(d);
   for(int i=1;i<N;i++){bi.RemoveBody(id[i]);bi.DestroyBody(id[i]);}
  }
  void read(){
@@ -227,8 +281,11 @@ class Assembly {
    bi.AddAngularImpulse(id[i],moment[i]*h);
   }
  }
+ float steer()const{return steering->GetCurrentAngle();}
+ float travel(int i)const{return .4f-(i?.571f*pivot->GetCurrentAngle():slider->GetCurrentPosition());}
  void begin(float h,float shift){
   max_gap=max_angle=0;
+  for(int i=0;i<3;i++)spin_before[i]=rotor(i);
   hip->SetTargetAngle(-shift/.282f);
   const auto& base=state[Frame];
   for(int i=0;i<2;i++){
@@ -237,13 +294,24 @@ class Assembly {
    auto q=base.q.Conjugated()*hub.q;
    w.mWheelUp=q*Vec3::sAxisY();
    w.mWheelForward=q*Vec3::sAxisZ();
-   w.mSuspensionDirection=(base.q.Conjugated()*state[i?Arm:Fork].q)*(i?Vec3(0,-1,0):Vec3(0,-.906308f,.422618f));
+   w.mSuspensionDirection=-w.mWheelUp;
+   const auto& rate=i?setup.rear:setup.front;
+   double stroke=(rate.max_m-travel(i))/(rate.max_m-rate.min_m);
+   double stop=std::clamp((stroke-.78)/.22,0.,1.);
+   auto damp=damping[i].update(rate.damping_ns_m,travel(i),true,h,br::response::road_weight(base.v.Dot(base.q*Vec3::sAxisZ())));
+   auto l2=ratio[i]*ratio[i];
+   spring[i]->SetLimitsSpringSettings(SpringSettings(ESpringMode::StiffnessAndDamping,
+     float(rate.rate_n_m*(1+.65*stop*stop)/l2),float(damp/l2)));
    w.mSteeringAxis=i?Vec3::sAxisY():(base.q.Conjugated()*state[Head].q)*Vec3(0,.906308f,-.422618f);
    w.mPosition=base.q.Conjugated()*Vec3(hub.p-base.p)-.4f*w.mSuspensionDirection;
   }
   kick(h*.5f);
  }
  void end(float h){
+  steering->SetTargetAngle(ports.steer);
+  // Scalar crank and wheel speeds carry angular momentum in addition to
+  // rigid transport. Return their world-space changes to the housing.
+  for(int i=0;i<3;i++)bi.AddAngularImpulse(id[i==0?Front:(i==1?Rear:Motor)],spin_before[i]-rotor(i));
   read(); kick(h*.5f); read();
  }
 };

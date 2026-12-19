@@ -16,10 +16,12 @@ func run():
         quit(2)
         return
     var spawn: Array=scene.road_spawn.duplicate()
-    for trial in [["park",0.,5.],["slow",2.4,2.],["turn",8.,2.],["pulse",14.,1.5],["stop",14.,4.]]:
+    for trial in [["park",0.,5.],["slow",2.4,2.],["turn",8.,2.],["pulse",14.,1.5],["stop",14.,4.],["light",2.5,4.],["medium",6.,3.],["hard",16.,2.]]:
         var label: String=trial[0]
         scene.speed=trial[1]
         scene.road_spawn=spawn.duplicate()
+        if label in ["light","medium","hard"]:
+            scene.road_spawn=[1163.2158182816815,386.6086685091463,-.9797744547530004,-.20010501696224575]
         if not scene._reset():
             quit(2)
             return

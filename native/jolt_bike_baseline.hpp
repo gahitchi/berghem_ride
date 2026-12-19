@@ -393,7 +393,7 @@ public:
                 tyres[1].setup(true,rear->mRadius,rear->mWidth);
                 constraint->SetPreStepCallback([this,front,rear](VehicleConstraint&,const PhysicsStepListenerContext&){
                     for(unsigned i=0;i<2;++i)
-                        (i==0?front:rear)->mRadius=static_cast<float>(tyres[i].cast_radius(dt));
+                        (i==0?front:rear)->mRadius=static_cast<float>(structure?tyres[i].radius:tyres[i].cast_radius(dt));
                 });
                 constraint->SetPostStepCallback([this](VehicleConstraint& vehicle,const PhysicsStepListenerContext&){
                     // This callback follows drivetrain integration and precedes
@@ -425,6 +425,14 @@ public:
                             const auto axle=vehicle.GetWheelWorldTransform(i,Vec3::sAxisY(),Vec3::sAxisZ()).GetAxisY();
                             tyres[i].contact_angle(wheel->HasContact()?axle.Dot(wheel->GetContactNormal()):0.);
                             settings->mRadius=static_cast<float>(tyres[i].rolling_radius);
+                            if(structure){
+                                double d=std::clamp(.4-double(wheel->GetSuspensionLength()),0.,.020);
+                                tyres[i].deflection=d;
+                                double rate=(i?178000.:154000.)*(.30+.70*tyres[i].pressure_kpa/250.);
+                                settings->mSuspensionSpring.mStiffness=float(rate+2.2e6*d);
+                                settings->mSuspensionSpring.mDamping=i?2500.f:2200.f;
+                                continue;
+                            }
                             // Progressive bump rubber in the final 22% of travel.
                             const double travel=(setup.max_m-wheel->GetSuspensionLength())/(setup.max_m-setup.min_m);
                             const double stop=std::clamp((travel-.78)/.22,0.,1.);
@@ -489,7 +497,7 @@ public:
             system.AddStepListener(constraint.GetPtr());listening=true;
             bi.SetLinearAndAngularVelocity(bike,road?orientation*Vec3(0,0,static_cast<float>(speed)):Vec3(static_cast<float>(speed),0,0),Vec3::sZero());
             for(unsigned i=0;i<2;++i)constraint->GetWheel(i)->SetAngularVelocity(static_cast<float>(speed)/(i==0?front_radius:rear_radius));
-            if(damage)structure=std::make_unique<structure01::Assembly>(system,*constraint,front,rear);
+            if(damage)structure=std::make_unique<structure01::Assembly>(system,*constraint,front,rear,chassis_setup);
             controller()->GetEngine().SetCurrentRPM(cs->mEngine.mMinRPM);
             controller()->GetTransmission().Set(0,0);
             system.OptimizeBroadPhase();
@@ -817,6 +825,11 @@ public:
             out.pose={vector(transform.GetTranslation()),rotation(transform.GetQuaternion())};
             out.evaluated=tick>0;out.contact=out.evaluated&&w->HasContact();
             out.spin=w->GetAngularVelocity();out.steer=w->GetSteerAngle();out.suspension=w->GetSuspensionLength();
+            if(structure){
+                out.steer=i?0.f:structure->steer();
+                out.suspension=structure->travel(i);
+                out.pose.position=vector(structure->state[i?structure01::Rear:structure01::Front].p);
+            }
             if(out.contact){
                 out.normal_lambda=w->GetSuspensionLambda();out.longitudinal_lambda=w->GetLongitudinalLambda();out.lateral_lambda=w->GetLateralLambda();
                 if(structure){

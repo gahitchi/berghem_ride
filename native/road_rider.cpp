@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include <Jolt/Jolt.h>
 #include "road_rider.hpp"
+#include "axle_port.hpp"
 #include "zontes_powertrain_candidate.hpp"
 #include <Jolt/Physics/PhysicsSystem.h>
 #include <algorithm>
@@ -137,6 +138,11 @@ protected:
             const float steer=steer_with_torque(std::clamp(target,-full,full),full,dt);
             SetDriverInput(mForwardInput,-steer/full,mBrakeInput,mHandBrakeInput);
             MotorcycleController::PreCollide(dt,system);
+            if(articulated_){
+                auto* ports=reinterpret_cast<structure01::Ports*>(mConstraint.GetUserData());
+                ports->steer=front->GetSteerAngle();
+                front->SetSteerAngle(0.f);
+            }
             if(mEnableLeanController&&supported&&speed>0.f){
                 const JPH::Vec3 upright=(vertical-forward*forward.Dot(vertical)).NormalizedOr(vertical);
                 const JPH::Vec3 lean=Quat::sRotation(forward,-lean_request_)*upright;
