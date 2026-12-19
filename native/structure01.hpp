@@ -2,22 +2,25 @@
 #pragma once
 #include <Jolt/Jolt.h>
 #include <Jolt/Physics/PhysicsSystem.h>
+#include "axle_port.hpp"
+#include "contact_work.hpp"
+#include "road_response.hpp"
+#include "road_rider.hpp"
+#include "zontes_chassis_candidate.hpp"
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
+#include <Jolt/Physics/Collision/CollideShape.h>
+#include <Jolt/Physics/Collision/CollisionCollectorImpl.h>
 #include <Jolt/Physics/Collision/GroupFilterTable.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/Physics/Collision/Shape/CylinderShape.h>
 #include <Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h>
+#include <Jolt/Physics/Constraints/DistanceConstraint.h>
 #include <Jolt/Physics/Constraints/HingeConstraint.h>
+#include <Jolt/Physics/Constraints/SliderConstraint.h>
 #include <Jolt/Physics/Vehicle/VehicleCollisionTester.h>
 #include <Jolt/Physics/Vehicle/VehicleConstraint.h>
-#include "axle_port.hpp"
-#include "road_rider.hpp"
-#include <Jolt/Physics/Constraints/SliderConstraint.h>
-#include <Jolt/Physics/Constraints/DistanceConstraint.h>
-#include "zontes_chassis_candidate.hpp"
-#include "road_response.hpp"
-#include <array>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <stdexcept>
 #include <vector>
@@ -75,6 +78,14 @@ struct Beam {
     Vec3 set = Vec3::sZero(), bend = Vec3::sZero();
     float travel{};
     bool broken{};
+    double plastic_work{}, rupture_energy{}, yield_time = -1, break_time = -1;
+    float last_ratio{}, yield_fraction{};
+    float elastic{}, utilization{}, fraction = 1;
+    float energy(Vec3 d, Vec3 r) const {
+        auto square = [](float x) { return x * x; };
+        return .5f * (s.shear * d.LengthSq() + (s.axial - s.shear) * square(d.Dot(axis)) +
+                      s.bend * r.LengthSq() + (s.twist - s.bend) * square(r.Dot(axis)));
+    }
     // Elliptical elastic domain in co-rotating section coordinates.
     // Radial return, perfect plasticity. Only commit once per drift.
     void project(Vec3 &d, Vec3 &a, bool commit) {
@@ -82,15 +93,26 @@ struct Beam {
         a -= bend;
         float r =
             std::sqrt(d.LengthSq() / (s.yield_m * s.yield_m) + a.LengthSq() / (s.yield_rad * s.yield_rad));
+        utilization = r;
+        fraction = 1;
         if (!commit || r <= 1)
             return;
         auto dp = d * (1 - 1 / r), da = a * (1 - 1 / r);
-        set += dp;
-        bend += da;
-        travel += s.yield_m * (r - 1);
+        float increment = s.yield_m * (r - 1);
+        fraction = std::min(1.f, (s.rupture_m - travel) / increment);
+        // Yield traction dotted with the actual plastic increment.
+        plastic_work += 2. * energy(d / r, a / r) * (r - 1) * fraction;
+        yield_fraction = last_ratio >= 1.f ? 0.f : (1.f - last_ratio) / (r - last_ratio);
+        fraction = yield_fraction + (1 - yield_fraction) * fraction;
+        float accepted = std::min(s.rupture_m - travel, increment);
+        set += dp * (accepted / increment);
+        bend += da * (accepted / increment);
+        travel += accepted;
         d -= dp;
         a -= da;
         broken = travel >= s.rupture_m;
+        if (broken)
+            rupture_energy = energy(d, a);
     }
     Beam(Part i, Part j, Section k, Vec3 point, Vec3 direction)
         : a(i), b(j), s(k), anchor(point), axis(direction.Normalized()) {}
@@ -106,6 +128,8 @@ struct Beam {
         float n = rel.GetXYZ().Length();
         Vec3 rot = q.Conjugated() * rel.GetXYZ() * (n > 1.e-6f ? 2 * std::atan2(n, rel.GetW()) / n : 2.f);
         project(gap, rot, commit);
+        last_ratio = std::min(1.f, utilization);
+        elastic = broken ? 0 : energy(gap, rot);
         auto stress = [&](Vec3 d, float k, float l) { return q * (l * d + (k - l) * axis.Dot(d) * axis); };
         return {
             stress(gap + s.loss * (q.Conjugated() * (y.velocity(mid) - x.velocity(mid))), s.axial, s.shear),
@@ -154,9 +178,45 @@ class Assembly {
     BodyID id[N];
     Ports ports;
     bool history;
-    bool refine;
+    float resolution;
+    ContactWork contacts[N];
+    State start[N], drift[N];
+    double initial_y[N], rot_speed[3];
+    float speed(int i) const {
+        return i == 2 ? static_cast<MotorcycleController *>(vehicle.GetController())
+                            ->GetEngine()
+                            .GetAngularVelocity()
+                      : vehicle.GetWheel(i)->GetAngularVelocity();
+    }
+    static constexpr Part shaft[3] = {Front, Rear, Motor};
+    float inertia(int i) const {
+        return i == 2 ? br::road_crank_inertia : static_cast<const WheelSettingsWV *>(wheels[i])->mInertia;
+    }
     int component[N]{};
+    std::vector<std::pair<int, int>> pending;
+    // Do not turn pre-existing overlap of coarse design envelopes into
+    // penetration correction. Once clear, normal self contact stays enabled.
+    void restore_pairs() {
+        std::erase_if(pending, [&](auto pair) {
+            auto [i, j] = pair;
+            AnyHitCollisionCollector<CollideShapeCollector> hits;
+            auto p = bi.GetPosition(id[i]);
+            bi.GetTransformedShape(id[j]).CollideShape(bi.GetShape(id[i]), Vec3::sReplicate(1),
+                                                       bi.GetCenterOfMassTransform(id[i]),
+                                                       CollideShapeSettings(), p, hits);
+            if (hits.HadHit())
+                return false;
+            filter->EnableCollision(i, j);
+            bi.InvalidateContactCache(id[i]);
+            return true;
+        });
+    }
     void rebuild() {
+        read();
+        State previous[N];
+        std::copy_n(state, N, previous);
+        Vec3 old_rotors[3] = {rotor(0), rotor(1), rotor(2)};
+        pending.clear();
         for (int i = 0; i < N; i++)
             component[i] = i;
         auto join = [&](Part a, Part b) {
@@ -178,14 +238,14 @@ class Assembly {
             if (i == component[i])
                 islands++;
             for (int j = 0; j < i; j++)
-                if (component[i] != component[j])
-                    filter->EnableCollision(i, j);
+                if (component[i] != component[j] && !filter->IsCollisionEnabled(i, j))
+                    pending.emplace_back(i, j);
             bi.InvalidateContactCache(id[i]);
         }
         vehicle.ResetWarmStart();
         for (int i = 0; i < 2; i++) {
             Part p = i ? Rear : Front;
-            if (!ports.axle[i] || connected(p))
+            if (!ports.axle[i] || component[p] == component[i ? Arm : Lower])
                 continue;
             // Collapse the scalar rotor into the free rigid wheel. The inertia
             // about the axle already includes its locked polar inertia.
@@ -199,12 +259,36 @@ class Assembly {
                 std::max(release_error, (q * (parts[p].inertia * (q.Conjugated() * dw)) - spin).Length());
             release_error =
                 std::max(release_error, (bi.GetLinearVelocity(id[p]) - v).Length() * parts[p].mass);
+            log.handoff += .5 * spin.Dot(dw) - .5 * inertia(i) * speed(i) * speed(i);
             vehicle.GetWheel(i)->SetAngularVelocity(0);
             ports.axle[i] = nullptr;
+            RefConst<Shape> free_wheel =
+                new RotatedTranslatedShape(Vec3::sZero(), Quat::sRotation(Vec3::sAxisZ(), JPH_PI / 2),
+                                           new CylinderShape(parts[p].box.GetX(), parts[p].box.GetY(), .02f));
+            bi.SetShape(id[p], free_wheel, false, EActivation::Activate);
             bi.SetObjectLayer(id[p], member);
         }
-        if (!connected(Bars) || !connected(Head))
+        // Whole-system jumps across mutation alone, with orbital angular
+        // momentum relative to the same (pre-release) frame position.
+        read();
+        RVec3 dp = RVec3::sZero(), dh = RVec3::sZero();
+        for (int i = 0; i < N; i++) {
+            auto &x = state[i];
+            auto &old = previous[i];
+            RVec3 delta = RVec3(x.v - old.v) * parts[i].mass;
+            dp += delta;
+            dh += (x.p - previous[Frame].p).Cross(delta) +
+                  RVec3(x.q * (parts[i].inertia * (x.q.Conjugated() * (x.w - old.w))));
+        }
+        for (int i = 0; i < 3; i++)
+            dh += RVec3(rotor(i) - old_rotors[i]);
+        log.linear_jump = std::max(log.linear_jump, dp.Length());
+        log.angular_jump = std::max(log.angular_jump, dh.Length());
+        ports.support = connected(Front) && connected(Rear) && connected(Bars);
+        if (!connected(Bars) || !connected(Head)) {
             steering->SetMotorState(EMotorState::Off);
+            steering->ResetWarmStart();
+        }
     }
     Vec3 spin_before[3];
     Vec3 rotor(int i) const {
@@ -245,6 +329,104 @@ class Assembly {
 
   public:
     State state[N];
+    struct Audit {
+        double seconds{}, linear{}, angular{}, rotors{}, gravity{}, elastic{}, initial{}, plastic{},
+            fracture{}, loss{}, rigid{}, road{}, suspension{}, damper{}, steering{}, hip{}, balance{}, feet{},
+            aero{}, engine{}, clutch{}, brake{}, rolling{}, drive{}, positive{}, peak{}, residual{},
+            linear_jump{}, angular_jump{}, handoff{}, wall{}, wall_loss{}, wall_store{}, wall_peak{},
+            peak_load{}, peak_yield{};
+    } log;
+    int island(int i) const { return component[i]; }
+    void sample() {
+        log.linear = log.angular = log.rotors = log.gravity = 0;
+        for (int i = 0; i < N; i++) {
+            const auto &x = state[i];
+            Vec3 w = x.q.Conjugated() * x.w;
+            log.linear += .5 * parts[i].mass * x.v.LengthSq();
+            log.angular += .5 * w.Dot(parts[i].inertia * w);
+            log.gravity += 9.81 * parts[i].mass * (x.p.GetY() - initial_y[i]);
+        }
+        for (int i = 0; i < 3; i++) {
+            auto &x = state[shaft[i]];
+            log.rotors += inertia(i) * speed(i) * (.5 * speed(i) + x.w.Dot(x.q * Vec3::sAxisX()));
+        }
+        double net = log.engine + log.drive + log.clutch + log.rolling + log.brake + log.steering + log.hip +
+                     log.aero + log.feet + log.balance + log.rigid + log.road + log.suspension + log.wall;
+        log.residual = log.linear + log.angular + log.rotors + log.gravity + log.elastic - log.initial - net +
+                       log.loss + log.plastic + log.fracture;
+        if (log.seconds > 0)
+            log.peak = std::max(log.peak, std::abs(log.residual));
+    }
+    // Signed external power integrated across the constraint update.
+    Vec3 foot_force = Vec3::sZero(), foot_torque = Vec3::sZero(), drag = Vec3::sZero();
+    void foot(Vec3 force, RVec3Arg at) {
+        foot_force += force;
+        foot_torque += Vec3(at - state[Frame].p).Cross(force);
+    }
+    void supplied(double &meter, double work) {
+        meter += work;
+        log.positive += std::max(0., work);
+    }
+    void account(float h) {
+        auto mean_w = [&](Part a) { return .5f * (state[a].w + start[a].w); };
+        auto mean_v = [&](Part a, RVec3 p) { return .5f * (state[a].velocity(p) + start[a].velocity(p)); };
+        auto hinge = [&](Part a, Part b, Vec3 axis, float impulse) {
+            return impulse * (mean_w(b) - mean_w(a)).Dot(start[a].q * axis);
+        };
+        supplied(log.hip, hinge(Frame, Torso, Vec3::sAxisZ(), hip->GetTotalLambdaMotor()));
+        supplied(log.steering,
+                 hinge(Head, Yoke, Vec3(0, .906308f, -.422618f), steering->GetTotalLambdaMotor()));
+        supplied(log.balance, h * ports.balance.Dot(mean_w(Frame)));
+        Vec3 v = .5f * (state[Frame].v + start[Frame].v);
+        supplied(log.feet, h * (v.Dot(foot_force) + mean_w(Frame).Dot(foot_torque)));
+        log.aero += h * v.Dot(drag);
+        for (auto &c : contacts)
+            log.rigid += c.rigid;
+        const auto crank =
+            br::road_crank_motion(*static_cast<MotorcycleController *>(vehicle.GetController()));
+        double clutch = crank.clutch_nm * h;
+        double rear_speed = .5 * (rot_speed[1] + speed(1));
+        double engine_speed = .5 * (rot_speed[2] + speed(2));
+        log.drive += clutch * crank.ratio * rear_speed;
+        log.clutch -= clutch * engine_speed;
+        for (int i = 0; i < 2; i++) {
+            Part a = i ? Eye : Fork, b = i ? Arm : Lower;
+            auto p =
+                start[a].p + RVec3(start[a].q * spring[i]->GetConstraintToBody1Matrix().GetTranslation());
+            auto q =
+                start[b].p + RVec3(start[b].q * spring[i]->GetConstraintToBody2Matrix().GetTranslation());
+            auto rate = (mean_v(b, q) - mean_v(a, p)).Dot(Vec3(q - p).NormalizedOr(Vec3::sAxisY()));
+            log.suspension += rate * spring[i]->GetTotalLambdaPosition();
+            log.damper += h * rate * rate * spring[i]->GetLimitsSpringSettings().mDamping;
+            auto *wheel = vehicle.GetWheel(i);
+            if (!rolling(i))
+                continue;
+            double spin = .5 * (rot_speed[i] + speed(i));
+            double road_j = 0;
+            if (wheel->HasContact()) {
+                road_j = -wheel->GetSettings()->mRadius * wheel->GetLongitudinalLambda();
+                Vec3 impulse = wheel->GetSuspensionLambda() * wheel->GetContactNormal() +
+                               wheel->GetLongitudinalLambda() * wheel->GetContactLongitudinal() +
+                               wheel->GetLateralLambda() * wheel->GetContactLateral();
+                log.road += impulse.Dot(mean_v(shaft[i], wheel->GetContactPosition())) + spin * road_j;
+            }
+            if (braking[i])
+                log.brake += spin * (inertia(i) * (speed(i) - rot_speed[i]) - road_j - rolling_j[i] -
+                                     (i ? clutch * crank.ratio : 0.));
+            log.rolling += spin * rolling_j[i];
+        }
+    }
+    bool braking[2]{};
+    double rolling_j[2]{};
+    void power(float h, double torque, const std::array<double, 2> &rolling, double front, double rear,
+               double aero) {
+        supplied(log.engine, h * torque * .5 * (rot_speed[2] + speed(2)));
+        for (int i = 0; i < 2; i++) {
+            braking[i] = (i ? rear : front) > 0;
+            rolling_j[i] = h * rolling[i];
+        }
+        drag = -float(aero) * start[Frame].v.NormalizedOr(Vec3::sZero());
+    }
     int steps{}, cuts{}, islands = 1;
     float plastic{}, release_error{};
     bool connected(int p) const { return component[p] == component[Frame]; }
@@ -254,8 +436,11 @@ class Assembly {
     float max_gap{}, max_angle{};
     explicit Assembly(PhysicsSystem &sys_, VehicleConstraint &v, WheelSettings *f, WheelSettings *r,
                       br::zontes_candidate::ChassisSetup setup_, int mode)
-        : sys(sys_), bi(sys.GetBodyInterface()), vehicle(v), history(mode == 2 || mode == 4),
-          refine(mode >= 3), wheels{f, r}, setup(setup_) {
+        : sys(sys_), bi(sys.GetBodyInterface()), vehicle(v), history(mode % 2 == 0),
+          resolution(mode >= 5   ? .25f
+                     : mode >= 3 ? .5f
+                                 : 1.f),
+          wheels{f, r}, setup(setup_) {
         id[Frame] = v.GetVehicleBody()->GetID();
         exclude();
         bi.SetCollisionGroup(id[Frame], CollisionGroup(filter, 1, Frame));
@@ -267,7 +452,7 @@ class Assembly {
             RefConst<Shape> shape;
             if (wheel)
                 shape = new RotatedTranslatedShape(Vec3::sZero(), Quat::sRotation(Vec3::sAxisZ(), JPH_PI / 2),
-                                                   new CylinderShape(p.box.GetX(), p.box.GetY(), .02f));
+                                                   new CylinderShape(p.box.GetX(), .2159f, .02f));
             else
                 shape = new BoxShape(p.box, .01f);
             BodyCreationSettings s(shape, base + RVec3(rot * (p.p - origin)), rot, EMotionType::Dynamic,
@@ -341,13 +526,22 @@ class Assembly {
                 bi.CreateConstraint(&d, id[i ? Eye : Fork], id[i ? Arm : Lower]));
             sys.AddConstraint(spring[i]);
             // Vehicle spring now models only the radial tyre constraint.
-            wheels[i]->mSuspensionMinLength = .38f;
-            wheels[i]->mSuspensionMaxLength = .4f;
+            wheels[i]->mSuspensionMinLength = .02f;
+            wheels[i]->mSuspensionMaxLength = .04f;
             wheels[i]->mSuspensionPreloadLength = 0;
         }
         read();
+        for (int i = 0; i < N; i++) {
+            drift[i] = state[i];
+            initial_y[i] = state[i].p.GetY();
+            bi.SetUserData(id[i], reinterpret_cast<uint64>(&contacts[i]));
+        }
+        sample();
+        log.initial = log.linear + log.angular + log.rotors;
+        log.residual = 0;
     }
     ~Assembly() {
+        bi.SetUserData(id[Frame], 0);
         vehicle.SetUserData(0);
         sys.RemoveConstraint(hip);
         sys.RemoveConstraint(steering);
@@ -370,13 +564,23 @@ class Assembly {
         }
     }
     float limit() const {
-        float k[N]{}, c[N]{}, speed = 0;
+        float k[N]{}, c[N]{}, speed = 0, event = 1;
+
         for (auto &b : beams) {
             if (b.broken)
                 continue;
             auto point = (state[b.a].p + RVec3(state[b.a].q * (b.anchor - parts[b.a].p)) + state[b.b].p +
                           RVec3(state[b.b].q * (b.anchor - parts[b.b].p))) *
                          .5;
+            // Bound advance in the section's normalized strain metric.
+            // Predict the remaining elastic / rupture arc from the local rate.
+            float scale = b.s.yield_m / b.s.yield_rad;
+            float rate = std::sqrt((state[b.a].velocity(point) - state[b.b].velocity(point)).LengthSq() +
+                                   scale * scale * (state[b.a].w - state[b.b].w).LengthSq());
+            float yield_left = (1 - b.last_ratio) * b.s.yield_m;
+            float remaining = b.s.rupture_m - b.travel;
+            float arc = std::min(std::max(.00025f, yield_left), std::max(.00005f, remaining));
+            event = std::min(event, arc / std::max(.001f, rate));
             for (auto i : {b.a, b.b}) {
                 float w = b.bound(i, float((point - state[i].p).Length()));
                 k[i] += w;
@@ -387,32 +591,65 @@ class Assembly {
             speed = std::max(speed, state[i].v.Length() + state[i].w.Length() * parts[i].box.Length());
         // Casing tangent at 20 mm. Rigid contact is implicit with linear CCD.
         for (unsigned i = 0; i < 2; i++)
-            if (vehicle.GetWheel(i)->HasContact()) {
+            if (rolling(i)) {
                 Part a = i ? Rear : Front;
-                k[a] += 360000 * (1 / parts[a].mass + .1f / parts[a].inertia.ReduceMin());
+                k[a] += (660000 + (vehicle.GetWheel(i)->HasContact() ? 360000 : 0)) *
+                        (1 / parts[a].mass + .1f / parts[a].inertia.ReduceMin());
             }
         float w = std::max(1.f, *std::max_element(k, k + N));
         // Once beyond yield, limit slip per step for fracture localization.
         float sweep = plastic > 0 && cuts < int(beams.size()) ? .003f : .012f;
-        return (refine ? .5f : 1.f) * std::min(sweep / std::max(1.f, speed),
-                                               safe_step(w, std::max(1.f, *std::max_element(c, c + N)) / w));
+        return resolution * std::min(std::min(event, sweep / std::max(1.f, speed)),
+                                     safe_step(w, std::max(1.f, *std::max_element(c, c + N)) / w));
     }
+    std::vector<Wrench> opening = std::vector<Wrench>(beams.size());
     void kick(float h, bool commit = false) {
         int before = cuts;
+        log.elastic = log.plastic = log.fracture = 0;
         Vec3 force[N], moment[N];
         for (int i = 0; i < N; i++)
             force[i] = moment[i] = Vec3::sZero();
         for (auto &b : beams) {
-            if (b.broken)
+            if (b.broken) {
+                log.plastic += b.plastic_work;
+                log.fracture += b.rupture_energy;
                 continue;
+            }
             const auto &a = state[b.a];
             const auto &y = state[b.b];
             auto [f, t, x] = b.evaluate(a, y, commit && history);
+            if (b.travel > 0 && b.yield_time < 0)
+                b.yield_time = log.seconds + 2 * h * b.yield_fraction;
+            if (b.broken)
+                b.break_time = log.seconds + 2 * h * b.fraction;
+            log.peak_yield = std::max<double>(log.peak_yield, b.utilization);
+            log.peak_load = std::max<double>(log.peak_load, f.Length());
+            log.elastic += b.elastic;
+            log.plastic += b.plastic_work;
+            log.fracture += b.rupture_energy;
+            if (commit) {
+                // Power at physical drift rates. The half-kick state includes
+                // already balanced constraint loads at static equilibrium.
+                auto q = a.q.SLERP(y.q, .5f).Conjugated();
+                Vec3 dv = q * (y.velocity(x) - a.velocity(x)), dw = q * (y.w - a.w);
+                log.loss += 4 * h * b.s.loss * b.energy(dv, dw) * (b.broken ? b.fraction : 1);
+            }
             plastic = std::max(plastic, b.travel);
             if (b.broken) {
                 ++cuts;
+                // Trapezoidal prefix only. Undo the unused portion of the
+                // opening half impulse, terminate traction at the event.
+                auto [f0, t0, x0] = opening[&b - beams.data()];
+                Vec3 j = (b.fraction - 1) * f0 + b.fraction * f;
+                Vec3 m = (b.fraction - 1) * t0 + b.fraction * t;
+                force[b.a] += j;
+                force[b.b] -= j;
+                moment[b.a] += m + Vec3(x - a.p).Cross(j);
+                moment[b.b] -= m + Vec3(x - y.p).Cross(j);
                 continue;
             }
+            if (!commit)
+                opening[&b - beams.data()] = {f, t, x};
             force[b.a] += f;
             force[b.b] -= f;
             moment[b.a] += t + Vec3(x - a.p).Cross(f);
@@ -422,12 +659,13 @@ class Assembly {
                 Vec3(y.p - a.p + y.q * (b.anchor - parts[b.b].p) - a.q * (b.anchor - parts[b.a].p)).Length());
             max_angle = std::max(max_angle, (y.q * a.q.Conjugated()).GetXYZ().Length() * 2);
         }
-        if (cuts != before)
-            rebuild();
+
         for (int i = 0; i < N; i++) {
             bi.AddImpulse(id[i], force[i] * h);
             bi.AddAngularImpulse(id[i], moment[i] * h);
         }
+        if (cuts != before)
+            rebuild();
     }
     float damper(int i) const { return spring[i]->GetLimitsSpringSettings().mDamping * ratio[i] * ratio[i]; }
     float phase(int i) const { return vehicle.GetWheel(i)->GetRotationAngle(); }
@@ -435,8 +673,52 @@ class Assembly {
     float travel(int i) const {
         return .4f - (i ? .571f * pivot->GetCurrentAngle() : slider->GetCurrentPosition());
     }
+    BodyID facade;
+    float pressure[2] = {250, 250};
+    // The inflated tread and metal rim have different radii. Use the same
+    // unilateral radial law as Physics 03 up to rim bottoming. The rigid
+    // core handles further penetration. Vertical facade mesh only.
+    void casing(float h) {
+        log.wall_store = 0;
+        if (facade.IsInvalid())
+            return;
+        auto mesh = bi.GetTransformedShape(facade);
+        for (int i = 0; i < 2; ++i) {
+            if (!rolling(i))
+                continue;
+            auto p = shaft[i];
+            auto &x = state[p];
+            float width = parts[p].box.GetX();
+            float radius = .2159f + 1.4f * width;
+            CylinderShape cylinder(width, radius, width);
+            cylinder.SetEmbedded();
+            auto q = x.q * Quat::sRotation(Vec3::sAxisZ(), JPH_PI / 2);
+            ClosestHitCollisionCollector<CollideShapeCollector> hits;
+            mesh.CollideShape(&cylinder, Vec3::sOne(), RMat44::sRotationTranslation(q, x.p),
+                              CollideShapeSettings(), x.p, hits);
+            if (!hits.HadHit())
+                continue;
+            auto &hit = hits.mHit;
+            float d = std::clamp(hit.mPenetrationDepth, 0.f, radius - .2159f);
+            auto n = -hit.mPenetrationAxis.NormalizedOr(Vec3::sAxisY());
+            auto at = x.p + RVec3(hit.mContactPointOn2);
+            float vn = x.velocity(at).Dot(n);
+            float k = (i ? 178000 : 154000) * (.30f + .70f * pressure[i] / 250);
+            float elastic = d * (k + 2.2e6f * d);
+            float load = std::max(0.f, elastic - (i ? 2500 : 2200) * vn);
+            log.wall_store += d * d * (.5 * k + 2.2e6 / 3 * d);
+            log.wall_peak = std::max<double>(log.wall_peak, d);
+            log.wall_loss += h * (elastic - load) * vn;
+            log.wall += h * load * vn;
+            bi.AddImpulse(id[p], h * load * n, at);
+        }
+    }
     void begin(float h, float shift) {
-        max_gap = max_angle = 0;
+        if (!pending.empty())
+            restore_pairs();
+        foot_force = foot_torque = ports.balance = Vec3::sZero();
+        for (int i = 0; i < 3; i++)
+            rot_speed[i] = speed(i);
         for (int i = 0; i < 3; i++)
             spin_before[i] = rotor(i);
         hip->SetTargetAngle(-shift / .282f);
@@ -447,7 +729,7 @@ class Assembly {
             auto q = base.q.Conjugated() * hub.q;
             w.mWheelUp = q * Vec3::sAxisY();
             w.mWheelForward = q * Vec3::sAxisZ();
-            w.mSuspensionDirection = -w.mWheelUp;
+            w.mSuspensionDirection = base.q.Conjugated() * (-Vec3::sAxisY());
             const auto &rate = i ? setup.rear : setup.front;
             double stroke = (rate.max_m - travel(i)) / (rate.max_m - rate.min_m);
             double stop = std::clamp((stroke - .78) / .22, 0., 1.);
@@ -460,9 +742,17 @@ class Assembly {
             w.mSteeringAxis =
                 i ? Vec3::sAxisY() : (base.q.Conjugated() * state[Head].q) * Vec3(0, .906308f, -.422618f);
             if (rolling(i))
-                w.mPosition = base.q.Conjugated() * Vec3(hub.p - base.p) - .4f * w.mSuspensionDirection;
+                w.mPosition = base.q.Conjugated() * Vec3(hub.p - base.p) - .04f * w.mSuspensionDirection;
         }
+        casing(h * .5f);
         kick(h * .5f);
+        read();
+        for (int i = 0; i < N; i++) {
+            start[i] = state[i];
+            contacts[i] = {drift[i].v, drift[i].w, 0};
+            start[i].v = drift[i].v;
+            start[i].w = drift[i].w;
+        }
     }
     void end(float h) {
         steering->SetTargetAngle(ports.steer);
@@ -471,8 +761,13 @@ class Assembly {
         for (int i = 0; i < 3; i++)
             bi.AddAngularImpulse(id[i == 0 ? Front : (i == 1 ? Rear : Motor)], spin_before[i] - rotor(i));
         read();
+        account(h);
+        std::copy_n(state, N, drift);
+        casing(h * .5f);
         kick(h * .5f, true);
         read();
+        log.seconds += h;
+        sample();
     }
 };
 } // namespace structure01

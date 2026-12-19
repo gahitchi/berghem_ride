@@ -125,6 +125,8 @@ func _ready() -> void:
         var flag: String = args[-1]
         if flag in ["--refine-elastic-01","--refine-damage-01"]:
             damage=3 if flag=="--refine-elastic-01" else 4
+        elif flag=="--quarter-damage-01":
+            damage=6
         elif flag=="--damage-01":
             damage=2
         elif flag=="--elastic-01":

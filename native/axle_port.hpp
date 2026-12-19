@@ -7,6 +7,8 @@
 namespace structure01 {
 struct Ports {
     float steer{};
+    bool support = true;
+    JPH::Vec3 balance = JPH::Vec3::sZero();
     JPH::Body *axle[2]{};
     static JPH::Body *body(const JPH::VehicleConstraint &v, const JPH::Wheel *w) {
         if (auto p = reinterpret_cast<Ports *>(v.GetUserData())) {

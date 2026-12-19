@@ -194,7 +194,7 @@ class Baseline {
             f.normal_n=load.normal_n;f.tangent_n=load.tangent_n;
             Vec3 force=normal*static_cast<float>(load.normal_n);
             if(ts>1.e-6)force-=tangent*static_cast<float>(load.tangent_n/ts);
-            if(load.normal_n>0.)bi.AddForce(bike,force,point);
+            if(load.normal_n>0.){bi.AddForce(bike,force,point);if(structure)structure->foot(force,point);}
         }
     }
     void clear(){
@@ -209,7 +209,7 @@ class Baseline {
     }
 public:
     Baseline(const br::WorldMesh& mesh,double speed,bool assist,const RoadSpawn* road=nullptr,bool powertrain_candidate=false,double rear_preload_m=.010,bool use_abs=true,bool require_all_triangles=false,bool rider_steering=false,bool dynamics=false,bool response=false,bool physical=false,int damage=0):lean_assist(assist),candidate_powertrain(powertrain_candidate),road_rider(rider_steering),road_dynamics(dynamics),response02(response),physics03(physical),abs_enabled(powertrain_candidate&&use_abs){
-        if(damage<0||damage>4)throw std::invalid_argument("Damage mode");
+        if(damage<0||damage>6)throw std::invalid_argument("Damage mode");
         if(candidate_powertrain&&!road)throw std::invalid_argument("candidate powertrain requires road preview");
         if(physics03&&!response02)throw std::invalid_argument("contact tyres require road response 02");
         if(response02&&(!road_dynamics||!candidate_powertrain))throw std::invalid_argument("response 02 requires road dynamics");
@@ -241,6 +241,17 @@ public:
         const float front_radius=candidate_powertrain?zontes_front_radius:radius;
         const float rear_radius=candidate_powertrain?zontes_rear_radius:radius;
         system.Init(64,0,512,512,broad,object_broad,pair);
+        if(damage){
+            // Default 20 mm speculation/slop exceeds some yield lengths.
+            auto rules=system.GetPhysicsSettings();
+            rules.mPenetrationSlop=.001f;
+            rules.mSpeculativeContactDistance=.002f;
+            rules.mBodyPairCacheMaxDeltaPositionSq=1.e-8f;
+            rules.mContactPointPreserveLambdaMaxDistSq=1.e-6f;
+            rules.mManifoldTolerance=.0001f;
+            rules.mNumVelocitySteps=16;
+            system.SetPhysicsSettings(rules);
+        }
         system.SetGravity(Vec3(0,-9.81f,0));
         auto& bi=system.GetBodyInterface();
         try{
@@ -428,7 +439,7 @@ public:
                             tyres[i].contact_angle(wheel->HasContact()?axle.Dot(wheel->GetContactNormal()):0.);
                             settings->mRadius=static_cast<float>(tyres[i].rolling_radius);
                             if(structure){
-                                double d=std::clamp(.4-double(wheel->GetSuspensionLength()),0.,.020);
+                                double d=std::clamp(.04-double(wheel->GetSuspensionLength()),0.,.020);
                                 tyres[i].deflection=d;
                                 double rate=(i?178000.:154000.)*(.30+.70*tyres[i].pressure_kpa/250.);
                                 settings->mSuspensionSpring.mStiffness=float(rate+2.2e6*d);
@@ -594,11 +605,15 @@ public:
         if(!structure) advance(in);
         else {
             structure->steps=0;
+            structure->max_gap=structure->max_angle=0;
+            structure->log.peak_load=structure->log.peak_yield=0;
             impulses.fill(Vec3::sZero());
             float left=br_baseline::dt;
             while(left>0){
-                if(++structure->steps>256)throw std::runtime_error("Unresolved structural mode");
+                if(++structure->steps>2048)throw std::runtime_error("Unresolved structural mode");
                 dt=left/std::ceil(left/structure->limit());
+                structure->facade=facades;
+                for(int i=0;i<2;i++)structure->pressure[i]=tyres[i].pressure_kpa;
                 structure->begin(dt,br::road_rider_motion(*controller()).torso_offset);
                 advance(in);
                 structure->end(dt);
@@ -622,7 +637,8 @@ private:
         double acceleration=in.throttle,shaft_w=0.;
         bool burned_fuel=false;
         br::zontes_candidate::IgnitionAction action;
-        const br::zontes_candidate::IgnitionInput command{in.powered,in.kill_enabled,in.starter,in.stand_down,in.gear,in.clutch,in.throttle,thermal.fuel_l};
+        const bool wired=!structure||structure->connected(structure01::Motor);
+        const br::zontes_candidate::IgnitionInput command{in.powered&&wired,in.kill_enabled&&wired,in.starter&&wired,in.stand_down,in.gear,in.clutch,in.throttle,thermal.fuel_l};
         const auto params=br::zontes_candidate::parameters();
         if(candidate_powertrain){
             action=br::zontes_candidate::ignition_before(ignition,command,params,engine.GetAngularVelocity(),engine.GetTorque(1.f));
@@ -716,8 +732,8 @@ private:
             }
         }
         if(structure){
-            if(!structure->rolling(0)||!structure->connected(structure01::Bars))front=0;
-            if(!structure->rolling(1))rear=0;
+            if(!structure->connected(structure01::Front)||!structure->connected(structure01::Bars))front=0;
+            if(!structure->connected(structure01::Rear))rear=0;
         }
         // Jolt alone owns tyre contact forces, brake impulses and load transfer.
         controller()->SetDriverInput(static_cast<float>(acceleration),static_cast<float>(-in.steer),
@@ -728,6 +744,10 @@ private:
         controller()->GetTransmission().Set(static_cast<int>(in.gear),structure&&!structure->drive()?0.f:static_cast<float>(in.clutch));
         const std::array<float,2> spins{constraint->GetWheel(0)->GetAngularVelocity(),
                                         constraint->GetWheel(1)->GetAngularVelocity()};
+        if(structure){
+            auto crank=br::road_crank_motion(*controller());
+            structure->power(dt,crank.combustion_nm-crank.losses_nm+electrical.starter_nm-electrical.generator_nm,rolling_torque_nm,front,rear,aero_force_n);
+        }
         const auto e=system.Update(dt,1,&temp,&jobs);
         if(e!=EPhysicsUpdateError::None)throw std::runtime_error("baseline Jolt update failed");
         if(physics03){

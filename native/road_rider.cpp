@@ -91,7 +91,7 @@ protected:
         const float fork=wheel->mSteeringAxis.Dot(mConstraint.GetLocalUp());
         const float full=wheel->mMaxSteerAngle;
         const float base=GetWheelBase();
-        const bool supported=front->HasContact()&&rear->HasContact()&&
+        const bool supported=(!articulated_||reinterpret_cast<structure01::Ports*>(mConstraint.GetUserData())->support)&&front->HasContact()&&rear->HasContact()&&
             front->GetSuspensionLambda()>.001f&&rear->GetSuspensionLambda()>.001f;
         const float pace=std::clamp((speed-2.7f)/3.7f,0.f,1.f);
         const float blend=pace*pace*(3.f-2.f*pace);
@@ -153,7 +153,9 @@ protected:
             // from its tyres. Use a bounded external balance couple instead.
             if(articulated_&&supported&&mEnableLeanController){
                 float moment=5100.f*(lean_request_-roll)-1100.f*roll_rate;
-                body->AddTorque(-std::clamp(moment,-500.f,500.f)*forward);
+                auto* ports=reinterpret_cast<structure01::Ports*>(mConstraint.GetUserData());
+                ports->balance=-std::clamp(moment,-500.f,500.f)*forward;
+                body->AddTorque(ports->balance);
             }
             move_rider(dt,blend,supported,speed,*body,vertical,gravity);
             return;

@@ -26,7 +26,7 @@ function(axle_source name digest)
       string(REPLACE "*mBody, ${suffix}" "*structure01::Ports::body(*this,w), ${suffix}" code "${code}")
     endforeach()
     string(REPLACE "RVec3 min_suspension_pos = ws_position + settings->mSuspensionMinLength * ws_direction;" "RVec3 min_suspension_pos = ws_position + settings->mSuspensionMinLength * ws_direction;
-    if (GetUserData()) min_suspension_pos = structure01::Ports::body(*this,w)->GetPosition() + (settings->mSuspensionMinLength - 0.4f) * ws_direction;" code "${code}")
+    if (GetUserData()) min_suspension_pos = structure01::Ports::body(*this,w)->GetPosition() + (settings->mSuspensionMinLength - settings->mSuspensionMaxLength) * ws_direction;" code "${code}")
   else()
     string(REPLACE "inConstraint.GetVehicleBody()" "structure01::Ports::body(inConstraint,this)" code "${code}")
     string(REPLACE "mConstraint.GetVehicleBody()->GetPointVelocity(w->" "structure01::Ports::body(mConstraint,w)->GetPointVelocity(w->" code "${code}")
@@ -45,3 +45,31 @@ axle_source(Wheel 1099cfb858271f294d7a27e736431f3f0c11ce09d2781fe8cfeeacfe8489eb
 axle_source(WheeledVehicleController 89ff266c0b604d0199d557f7b93b99bcbf962272861c75c3d583d2c5c76099e9)
 axle_source(VehicleConstraint 22b6df8acd43a9d04b56f6563d2dd1aa7b40d5be0bb588c978928b4a9edc4410)
 set_property(TARGET Jolt PROPERTY SOURCES "${files}")
+
+# Read converged impulses before cache writeback. No change to solver math.
+list(FILTER files INCLUDE REGEX "/Constraints/ContactConstraintManager[.]cpp$")
+file(SHA256 "${files}" digest)
+if(NOT digest STREQUAL "4b855d49cbae36f41f1716d059e8309efcb5ca6eb325eb83ed636785ed929b4f")
+  message(FATAL_ERROR "Unreviewed Jolt contact observer source")
+endif()
+file(READ "${files}" code)
+string(REPLACE "JPH_NAMESPACE_BEGIN" "#include \"${CMAKE_CURRENT_SOURCE_DIR}/native/contact_work.hpp\"\nJPH_NAMESPACE_BEGIN" code "${code}")
+set(hook "wcp.mContactPoint->mFrictionLambda[1] = wcp.mFrictionConstraint2.GetTotalLambda();")
+string(REPLACE "${hook}" "${hook}
+    if (constraint.mBody1->GetUserData() || constraint.mBody2->GetUserData()) {
+        Vec3 t1,t2;
+        constraint.GetTangents(t1,t2);
+        auto &c=*wcp.mContactPoint;
+        Vec3 j=Vec3::sLoadFloat3Unsafe(constraint.mWorldSpaceNormal)*c.mNonPenetrationLambda
+            +t1*c.mFrictionLambda[0]+t2*c.mFrictionLambda[1];
+        RVec3 p=.5_r*(constraint.mBody1->GetCenterOfMassTransform()*Vec3::sLoadFloat3Unsafe(c.mPosition1)
+                   +constraint.mBody2->GetCenterOfMassTransform()*Vec3::sLoadFloat3Unsafe(c.mPosition2));
+        structure01::ContactWork::record(*constraint.mBody1,p,-j);
+        structure01::ContactWork::record(*constraint.mBody2,p,j);
+    }" code "${code}")
+set(dst "${CMAKE_CURRENT_BINARY_DIR}/ports/ContactConstraintManager.cpp")
+file(CONFIGURE OUTPUT "${dst}" CONTENT "${code}" @ONLY)
+get_target_property(all_sources Jolt SOURCES)
+list(REMOVE_ITEM all_sources "${files}")
+list(APPEND all_sources "${dst}")
+set_property(TARGET Jolt PROPERTY SOURCES "${all_sources}")
