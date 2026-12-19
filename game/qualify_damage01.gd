@@ -14,6 +14,9 @@ func present():
     scene._process(1./60.)
 
 func replay():
+    # Offline pose export has no audio clock to drain a generator.
+    if not graphics:
+        scene.ride_audio.muted=true
     var recording:=FileAccess.open_compressed(playback,FileAccess.READ,FileAccess.COMPRESSION_ZSTD)
     if not recording:
         quit(2)
