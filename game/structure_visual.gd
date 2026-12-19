@@ -9,9 +9,9 @@ const BIND := {
     "Tank and body panels":"tank", "Pillion saddle":"tail",
     "Tail lamps and registration carrier":"tail", "Rear plate bracket (F54)":"tail",
     "Passenger folding peg L":"tail", "Passenger folding peg R":"tail",
-    "Handlebar and risers (F35)":"bars", "Clutch grip L":"bars", "Twist grip R":"bars",
+    "BR_STEERING finish":"bars","Handlebar and risers (F35)":"bars", "Clutch grip L":"bars", "Twist grip R":"bars",
     "BR_LEFT_GRIP":"bars","BR_RIGHT_GRIP":"bars","Clutch lever L":"bars", "Front brake lever R":"bars", "BR_MIRRORS":"bars",
-    "Final drive and chain":"arm","Countershaft sprocket":"engine"
+    "Swingarm pivot webs (F44)":"pivot","Final drive and chain":"arm","Countershaft sprocket":"engine"
 }
 const BONES := ["frame","head","pivot","tail"]
 var asset: Node3D

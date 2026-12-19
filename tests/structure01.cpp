@@ -66,4 +66,33 @@ int main() {
         auto t = b.evaluate(x, y, false).t;
         check((t - axis * (axis.GetX() ? 480.f : 320.f)).Length() < .001f, "section torque");
     }
+
+    // Proportional loading has a closed form independent of partition.
+    for (int count : {1, 7, 73, 1000}) {
+        Beam path(Frame, Head, rail, parts[Frame].p, Vec3::sAxisZ());
+        double length = rail.yield_m + rail.rupture_m;
+        float rate = .1f;
+        for (int i = 1; i <= count; i++) {
+            Vec3 d = path.axis * (rate * i / count), a = Vec3::sZero();
+            path.project(d, a, true);
+            if (!path.broken)
+                continue;
+            double distance = rate * (i - 1 + path.fraction) / count;
+            check(std::abs(distance - length) < 2e-6, "rupture localization");
+            check(std::abs(path.travel - rail.rupture_m) < 1e-7, "plastic overshoot");
+            check(std::abs(path.plastic_work - rail.axial * rail.yield_m * rail.rupture_m) < .02,
+                  "plastic work");
+            check(std::abs(path.rupture_energy - .5 * rail.axial * rail.yield_m * rail.yield_m) < .01,
+                  "rupture energy");
+            break;
+        }
+        check(path.broken, "missed rupture");
+    }
+    Beam reverse(Frame, Head, rail, parts[Frame].p, Vec3::sAxisZ());
+    Vec3 d = rail.yield_m * Vec3::sAxisZ(), a = Vec3::sZero();
+    reverse.project(d, a, false);
+    d = -2 * d;
+    reverse.project(d, a, true);
+    check(std::abs(reverse.yield_fraction - 2.f / 3) < 1e-5, "load reversal");
+    check(reverse.plastic_work > 0 && reverse.travel > 0, "irreversibility");
 }

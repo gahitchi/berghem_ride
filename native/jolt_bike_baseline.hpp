@@ -157,7 +157,7 @@ class Baseline {
         const auto pos=bi.GetPosition(bike);
         const auto v=bi.GetLinearVelocity(bike);
         const double speed=std::hypot(v.GetX(),v.GetZ());
-        const bool upright=(q*Vec3::sAxisY()).GetY()>.65f;
+        const bool upright=(q*Vec3::sAxisY()).GetY()>.65f&&(!structure||(structure->connected(structure01::Front)&&structure->connected(structure01::Rear)));
         // Auto feet can steady a stop. A rider setting off retracts them.
         const bool resting=!road_rider||(in.throttle<.025&&in.clutch<.15);
         for(unsigned i=0;i<feet_support.size();++i){
@@ -612,6 +612,11 @@ public:
             while(left>0){
                 if(++structure->steps>2048)throw std::runtime_error("Unresolved structural mode");
                 dt=left/std::ceil(left/structure->limit());
+                // Match Jolt's default 20% position correction per pass
+                // over a 240 Hz tick, independent of the structural partition.
+                auto rules=system.GetPhysicsSettings();
+                rules.mBaumgarte=-std::expm1(std::log(.8f)*dt/br_baseline::dt);
+                system.SetPhysicsSettings(rules);
                 structure->facade=facades;
                 for(int i=0;i<2;i++)structure->pressure[i]=tyres[i].pressure_kpa;
                 structure->begin(dt,br::road_rider_motion(*controller()).torso_offset);
@@ -637,13 +642,14 @@ private:
         double acceleration=in.throttle,shaft_w=0.;
         bool burned_fuel=false;
         br::zontes_candidate::IgnitionAction action;
-        const bool wired=!structure||structure->connected(structure01::Motor);
-        const br::zontes_candidate::IgnitionInput command{in.powered&&wired,in.kill_enabled&&wired,in.starter&&wired,in.stand_down,in.gear,in.clutch,in.throttle,thermal.fuel_l};
+        const bool wired=!structure||(structure->connected(structure01::Motor)&&structure->connected(structure01::Bars));
+        const double twist=wired?in.throttle:0.;
+        const br::zontes_candidate::IgnitionInput command{in.powered&&wired,in.kill_enabled&&wired,in.starter&&wired,in.stand_down,in.gear,in.clutch,twist,thermal.fuel_l};
         const auto params=br::zontes_candidate::parameters();
         if(candidate_powertrain){
             action=br::zontes_candidate::ignition_before(ignition,command,params,engine.GetAngularVelocity(),engine.GetTorque(1.f));
             const br::zontes_candidate::ElectricalInput loads{
-                in.powered,ignition.starter_active,in.front>0.||in.rear>0.,thermal.fan,in.lamps,engine.GetAngularVelocity()};
+                in.powered&&wired,ignition.starter_active,in.front>0.||in.rear>0.,thermal.fan,in.lamps,engine.GetAngularVelocity()};
             electrical=br::zontes_candidate::electrical_step(electrical,loads,params,dt);
             ignition.starter_active=ignition.starter_active&&electrical.starter_a>0.01;
             if(electrical.brownout){
@@ -658,7 +664,7 @@ private:
             // applied to Jolt, replacing the former ideal starter torque.
             const double electrical_nm=electrical.starter_nm-electrical.generator_nm;
             if(road_dynamics){
-                shaft_nm=br::prepare_road_crank(*controller(),in.throttle,ignition.firing,electrical_nm,dt);
+                shaft_nm=br::prepare_road_crank(*controller(),twist,ignition.firing,electrical_nm,dt);
                 burned_fuel=ignition.firing&&!br::road_crank_motion(*controller()).limiter;
                 shaft_omega=engine.GetAngularVelocity();
                 acceleration=0.;
@@ -733,7 +739,7 @@ private:
         }
         if(structure){
             if(!structure->connected(structure01::Front)||!structure->connected(structure01::Bars))front=0;
-            if(!structure->connected(structure01::Rear))rear=0;
+            if(!structure->connected(structure01::Rear)||!structure->pivot_path)rear=0;
         }
         // Jolt alone owns tyre contact forces, brake impulses and load transfer.
         controller()->SetDriverInput(static_cast<float>(acceleration),static_cast<float>(-in.steer),

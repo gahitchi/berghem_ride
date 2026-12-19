@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Adapt exactly three pinned MIT translation units in the build tree. No
+# Adapt three pinned MIT vehicle units and observe one contact unit. No
 # changes to FetchContent sources, Jolt layout or default one-body path.
 get_target_property(files Jolt SOURCES)
 function(axle_source name digest)

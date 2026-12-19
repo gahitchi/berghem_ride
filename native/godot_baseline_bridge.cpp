@@ -149,6 +149,11 @@ Dictionary BRJoltBike::snapshot() const{
             audit["wall_peak"]=a->log.wall_peak;
             audit["peak_load"]=a->log.peak_load;
             audit["peak_yield"]=a->log.peak_yield;
+            audit["projection"]=a->log.projection;
+            audit["transport"]=a->log.transport;
+            audit["hinge_loss"]=a->log.hinge_loss;
+            audit["constraint_work"]=a->log.constraint_work;
+            audit["solver_work"]=a->log.solver_work;
             d["audit"]=audit;
             Array paths;
             for(auto &b:a->links()){
@@ -165,6 +170,8 @@ Dictionary BRJoltBike::snapshot() const{
                 paths.append(row);
             }
             d["paths"]=paths;
+            d["grip_bias"]=a->grip_angle();
+            d["support_path"]=a->assists();
             d["chain"]=a->drive();
             Array breaks;
             for(auto& b:a->links())if(b.broken)breaks.append(String(structure01::parts[b.a].name)+"-"+structure01::parts[b.b].name);
