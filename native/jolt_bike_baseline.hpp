@@ -157,7 +157,7 @@ class Baseline {
         const auto pos=bi.GetPosition(bike);
         const auto v=bi.GetLinearVelocity(bike);
         const double speed=std::hypot(v.GetX(),v.GetZ());
-        const bool upright=(q*Vec3::sAxisY()).GetY()>.65f&&(!structure||(structure->connected(structure01::Front)&&structure->connected(structure01::Rear)));
+        const bool upright=(q*Vec3::sAxisY()).GetY()>.65f&&(!structure||structure->assists());
         // Auto feet can steady a stop. A rider setting off retracts them.
         const bool resting=!road_rider||(in.throttle<.025&&in.clutch<.15);
         for(unsigned i=0;i<feet_support.size();++i){
@@ -747,7 +747,7 @@ private:
         if(road_rider)br::set_road_rider_turn(*controller(),static_cast<float>(in.steer),
             static_cast<float>((in.front*chassis_setup.front_brake_nm/zontes_front_radius+
                 in.rear*chassis_setup.rear_brake_nm/zontes_rear_radius)/((zontes_running_mass+zontes_rider_mass)*9.81)));
-        controller()->GetTransmission().Set(static_cast<int>(in.gear),structure&&!structure->drive()?0.f:static_cast<float>(in.clutch));
+        controller()->GetTransmission().Set(static_cast<int>(in.gear),structure&&(!wired||!structure->drive())?0.f:static_cast<float>(in.clutch));
         const std::array<float,2> spins{constraint->GetWheel(0)->GetAngularVelocity(),
                                         constraint->GetWheel(1)->GetAngularVelocity()};
         if(structure){

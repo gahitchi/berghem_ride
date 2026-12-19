@@ -332,11 +332,6 @@ class Assembly {
             dh += RVec3(rotor(i) - old_rotors[i]);
         log.linear_jump = std::max(log.linear_jump, dp.Length());
         log.angular_jump = std::max(log.angular_jump, dh.Length());
-        ports.support = connected(Front) && connected(Rear) && connected(Bars);
-        if (!ports.support) {
-            hip->SetMotorState(EMotorState::Off);
-            hip->ResetWarmStart();
-        }
         // The shock alone cannot locate a powered swingarm pivot.
         bool carrier = false, mount = false, bridge = false;
         for (auto &b : beams)
@@ -347,6 +342,11 @@ class Assembly {
             }
         pivot_path = carrier || (bridge && mount);
         chain_path = pivot_path && (mount || bridge);
+        ports.support = pivot_path && connected(Front) && connected(Rear) && connected(Bars);
+        if (!ports.support) {
+            hip->SetMotorState(EMotorState::Off);
+            hip->ResetWarmStart();
+        }
         if (!connected(Bars) || !connected(Head) || !connected(Fork) || !connected(Front)) {
             steering->SetMotorState(EMotorState::Off);
             steering->ResetWarmStart();

@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Supplement to tools.damage01.compare. Run on a fresh matched set of viewer traces."""
 
-from pathlib import Path
 import json
 import sys
+from pathlib import Path
+
 import numpy as np
 
 root = Path(sys.argv[1])
@@ -92,19 +93,19 @@ for profile in profiles:
         for k in ["steer", "brake", "throttle", "gear_cmd", "lever", "starter"]:
             if not np.array_equal(a[k], samples["physics03", case][k]):
                 raise ValueError(label + " input " + k)
-        row = rows[case] = dict(
-            peak_mps=a["speed"].max(),
-            end_mps=a["speed"][-1],
-            distance=path(a),
-            rise=a["y"][-1] - a["y"][0],
-            bank=abs(a["lean"]).max(),
-            support=both(a).mean(),
-            native_us=stats(a["us"]),
-            peak_steps=int(max(a["substeps"])),
-            gap_mm=a["gap"][-1] * 1000,
-            cuts=int(a["cuts"][-1]),
-            islands=int(a["islands"][-1]),
-        )
+        row = rows[case] = {
+            "peak_mps": a["speed"].max(),
+            "end_mps": a["speed"][-1],
+            "distance": path(a),
+            "rise": a["y"][-1] - a["y"][0],
+            "bank": abs(a["lean"]).max(),
+            "support": both(a).mean(),
+            "native_us": stats(a["us"]),
+            "peak_steps": int(max(a["substeps"])),
+            "gap_mm": a["gap"][-1] * 1000,
+            "cuts": int(a["cuts"][-1]),
+            "islands": int(a["islands"][-1]),
+        }
         if profile != "physics03":
             event = events[profile, case] = json.loads(
                 (base / (case + ".json")).read_text()
@@ -122,11 +123,12 @@ for profile in profiles:
                 10, 0.05 * (e["initial"] + abs(e["gravity"]) + e["positive"])
             )
             row.update(
+                registration_m=event["registration_m"],
                 residual=e["residual"],
                 peak_error=e["peak"],
                 allowance=threshold,
-                peak_force=max(a["peak_load"]),
-                peak_yield=max(a["peak_yield"]),
+                peak_force=max(a["audit_peak_load"]),
+                peak_yield=max(a["audit_peak_yield"]),
                 plastic_mm=1000 * a["set"][-1],
                 first_yield=first(links, "yield"),
                 first_cut=first(links, "break"),
@@ -142,6 +144,12 @@ for profile in profiles:
         if case in route:
             row.update(
                 driven_s=driven(a).sum() / 240,
+                surfaces={
+                    k: np.bincount(a[k].astype(int), minlength=4).tolist()
+                    for k in ("front_ground", "rear_ground")
+                },
+                grip_deg=np.degrees(a["grip_bias"][-1200:].mean()),
+                axle_height_difference_range_m=np.ptp(a["front_y"] - a["rear_y"]),
                 front_range=np.ptp(a["f_travel"]),
                 rear_range=np.ptp(a["r_travel"]),
             )
@@ -185,17 +193,17 @@ for profile in profiles:
         if case == "return" and profile in profiles[2:]:
             b = a[-1200:]
             control = samples["elastic", case][-1200:]
-            row["final5"] = window = dict(
-                both_driven=(both(b) * driven(b)).mean(),
-                distance=path(b),
-                steering_delta_deg=np.degrees(
+            row["final5"] = window = {
+                "both_driven": (both(b) * driven(b)).mean(),
+                "distance": path(b),
+                "steering_delta_deg": np.degrees(
                     np.mean(b["steering"] - control["steering"])
                 ),
-                bank_delta_deg=np.mean(b["lean"] - control["lean"]),
-                end_offset_m=np.hypot(
+                "bank_delta_deg": np.mean(b["lean"] - control["lean"]),
+                "end_offset_m": np.hypot(
                     b["x"][-1] - control["x"][-1], b["z"][-1] - control["z"][-1]
                 ),
-            )
+            }
             gate(
                 label + "/damaged",
                 window["both_driven"] >= 0.95
@@ -206,31 +214,58 @@ for profile in profiles:
                 and abs(window["steering_delta_deg"]) > 0.01,
             )
 
+# Separate follow-up probe. At 0.5 s all beams are already gone.
+# Compare every recorded physical field with a zero-input reference.
+probe = np.genfromtxt(root / "damage/disconnect.csv", names=True, delimiter=",")
+quiet = samples["damage", "hard"]
+command = {"steer", "brake", "us", "throttle", "gear_cmd", "lever", "starter", "ratio"}
+gate(
+    "damage/disconnect/control",
+    probe.dtype.names == quiet.dtype.names
+    and len(probe) == len(quiet)
+    and (probe["cuts"][119:] == 20).all()
+    and all(np.any(probe[k][120:] != 0) for k in command - {"us"})
+    and all(
+        np.array_equal(probe[k], quiet[k])
+        for k in probe.dtype.names
+        if k not in command
+    )
+    and json.loads((root / "damage/disconnect.json").read_text())
+    == events["damage", "hard"],
+)
+
 for case in wall:
     ref = profiles[-1]
     q = runs[ref][case]
     for p in profiles[2:4]:
         label = f"{p}/{case}"
         current = runs[p][case]
-        travel = lambda name: np.array(
+        travel = lambda name, case=case: np.array(
             [x["travel"] * 1000 for x in events[name, case]["paths"]]
         )
         delta = abs(travel(p) - travel(ref)).max()
 
-        def timing(k):
+        def timing(k, current=current, q=q):
             a, b = current[k], q[k]
             if a is None or b is None:
                 return a == b
             return abs(a - b) <= 1 / 240
 
-        result = report["comparisons"][label] = dict(
-            travel_error_mm=delta,
-            timing=timing("first_cut") and timing("first_yield"),
-            paths=current["broken"] == q["broken"]
+        result = report["comparisons"][label] = {
+            "travel_error_mm": delta,
+            "break_delta_ms": [
+                1000 * (x["break"] - y["break"])
+                if x["break"] >= 0 and y["break"] >= 0
+                else None
+                for x, y in zip(events[p, case]["paths"], events[ref, case]["paths"])
+            ],
+            "travel_delta_mm": (travel(p) - travel(ref)).tolist(),
+            "timing": timing("first_cut") and timing("first_yield"),
+            "paths": current["broken"] == q["broken"]
             and current["partition"] == q["partition"],
-            material_delta=current["material"] - q["material"],
-            loss_delta=current["loss"] - q["loss"],
-        )
+            "material_delta": current["material"] - q["material"],
+            "loss_delta": current["loss"] - q["loss"],
+        }
         gate(
             label + "/converged",
             result["timing"]

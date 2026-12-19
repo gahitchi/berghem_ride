@@ -67,6 +67,8 @@ func run():
     var trials: Array=[["park",0.,5.],["slow",2.4,2.],["turn",8.,2.],["pulse",14.,1.5],["stop",14.,4.],["tap",1.3,6.],["touch",1.8,5.],["bump",2.1,5.],["light",2.5,4.],["medium",6.,3.],["hard",16.,2.],["glance",12.,3.2],["recover",12.,3.2]]
     if OS.get_environment("BR_POWER")=="1":
         trials.append_array([["up",0.,12.],["down",0.,12.],["return",12.,10.]])
+    if OS.get_environment("BR_DISCONNECT")=="1":
+        trials.append(["disconnect",16.,2.])
     for trial in trials:
         var label: String=trial[0]
         var select:=OS.get_environment("BR_CASES")
@@ -74,7 +76,7 @@ func run():
             continue
         scene.speed=trial[1]
         scene.road_spawn=spawn.duplicate()
-        if label in ["tap","touch","bump","light","medium","hard"]:
+        if label in ["tap","touch","bump","light","medium","hard","disconnect"]:
             scene.road_spawn=[1163.2158182816815,386.6086685091463,-.9797744547530004,-.20010501696224575]
         if label=="up":
             scene.road_spawn=[1096.60103075,449.99811318,-.974,.225]
@@ -116,7 +118,7 @@ func run():
             last=Time.get_ticks_usec()
         file=FileAccess.open(out+"/"+label+".csv",FileAccess.WRITE)
         var meters: Array=scene.state.get("audit",{}).keys()
-        file.store_line("tick,steer,brake,x,y,z,speed,lean,front,rear,f_travel,r_travel,substeps,gap,angle,set,cuts,islands,us,release_error,front_y,rear_y,wheelbase,steering,front_axle_x,front_axle_y,front_axle_z,throttle,gear_cmd,lever,starter,rpm,firing,clutch_nm,ratio,front_n,rear_n,heading_x,heading_z,grip_bias,support_path,chain,front_ground,rear_ground"+("" if meters.is_empty() else ","+",".join(meters)))
+        file.store_line("tick,steer,brake,x,y,z,speed,lean,front,rear,f_travel,r_travel,substeps,gap,angle,set,cuts,islands,us,release_error,front_y,rear_y,wheelbase,steering,front_axle_x,front_axle_y,front_axle_z,throttle,gear_cmd,lever,starter,rpm,firing,clutch_nm,ratio,front_n,rear_n,heading_x,heading_z,grip_bias,support_path,chain,front_ground,rear_ground"+("" if meters.is_empty() else ",audit_"+",audit_".join(meters)))
         for tick in range(0,roundi(trial[2]*240),batch):
             var t:=tick/240.
             var steer:=0.
@@ -152,6 +154,13 @@ func run():
                 throttle=.41 if t>=3.2 else 0.
                 steer=-.12 if t<3.4 else (-.25 if t<6. else (-.17 if t<8. else -.06))
                 if t>=4.: throttle=.54
+            if label=="disconnect" and t>=.5:
+                starter=true
+                gear=1
+                lever=1. if t>=.6 else 0.
+                steer=.35
+                throttle=.8
+                brake=.6
             var start:=Time.get_ticks_usec()
             if not scene.world.step_ticks(tick,batch,steer,throttle,brake,brake,gear,lever,true,true,starter):
                 push_error(label+" rejected tick "+str(tick))
