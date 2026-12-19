@@ -1,0 +1,15 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+park (0.000559, 0.001316, -0.002684) -0.00520672509447 []
+slow (0.101656, 0.021896, 0.539291) 0.02740095555782 []
+turn (0.231487, 0.472161, 6.433101) 0.13445162773132 []
+pulse (-2.228764, 0.545525, 12.37609) 0.00270662130788 []
+stop (-0.000071, 0.000302, 0.000278) -0.0153427273035 []
+tap (-0.052951, -0.001153, -0.011004) -0.0271427705884 []
+touch (0.004392, 0.001068, -0.008338) -0.02360111102462 []
+bump (0.002297, 0.001575, -0.00425) -0.02389758825302 []
+light (0.021435, 0.002637, 0.003249) -0.02379705756903 []
+medium (-0.022131, 0.037849, -0.046974) 1.35831892490387 ["frame-pivot", "frame-engine", "pivot-engine", "yoke-fork", "lower-front", "arm-rear", "frame-pivot", "frame-engine", "pivot-engine", "yoke-fork", "lower-front", "arm-rear", "frame-eye", "frame-eye", "frame-tank", "yoke-bars"]
+hard (0.247342, 0.353145, -0.025757) 2.26728320121765 ["frame-head", "frame-pivot", "frame-tail", "frame-engine", "pivot-engine", "yoke-fork", "lower-front", "arm-rear", "frame-head", "frame-pivot", "frame-tail", "frame-engine", "pivot-engine", "yoke-fork", "lower-front", "arm-rear", "frame-eye", "frame-eye", "frame-tank", "yoke-bars"]
+glance (-3.170755, 1.031902, 7.456812) 0.16533210873604 []
+recover (-3.305908, 1.138115, 6.597452) -0.03246667981148 []

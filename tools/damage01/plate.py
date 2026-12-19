@@ -59,7 +59,7 @@ rim = bpy.context.object
 rim.data.energy = 450
 rim.data.color = (0.73, 0.86, 1)
 rim.data.size = 2
-for tick in [40, 84, 108, 188]:
+for tick in [40, 84]:
     poses = json.loads((out / f"{tick}.json").read_text())
     for obj in bike:
         key = obj.name.replace("/", "_")

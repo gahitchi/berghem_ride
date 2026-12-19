@@ -1,0 +1,9 @@
+{
+  "profile": "damage",
+  "mode": "render",
+  "manifest": "bee06c396a97edc7472706434f264ddb85c7e1976f429c822853a2420374290d",
+  "elapsed_s": 0.03512408999995387,
+  "cpu_pct_one_core": 122.56545294143291,
+  "peak_rss_mib": 57.1875,
+  "exit_code": 1
+}

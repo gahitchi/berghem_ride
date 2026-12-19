@@ -1,0 +1,17 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+park (0.000332, 0.000197, -0.002403) -0.00542119098827 []
+slow (0.103937, 0.021338, 0.537137) 0.02796940505505 []
+turn (0.230411, 0.471247, 6.431518) 0.13430936634541 []
+pulse (-2.227776, 0.544268, 12.37435) 0.00269471062347 []
+stop (0.000873, -0.000172, 0.001185) -0.01618008874357 []
+tap (-0.056436, -0.00152, -0.011487) -0.02800081111491 []
+touch (0.003007, 0.001274, -0.000179) -0.02443258650601 []
+bump (0.000155, 0.000248, -0.000243) -0.02451462671161 []
+light (0.026154, 0.004026, 0.003476) -0.02448633126915 []
+medium (0.001291, -0.000503, -0.005628) 1.08590805530548 ["frame-pivot", "frame-engine", "pivot-engine", "yoke-fork", "lower-front", "frame-pivot", "frame-engine", "pivot-engine", "yoke-fork", "lower-front", "frame-tank", "yoke-bars"]
+hard (0.06254, -0.1395, -0.049824) -1.46277642250061 ["frame-head", "frame-pivot", "frame-tail", "frame-engine", "pivot-engine", "yoke-fork", "lower-front", "arm-rear", "frame-head", "frame-pivot", "frame-tail", "frame-engine", "pivot-engine", "yoke-fork", "lower-front", "arm-rear", "frame-eye", "frame-eye", "frame-tank", "yoke-bars"]
+glance (-3.120341, 0.698057, 7.594459) 0.28798490762711 []
+recover (-3.368215, 1.14069, 6.572514) -0.0074516069144 []
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
