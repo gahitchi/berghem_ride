@@ -1,0 +1,40 @@
+name: ZT125-U 03 CAD
+on:
+  push:
+    branches: [motorcycle/reconstruction-03]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motorcycle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Record input revision and parent for offline provenance
+        run: |
+          git log --no-decorate -2 --format=raw
+          sha256sum tools/moto03/cad.*
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.13'
+      - run: |
+          df -h .
+          test "$(df -Pk . | awk 'END {print $4}')" -gt 4194304
+          python -m venv .venv
+          .venv/bin/pip install -q -r tools/moto03/cad.txt
+          .venv/bin/pip check
+          .venv/bin/pip freeze | tee cad.lock
+          du -sh .venv
+          /usr/bin/time -v .venv/bin/python tools/r03/mechanical.py output/hardware
+          sha256sum output/hardware/*
+          .venv/bin/python tools/moto03/versions.py cad
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zt125u-mechanical
+          path: |
+            output/hardware
+            cad.lock
