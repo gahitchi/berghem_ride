@@ -1,0 +1,313 @@
+{
+  "version": 1,
+  "units": "mm",
+  "axes": "X left, -Y forward, Z up",
+  "origin": "bracket lower face centre",
+  "components": {
+    "Cable": {
+      "parent": "Bracket",
+      "rotation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "translation_mm": [
+        0,
+        0,
+        0
+      ],
+      "material": "Rubber",
+      "dimensions_mm": [
+        29.45797983556986,
+        14.62055160664022,
+        16.15951070562005
+      ],
+      "id": "Cable",
+      "name": "Cable",
+      "confidence": "synthetic",
+      "uncertainty_mm": null,
+      "source": "fixture.py"
+    },
+    "Fastener": {
+      "parent": "Bracket",
+      "rotation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "translation_mm": [
+        34.0,
+        0.0,
+        8.0
+      ],
+      "id": "Fastener",
+      "name": "Fastener",
+      "confidence": "synthetic",
+      "uncertainty_mm": null,
+      "source": "fixture.py"
+    },
+    "Outlet": {
+      "parent": "Tube",
+      "rotation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "translation_mm": [
+        35.0,
+        35.0,
+        0.0
+      ],
+      "id": "Outlet",
+      "name": "Outlet",
+      "confidence": "synthetic",
+      "uncertainty_mm": null,
+      "source": "fixture.py"
+    },
+    "Tube": {
+      "parent": "Swivel",
+      "rotation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "translation_mm": [
+        0,
+        0,
+        0
+      ],
+      "material": "Cast",
+      "dimensions_mm": [
+        41.00000113248825,
+        41.000000201165676,
+        11.987916193902493
+      ],
+      "id": "Tube",
+      "name": "Tube",
+      "confidence": "synthetic",
+      "uncertainty_mm": null,
+      "source": "cad.py",
+      "volume_mm3": 2720.3097130502547,
+      "density_kg_m3": 7850,
+      "mass_kg": 0.0213544312474445,
+      "com_mm": [
+        22.537476762832355,
+        12.462523237167659,
+        9.981507251558161e-16
+      ],
+      "inertia_kg_m2": [
+        [
+          2.983606778131838e-06,
+          -2.2332368093824316e-06,
+          7.386784330185053e-23
+        ],
+        [
+          -2.2332368093824316e-06,
+          2.9836067781318304e-06,
+          -6.953199810637193e-23
+        ],
+        [
+          7.386784330185053e-23,
+          -6.953199810637193e-23,
+          5.366620177429298e-06
+        ]
+      ],
+      "step_error_mm3": 4.547473508864641e-13,
+      "brep_error_mm3": 0.0,
+      "triangles": [
+        644,
+        5320
+      ],
+      "collision": "static_triangle_surface",
+      "attachments": [
+        "Outlet"
+      ],
+      "damage": {
+        "region": "Tube",
+        "detach_at": "Swivel",
+        "geometry": "rig1.glb#Tube"
+      }
+    },
+    "Swivel": {
+      "parent": "Bracket",
+      "rotation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "translation_mm": [
+        -34.0,
+        0.0,
+        16.0
+      ],
+      "id": "Swivel",
+      "name": "Swivel",
+      "confidence": "synthetic",
+      "uncertainty_mm": null,
+      "source": "fixture.py",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "joint": "revolute",
+      "travel_deg": [
+        -20,
+        20
+      ]
+    },
+    "Bracket": {
+      "parent": "Rig",
+      "rotation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "translation_mm": [
+        0,
+        0,
+        0
+      ],
+      "material": "Machined",
+      "dimensions_mm": [
+        100.00000149011612,
+        48.00000041723251,
+        8.00000037997961
+      ],
+      "id": "Bracket",
+      "name": "Bracket",
+      "confidence": "synthetic",
+      "uncertainty_mm": null,
+      "source": "cad.py",
+      "volume_mm3": 36896.14162279794,
+      "density_kg_m3": 2700,
+      "mass_kg": 0.09961958238155444,
+      "com_mm": [
+        1.0353054762468754e-15,
+        4.614488703375862e-16,
+        4.0
+      ],
+      "inertia_kg_m2": [
+        [
+          2.0073076403970054e-05,
+          5.019893162109278e-22,
+          1.964508555829525e-23
+        ],
+        [
+          5.019893162109278e-22,
+          8.140655395303898e-05,
+          -6.54345200247256e-26
+        ],
+        [
+          1.964508555829525e-23,
+          -6.54345200247256e-26,
+          0.00010041702147827246
+        ]
+      ],
+      "step_error_mm3": 1.964508555829525e-10,
+      "brep_error_mm3": 0.0,
+      "triangles": [
+        300,
+        868
+      ],
+      "collision": "static_triangle_surface",
+      "attachments": [
+        "Swivel",
+        "Fastener"
+      ]
+    },
+    "Decal": {
+      "parent": "Panel",
+      "rotation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "translation_mm": [
+        0,
+        0,
+        0
+      ],
+      "material": "Mark",
+      "dimensions_mm": [
+        4.999999888241291,
+        40.000008419156075,
+        8.300695568323135
+      ],
+      "id": "Decal",
+      "name": "Decal",
+      "confidence": "synthetic",
+      "uncertainty_mm": null,
+      "source": "fixture.py"
+    },
+    "Panel": {
+      "parent": "Rig",
+      "rotation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "translation_mm": [
+        0.0,
+        76.00001,
+        0.0
+      ],
+      "material": "Baked enamel",
+      "dimensions_mm": [
+        94.33335065841675,
+        54.84516732394695,
+        18.899060669355094
+      ],
+      "id": "Panel",
+      "name": "Panel",
+      "confidence": "synthetic",
+      "uncertainty_mm": null,
+      "source": "fixture.py",
+      "damage": {
+        "region": "Panel",
+        "geometry": "rig1.glb#Panel",
+        "retain": [
+          "Decal"
+        ],
+        "probe_files": [
+          "Panel.damage.res",
+          "Decal.damage.res"
+        ]
+      },
+      "collision": "static_triangle_surface"
+    },
+    "Rig": {
+      "parent": null,
+      "rotation_xyzw": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "translation_mm": [
+        0,
+        0,
+        0
+      ],
+      "id": "Rig",
+      "name": "Rig",
+      "confidence": "synthetic",
+      "uncertainty_mm": null,
+      "source": "fixture.py"
+    }
+  },
+  "sha256": {
+    "cad.json": "218c3840a26cda21f751f4a16cc45372bcc50aaa710ab5122a10cc6c567ca1fe",
+    "master.blend": "e78e32803e0710a38ddacdaf88fadeb4ae3a66b344784893e55ece5c3118583b",
+    "rig1.glb": "367559a602c7ec63b539cbd53a264d3e7a7a8816e162e187e227b1a9d6c20b21",
+    "rig2.glb": "ec45dca100b2cc789f9eceef813a09f11cc27f4884779acd452c78063b08064d"
+  }
+}

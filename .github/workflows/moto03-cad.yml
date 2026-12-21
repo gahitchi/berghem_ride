@@ -32,11 +32,11 @@ jobs:
           du -sh .venv
           /usr/bin/time -v .venv/bin/python tools/moto03/cad.py output/coupons
           sha256sum output/coupons/*
+          .venv/bin/python tools/moto03/versions.py cad
+          .venv/bin/python tools/moto03/compare_cad.py output/coupons/cad.json
       - uses: actions/upload-artifact@v4
         with:
           name: cad-coupons
           path: |
             output/coupons
             cad.lock
-      - name: Record portable tessellation for offline Blender checks
-        run: gzip -nc output/coupons/cad.json | base64 | sed 's/^/MESH /'

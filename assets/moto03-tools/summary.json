@@ -1,0 +1,411 @@
+{
+  "blender": {
+    "high": {
+      "triangles": 18464,
+      "nonmanifold": 0,
+      "inconsistent": 0,
+      "degenerate": 0,
+      "self_intersections": 0,
+      "volume_mm3": 5164.330706937031
+    },
+    "cad": {
+      "Bracket": {
+        "mesh": {
+          "triangles": 868,
+          "nonmanifold": 0,
+          "inconsistent": 0,
+          "degenerate": 0,
+          "self_intersections": 0,
+          "volume_mm3": 36896.68354057667
+        },
+        "transfer_max_mm": 4.813373564616086e-06,
+        "solid": {
+          "volume_mm3": 36896.14162279794,
+          "density_kg_m3": 2700,
+          "mass_kg": 0.09961958238155444,
+          "com_mm": [
+            1.0353054762468754e-15,
+            4.614488703375862e-16,
+            4.0
+          ],
+          "inertia_kg_m2": [
+            [
+              2.0073076403970054e-05,
+              5.019893162109278e-22,
+              1.964508555829525e-23
+            ],
+            [
+              5.019893162109278e-22,
+              8.140655395303898e-05,
+              -6.54345200247256e-26
+            ],
+            [
+              1.964508555829525e-23,
+              -6.54345200247256e-26,
+              0.00010041702147827246
+            ]
+          ],
+          "step_error_mm3": 1.964508555829525e-10,
+          "brep_error_mm3": 0.0,
+          "triangles": [
+            300,
+            868
+          ]
+        }
+      },
+      "Tube": {
+        "mesh": {
+          "triangles": 5320,
+          "nonmanifold": 0,
+          "inconsistent": 0,
+          "degenerate": 0,
+          "self_intersections": 0,
+          "volume_mm3": 2713.211815730767
+        },
+        "transfer_max_mm": 5.168983456371734e-06,
+        "solid": {
+          "volume_mm3": 2720.3097130502547,
+          "density_kg_m3": 7850,
+          "mass_kg": 0.0213544312474445,
+          "com_mm": [
+            22.537476762832355,
+            12.462523237167659,
+            9.981507251558161e-16
+          ],
+          "inertia_kg_m2": [
+            [
+              2.983606778131838e-06,
+              -2.2332368093824316e-06,
+              7.386784330185053e-23
+            ],
+            [
+              -2.2332368093824316e-06,
+              2.9836067781318304e-06,
+              -6.953199810637193e-23
+            ],
+            [
+              7.386784330185053e-23,
+              -6.953199810637193e-23,
+              5.366620177429298e-06
+            ]
+          ],
+          "step_error_mm3": 4.547473508864641e-13,
+          "brep_error_mm3": 0.0,
+          "triangles": [
+            644,
+            5320
+          ]
+        }
+      }
+    },
+    "profile": {
+      "symmetric_max_mm": 0.0008381903171539307,
+      "curvature_max_per_mm": 0.025718007235882627,
+      "slope_step_max": 0.02572033554315567,
+      "crown_mm": 8.524047210812569
+    },
+    "test_seam": {
+      "gap_mean_mm": 2.000000000000001,
+      "gap_min_mm": 2.0000000000000018,
+      "flush_max_mm": 0.2000000000000005
+    },
+    "uv_area": 0.8305921583369212,
+    "base_blue_std": 0.13486353840952617,
+    "lods": [
+      {
+        "level": 2,
+        "triangles": 4752,
+        "nonmanifold": 0,
+        "inconsistent": 0,
+        "degenerate": 0,
+        "self_intersections": 0,
+        "volume_mm3": 5153.445309894813,
+        "uv_area": 0.8305921299169985,
+        "samples": 23220,
+        "p95_mm": 0.04698819684563202,
+        "max_mm": 0.09558366582496092,
+        "rms_mm": 0.021251617268671186
+      },
+      {
+        "level": 1,
+        "triangles": 1256,
+        "nonmanifold": 0,
+        "inconsistent": 0,
+        "degenerate": 0,
+        "self_intersections": 0,
+        "volume_mm3": 5113.006630586672,
+        "uv_area": 0.8305921028483843,
+        "samples": 19724,
+        "p95_mm": 0.20875240807072232,
+        "max_mm": 0.35310303792357445,
+        "rms_mm": 0.09382345193508546
+      }
+    ],
+    "decal_gap_mm": [
+      0.2706577943172306,
+      0.34862972097471356
+    ]
+  },
+  "fit": {
+    "segmentation": {
+      "iou": 0.990370912452336,
+      "boundary_px": 2.6815762519836426
+    },
+    "before": {
+      "dimensions_mm": [
+        84.0,
+        56.0,
+        12.0
+      ],
+      "landmark_rms_px": 25.254891206306173,
+      "iou": 0.7311363187572679,
+      "boundary_px": 13.363001823425293
+    },
+    "after": {
+      "dimensions_mm": [
+        100.02894069863828,
+        48.07266846175276,
+        8.088154684828245
+      ],
+      "landmark_rms_px": 0.316766916377351,
+      "iou": 0.9838272147156845,
+      "boundary_px": 0.6067520380020142
+    },
+    "truth_mm": [
+      100.0,
+      48.0,
+      8.0
+    ],
+    "termination": "`ftol` termination condition is satisfied.",
+    "evaluations": 11,
+    "train_iou": [
+      0.7447925926804181,
+      0.9862767306078543
+    ],
+    "held_out": "angle3",
+    "symmetry_mm": 0.0
+  },
+  "sections": {
+    "Bracket": {
+      "euler": -2,
+      "volume_mm3": 36896.68050598374,
+      "hole_centers_mm": [
+        -34.0,
+        34.0
+      ]
+    },
+    "Tube": {
+      "euler": 0,
+      "volume_mm3": 2713.2114615381383,
+      "radii_mm": [
+        4.500000177677528,
+        6.000000010960289
+      ],
+      "wall_mm": 1.4999998332827609
+    }
+  },
+  "vision": {
+    "calibration": {
+      "calibration_rms_px": 0.04826790814823045,
+      "detected_corners": 63,
+      "focal_px": 853.5282159829906,
+      "true_focal_px": 853.3333333333334,
+      "radial_k1": -0.11072618710004563,
+      "pnp_rms_px": 0.06971128013955107,
+      "reconstructed_points": 50,
+      "reconstruction_rms_mm": 0.02199548728217003,
+      "scale_mm": 22.996626945558504
+    },
+    "archive": {
+      "views": {
+        "bessone": {
+          "sha256": "5e7c52d831e4edec743d01af1ee958d98b275fe76272085c7982f73bfb3c707e",
+          "origin_px": [
+            58.40959595484524,
+            442.7097464957003
+          ],
+          "control_sha256": "31ce37613116d7792f3ebff4dd65fbb17270652d25e86e4be7dc46b8e611907b",
+          "legacy_control_count": 12,
+          "legacy_control_rms_px": 17.552287347517858,
+          "features": 2546
+        },
+        "front": {
+          "sha256": "0a5fb6f63eaa5c00aee41cd6d2a4b34df78ea8237658ff187f41fbd9f41b9816",
+          "origin_px": [
+            899.292059414739,
+            721.4336784864773
+          ],
+          "features": 2193
+        },
+        "side": {
+          "sha256": "16c936f285afea199acb5ee243cfa862f28024d383aef8ff8680d1fc8b9537fd",
+          "origin_px": [
+            1556.3062867319534,
+            931.5596571686951
+          ],
+          "features": 2284
+        },
+        "rear": {
+          "sha256": "ce0cdfa80eee919a36e2f1c2064d93cd2a8d6905406593d391a93712fe42bd6a",
+          "origin_px": [
+            1540.0207626940376,
+            1063.0701829235588
+          ],
+          "features": 2747
+        },
+        "opposite": {
+          "sha256": "d2ed31cb5989fb496c3e321da1e0994c71e26482c2c66ea3457112ae9add0611",
+          "origin_px": [
+            389.30197236740474,
+            1000.8528754019343
+          ],
+          "features": 2242
+        },
+        "engine": {
+          "sha256": "f908a821347d51a9dd51d61313bf79f59c7916f713c5f548bff228299b8700a2",
+          "origin_px": [
+            321.72807824909177,
+            1096.3857816217105
+          ],
+          "features": 2153
+        },
+        "tail": {
+          "sha256": "f89a9c62b09c1bbf015d77ccfa768a8382841d5668aa5bb1dbf8c6e83c2f1c33",
+          "origin_px": [
+            861.6419507921497,
+            1073.8771364972959
+          ],
+          "features": 2819
+        },
+        "cockpit": {
+          "sha256": "44e4ac76cfb768e1dfba7f7064fdb8ede20f2609430f3ec4acae5ee9fcf3cb30",
+          "origin_px": [
+            -7659.521102315629,
+            37974.34674279078
+          ],
+          "features": 1802
+        }
+      },
+      "registered_crop_inliers": 516,
+      "crop_max_px": 0.1385498046875,
+      "verified_pairs": 3
+    }
+  },
+  "godot": {
+    "rig1.glb": {
+      "bore_clear": true,
+      "collision_triangles": 7444,
+      "deflected_vertices": 492,
+      "detached": true,
+      "nodes": 9,
+      "pivot_max_mm": 0.0,
+      "plate_hit_mm": 7.99999386072159,
+      "texture_slots": 4,
+      "triangles": 9096
+    },
+    "rig2.glb": {
+      "bore_clear": true,
+      "collision_triangles": 10940,
+      "deflected_vertices": 661,
+      "detached": true,
+      "nodes": 9,
+      "pivot_max_mm": 0.0,
+      "plate_hit_mm": 7.99999386072159,
+      "texture_slots": 4,
+      "triangles": 12592
+    }
+  },
+  "cad_mode": "replay",
+  "artifact_sha256": {
+    "Bracket.collision.res": "5d529e12f4a5e562bbe86589c606de75d071eddc281748e7e3716ae49dc7614d",
+    "Decal.damage.res": "18a73c4fa82be1a672883357e049bac0ab848a17251b6d3b50c14e1421bb2ddf",
+    "Panel.collision.res": "04793a2ef42913f876de55e3fc1e3c9c360ba375054c74612f7d2b561e23da28",
+    "Panel.damage.res": "9d5d7fd5ad60121d141efd25c0fccf910a7ada93466f2850b6623a56db78ef73",
+    "Tube.collision.res": "8c356d97b896eeb3a724f66a2015e017d516a63fb3e7964d182e95fa996db0b0",
+    "cad.json": "218c3840a26cda21f751f4a16cc45372bcc50aaa710ab5122a10cc6c567ca1fe",
+    "components.json": "443603204c986efba922ba8465395b1e66a37ca1358e0202fa0400f1b0664462",
+    "master.blend": "e78e32803e0710a38ddacdaf88fadeb4ae3a66b344784893e55ece5c3118583b",
+    "rig1.glb": "367559a602c7ec63b539cbd53a264d3e7a7a8816e162e187e227b1a9d6c20b21",
+    "rig2.glb": "ec45dca100b2cc789f9eceef813a09f11cc27f4884779acd452c78063b08064d"
+  },
+  "resources": [
+    {
+      "stage": "health",
+      "exit": 0,
+      "seconds": 0.969,
+      "cpu_s": 1.075,
+      "cpu_percent": 110.9,
+      "max_rss_kib": 378740
+    },
+    {
+      "stage": "cad_check",
+      "exit": 0,
+      "seconds": 0.112,
+      "cpu_s": 0.109,
+      "cpu_percent": 97.5,
+      "max_rss_kib": 42764
+    },
+    {
+      "stage": "vision",
+      "exit": 0,
+      "seconds": 2.361,
+      "cpu_s": 5.981,
+      "cpu_percent": 253.3,
+      "max_rss_kib": 831932
+    },
+    {
+      "stage": "blender",
+      "exit": 0,
+      "seconds": 10.906,
+      "cpu_s": 74.111,
+      "cpu_percent": 679.6,
+      "max_rss_kib": 2320256
+    },
+    {
+      "stage": "fit",
+      "exit": 0,
+      "seconds": 0.74,
+      "cpu_s": 1.026,
+      "cpu_percent": 138.7,
+      "max_rss_kib": 192984
+    },
+    {
+      "stage": "contract",
+      "exit": 0,
+      "seconds": 0.396,
+      "cpu_s": 0.394,
+      "cpu_percent": 99.5,
+      "max_rss_kib": 116684
+    },
+    {
+      "stage": "verify",
+      "exit": 0,
+      "seconds": 1.105,
+      "cpu_s": 0.139,
+      "cpu_percent": 12.6,
+      "max_rss_kib": 103316
+    }
+  ],
+  "source_sha256": {
+    "tools/moto03/bootstrap.sh": "a5340f57208ed1610da94b4c5bdbe3e217d323caddbefea838407cd14124aba8",
+    "tools/moto03/cad.py": "a0a078aba0efb6f9c909615a56275b3b0bb144ef08bd9fa9e35d3585a544b27b",
+    "tools/moto03/cad.txt": "806cdfb3f93b6ebd74a8337748c31c2c557a73462b897eb3fe79182216875055",
+    "tools/moto03/colmap.lock": "e56e9f4ced5a1115a08788d52310b80dafe804ab79fc7b6edd122388a7ddd9fd",
+    "tools/moto03/compare_cad.py": "aa0c66f84998bad2a5ae2d3d43cdf14326d5036df130445db011936a62c1859b",
+    "tools/moto03/contract.py": "e1729975be371efa3e6e3f4f558eef9ada3bec0908c5f666f3b19b1240bd36a9",
+    "tools/moto03/env.sh": "8420721febd15204bf34ad33d83ae01efaea58239659329bf5fd4eac23c76f4c",
+    "tools/moto03/finishes.py": "b3011ff6bb6d42c2e114fcda54778313afe6fdf4576b75649dbd7cac57323ad3",
+    "tools/moto03/fit.py": "581e9e11293dba7c86c6b57f88aae5f3c6631d6abcc322fc85ae63d2c69c4504",
+    "tools/moto03/fixture.py": "8b27e9c069477f978a55d826d274e0c19711276bfd3ba760e6483f2bbc9b784d",
+    "tools/moto03/health.sh": "a9dda86ea7d2eb0369fef6cbd8836baf00358385d290c119e6a028f306cd3132",
+    "tools/moto03/measure.py": "80d6629e14f111ca649ed7b0c2dc34b74fa2a0446e267e8a60b71a39341ac2ee",
+    "tools/moto03/qualify.sh": "db237897da4ae155e0b729849f53e73d238c6b3ebdf7b2032042e6b51fc24d2b",
+    "tools/moto03/report.py": "86b7ee8657805f375d2e2a088d9264250a308306c17c74c11b81ee41302ccfe9",
+    "tools/moto03/surfaces.py": "d1004e5df4d3e353b103ef5b5b7122892c384057491bf65c62c3b162992974ff",
+    "tools/moto03/verify.gd": "4735533eb0329351717483fd54e9bb5b5e6080543eabf2ff74c543de72942a9c",
+    "tools/moto03/versions.py": "dabef01991f7115b0e2be5c4a846a1f0b41fa3e6528467b382fde81ccb5827e3",
+    "tools/moto03/vision.py": "dcbf142232408487721acc5a80dc78a81efb0299766c60eae190faa1bed87bae",
+    "tools/moto03/vision.txt": "a78ffc4e8a086ffc27ac193f1a43bba4ed8254abdb13a24e10d846f6e02f5266",
+    "tools/moto01/poses.json": "f3d67e1b983c099452841e83b21fff6385d1f947d06cdda02a2445a43b233433"
+  }
+}
