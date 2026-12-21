@@ -1,0 +1,33 @@
+name: Motorcycle toolchain CAD coupons
+on:
+  push:
+    branches: [motorcycle/reconstruction-03-toolchain]
+    paths: ['tools/moto03/cad.*', '.github/workflows/moto03-cad.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  coupons:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.13'
+      - run: |
+          df -h .
+          python -m venv .venv
+          .venv/bin/pip install -q -r tools/moto03/cad.txt
+          .venv/bin/pip freeze | tee cad.lock
+          du -sh .venv
+          /usr/bin/time -v .venv/bin/python tools/moto03/cad.py output/coupons
+          sha256sum output/coupons/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cad-coupons
+          path: |
+            output/coupons
+            cad.lock
+      - name: Record portable tessellation for offline Blender checks
+        run: gzip -nc output/coupons/cad.json | base64 | sed 's/^/MESH /'
