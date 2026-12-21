@@ -105,7 +105,7 @@ def piston():
         ]
     )
     for side in (-1, 1):
-        body += c.Pos(side * 16, 0, 0) * c.Cylinder(10, 14, rotation=(0, 90, 0))
+        body += c.Pos(side * 15, 0, 0) * c.Cylinder(10.3, 13, rotation=(0, 90, 0))
     return body - c.Cylinder(7.05, 60, rotation=(0, 90, 0))
 
 
