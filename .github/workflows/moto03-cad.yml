@@ -2,7 +2,7 @@ name: Motorcycle toolchain CAD coupons
 on:
   push:
     branches: [motorcycle/reconstruction-03-toolchain]
-    paths: ['tools/moto03/cad.*', '.github/workflows/moto03-cad.yml']
+    paths: ['tools/moto03/**', 'assets/moto03-tools/**', '.github/workflows/moto03-cad.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,13 +12,22 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Record input revision and parent for offline provenance
+        run: |
+          git log --no-decorate -2 --format=raw
+          sha256sum tools/moto03/cad.*
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.13'
       - run: |
           df -h .
+          test "$(df -Pk . | awk 'END {print $4}')" -gt 4194304
           python -m venv .venv
           .venv/bin/pip install -q -r tools/moto03/cad.txt
+          .venv/bin/pip check
           .venv/bin/pip freeze | tee cad.lock
           du -sh .venv
           /usr/bin/time -v .venv/bin/python tools/moto03/cad.py output/coupons

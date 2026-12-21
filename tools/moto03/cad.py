@@ -8,10 +8,10 @@ from pathlib import Path
 
 import build123d as cad
 import numpy as np
-from OCP.BRepGProp import BRepGProp
 from OCP.BRepCheck import BRepCheck_Analyzer
-from OCP.GProp import GProp_GProps
+from OCP.BRepGProp import BRepGProp
 from OCP.BRepTools import BRepTools
+from OCP.GProp import GProp_GProps
 
 
 def bracket(width=100, depth=48, thickness=8, pitch=68, bore=10, radius=6):
@@ -41,13 +41,13 @@ def properties(part, density):
         * 1e-15
     )
     assert np.linalg.eigvalsh(inertia).min() > 0
-    return dict(
-        volume_mm3=p.Mass(),
-        density_kg_m3=density,
-        mass_kg=p.Mass() * density * 1e-9,
-        com_mm=list(p.CentreOfMass().Coord()),
-        inertia_kg_m2=inertia.tolist(),
-    )
+    return {
+        "volume_mm3": p.Mass(),
+        "density_kg_m3": density,
+        "mass_kg": p.Mass() * density * 1e-9,
+        "com_mm": list(p.CentreOfMass().Coord()),
+        "inertia_kg_m2": inertia.tolist(),
+    }
 
 
 def mesh(part, chord, angle):
@@ -58,9 +58,11 @@ def mesh(part, chord, angle):
         np.round([tuple(v) for v in vertices], 6), axis=0, return_inverse=True
     )
     faces = indices.reshape(-1)[np.asarray(triangles)]
-    return dict(
-        vertices_mm=points.tolist(), faces=faces.tolist(), tolerance=[chord, angle]
-    )
+    return {
+        "vertices_mm": points.tolist(),
+        "faces": faces.tolist(),
+        "tolerance": [chord, angle],
+    }
 
 
 def qualify(out):
@@ -99,14 +101,24 @@ def qualify(out):
         stats["triangles"] = [len(item["faces"]) for item in (coarse, fine)]
         assert stats["triangles"][1] > stats["triangles"][0]
         data[name] = dict(**fine, properties=stats)
-    cad.RigidJoint("left", base, cad.Location((-34, 0, 8)))
-    cad.RigidJoint("right", base, cad.Location((34, 0, 8)))
-    elbow.location = cad.Location((-34, 0, 16))
+    cad.RigidJoint("Swivel", base, cad.Location((-34, 0, 16)))
+    cad.RigidJoint("Fastener", base, cad.Location((34, 0, 8)))
+    cad.RigidJoint("Outlet", elbow, cad.Location((35, 35, 0)))
+    for component in (base, elbow):
+        data[component.label]["attachments_mm"] = {
+            k: list(j.location.position) for k, j in component.joints.items()
+        }
+    elbow.location = base.joints["Swivel"].location
     assembly = cad.Compound(label="Rig", children=[base, elbow])
     cad.export_step(assembly, str(out / "Rig.step"))
     check = cad.import_step(str(out / "Rig.step"))
     assert {p.label for p in check.children} == {"Bracket", "Tube"}
     assert len(check.solids()) == 2
+    for child in check.children:
+        expected_location = (-34, 0, 16) if child.label == "Tube" else (0, 0, 0)
+        position = list(child.location.position)
+        assert np.allclose(position, expected_location, atol=1e-6), position
+        data[child.label]["assembly_mm"] = position
     for name, item in data.items():
         print(name, json.dumps(item["properties"]))
     (out / "cad.json").write_text(json.dumps(data, separators=(",", ":")))
